@@ -79,3 +79,35 @@ test("A25: /, /servicos, /agendar e /agendar/dados não têm violação, a ordem
   const barraDepois = await page.locator(".barra-agendar").boundingBox();
   expect(cruza(topo!, barraDepois!)).toBe(false);
 });
+
+// Fatia 16, A23: home (com "04 · Onde estamos") e o caminho até a reserva, com WCAG 2.2 AA, a 360 e a 1280 px.
+test("A23: home e /agendar sem violação wcag22aa, sem rolagem lateral e com botões de pelo menos 44 px, a 360 e 1280 px", async ({
+  page,
+}) => {
+  for (const tamanho of [
+    { width: 360, height: 800 },
+    { width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize(tamanho);
+    for (const caminho of ["/", "/agendar"]) {
+      await page.goto(caminho);
+      await page.waitForLoadState("networkidle");
+      const resultado = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(
+        resultado.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`),
+        `${caminho} a ${tamanho.width}px`,
+      ).toEqual([]);
+      const lateral = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(lateral, `rolagem lateral em ${caminho} a ${tamanho.width}px`).toBeLessThanOrEqual(0);
+      const pequenos = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("main button, main .botao")]
+          .filter((el) => el.offsetParent !== null)
+          .filter((el) => el.getBoundingClientRect().height < 44)
+          .map((el) => el.textContent?.trim()),
+      );
+      expect(pequenos, `botões menores que 44 px em ${caminho} a ${tamanho.width}px`).toEqual([]);
+    }
+  }
+});

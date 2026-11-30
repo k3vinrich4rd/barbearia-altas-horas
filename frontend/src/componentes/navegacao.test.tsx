@@ -10,6 +10,8 @@ import { Menu, SECOES_DA_HOME } from "./Menu";
 import { PainelDeAcessibilidade } from "./PainelDeAcessibilidade";
 import NaoEncontrada from "@/app/not-found";
 import Home from "@/app/page";
+import { FOTO_DO_SALAO } from "@/conteudo/historia";
+import { OndeEstamos } from "./OndeEstamos";
 import { formatarWhatsapp, Rodape } from "./Rodape";
 
 // Navegação (feature/ux-navegacao): menu com as âncoras do PDF, Disclosure no celular, rodapé do PDF.
@@ -26,7 +28,12 @@ describe("menu do site", () => {
     const principal = screen.getByRole("navigation", { name: "Principal" });
     const links = within(principal).getAllByRole("link");
     // o número é visual (aria-hidden): o nome acessível é só a seção
-    expect(links.map((l) => l.textContent)).toEqual(["01 Quem somos", "02 O que fazemos", "03 Como marcar", "04 Onde estamos"]);
+    expect(links.map((l) => l.textContent)).toEqual([
+      "01 Quem somos",
+      "02 O que fazemos",
+      "03 Como marcar",
+      "04 Onde estamos",
+    ]);
     expect(within(principal).getByRole("link", { name: "Quem somos" })).toHaveAttribute("href", "/#quem-somos");
     expect(within(principal).getByRole("link", { name: "Como marcar" })).toHaveAttribute("href", "/#como-marcar");
     expect(links.map((l) => l.getAttribute("href"))).toEqual(SECOES_DA_HOME.map((s) => s.href));
@@ -34,7 +41,11 @@ describe("menu do site", () => {
       expect(within(principal).queryByRole("link", { name: fora }), fora).toBeNull();
     }
     const conta = screen.getByRole("navigation", { name: "Conta" });
-    expect(within(conta).getAllByRole("link").map((l) => l.textContent)).toEqual(["Consultar reserva", "Entrar ou criar conta"]);
+    expect(
+      within(conta)
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual(["Consultar reserva", "Entrar ou criar conta"]);
     expect(within(conta).getByRole("link", { name: "Entrar ou criar conta" })).toHaveAttribute("href", "/entrar");
     const agendar = screen.getAllByRole("link", { name: "Agendar horário" });
     expect(agendar).toHaveLength(1);
@@ -47,7 +58,14 @@ describe("menu do site", () => {
     const home = renderizar(<Menu />, ANONIMO);
     expect(screen.getByRole("link", { name: "Agendar horário" })).toHaveClass("so-no-menu");
     home.unmount();
-    for (const caminho of ["/agendar", "/agendar/dados", "/agendar/pagamento/r1", "/entrar", "/cadastro", "/pagamento-simulado/c1"]) {
+    for (const caminho of [
+      "/agendar",
+      "/agendar/dados",
+      "/agendar/pagamento/r1",
+      "/entrar",
+      "/cadastro",
+      "/pagamento-simulado/c1",
+    ]) {
       definirCaminho(caminho);
       const r = renderizar(<Menu />, ANONIMO);
       expect(screen.queryByRole("link", { name: "Agendar horário" }), caminho).toBeNull();
@@ -142,7 +160,12 @@ describe("barra fixa Agendar horário (Fatia 12, E8)", () => {
       expect(barra).toHaveAttribute("inert");
       expect(observados.map((e) => e.id)).toEqual(["inicio", "como-marcar"]);
       const [inicio, comoMarcar] = observados;
-      act(() => avisar([{ target: inicio, isIntersecting: false }, { target: comoMarcar, isIntersecting: false }]));
+      act(() =>
+        avisar([
+          { target: inicio, isIntersecting: false },
+          { target: comoMarcar, isIntersecting: false },
+        ]),
+      );
       expect(barra).toHaveAttribute("data-escondida", "false");
       expect(barra).not.toHaveAttribute("inert");
       act(() => avisar([{ target: comoMarcar, isIntersecting: true }]));
@@ -178,61 +201,77 @@ describe("painel de acessibilidade", () => {
   });
 });
 
-describe("rodapé", () => {
-  test("mostra Instagram da loja e do Eduardo, o mapa em link e o crédito; o WhatsApp vem da API", async () => {
+describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
+  test('A5 e A20: "04 · Onde estamos" tem endereço, horário de terça a sábado, o mapa em nova aba (sem iframe), os Instagrams e o WhatsApp da API, formatado', async () => {
     servidor.use(
       http.get(`${BFF}/barbeiros`, () =>
         HttpResponse.json([{ id: "b1", nomeExibicao: "Eduardo Candido", whatsapp: "11900000000" }]),
       ),
     );
-    render(<Rodape />);
-    expect(screen.getByRole("link", { name: "@altashorascabeleireiros" })).toHaveAttribute(
-      "href",
-      "https://www.instagram.com/altashorascabeleireiros/",
-    );
-    expect(screen.getByRole("link", { name: "@eduardo_candido_barber" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Abrir no mapa (nova aba)" })).toHaveAttribute("target", "_blank");
-    expect(screen.getByText(/Agenda online feita por Kevin Richard, filho do Eduardo\./)).toBeInTheDocument();
-    const whats = await screen.findByRole("link", { name: /\(11\) 90000-0000 \(abre o WhatsApp\)/ });
-    expect(whats).toHaveAttribute("href", "https://wa.me/5511900000000");
-  });
-
-  test("A20: Onde estamos tem endereço, horário de terça a sábado e o link Abrir no mapa em nova aba, sem iframe", () => {
-    servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
-    const { container } = render(<Rodape />);
-    const onde = screen.getByRole("region", { name: "Onde estamos" });
+    const { container } = render(<OndeEstamos />);
+    const onde = screen.getByRole("region", { name: "A porta da barbearia." });
+    expect(onde).toHaveAttribute("id", "onde-estamos");
+    expect(within(onde).getByText("04 · Onde estamos")).toBeInTheDocument();
     expect(onde).toHaveTextContent("R. São Judas Tadeu, 313");
     expect(onde).toHaveTextContent("Osasco/SP");
-    expect(screen.getByRole("region", { name: "Horário de funcionamento" })).toHaveTextContent(/Terça a sábado/);
+    expect(onde).toHaveTextContent(/Terça a sábado, das 7h às 20h/);
     const mapa = within(onde).getByRole("link", { name: /Abrir no mapa/ });
     expect(mapa).toHaveAttribute("target", "_blank");
     expect(mapa).toHaveAttribute("rel", "noopener noreferrer");
     expect(mapa.getAttribute("href")).toContain("google.com/maps");
     expect(container.querySelector("iframe")).toBeNull();
+    expect(screen.getByRole("link", { name: "@altashorascabeleireiros" })).toHaveAttribute(
+      "href",
+      "https://www.instagram.com/altashorascabeleireiros/",
+    );
+    expect(screen.getByRole("link", { name: "@eduardo_candido_barber" })).toBeInTheDocument();
+    const whats = await screen.findByRole("link", { name: /\(11\) 90000-0000 \(abre o WhatsApp\)/ });
+    expect(whats).toHaveAttribute("href", "https://wa.me/5511900000000");
   });
 
-  test("sem número na API, a linha do WhatsApp some", async () => {
+  test("A7: a foto do salão fica em Onde estamos, com as medidas reais", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
-    render(<Rodape />);
+    render(<OndeEstamos />);
+    const foto = within(screen.getByRole("region", { name: "A porta da barbearia." })).getByRole("img", {
+      name: FOTO_DO_SALAO.alt,
+    });
+    expect(foto).toHaveAttribute("width", String(FOTO_DO_SALAO.largura));
+    expect(foto).toHaveAttribute("height", String(FOTO_DO_SALAO.altura));
+  });
+
+  test("sem número na API, a linha do WhatsApp some e o título do contato não muda", async () => {
+    servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
+    render(<OndeEstamos />);
     expect(await screen.findByRole("heading", { name: "Contato" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /abre o WhatsApp/ })).toBeNull();
     expect(screen.queryByText(/\(11\)/)).toBeNull();
   });
 
-  test("o título do bloco de contato não muda quando o número chega, e o rodapé tem os blocos nomeados", async () => {
-    servidor.use(
-      http.get(`${BFF}/barbeiros`, () =>
-        HttpResponse.json([{ id: "b1", nomeExibicao: "Eduardo Candido", whatsapp: "11900000000" }]),
-      ),
-    );
-    render(<Rodape />);
-    expect(screen.getByRole("heading", { name: "Contato" })).toBeInTheDocument();
-    await screen.findByRole("link", { name: /abre o WhatsApp/ });
-    expect(screen.getByRole("heading", { name: "Contato" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Instagram e WhatsApp" })).toBeNull();
-    expect(screen.getByRole("region", { name: "Onde estamos" })).toHaveAttribute("id", "onde-estamos");
-    expect(screen.getByRole("region", { name: "Horário de funcionamento" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Voltar ao topo" })).toHaveAttribute("href", "#conteudo");
+  test("F6: na home o rodapé é enxuto: Consultar reserva, privacidade, voltar ao topo e o crédito; sem endereço, horário nem WhatsApp", () => {
+    definirCaminho("/");
+    const { container } = renderizar(<Rodape />, ANONIMO);
+    const rodape = container.querySelector("footer")!;
+    expect(
+      within(rodape)
+        .getAllByRole("link")
+        .map((l) => [l.textContent, l.getAttribute("href")]),
+    ).toEqual([
+      ["Consultar reserva", "/reserva"],
+      ["Política de privacidade", "/privacidade"],
+      ["Voltar ao topo", "#conteudo"],
+    ]);
+    expect(rodape).toHaveTextContent(/Agenda online feita por Kevin Richard, filho do Eduardo\./);
+    expect(rodape).not.toHaveTextContent(/São Judas Tadeu|Terça a sábado/);
+    expect(rodape.querySelector('a[href^="https://wa.me/"]')).toBeNull();
+    expect(rodape.querySelector("section")).toBeNull();
+  });
+
+  test("F6: fora da home (e fora das telas de tarefa), o rodapé começa com o link Onde estamos", () => {
+    definirCaminho("/privacidade");
+    const { container } = renderizar(<Rodape />, ANONIMO);
+    const links = within(container.querySelector("footer")!).getAllByRole("link");
+    expect(links[0]).toHaveTextContent("Onde estamos");
+    expect(links[0]).toHaveAttribute("href", "/#onde-estamos");
   });
 
   test("formata o número público para exibição", () => {
@@ -274,9 +313,9 @@ describe("regiões da home", () => {
       return id ? (document.getElementById(id)?.textContent ?? "") : "";
     });
     const todos = [...nomes, ...porTitulo].filter(Boolean);
-    expect(todos.length).toBeGreaterThan(8);
+    expect(todos.length).toBeGreaterThan(6);
     expect(new Set(todos).size).toBe(todos.length);
-    expect(screen.getAllByRole("region", { name: "Onde estamos" })).toHaveLength(1);
+    expect(screen.getAllByRole("region", { name: "A porta da barbearia." })).toHaveLength(1);
     expect(screen.getAllByText("Horário de funcionamento")).toHaveLength(1);
   });
 });
