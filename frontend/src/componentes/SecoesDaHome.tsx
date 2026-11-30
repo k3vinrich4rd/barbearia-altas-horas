@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { api, chamar } from "@/api/cliente";
-import { HISTORIA, IMAGENS, MARCOS } from "@/conteudo/historia";
+import { FOTO_SEM_DATA, HISTORIA, IMAGENS, MARCOS } from "@/conteudo/historia";
 import { linkDoWhatsapp } from "./ContatoWhatsapp";
 import { Icone } from "./Icone";
 
@@ -227,7 +227,7 @@ export function Trajetoria() {
   }
 
   // "01 · Quem somos" (Fatia 16, F4): a história do Eduardo contada uma vez só. O bloco "Barbeiro", a citação e o bloco
-  // dos prêmios saíram; as fotos dos prêmios aparecem no marco 2017 da linha do tempo.
+  // dos prêmios saíram; cada marco da linha do tempo mostra as fotos dele (Trajetória em fotos, 30/11/2026).
   return (
     <section id="quem-somos" aria-labelledby="t-quem-somos" className="secao">
       <div id="trajetoria" className="duas-colunas">
@@ -292,6 +292,19 @@ export function Trajetoria() {
           {HISTORIA.map((p) => (
             <p key={p}>{p}</p>
           ))}
+          <ul className="grade-fotos" aria-label="Foto do Eduardo">
+            <li>
+              <figure className="foto-inteira">
+                <Image
+                  src={FOTO_SEM_DATA.src}
+                  alt={FOTO_SEM_DATA.alt}
+                  width={FOTO_SEM_DATA.largura}
+                  height={FOTO_SEM_DATA.altura}
+                  sizes="(min-width: 60rem) 20rem, 100vw"
+                />
+              </figure>
+            </li>
+          </ul>
         </div>
       </div>
       <h3>Linha do tempo</h3>
@@ -316,12 +329,18 @@ export function Trajetoria() {
         </strong>{" "}
         {MARCOS[marco].texto}
       </p>
-      {MARCOS[marco].ano === "2017" && (
-        <ul className="grade-fotos">
-          {IMAGENS.premios.map((p) => (
-            <li key={p.src}>
+      {MARCOS[marco].fotos && (
+        <ul className="grade-fotos" aria-label={`Fotos de ${MARCOS[marco].ano}`}>
+          {MARCOS[marco].fotos.map((f) => (
+            <li key={f.src}>
               <figure className="foto-inteira">
-                <Image src={p.src} alt={p.alt} width={480} height={480} />
+                <Image
+                  src={f.src}
+                  alt={f.alt}
+                  width={f.largura}
+                  height={f.altura}
+                  sizes="(min-width: 60rem) 20rem, 100vw"
+                />
               </figure>
             </li>
           ))}

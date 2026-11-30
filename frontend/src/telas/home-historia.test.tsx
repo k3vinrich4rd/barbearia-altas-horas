@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 describe("home: trajetória, linha do tempo e dúvidas", () => {
-  test("A22: \"Quem somos\" tem o texto v3 idêntico, o player logo abaixo do título e a âncora antiga #trajetoria dentro", () => {
+  test('A22: "Quem somos" tem o texto v3 idêntico, o player logo abaixo do título e a âncora antiga #trajetoria dentro', () => {
     const { container } = renderizar(<Trajetoria />);
     const secao = container.querySelector("#quem-somos")!;
     expect(secao).not.toBeNull();
@@ -37,11 +37,11 @@ describe("home: trajetória, linha do tempo e dúvidas", () => {
     expect(within(secao as HTMLElement).getByRole("heading", { name: "Linha do tempo" })).toBeInTheDocument();
   });
 
-  test("o marco 2017 mostra as fotos dos dois prêmios, só com texto alternativo (o nome do prêmio não se repete na tela)", async () => {
+  test("TF-2: o marco 2017 mostra as fotos dos dois prêmios e a da prateleira de troféus, só com texto alternativo (sem legenda)", async () => {
     const { user } = renderizar(<Trajetoria />);
     expect(screen.queryByRole("img", { name: /Prêmio/ })).toBeNull();
     await user.click(screen.getByRole("button", { name: /^2017/ }));
-    expect(screen.getAllByRole("img", { name: /Prêmio|prêmio|troféu|Troféu|certificado/ }).length).toBe(2);
+    expect(screen.getAllByRole("img", { name: /Prêmio|prêmio|troféu|Troféu|certificado/ }).length).toBe(3);
     expect(document.querySelectorAll("figcaption")).toHaveLength(0);
   });
 

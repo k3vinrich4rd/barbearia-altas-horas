@@ -46,7 +46,7 @@ describe("home: fluxo sem repetição (Fatia 16)", () => {
   });
 
   // parte do A5 que cabe ao F4 ("Quem somos"); endereço, dias e WhatsApp em onde-estamos ficam para o F6
-  test("parte do A5 (F4): \"Amor na ponta da tesoura\" 1×; \"Prêmio Barbeiros do Brasil\" no máximo 2×, só em quem-somos; endereço e dias 1× cada", async () => {
+  test('parte do A5 (F4): "Amor na ponta da tesoura" 1×; "Prêmio Barbeiros do Brasil" no máximo 2×, só em quem-somos; endereço e dias 1× cada', async () => {
     usarApi();
     const { container } = await renderizarHome();
     const texto = container.textContent ?? "";
@@ -61,7 +61,10 @@ describe("home: fluxo sem repetição (Fatia 16)", () => {
   test("A6: um retrato do Eduardo, dentro de quem-somos; #barbeiro não existe", async () => {
     usarApi();
     const { container } = await renderizarHome();
-    const retratos = [...container.querySelectorAll("img")].filter((img) => /^Eduardo Candido/.test(img.alt));
+    // o retrato é a foto da seção; as fotos dos marcos da linha do tempo (.grade-fotos) são outra coisa (TF-1)
+    const retratos = [...container.querySelectorAll("img")].filter(
+      (img) => /^Eduardo Candido/.test(img.alt) && !img.closest(".grade-fotos"),
+    );
     expect(retratos).toHaveLength(1);
     expect(container.querySelector("#quem-somos")!.contains(retratos[0])).toBe(true);
     expect(container.querySelector("#barbeiro")).toBeNull();
@@ -69,7 +72,7 @@ describe("home: fluxo sem repetição (Fatia 16)", () => {
   });
 
   // parte do A12 que cabe ao F4: o botão wa.me do bloco "Barbeiro" saiu; o contato entra em onde-estamos no F6
-  test("parte do A12 (F4): no máximo 2 links wa.me, o \"Ou abrir o WhatsApp direto\" e o do rodapé", async () => {
+  test('parte do A12 (F4): no máximo 2 links wa.me, o "Ou abrir o WhatsApp direto" e o do rodapé', async () => {
     usarApi();
     const { container } = await renderizarHome();
     const links = [...container.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me"]')];

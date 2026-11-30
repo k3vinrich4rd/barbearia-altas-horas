@@ -48,28 +48,85 @@ export const HISTORIA: readonly string[] = [
   "Instrutor formado pela Ibel Formação, hoje ele também forma novos barbeiros na Altas Horas Barbearia Academy. Quase 30 anos depois, a cadeira e a tesoura são as mesmas. O que mudou foi o caminho até elas. O filho, Kevin, criou esta agenda para que cada cliente marque do seu jeito. Você pode criar o seu cadastro e marcar por ele. Se estiver na correria do dia a dia, pode só escolher o horário e pagar no Pix, sem cadastro nenhum. E, se preferir como antigamente, é só chamar o Eduardo no WhatsApp, que ele mesmo marca o seu horário.",
 ];
 
-export const MARCOS: readonly { ano: string; titulo: string; texto: string }[] = [
+/** Foto do Eduardo sem data nem marco (o Kevin pediu, 30/11/2026): fica em "Quem somos", fora da linha do tempo. */
+export const FOTO_SEM_DATA: FotoDoMarco = {
+  src: "/assets/trajetoria/eduardo-no-salao-antigo.jpg",
+  alt: "Eduardo Candido, de camisa azul e calça jeans, sentado numa moto vermelha dentro de uma barbearia, com uma prateleira de produtos ao fundo",
+  largura: 600,
+  altura: 750,
+};
+
+/** Foto de um marco da linha do tempo: só o Eduardo sozinho ou o salão sem ninguém (spec trajetoria-fotos-por-marco). */
+export type FotoDoMarco = { src: string; alt: string; largura: number; altura: number };
+
+// Trajetória em fotos (30/11/2026, spec trajetoria-fotos-por-marco): no lugar da galeria, cada marco mostra as fotos
+// em que o Eduardo aparece sozinho (ou o salão vazio), na proporção real e sem legenda (o texto alternativo descreve).
+// Os textos dos marcos ficaram mais longos, só com fatos do README e do que se vê nas fotos; os parágrafos de cima
+// (HISTORIA) continuam na v3, iguais à narração em áudio.
+export const MARCOS: readonly { ano: string; titulo: string; texto: string; fotos?: readonly FotoDoMarco[] }[] = [
   {
     ano: "1994",
     titulo: "O primeiro mestre",
-    texto: "O Eduardo começa no ofício, aprendendo a cortar com o primeiro mestre.",
+    texto:
+      "O Eduardo começa no ofício, aprendendo a cortar com o primeiro mestre. É o começo de um caminho de mais de 30 anos com a tesoura na mão, sempre na mesma profissão.",
   },
   {
     ano: "1997",
     titulo: "Abre a Altas Horas",
-    texto: "Abre a Barbearia Altas Horas no Jardim Bonança, em Osasco. É ali que está até hoje.",
+    texto:
+      "Três anos depois, o Eduardo abre a própria barbearia, a Altas Horas, no Jardim Bonança, em Osasco. O logo de 1997 até hoje está na porta, e é ali que ele atende até hoje, na mesma cadeira.",
   },
   {
     ano: "2017",
     titulo: "Dois prêmios",
     texto:
-      "Recebe o Prêmio Barbeiros do Brasil e o Prêmio Master Barber · Êxito Profissional, e traz os dois troféus para Osasco.",
+      'O trabalho do Eduardo é reconhecido duas vezes: ele recebe o Prêmio Barbeiros do Brasil e o Prêmio Master Barber · Êxito Profissional, e faz questão de trazer os dois troféus para Osasco. Ao receber o primeiro, resume tudo numa frase: "Amor na ponta da tesoura!" Os troféus ficam na prateleira do salão, à vista de quem senta na cadeira dele.',
+    fotos: [
+      {
+        src: "/assets/premios/premio-barbeiros-do-brasil-2017.jpg",
+        alt: "Eduardo Candido, de terno escuro, segurando o troféu hexagonal do Prêmio Barbeiros do Brasil, com uma barra de barbeiro no centro",
+        largura: 511,
+        altura: 640,
+      },
+      {
+        src: "/assets/premios/premio-master-barber-2017.jpg",
+        alt: "Eduardo Candido, de terno preto e gravata, sorrindo e segurando o troféu dourado do Prêmio Master Barber",
+        largura: 640,
+        altura: 639,
+      },
+      {
+        src: "/assets/trajetoria/eduardo-trofeus-2017.jpg",
+        alt: "Eduardo Candido, de terno escuro, abotoando o paletó no salão, na frente da prateleira com o troféu dourado e o troféu hexagonal",
+        largura: 576,
+        altura: 720,
+      },
+    ],
   },
   {
     ano: "Hoje",
     titulo: "Cadeira e Academy",
     texto:
-      "Barbeiro na cadeira e professor na Altas Horas Barbearia Academy. A agenda sai do caderno e vem para a internet.",
+      "O Eduardo segue na cadeira e, instrutor formado pela Ibel Formação, também forma novos barbeiros na Altas Horas Barbearia Academy. O salão do Jardim Bonança acaba de passar por uma reforma, com luminárias e cadeiras pretas. E a agenda dele sai do caderno e vem para a internet.",
+    fotos: [
+      {
+        src: "/assets/trajetoria/eduardo-no-salao-reformado.jpg",
+        alt: "Eduardo Candido sorrindo, de óculos e camiseta preta, no salão reformado, com as cadeiras cobertas pelas capas do logo ao fundo",
+        largura: 1078,
+        altura: 1348,
+      },
+      {
+        src: "/assets/trajetoria/salao-reformado.jpg",
+        alt: "O salão reformado da Altas Horas, vazio: paredes brancas, luminárias pretas num trilho, duas cadeiras pretas, bancada com espelho e uma TV desligada",
+        largura: 1080,
+        altura: 1350,
+      },
+      {
+        src: "/assets/trajetoria/eduardo-parede-do-logo.jpg",
+        alt: "Eduardo Candido, de óculos escuros, camisa azul e gravata listrada, com as mãos juntas na frente da parede xadrez com o logo da Barbearia Altas Horas",
+        largura: 1080,
+        altura: 1350,
+      },
+    ],
   },
 ];
 
@@ -133,14 +190,4 @@ export const IMAGENS = {
     src: "/assets/fachada-sem-tv.jpg",
     alt: "Porta de vidro da Barbearia Altas Horas com dois adesivos redondos do logo e, atrás do vidro, a cadeira preta, a bancada e um troféu na prateleira",
   },
-  premios: [
-    {
-      src: "/assets/premios/premio-barbeiros-do-brasil-2017.jpg",
-      alt: "Eduardo Candido, de terno escuro, segurando o troféu hexagonal do Prêmio Barbeiros do Brasil, com uma barra de barbeiro no centro",
-    },
-    {
-      src: "/assets/premios/premio-master-barber-2017.jpg",
-      alt: "Eduardo Candido, de terno preto e gravata, sorrindo e segurando o troféu dourado do Prêmio Master Barber",
-    },
-  ],
 } as const;
