@@ -81,7 +81,10 @@ describe("home: fluxo sem repetição (Fatia 16)", () => {
   test("A6: um retrato do Eduardo, dentro de quem-somos; #barbeiro não existe", async () => {
     usarApi();
     const { container } = await renderizarHome();
-    const retratos = [...container.querySelectorAll("img")].filter((img) => /^Eduardo Candido/.test(img.alt));
+    // o retrato é a foto da seção; as fotos dos marcos da linha do tempo (.grade-fotos) são outra coisa (TF-1)
+    const retratos = [...container.querySelectorAll("img")].filter(
+      (img) => /^Eduardo Candido/.test(img.alt) && !img.closest(".grade-fotos"),
+    );
     expect(retratos).toHaveLength(1);
     expect(container.querySelector("#quem-somos")!.contains(retratos[0])).toBe(true);
     expect(container.querySelector("#barbeiro")).toBeNull();
