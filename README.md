@@ -8,7 +8,7 @@
 </picture>
 
 [![Site no ar](https://img.shields.io/website?url=https%3A%2F%2Fbarbearia-altas-horas.vercel.app&label=site&up_message=no%20ar%20%C2%B7%20beta&down_message=fora%20do%20ar&style=flat-square&labelColor=FFFFFF&color=0A0A0A)](https://barbearia-altas-horas.vercel.app)
-[![Status](https://img.shields.io/badge/status-beta_no_ar_·_pagamento_simulado-0A0A0A?style=flat-square&labelColor=FFFFFF)](#-roadmap)
+[![Status](https://img.shields.io/badge/status-beta_no_ar_·_pagamento_simulado-0A0A0A?style=flat-square&labelColor=FFFFFF)](#-por-dentro-a-parte-técnica)
 [![Backend CI](https://github.com/k3vinrich4rd/barbearia-altas-horas/actions/workflows/backend-ci.yml/badge.svg?branch=develop)](https://github.com/k3vinrich4rd/barbearia-altas-horas/actions/workflows/backend-ci.yml)
 [![Frontend CI](https://github.com/k3vinrich4rd/barbearia-altas-horas/actions/workflows/frontend-ci.yml/badge.svg?branch=develop)](https://github.com/k3vinrich4rd/barbearia-altas-horas/actions/workflows/frontend-ci.yml)
 [![Java](https://img.shields.io/badge/Java-25-0A0A0A?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/25/)
@@ -18,41 +18,188 @@
 [![Testes](https://img.shields.io/badge/testes_backend-666_✔-0A0A0A?style=flat-square)](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-)
 [![Contrato](https://img.shields.io/badge/OpenAPI-3.1-0A0A0A?style=flat-square&logo=openapiinitiative&logoColor=white)](docs/contrato/openapi.yaml)
 
-<h2>A agenda online da Barbearia Altas Horas, de Osasco: o cliente escolhe o horário, paga na hora e a vaga fica garantida.</h2>
+<h1>Seu horário com o Eduardo, garantido.</h1>
+
+<p>Escolha o serviço, veja os horários livres e pague na hora, por Pix ou cartão, com conta ou sem cadastro. Pagou, o horário é seu.</p>
+
+<p><b>A agenda online da Barbearia Altas Horas, de Osasco: o cliente escolhe o horário, paga na hora e a vaga fica garantida.</b></p>
 
 <h2><a href="https://barbearia-altas-horas.vercel.app">🌐 barbearia-altas-horas.vercel.app</a></h2>
 
-<sub><a href="https://altas-horas-api.onrender.com/actuator/health">🩺 API</a> · <a href="docs/contrato/openapi.yaml">📑 Contrato</a> · <a href="docs/guia-testes.md">🧪 Testar à mão</a> · <a href="#-rodar-agora">🚀 Rodar agora</a> · <a href="#-como-foi-desenvolvido-com-ia">🤖 Feito com IA</a></sub>
+<sub><a href="https://altas-horas-api.onrender.com/actuator/health">🩺 API</a> · <a href="docs/contrato/openapi.yaml">📑 Contrato</a> · <a href="docs/guia-testes.md">🧪 Testar à mão</a> · <a href="#-por-dentro-a-parte-técnica">🚀 Rodar agora</a> · <a href="#-por-dentro-a-parte-técnica">🤖 Feito com IA</a></sub>
 
 </div>
 
 > [!IMPORTANT]
-> O projeto está em **beta**. O pagamento é **simulado** (Pix e cartão não movimentam dinheiro de verdade). A meta é chegar à **produção** (pagamento real) e, depois, à **Play Store**. O caminho curto está no [roadmap](#-roadmap).
+> O projeto está em **beta**. O pagamento é **simulado** (Pix e cartão não movimentam dinheiro de verdade). A meta é chegar à **produção** (pagamento real) e, depois, à **Play Store**. O caminho curto está no [roadmap](#-por-dentro-a-parte-técnica).
 
-| ⚡ [Em 30 segundos](#-em-30-segundos) | 🗓 [3 formas de marcar](#-as-3-formas-de-agendar) | 🎬 [Site no ar](#-o-site-no-ar-beta) | 📖 [História](#-a-história) | 💈 [A barbearia](#-a-barbearia) |
+**Marque do seu jeito:** com conta, sem cadastro ou pelo WhatsApp do Eduardo. Pelo app, o horário só é marcado **depois do Pix ou do cartão** (no beta, o pagamento é simulado). [Ver os três jeitos](#03--como-marcar).
+
+| 01 · [Quem somos](#01--quem-somos) | 02 · [O que fazemos](#02--o-que-fazemos) | 03 · [Como marcar](#03--como-marcar) | 04 · [Onde estamos](#04--onde-estamos) | 🛠 [Por dentro (técnica)](#-por-dentro-a-parte-técnica) |
 |:-:|:-:|:-:|:-:|:-:|
-| ✂ [O que resolve](#-o-que-a-agenda-resolve) | 💳 [Pagamento](#-pagamento-100-antecipado) | 🧱 [Arquitetura](#-arquitetura) | 🚀 [Rodar agora](#-rodar-agora) | 🗺 [Roadmap](#-roadmap) |
 
 <img src="docs/assets/divisor.svg" width="100%" alt=""/>
 
-## ⚡ Em 30 segundos
 
-A agenda da barbearia do meu pai, o **Eduardo Candido**, saiu do caderno e do WhatsApp. Quem marca vê só horários realmente livres, paga em até 3 minutos e, se não pagar, a vaga volta sozinha. O barbeiro abre o painel e o dia já está organizado.
+## 01 · Quem somos
 
-| Destaque | O que isso muda |
-|---|---|
-| 💳 **Pagamento antecipado** | o horário só é do cliente depois de pagar; falta deixa de ser cadeira vazia |
-| 🔒 **Sem conflito de horário** | dois clientes nunca ficam com a mesma vaga, nem clicando no mesmo instante (o banco impede) |
-| ⏱ **3 minutos para pagar** | passou o prazo, a vaga volta para a agenda na hora |
-| 🛠 **Painel do barbeiro** | preços, jornada e folgas mudam sem alterar o código |
+### Quase três décadas na mesma cadeira
 
-| 🌐 No ar | 💳 Pagamento | ⏱ Prazo | 🧪 Testes do backend |
-|:-:|:-:|:-:|:-:|
-| [beta na Vercel](https://barbearia-altas-horas.vercel.app) | 100% antecipado, Pix ou cartão (**simulado no beta**) | 3 min para pagar | **666**, 0 falhas |
+<img align="right" src="docs/assets/eduardo-candido-avatar.png" width="190" alt="Eduardo Candido, barbeiro e professor da Altas Horas, de camisa branca e gravata"/>
 
-<sub>Os 666 testes do backend, os 302 do Vitest e os 76 E2E vêm da CI da `main` em 30/11/2026 (release #161, commit `bc533db`, Backend CI e Frontend CI verdes). A rodada local anterior, com cobertura de 95%, está no [guia de testes](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) (24/11/2026). Nenhum número desta página é estimativa.</sub>
+O caminho do **Carlos Eduardo Candido** (o Eduardo), meu pai, na barbearia começou em **1994**, com o primeiro mestre. Três anos depois, em **1997**, ele abriu a **Barbearia Altas Horas** no Jardim Bonança, em Osasco, e desde então comanda a cadeira: quase 30 anos atendendo de terça a sábado, das 7h às 20h, do corte social clássico ao degradê navalhado. Em 2017, esse trabalho foi reconhecido duas vezes, com o **Prêmio Barbeiros do Brasil**, que ele fez questão de trazer para Osasco, e o **Prêmio Master Barber · Êxito Profissional**. Instrutor formado pela Ibel Formação, hoje ele também ensina na **Altas Horas Barbearia Academy**, preparando a próxima geração de barbeiros.
 
-## 🗓 As 3 formas de agendar
+Com o dia dividido entre os clientes e os alunos, a agenda sempre ficou no caderno e no WhatsApp. É aí que aparece um problema clássico da barbearia de bairro: o cliente marca, não aparece, e aquele horário não volta mais. Para quem atende sozinho, cadeira vazia é tempo perdido e dinheiro que deixa de entrar.
+
+**Como desenvolvedor, criei esta agenda para resolver exatamente essa dor:**
+
+- 💳 **Reserva com pagamento antecipado:** o cliente escolhe o serviço e o horário e paga na hora, por Pix ou cartão.
+- 🔒 **Vaga garantida, sem conflito:** o horário só entra na agenda depois que o pagamento é confirmado, e dois clientes nunca ficam com o mesmo horário.
+- ⏱️ **Liberação automática:** quem não conclui o pagamento em 3 minutos devolve a vaga para o próximo.
+
+No fim, o Eduardo começa a manhã com um painel limpo e o dia já organizado, cada atendimento confirmado. Sobra tempo para o que importa: a cadeira e os alunos.
+
+> [!NOTE]
+> **Onde o projeto está:** o site e a API estão no ar em **beta** desde 18/11/2026, com [pagamento simulado](https://barbearia-altas-horas.vercel.app). A API mostra horários livres de verdade, impede conflito de horário, tem conta, painel, privacidade (LGPD) e as fatias 1 a 16 (exceto a 9, que fica para depois do beta). São **666 testes** no backend em PostgreSQL real, 0 falhas, além de 302 testes Vitest e 76 E2E com Playwright no front (CI da `main`, 30/11/2026)).
+
+<br clear="right"/>
+
+<br clear="right"/>
+
+### Trajetória
+
+<table>
+<tr>
+<td align="center" width="50%">
+<img src="docs/assets/premios/premio-barbeiros-do-brasil-2017.jpg" width="100%" alt="Eduardo Candido, de terno escuro, segurando o troféu hexagonal do Prêmio Barbeiros do Brasil, com uma barra de barbeiro no centro"/>
+<br/><b>Prêmio Barbeiros do Brasil</b><br/><sub>2017 · trazido para Osasco</sub>
+</td>
+<td align="center" width="50%">
+<img src="docs/assets/premios/premio-master-barber-2017.jpg" width="100%" alt="Eduardo Candido, de terno preto e gravata, sorrindo e segurando o troféu dourado do Prêmio Master Barber"/>
+<br/><b>Prêmio Master Barber · Êxito Profissional</b><br/><sub>2017</sub>
+</td>
+</tr>
+</table>
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#0A0A0A','primaryTextColor':'#FFFFFF','primaryBorderColor':'#FFFFFF','lineColor':'#7A7A7A','fontFamily':'Georgia, serif'}}}%%
+timeline
+    1994 : começa no ofício, com o primeiro mestre
+    1997 : abre a Barbearia Altas Horas no Jardim Bonança, Osasco
+    2017 : Prêmio Barbeiros do Brasil
+         : Prêmio Master Barber · Êxito Profissional
+    Hoje : barbeiro na cadeira e professor na Altas Horas Barbearia Academy
+         : salão reformado no Jardim Bonança
+         : a agenda sai do caderno e vem para a internet
+```
+
+
+<div align="center">
+<sub><i>"Amor na ponta da tesoura!"</i> · Eduardo Candido, ao receber o Prêmio Barbeiros do Brasil</sub>
+</div>
+
+**1994 · O primeiro mestre.** O Eduardo começa no ofício, aprendendo a cortar com o primeiro mestre. É o começo de um caminho de mais de 30 anos com a tesoura na mão, sempre na mesma profissão.
+
+**1997 · Abre a Altas Horas.** Três anos depois, o Eduardo abre a própria barbearia, a Altas Horas, no Jardim Bonança, em Osasco. O logo de 1997 até hoje está na porta, e é ali que ele atende até hoje, na mesma cadeira.
+
+<div align="center">
+<img src="docs/assets/trajetoria/eduardo-no-salao-antigo.jpg" width="240" alt="Eduardo Candido, de camisa azul e calça jeans, sentado numa moto vermelha dentro de uma barbearia, com uma prateleira de produtos ao fundo"/>
+</div>
+
+**2017 · Dois prêmios.** O trabalho do Eduardo é reconhecido duas vezes: ele recebe o Prêmio Barbeiros do Brasil e o Prêmio Master Barber · Êxito Profissional, e faz questão de trazer os dois troféus para Osasco. Os troféus ficam na prateleira do salão, à vista de quem senta na cadeira dele.
+
+<div align="center">
+<img src="docs/assets/trajetoria/eduardo-trofeus-2017.jpg" width="240" alt="Eduardo Candido, de terno escuro, abotoando o paletó no salão, na frente da prateleira com o troféu dourado e o troféu hexagonal"/>
+</div>
+
+**Hoje · Cadeira e Academy.** O Eduardo segue na cadeira e, instrutor formado pela Ibel Formação, também forma novos barbeiros na Altas Horas Barbearia Academy. O salão do Jardim Bonança acaba de passar por uma reforma, com luminárias e cadeiras pretas. E a agenda dele sai do caderno e vem para a internet.
+
+| No salão reformado | O salão reformado, vazio | Na parede do logo |
+|:-:|:-:|:-:|
+| <img src="docs/assets/trajetoria/eduardo-no-salao-reformado.jpg" width="240" alt="Eduardo Candido sorrindo, de óculos e camiseta preta, no salão reformado, com as cadeiras cobertas pelas capas do logo ao fundo"/> | <img src="docs/assets/trajetoria/salao-reformado.jpg" width="240" alt="O salão reformado da Altas Horas, vazio: paredes brancas, luminárias pretas num trilho, duas cadeiras pretas, bancada com espelho e uma TV desligada"/> | <img src="docs/assets/trajetoria/eduardo-parede-do-logo.jpg" width="240" alt="Eduardo Candido, de óculos escuros, camisa azul e gravata listrada, com as mãos juntas na frente da parede xadrez com o logo da Barbearia Altas Horas"/> |
+
+
+## 02 · O que fazemos
+
+### Um barbeiro, todos os serviços
+
+Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi pensada.
+
+### Quadro de serviços
+
+<table>
+<tr><th align="left">Serviço</th><th>Tempo</th><th align="right">Valor</th></tr>
+<tr><td>✂️ Corte Clássico / Social</td><td align="center">60 min</td><td align="right"><kbd>R$ 45,00</kbd></td></tr>
+<tr><td>✂️ Corte Degradê / Fade / Navalhado</td><td align="center">60 min</td><td align="right"><kbd>R$ 55,00</kbd></td></tr>
+<tr><td>✂️ Corte Moderno / Visagismo (tesoura)</td><td align="center">60 min</td><td align="right"><kbd>R$ 60,00</kbd></td></tr>
+<tr><td>🪒 Barba Completa / Desenhada</td><td align="center">60 min</td><td align="right"><kbd>R$ 30,00</kbd></td></tr>
+<tr><td>🪒 Acabamento (pezinho) / Sobrancelha</td><td align="center">60 min</td><td align="right"><kbd>R$ 20,00</kbd></td></tr>
+<tr><td>✂️ Descoloração / Platinado (química)</td><td align="center">60 min</td><td align="right"><kbd>R$ 80,00</kbd></td></tr>
+</table>
+
+<sub>Sem combos. Preços, horários e regras são dados que o Eduardo muda no painel, sem mexer no código. Os cinco primeiros entram na migração V8 (20/11/2026); a descoloração/platinado entra na V10.</sub>
+
+<img src="docs/assets/agenda-semana.svg" width="100%" alt="Página da agenda: terça a sábado, das 7h às 20h, com a faixa do almoço das 12h às 13h e exemplos de horários confirmados e aguardando pagamento; horários de 30 em 30 minutos"/>
+
+<sub>Os horários marcados na imagem são ilustrativos: mostram como o dia aparece para o Eduardo, com o que está pago e o que ainda aguarda pagamento.</sub>
+
+<details>
+<summary><b>📖 Abrir a página de um dia</b> (resposta real da API para uma terça livre)</summary>
+
+<br/>
+
+`GET /disponibilidade` do **Corte Degradê** (60 min, como todos os serviços): **22 horários**.
+
+| Manhã | | | | | Tarde | | | | | |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 07:00 | 07:30 | 08:00 | 08:30 | 09:00 | 13:00 | 13:30 | 14:00 | 14:30 | 15:00 | 15:30 |
+| 09:30 | 10:00 | 10:30 | 11:00 | | 16:00 | 16:30 | 17:00 | 17:30 | 18:00 | 18:30 |
+| | | | | | 19:00 | | | | | |
+
+Com todos os serviços em 60 min, somem o 11:30 (invadiria o almoço) e o 19:30 (passaria das 20h): sobram os mesmos **22** para qualquer serviço do catálogo. Horário reservado, mesmo ainda aguardando pagamento, sai da lista; se o prazo de 3 min vence, ele volta sozinho.
+
+```bash
+curl "http://localhost:8080/disponibilidade?servicoId=6f1c2a8e-0000-4000-8000-000000000002&data=2026-12-01"
+```
+
+</details>
+
+<details>
+<summary><b>📸 Da cadeira</b> (galeria e fachada)</summary>
+
+<br/>
+
+No site a galeria mostra só fotos sem pessoas: hoje, o salão visto da porta de vidro. Fotos com rosto de cliente ou com criança não são publicadas (privacidade, 27/11/2026).
+
+<div align="center">
+<img src="docs/assets/galeria/salao-vitrine-sem-tv.jpg" width="520" alt="Porta de vidro da barbearia com dois adesivos redondos do logo Altas Horas 1997 e, atrás do vidro, a cadeira preta, a bancada de ferramentas e um troféu na prateleira"/><br/><sub>O salão</sub>
+</div>
+
+<details>
+<summary><b>🚪 A fachada</b></summary>
+
+<br/>
+<div align="center">
+<img src="docs/assets/fachada-sem-tv.jpg" width="520" alt="Porta de vidro da Barbearia Altas Horas com dois adesivos redondos do logo e, atrás do vidro, a cadeira preta, a bancada e um troféu na prateleira"/>
+</div>
+
+</details>
+
+<sub>Preto e branco, como o logo e a parede xadrez do salão. Fotos do acervo da barbearia e do Instagram do Eduardo.</sub>
+
+</details>
+
+
+## 03 · Como marcar
+
+### Três jeitos de marcar
+
+> [!IMPORTANT]
+> **Pelo app, o horário só é marcado depois do Pix ou do cartão.** Pagou, o horário é seu; não pagou em 3 minutos, a vaga volta para a agenda. No beta, o pagamento é **simulado**.
+
+| 1 · Com conta | 2 · Sem cadastro | 3 · Pelo WhatsApp |
+|---|---|---|
+| **Criar conta e agendar**<br/>Pague no app e acompanhe seus horários em Meus agendamentos. | **Agendar sem cadastro**<br/>Só nome, e-mail e WhatsApp. Pague no app e receba o link da reserva. | **Combinar com o Eduardo**<br/>Veja os horários livres agora e peça o seu na conversa. O pagamento é direto com ele. |
 
 | | Quem | Como marca | O que acontece |
 |:-:|---|---|---|
@@ -90,6 +237,51 @@ flowchart LR
 
 <sub>Hoje quem está na cadeira é o Eduardo, com os papéis `ADMIN` e `BARBEIRO`. O convite já existe para um profissional a mais, com a agenda isolada.</sub>
 
+### Antes de pagar
+
+<details>
+<summary><b>E se eu não pagar no prazo?</b></summary>
+
+<br/>
+
+Na tela de pagamento, um contador mostra quanto tempo falta. Se o tempo acabar, a reserva expira e o horário volta para a agenda, livre para outro cliente. É só escolher de novo.
+
+</details>
+
+<details>
+<summary><b>Posso cancelar ou remarcar?</b></summary>
+
+<br/>
+
+Não. Antes de pagar, você confirma que não há cancelamento, remarcação nem devolução por desistência ou falta. Se a barbearia precisar cancelar, o valor é devolvido.
+
+</details>
+
+<details>
+<summary><b>Com quanta antecedência posso agendar?</b></summary>
+
+<br/>
+
+Quando quiser: para hoje mesmo, desde que o horário ainda não tenha passado, ou para qualquer data futura. Pagou, o horário é seu.
+
+</details>
+
+
+## 04 · Onde estamos
+
+### A porta da barbearia.
+
+📍 **R. São Judas Tadeu, 313 · Jd. Bonança · Osasco/SP** · [Abrir no mapa](https://www.google.com/maps/search/?api=1&query=R.%20S%C3%A3o%20Judas%20Tadeu%2C%20313%2C%20Jardim%20Bon%C3%A7a%2C%20Osasco%20-%20SP)
+
+🕖 **Horário de funcionamento:** terça a sábado, das 7h às 20h · almoço das 12h às 13h · domingo e segunda: fechado
+
+📸 [@altashorascabeleireiros](https://www.instagram.com/altashorascabeleireiros/) · [@eduardo_candido_barber](https://www.instagram.com/eduardo_candido_barber/)
+
+<div align="center">
+<img src="docs/assets/galeria/salao-vitrine-sem-tv.jpg" width="520" alt="Porta de vidro da barbearia com dois adesivos redondos do logo Altas Horas 1997 e, atrás do vidro, a cadeira preta, a bancada de ferramentas e um troféu na prateleira"/><br/><sub>A porta da barbearia</sub>
+</div>
+
+
 ## 🎬 O site no ar (beta)
 
 Prints reais de [barbearia-altas-horas.vercel.app](https://barbearia-altas-horas.vercel.app), tirados com Playwright em 20/11/2026. O tema segue o do seu GitHub: escuro por padrão, claro com a marca invertida. **O pagamento, no beta, continua simulado.**
@@ -126,206 +318,38 @@ Estes prints são do front na máquina, contra a API no perfil `dev` (cliente e 
 
 Como rodar e testar à mão, com a saída real de cada passo: **[guia de testes](docs/guia-testes.md)**. O fluxo por rotas e classes está em **[docs/fluxo-ponta-a-ponta.md](docs/fluxo-ponta-a-ponta.md)**.
 
-## 📖 A história
+<img src="docs/assets/divisor.svg" width="100%" alt=""/>
 
-### Quase três décadas de tradição, agora com agenda inteligente
+## 🛠 Por dentro: a parte técnica
 
-<img align="right" src="docs/assets/eduardo-candido-avatar.png" width="190" alt="Eduardo Candido, barbeiro e professor da Altas Horas, de camisa branca e gravata"/>
-
-O caminho do **Carlos Eduardo Candido** (o Eduardo), meu pai, na barbearia começou em **1994**, com o primeiro mestre. Três anos depois, em **1997**, ele abriu a **Barbearia Altas Horas** no Jardim Bonança, em Osasco, e desde então comanda a cadeira: quase 30 anos atendendo de terça a sábado, das 7h às 20h, do corte social clássico ao degradê navalhado. Em 2017, esse trabalho foi reconhecido duas vezes, com o **Prêmio Barbeiros do Brasil**, que ele fez questão de trazer para Osasco, e o **Prêmio Master Barber · Êxito Profissional**. Instrutor formado pela Ibel Formação, hoje ele também ensina na **Altas Horas Barbearia Academy**, preparando a próxima geração de barbeiros.
-
-Com o dia dividido entre os clientes e os alunos, a agenda sempre ficou no caderno e no WhatsApp. É aí que aparece um problema clássico da barbearia de bairro: o cliente marca, não aparece, e aquele horário não volta mais. Para quem atende sozinho, cadeira vazia é tempo perdido e dinheiro que deixa de entrar.
-
-**Como desenvolvedor, criei esta agenda para resolver exatamente essa dor:**
-
-- 💳 **Reserva com pagamento antecipado:** o cliente escolhe o serviço e o horário e paga na hora, por Pix ou cartão.
-- 🔒 **Vaga garantida, sem conflito:** o horário só entra na agenda depois que o pagamento é confirmado, e dois clientes nunca ficam com o mesmo horário.
-- ⏱️ **Liberação automática:** quem não conclui o pagamento em 3 minutos devolve a vaga para o próximo.
-
-No fim, o Eduardo começa a manhã com um painel limpo e o dia já organizado, cada atendimento confirmado. Sobra tempo para o que importa: a cadeira e os alunos.
-
-> [!NOTE]
-> **Onde o projeto está:** o site e a API estão no ar em **beta** desde 18/11/2026, com [pagamento simulado](https://barbearia-altas-horas.vercel.app). A API mostra horários livres de verdade, impede conflito de horário, tem conta, painel, privacidade (LGPD) e as fatias 1 a 16 (exceto a 9, que fica para depois do beta). São **666 testes** no backend em PostgreSQL real, 0 falhas, além de 302 testes Vitest e 76 E2E com Playwright no front (CI da `main`, 30/11/2026)).
-
-<br clear="right"/>
+Para quem avalia o código: tudo que sustenta o site está aqui, em seções que abrem e fecham. Nenhum número desta página é estimativa.
 
 <details>
-<summary><b>🏆 Trajetória e prêmios</b></summary>
+<summary><b>⚡ Em 30 segundos</b></summary>
 
 <br/>
 
-<table>
-<tr>
-<td align="center" width="50%">
-<img src="docs/assets/premios/premio-barbeiros-do-brasil-2017.jpg" width="100%" alt="Eduardo Candido, de terno escuro, segurando o troféu hexagonal do Prêmio Barbeiros do Brasil, com uma barra de barbeiro no centro"/>
-<br/><b>Prêmio Barbeiros do Brasil</b><br/><sub>2017 · trazido para Osasco</sub>
-</td>
-<td align="center" width="50%">
-<img src="docs/assets/premios/premio-master-barber-2017.jpg" width="100%" alt="Eduardo Candido, de terno preto e gravata, sorrindo e segurando o troféu dourado do Prêmio Master Barber"/>
-<br/><b>Prêmio Master Barber · Êxito Profissional</b><br/><sub>2017</sub>
-</td>
-</tr>
-</table>
+A agenda da barbearia do meu pai, o **Eduardo Candido**, saiu do caderno e do WhatsApp. Quem marca vê só horários realmente livres, paga em até 3 minutos e, se não pagar, a vaga volta sozinha. O barbeiro abre o painel e o dia já está organizado.
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#0A0A0A','primaryTextColor':'#FFFFFF','primaryBorderColor':'#FFFFFF','lineColor':'#7A7A7A','fontFamily':'Georgia, serif'}}}%%
-timeline
-    1994 : começa no ofício, com o primeiro mestre
-    1997 : abre a Barbearia Altas Horas no Jardim Bonança, Osasco
-    2017 : Prêmio Barbeiros do Brasil
-         : Prêmio Master Barber · Êxito Profissional
-    Hoje : barbeiro na cadeira e professor na Altas Horas Barbearia Academy
-         : salão reformado no Jardim Bonança
-         : a agenda sai do caderno e vem para a internet
-```
-
-<div align="center">
-
-<div align="center">
-<sub><i>"Amor na ponta da tesoura!"</i> · Eduardo Candido, ao receber o Prêmio Barbeiros do Brasil</sub>
-</div>
-
-</details>
-
-## 💈 A barbearia
-
-📍 R. São Judas Tadeu, 313 · Jd. Bonança · Osasco/SP &nbsp;·&nbsp; 🕖 terça a sábado, 07h às 20h (almoço 12h às 13h) &nbsp;·&nbsp; 📸 [@altashorascabeleireiros](https://www.instagram.com/altashorascabeleireiros/) · [@eduardo_candido_barber](https://www.instagram.com/eduardo_candido_barber/)
-
-Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi pensada:
-
-<img src="docs/assets/agenda-semana.svg" width="100%" alt="Página da agenda: terça a sábado, das 7h às 20h, com a faixa do almoço das 12h às 13h e exemplos de horários confirmados e aguardando pagamento; horários de 30 em 30 minutos"/>
-
-<sub>Os horários marcados na imagem são ilustrativos: mostram como o dia aparece para o Eduardo, com o que está pago e o que ainda aguarda pagamento.</sub>
-
-<details>
-<summary><b>📖 Abrir a página de um dia</b> (resposta real da API para uma terça livre)</summary>
-
-<br/>
-
-`GET /disponibilidade` do **Corte Degradê** (60 min, como todos os serviços): **22 horários**.
-
-| Manhã | | | | | Tarde | | | | | |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| 07:00 | 07:30 | 08:00 | 08:30 | 09:00 | 13:00 | 13:30 | 14:00 | 14:30 | 15:00 | 15:30 |
-| 09:30 | 10:00 | 10:30 | 11:00 | | 16:00 | 16:30 | 17:00 | 17:30 | 18:00 | 18:30 |
-| | | | | | 19:00 | | | | | |
-
-Com todos os serviços em 60 min, somem o 11:30 (invadiria o almoço) e o 19:30 (passaria das 20h): sobram os mesmos **22** para qualquer serviço do catálogo. Horário reservado, mesmo ainda aguardando pagamento, sai da lista; se o prazo de 3 min vence, ele volta sozinho.
-
-```bash
-curl "http://localhost:8080/disponibilidade?servicoId=6f1c2a8e-0000-4000-8000-000000000002&data=2026-12-01"
-```
-
-</details>
-
-### Quadro de serviços
-
-<table>
-<tr><th align="left">Serviço</th><th>Tempo</th><th align="right">Valor</th></tr>
-<tr><td>✂️ Corte Clássico / Social</td><td align="center">60 min</td><td align="right"><kbd>R$ 45,00</kbd></td></tr>
-<tr><td>✂️ Corte Degradê / Fade / Navalhado</td><td align="center">60 min</td><td align="right"><kbd>R$ 55,00</kbd></td></tr>
-<tr><td>✂️ Corte Moderno / Visagismo (tesoura)</td><td align="center">60 min</td><td align="right"><kbd>R$ 60,00</kbd></td></tr>
-<tr><td>🪒 Barba Completa / Desenhada</td><td align="center">60 min</td><td align="right"><kbd>R$ 30,00</kbd></td></tr>
-<tr><td>🪒 Acabamento (pezinho) / Sobrancelha</td><td align="center">60 min</td><td align="right"><kbd>R$ 20,00</kbd></td></tr>
-<tr><td>✂️ Descoloração / Platinado (química)</td><td align="center">60 min</td><td align="right"><kbd>R$ 80,00</kbd></td></tr>
-</table>
-
-<sub>Sem combos. Preços, horários e regras são dados que o Eduardo muda no painel, sem mexer no código. Os cinco primeiros entram na migração V8 (20/11/2026); a descoloração/platinado entra na V10.</sub>
-
-<details>
-<summary><b>📸 Da cadeira</b> (galeria e fachada)</summary>
-
-<br/>
-
-No site a galeria mostra só fotos sem pessoas: hoje, o salão visto da porta de vidro. Fotos com rosto de cliente ou com criança não são publicadas (privacidade, 27/11/2026).
-
-<div align="center">
-<img src="docs/assets/galeria/salao-vitrine-sem-tv.jpg" width="520" alt="Porta de vidro da barbearia com dois adesivos redondos do logo Altas Horas 1997 e, atrás do vidro, a cadeira preta, a bancada de ferramentas e um troféu na prateleira"/><br/><sub>O salão</sub>
-</div>
-
-<details>
-<summary><b>🚪 A fachada</b></summary>
-
-<br/>
-<div align="center">
-<img src="docs/assets/fachada-sem-tv.jpg" width="520" alt="Porta de vidro da Barbearia Altas Horas com dois adesivos redondos do logo e, atrás do vidro, a cadeira preta, a bancada e um troféu na prateleira"/>
-</div>
-
-</details>
-
-<sub>Preto e branco, como o logo e a parede xadrez do salão. Fotos do acervo da barbearia e do Instagram do Eduardo.</sub>
-
-</details>
-
-## ✂ O que a agenda resolve
-
-| No caderno e no WhatsApp | Na agenda online |
+| Destaque | O que isso muda |
 |---|---|
-| o cliente manda mensagem e espera o fim de um corte para ter resposta | vê os horários livres na hora, a qualquer hora |
-| dois clientes no mesmo horário: quem respondeu primeiro leva | só um consegue, mesmo clicando no mesmo instante |
-| o cliente desiste e nem sempre avisa | o horário só é dele depois de pagar; sem pagar em 3 min, a vaga volta |
-| a falta vira cadeira vazia e prejuízo | o valor já foi pago antes do corte |
-| a agenda de amanhã está espalhada entre caderno e conversas | o Eduardo abre o painel e o dia está pronto |
+| 💳 **Pagamento antecipado** | o horário só é do cliente depois de pagar; falta deixa de ser cadeira vazia |
+| 🔒 **Sem conflito de horário** | dois clientes nunca ficam com a mesma vaga, nem clicando no mesmo instante (o banco impede) |
+| ⏱ **3 minutos para pagar** | passou o prazo, a vaga volta para a agenda na hora |
+| 🛠 **Painel do barbeiro** | preços, jornada e folgas mudam sem alterar o código |
 
-Por trás de cada linha dessa tabela há uma decisão de engenharia. Abra para ver como cada regra é garantida:
+| 🌐 No ar | 💳 Pagamento | ⏱ Prazo | 🧪 Testes do backend |
+|:-:|:-:|:-:|:-:|
+| [beta na Vercel](https://barbearia-altas-horas.vercel.app) | 100% antecipado, Pix ou cartão (**simulado no beta**) | 3 min para pagar | **666**, 0 falhas |
 
-<details>
-<summary><b>Dois clientes nunca ficam com o mesmo horário</b></summary>
-
-<br/>
-
-Quem garante é o banco, não um `if` no código: uma constraint `EXCLUDE USING gist` com `tstzrange '[)'` no PostgreSQL. Com duas requisições no mesmo milissegundo, ou duas instâncias da API no ar, o banco deixa passar só uma. O teste coloca 12 conexões disputando o mesmo horário e confere que exatamente uma vence. [ADR 0003](docs/adr/0003-anti-double-booking-no-banco.md)
+<sub>Os 666 testes do backend, os 302 do Vitest e os 76 E2E vêm da CI da `main` em 30/11/2026 (release #161, commit `bc533db`, Backend CI e Frontend CI verdes). A rodada local anterior, com cobertura de 95%, está no [guia de testes](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) (24/11/2026). Nenhum número desta página é estimativa.</sub>
 
 </details>
 
 <details>
-<summary><b>O horário só é confirmado com o dinheiro na conta</b></summary>
+<summary><b>💳 Pagamento 100% antecipado</b></summary>
 
 <br/>
-
-A reserva nasce `AGUARDANDO_PAGAMENTO` e só vira `CONFIRMADO` quando o meio de pagamento avisa. Esse aviso pode chegar repetido, então o id do evento é chave única: o mesmo aviso duas vezes não confirma duas vezes. E a API não confia só no corpo do aviso: consulta a cobrança antes de confirmar. [ADR 0007](docs/adr/0007-gateway-de-pagamento-sandbox.md)
-
-</details>
-
-<details>
-<summary><b>Quem não paga em 3 minutos libera a vaga</b></summary>
-
-<br/>
-
-A reserva guarda o prazo. Passou dele, o horário volta a aparecer como livre na mesma hora, sem esperar nenhuma rotina de limpeza rodar: a consulta de horários já ignora reserva vencida. Importa porque a hospedagem gratuita hiberna, e uma rotina agendada atrasaria.
-
-</details>
-
-<details>
-<summary><b>O número do cartão nunca passa pela API</b></summary>
-
-<br/>
-
-O pagamento com cartão acontece na página do próprio meio de pagamento. A API só recebe o resultado, o que tira o projeto do escopo pesado do PCI DSS. O CPF, exigido para gerar a cobrança, é validado, repassado e não fica guardado. [ADR 0009](docs/adr/0009-lgpd-marketing-cpf-e-retencao.md)
-
-</details>
-
-<details>
-<summary><b>Preço, horário e regra mudam sem mexer no código</b></summary>
-
-<br/>
-
-Serviços, preços, jornada, almoço e prazo de pagamento são dados no banco (a antecedência mínima e o limite de dias à frente deixaram de existir em 24/11/2026: a agenda só recusa o horário que já passou). O Eduardo muda o horário de almoço no painel e a agenda acompanha, sem depender de uma nova versão do sistema.
-
-</details>
-
-<details>
-<summary><b>A senha do administrador nunca passa pelo repositório</b></summary>
-
-<br/>
-
-O primeiro acesso do Eduardo nasce de variáveis de ambiente na hora em que a API sobe, e a senha inicial precisa ser trocada antes de o painel abrir. Sessões se renovam sem pedir senha, e um token de renovação usado duas vezes derruba a sessão inteira: sinal de que alguém copiou. [spec da Fatia 3](docs/sdd/fatia-3-conta-e-acesso.md)
-
-</details>
-
-**Em uma linha, para quem avalia código:** concorrência resolvida no banco, pagamento idempotente, máquina de estados explícita, erros em RFC 9457, LGPD desde a primeira linha e testes com PostgreSQL real, tudo especificado antes de ser escrito ([Spec-Driven Development](#-como-foi-desenvolvido-com-ia)). Stack: Java 25 · Spring Boot 4.2 · Spring Security · JPA · Flyway · PostgreSQL · Testcontainers · Next.js 16; no ar em beta na Vercel, no Render e na Aiven.
-
-## 💳 Pagamento 100% antecipado
 
 > [!WARNING]
 > No **beta**, o pagamento é **simulado**. Não há cobrança real. A tela `/pagamento-simulado/{cobrancaId}` não pede número de cartão. Isso só muda quando o projeto for para produção, com um gateway de verdade.
@@ -408,7 +432,12 @@ stateDiagram-v2
 
 </details>
 
-## 🧱 Arquitetura
+</details>
+
+<details>
+<summary><b>🧱 Arquitetura, módulos, deploy e ADRs</b></summary>
+
+<br/>
 
 **Monólito modular** (Spring Modulith): um deploy só, oito módulos com fronteiras verificadas por teste (ArchUnit + `ApplicationModules.verify()`), conversando por API pública e eventos com *outbox*. Detalhes em [`docs/arquitetura/`](docs/arquitetura/README.md).
 
@@ -516,8 +545,6 @@ São **13** ADRs no repositório (`docs/adr/0001` a `0011`, `0013` e `0014`; nã
 
 <sub>Todas as decisões com data e fonte: [`docs/planejamento/decisoes.md`](docs/planejamento/decisoes.md).</sub>
 
-<sub>Todas as decisões com data e fonte: [`docs/planejamento/decisoes.md`](docs/planejamento/decisoes.md).</sub>
-
 ### Segurança e LGPD
 
 | Tema | Decisão |
@@ -548,60 +575,85 @@ São **13** ADRs no repositório (`docs/adr/0001` a `0011`, `0013` e `0014`; nã
 
 </details>
 
-## 🚀 Rodar agora
-
-> [!TIP]
-> Pré-requisitos: **Docker Desktop** e **JDK 25**. Sem `.env`: o perfil `dev` usa os padrões locais. A API sobe em `http://localhost:8080`.
-
-```bash
-git clone https://github.com/k3vinrich4rd/barbearia-altas-horas.git
-cd barbearia-altas-horas && docker compose up -d
-cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-```
+</details>
 
 <details>
-<summary><b>Front, testes e endereços locais</b></summary>
+<summary><b>✂ O que a agenda resolve (e a decisão de engenharia por trás)</b></summary>
 
 <br/>
 
-O health fica em `http://localhost:8080/actuator/health`. Para o primeiro admin, suba com `ADMIN_EMAIL` e `ADMIN_SENHA` (a senha inicial precisa ser trocada antes de o painel abrir).
-
-```bash
-cd backend && ./mvnw verify      # 666 testes com PostgreSQL real via Testcontainers (CI da main, 30/11/2026)
-```
-
-O contrato da API ([`docs/contrato/openapi.yaml`](docs/contrato/openapi.yaml)) descreve cada rota, com os erros em pt-BR no formato RFC 9457:
-
-```bash
-npx @redocly/cli lint docs/contrato/openapi.yaml   # valida o contrato OpenAPI 3.1
-```
-
-Precisa de **Node 22** e da API no ar. O navegador só fala com o BFF do Next (`/api/**`), que guarda a sessão em cookies `HttpOnly`.
-
-```bash
-cd frontend
-npm ci
-npm run dev                 # http://localhost:3000
-npm run lint && npm run typecheck && npm test
-NEXT_PUBLIC_PAGAMENTO_SIMULADO=true npm run build && npx playwright test
-bash ../scripts/conferir-spec.sh 14 --exigir
-```
-
-O visual vem **só** dos tokens do [design system](frontend/design/README.md). As variáveis estão em [`frontend/.env.example`](frontend/.env.example).
-
-| O que | Endereço local |
+| No caderno e no WhatsApp | Na agenda online |
 |---|---|
-| Health | `http://localhost:8080/actuator/health` |
-| Serviços, política e horários livres | `/servicos` · `/politica-pagamento` · `/disponibilidade` |
-| Conta e sessão | `/auth/**` · `/me` |
-| Reserva, pagamento (simulado) e painel | `/agendamentos` · `/pagamentos/cobrancas` · `/admin/**` |
-| Front | `http://localhost:3000` |
+| o cliente manda mensagem e espera o fim de um corte para ter resposta | vê os horários livres na hora, a qualquer hora |
+| dois clientes no mesmo horário: quem respondeu primeiro leva | só um consegue, mesmo clicando no mesmo instante |
+| o cliente desiste e nem sempre avisa | o horário só é dele depois de pagar; sem pagar em 3 min, a vaga volta |
+| a falta vira cadeira vazia e prejuízo | o valor já foi pago antes do corte |
+| a agenda de amanhã está espalhada entre caderno e conversas | o Eduardo abre o painel e o dia está pronto |
 
-O passo a passo para testar à mão (visitante, cliente, barbeiro e admin) está em **[`docs/guia-testes.md`](docs/guia-testes.md)**.
+Por trás de cada linha dessa tabela há uma decisão de engenharia. Abra para ver como cada regra é garantida:
+
+<details>
+<summary><b>Dois clientes nunca ficam com o mesmo horário</b></summary>
+
+<br/>
+
+Quem garante é o banco, não um `if` no código: uma constraint `EXCLUDE USING gist` com `tstzrange '[)'` no PostgreSQL. Com duas requisições no mesmo milissegundo, ou duas instâncias da API no ar, o banco deixa passar só uma. O teste coloca 12 conexões disputando o mesmo horário e confere que exatamente uma vence. [ADR 0003](docs/adr/0003-anti-double-booking-no-banco.md)
 
 </details>
 
-## ✅ Qualidade em números reais
+<details>
+<summary><b>O horário só é confirmado com o dinheiro na conta</b></summary>
+
+<br/>
+
+A reserva nasce `AGUARDANDO_PAGAMENTO` e só vira `CONFIRMADO` quando o meio de pagamento avisa. Esse aviso pode chegar repetido, então o id do evento é chave única: o mesmo aviso duas vezes não confirma duas vezes. E a API não confia só no corpo do aviso: consulta a cobrança antes de confirmar. [ADR 0007](docs/adr/0007-gateway-de-pagamento-sandbox.md)
+
+</details>
+
+<details>
+<summary><b>Quem não paga em 3 minutos libera a vaga</b></summary>
+
+<br/>
+
+A reserva guarda o prazo. Passou dele, o horário volta a aparecer como livre na mesma hora, sem esperar nenhuma rotina de limpeza rodar: a consulta de horários já ignora reserva vencida. Importa porque a hospedagem gratuita hiberna, e uma rotina agendada atrasaria.
+
+</details>
+
+<details>
+<summary><b>O número do cartão nunca passa pela API</b></summary>
+
+<br/>
+
+O pagamento com cartão acontece na página do próprio meio de pagamento. A API só recebe o resultado, o que tira o projeto do escopo pesado do PCI DSS. O CPF, exigido para gerar a cobrança, é validado, repassado e não fica guardado. [ADR 0009](docs/adr/0009-lgpd-marketing-cpf-e-retencao.md)
+
+</details>
+
+<details>
+<summary><b>Preço, horário e regra mudam sem mexer no código</b></summary>
+
+<br/>
+
+Serviços, preços, jornada, almoço e prazo de pagamento são dados no banco (a antecedência mínima e o limite de dias à frente deixaram de existir em 24/11/2026: a agenda só recusa o horário que já passou). O Eduardo muda o horário de almoço no painel e a agenda acompanha, sem depender de uma nova versão do sistema.
+
+</details>
+
+<details>
+<summary><b>A senha do administrador nunca passa pelo repositório</b></summary>
+
+<br/>
+
+O primeiro acesso do Eduardo nasce de variáveis de ambiente na hora em que a API sobe, e a senha inicial precisa ser trocada antes de o painel abrir. Sessões se renovam sem pedir senha, e um token de renovação usado duas vezes derruba a sessão inteira: sinal de que alguém copiou. [spec da Fatia 3](docs/sdd/fatia-3-conta-e-acesso.md)
+
+</details>
+
+**Em uma linha, para quem avalia código:** concorrência resolvida no banco, pagamento idempotente, máquina de estados explícita, erros em RFC 9457, LGPD desde a primeira linha e testes com PostgreSQL real, tudo especificado antes de ser escrito ([Spec-Driven Development](#-por-dentro-a-parte-técnica)). Stack: Java 25 · Spring Boot 4.2 · Spring Security · JPA · Flyway · PostgreSQL · Testcontainers · Next.js 16; no ar em beta na Vercel, no Render e na Aiven.
+
+</details>
+
+<details>
+<summary><b>✅ Qualidade em números reais (testes)</b></summary>
+
+<br/>
 
 | Número | Fonte |
 |---|---|
@@ -612,7 +664,12 @@ O passo a passo para testar à mão (visitante, cliente, barbeiro e admin) está
 
 CI da `develop`: [backend](https://github.com/k3vinrich4rd/barbearia-altas-horas/actions/workflows/backend-ci.yml) e [frontend](https://github.com/k3vinrich4rd/barbearia-altas-horas/actions/workflows/frontend-ci.yml). Nenhum número desta página é estimativa.
 
-## 🤖 Como foi desenvolvido com IA
+</details>
+
+<details>
+<summary><b>🤖 Como foi desenvolvido com IA (SDD, RAG, agentes e skills)</b></summary>
+
+<br/>
 
 Projeto individual: o Kevin (backend Java) usa IA como par de programação, e o que impede a IA de "inventar" é o **método**, não o prompt. Cada peça abaixo é um arquivo que você pode abrir. O relato completo está em [`docs/como-foi-construido.md`](docs/como-foi-construido.md).
 
@@ -718,7 +775,70 @@ O GitHub Copilot lê as mesmas regras do `CLAUDE.md` por [`.github/copilot-instr
 
 </details>
 
-## 🗺 Roadmap
+</details>
+
+<details>
+<summary><b>🚀 Rodar agora</b></summary>
+
+<br/>
+
+> [!TIP]
+> Pré-requisitos: **Docker Desktop** e **JDK 25**. Sem `.env`: o perfil `dev` usa os padrões locais. A API sobe em `http://localhost:8080`.
+
+```bash
+git clone https://github.com/k3vinrich4rd/barbearia-altas-horas.git
+cd barbearia-altas-horas && docker compose up -d
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+<details>
+<summary><b>Front, testes e endereços locais</b></summary>
+
+<br/>
+
+O health fica em `http://localhost:8080/actuator/health`. Para o primeiro admin, suba com `ADMIN_EMAIL` e `ADMIN_SENHA` (a senha inicial precisa ser trocada antes de o painel abrir).
+
+```bash
+cd backend && ./mvnw verify      # 666 testes com PostgreSQL real via Testcontainers (CI da main, 30/11/2026)
+```
+
+O contrato da API ([`docs/contrato/openapi.yaml`](docs/contrato/openapi.yaml)) descreve cada rota, com os erros em pt-BR no formato RFC 9457:
+
+```bash
+npx @redocly/cli lint docs/contrato/openapi.yaml   # valida o contrato OpenAPI 3.1
+```
+
+Precisa de **Node 22** e da API no ar. O navegador só fala com o BFF do Next (`/api/**`), que guarda a sessão em cookies `HttpOnly`.
+
+```bash
+cd frontend
+npm ci
+npm run dev                 # http://localhost:3000
+npm run lint && npm run typecheck && npm test
+NEXT_PUBLIC_PAGAMENTO_SIMULADO=true npm run build && npx playwright test
+bash ../scripts/conferir-spec.sh 14 --exigir
+```
+
+O visual vem **só** dos tokens do [design system](frontend/design/README.md). As variáveis estão em [`frontend/.env.example`](frontend/.env.example).
+
+| O que | Endereço local |
+|---|---|
+| Health | `http://localhost:8080/actuator/health` |
+| Serviços, política e horários livres | `/servicos` · `/politica-pagamento` · `/disponibilidade` |
+| Conta e sessão | `/auth/**` · `/me` |
+| Reserva, pagamento (simulado) e painel | `/agendamentos` · `/pagamentos/cobrancas` · `/admin/**` |
+| Front | `http://localhost:3000` |
+
+O passo a passo para testar à mão (visitante, cliente, barbeiro e admin) está em **[`docs/guia-testes.md`](docs/guia-testes.md)**.
+
+</details>
+
+</details>
+
+<details>
+<summary><b>🗺 Roadmap</b></summary>
+
+<br/>
 
 O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é curto e nesta ordem:
 
@@ -757,7 +877,12 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 
 </details>
 
-## 📚 Documentação
+</details>
+
+<details>
+<summary><b>📚 Documentação</b></summary>
+
+<br/>
 
 | Documento | O que tem |
 |---|---|
@@ -774,6 +899,8 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | [Automação](docs/automacao.md) | por que cada Action existe, o papel do Copilot e a regra de recuperação de contexto |
 | [RAG vetorial](docs/ia/rag-vetorial.md) | como a busca semântica na documentação funciona e o que a avaliação mostrou |
 | [Estudos aplicados](docs/estudos-aplicados.md) | metas de estudo (Java/Spring e IA) ligadas a arquivos e testes deste projeto |
+
+</details>
 
 <img src="docs/assets/divisor.svg" width="100%" alt=""/>
 
