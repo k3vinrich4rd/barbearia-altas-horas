@@ -1,12 +1,11 @@
 "use client";
-// Rodapé do site (PDF, pág. 2): onde estamos, horário, Instagram e WhatsApp, e o crédito da agenda online.
-// O WhatsApp é o número PÚBLICO do barbeiro, vindo de GET /barbeiros (Fatia 6D); sem número, a linha some.
-// O mapa é só um link (sem mapa embutido, sem script de terceiros).
+// Rodapé do site (Fatia 16, F6): enxuto em todas as telas. Endereço, horário e contato moram em "04 · Onde estamos"
+// (OndeEstamos.tsx), na home. O rodapé tem consultar reserva, privacidade, o crédito e voltar ao topo; fora da home,
+// também o link "Onde estamos". Nas telas de tarefa (F2, A15), uma linha só.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, chamar } from "@/api/cliente";
-import { linkDoWhatsapp } from "./ContatoWhatsapp";
 import { ehPaginaDeTarefa } from "./tipoDePagina";
 
 export const ENDERECO_NO_MAPA =
@@ -22,7 +21,7 @@ export function formatarWhatsapp(numero: string): string {
   return d;
 }
 
-function useWhatsappPublico(ativo: boolean) {
+export function useWhatsappPublico(ativo: boolean) {
   const [numero, setNumero] = useState<string | undefined>();
   useEffect(() => {
     if (!ativo) return;
@@ -39,10 +38,9 @@ function useWhatsappPublico(ativo: boolean) {
 }
 
 export function Rodape() {
+  const caminho = usePathname();
   // Fatia 16, F2 (A15): nas telas de tarefa o rodapé tem uma linha só; o WhatsApp fica no próprio agendamento.
-  const enxuto = ehPaginaDeTarefa(usePathname());
-  const numero = useWhatsappPublico(!enxuto);
-  if (enxuto) {
+  if (ehPaginaDeTarefa(caminho)) {
     return (
       <footer className="rodape rodape-enxuto">
         <ul className="rodape-lista rodape-links">
@@ -60,62 +58,22 @@ export function Rodape() {
       </footer>
     );
   }
-  const link = numero ? linkDoWhatsapp(numero) : undefined;
+  const naHome = caminho === "/";
   return (
     <footer className="rodape">
-      <div className="rodape-colunas">
-        <section id="onde-estamos" aria-labelledby="rodape-onde">
-          <h2 id="rodape-onde" className="rodape-titulo" tabIndex={-1}>
-            Onde estamos
-          </h2>
-          <address>
-            R. São Judas Tadeu, 313
-            <br />
-            Jd. Bonança · Osasco/SP
-          </address>
-          <p>
-            <a href={ENDERECO_NO_MAPA} target="_blank" rel="noopener noreferrer">
-              Abrir no mapa (nova aba)
-            </a>
-          </p>
-        </section>
-        <section aria-labelledby="rodape-horario">
-          <h2 id="rodape-horario" className="rodape-titulo">
-            Horário de funcionamento
-          </h2>
-          <p>Terça a sábado, das 7h às 20h</p>
-          <p>Almoço das 12h às 13h · domingo e segunda: fechado</p>
-        </section>
-        <section aria-labelledby="rodape-contato">
-          <h2 id="rodape-contato" className="rodape-titulo">
-            Contato
-          </h2>
-          <ul className="rodape-lista">
-            <li>
-              <a href="https://www.instagram.com/altashorascabeleireiros/" rel="noopener noreferrer">
-                @altashorascabeleireiros
-              </a>
-            </li>
-            <li>
-              <a href="https://www.instagram.com/eduardo_candido_barber/" rel="noopener noreferrer">
-                @eduardo_candido_barber
-              </a>
-            </li>
-            {link && numero && (
-              <li>
-                <a href={link} target="_blank" rel="noopener noreferrer">
-                  {formatarWhatsapp(numero)} <span className="so-leitor">(abre o WhatsApp)</span>
-                </a>
-              </li>
-            )}
-          </ul>
-        </section>
-      </div>
-      <p className="rodape-credito">
-        <span aria-hidden="true">★ 19 ✂ 97 ★ </span>
-        <span className="etiqueta">Beta</span> Agenda online feita por Kevin Richard, filho do Eduardo.
-      </p>
       <ul className="rodape-lista rodape-links">
+        {!naHome && (
+          <li>
+            <Link href="/#onde-estamos" className="link-solto">
+              Onde estamos
+            </Link>
+          </li>
+        )}
+        <li>
+          <Link href="/reserva" className="link-solto">
+            Consultar reserva
+          </Link>
+        </li>
         <li>
           <Link href="/privacidade" className="link-solto">
             Política de privacidade
@@ -127,6 +85,10 @@ export function Rodape() {
           </a>
         </li>
       </ul>
+      <p className="rodape-credito">
+        <span aria-hidden="true">★ 19 ✂ 97 ★ </span>
+        <span className="etiqueta">Beta</span> Agenda online feita por Kevin Richard, filho do Eduardo.
+      </p>
     </footer>
   );
 }

@@ -184,7 +184,7 @@ for (const tamanho of TAMANHOS) {
       for (const [nome, secao, titulo] of [
         ["Quem somos", "quem-somos", "t-quem-somos"],
         ["Como marcar", "como-marcar", "t-como-marcar"],
-        ["Onde estamos", "onde-estamos", "rodape-onde"],
+        ["Onde estamos", "onde-estamos", "t-onde-estamos"],
       ]) {
         await page.goto(origem);
         await page.waitForLoadState("networkidle");
@@ -214,3 +214,29 @@ for (const tamanho of TAMANHOS) {
     });
   }
 }
+
+test("A14: cada link de seção do menu (360 e 1280 px) leva ao título da seção, inteiro na tela", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const secoes = [
+    ["Quem somos", "#quem-somos"],
+    ["O que fazemos", "#servicos"],
+    ["Como marcar", "#como-marcar"],
+    ["Onde estamos", "#onde-estamos"],
+  ] as const;
+  for (const tamanho of [
+    { width: 360, height: 800 },
+    { width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize(tamanho);
+    for (const [nome, ancora] of secoes) {
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+      const botaoMenu = page.getByRole("button", { name: "Menu" });
+      if (await botaoMenu.isVisible()) await botaoMenu.click();
+      await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: nome }).click();
+      await expect(page, `${nome} a ${tamanho.width}px`).toHaveURL(new RegExp(`${ancora}$`));
+      const titulo = page.locator(ancora).getByRole("heading", { level: 2 }).first();
+      await expect(titulo, `${nome} a ${tamanho.width}px`).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
