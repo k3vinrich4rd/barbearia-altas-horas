@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import Home from "@/app/page";
-import { Rodape } from "@/componentes/Rodape";
+import { formatarWhatsapp, Rodape } from "@/componentes/Rodape";
 import { BARBEIRO, SEIS_SERVICOS } from "@/testes/dados";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { renderizar } from "@/testes/render";
@@ -10,10 +10,13 @@ vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modu
 ligarServidor();
 
 // Fatia 16 (fluxo sem repetição): cada informação num lugar só e nenhuma seção sem finalidade.
+const WHATSAPP_PUBLICO = "11900000009";
 function usarApi(alcance = { atualizadoEm: "2026-11-27T00:00:00Z", totalCidades: 0, totalBairros: 0, regioes: [] }) {
   servidor.use(
     http.get(`${BFF}/servicos`, () => HttpResponse.json(SEIS_SERVICOS)),
-    http.get(`${BFF}/barbeiros`, () => HttpResponse.json([{ ...BARBEIRO, nomeExibicao: "Eduardo Candido" }])),
+    http.get(`${BFF}/barbeiros`, () =>
+      HttpResponse.json([{ ...BARBEIRO, nomeExibicao: "Eduardo Candido", whatsapp: WHATSAPP_PUBLICO }]),
+    ),
     http.get(`${BFF}/alcance`, () => HttpResponse.json(alcance)),
   );
 }
@@ -45,37 +48,59 @@ describe("home: fluxo sem repetição (Fatia 16)", () => {
     expect(container.textContent).not.toMatch(/(clientes|pessoas) atendid/i);
   });
 
-  // parte do A5 que cabe ao F4 ("Quem somos"); endereço, dias e WhatsApp em onde-estamos ficam para o F6
-  test("parte do A5 (F4): \"Amor na ponta da tesoura\" 1×; \"Prêmio Barbeiros do Brasil\" no máximo 2×, só em quem-somos; endereço e dias 1× cada", async () => {
+  test('A5: endereço, "Terça a sábado" e o WhatsApp formatado 1× cada, em onde-estamos; "Amor na ponta da tesoura" 1×; "Prêmio Barbeiros do Brasil" no máximo 2×, só em quem-somos', async () => {
     usarApi();
     const { container } = await renderizarHome();
+    await screen.findByRole("link", { name: /\(11\) 90000-0009/ });
     const texto = container.textContent ?? "";
     const vezes = (t: string | RegExp, em = texto) => em.split(t).length - 1;
-    for (const fato of ["R. São Judas Tadeu, 313", "Terça a sábado"]) expect(vezes(fato), fato).toBe(1);
+    const onde = container.querySelector("#onde-estamos")?.textContent ?? "";
+    const whatsapp = formatarWhatsapp(WHATSAPP_PUBLICO);
+    for (const fato of ["R. São Judas Tadeu, 313", "Terça a sábado", whatsapp]) {
+      expect(vezes(fato), fato).toBe(1);
+      expect(vezes(fato, onde), `${fato} em onde-estamos`).toBe(1);
+    }
     expect(vezes("Amor na ponta da tesoura")).toBe(1);
     const quemSomos = container.querySelector("#quem-somos")?.textContent ?? "";
     expect(vezes("Prêmio Barbeiros do Brasil")).toBeLessThanOrEqual(2);
     expect(vezes("Prêmio Barbeiros do Brasil", quemSomos)).toBe(vezes("Prêmio Barbeiros do Brasil"));
   });
 
+  test("A7: a foto do salão aparece 1×, em onde-estamos; o herói não tem foto", async () => {
+    usarApi();
+    const { container } = await renderizarHome();
+    const fotos = [...container.querySelectorAll("img")].filter((img) =>
+      img.getAttribute("src")?.includes("salao-vitrine"),
+    );
+    expect(fotos).toHaveLength(1);
+    expect(container.querySelector("#onde-estamos")!.contains(fotos[0])).toBe(true);
+    const heroi = container.querySelector("#inicio")!;
+    expect([...heroi.querySelectorAll("img")].filter((img) => img.getAttribute("alt"))).toEqual([]);
+  });
+
   test("A6: um retrato do Eduardo, dentro de quem-somos; #barbeiro não existe", async () => {
     usarApi();
     const { container } = await renderizarHome();
-    const retratos = [...container.querySelectorAll("img")].filter((img) => /^Eduardo Candido/.test(img.alt));
+    // o retrato é a foto da seção; as fotos dos marcos da linha do tempo (.grade-fotos) são outra coisa (TF-1)
+    const retratos = [...container.querySelectorAll("img")].filter(
+      (img) => /^Eduardo Candido/.test(img.alt) && !img.closest(".grade-fotos"),
+    );
     expect(retratos).toHaveLength(1);
     expect(container.querySelector("#quem-somos")!.contains(retratos[0])).toBe(true);
     expect(container.querySelector("#barbeiro")).toBeNull();
     expect(screen.queryByRole("heading", { name: "Quem corta o seu cabelo" })).toBeNull();
   });
 
-  // parte do A12 que cabe ao F4: o botão wa.me do bloco "Barbeiro" saiu; o contato entra em onde-estamos no F6
-  test("parte do A12 (F4): no máximo 2 links wa.me, o \"Ou abrir o WhatsApp direto\" e o do rodapé", async () => {
+  test('A12: no máximo 2 links wa.me na home: o "Ou abrir o WhatsApp direto" (Como marcar) e o contato em onde-estamos; o rodapé não tem', async () => {
     usarApi();
     const { container } = await renderizarHome();
+    await screen.findByRole("link", { name: /\(11\) 90000-0009/ });
     const links = [...container.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me"]')];
+    expect(links.length).toBeGreaterThanOrEqual(1);
     expect(links.length).toBeLessThanOrEqual(2);
     const comoMarcar = container.querySelector("#como-marcar")!;
-    const rodape = container.querySelector("footer")!;
-    for (const link of links) expect(comoMarcar.contains(link) || rodape.contains(link), link.href).toBe(true);
+    const onde = container.querySelector("#onde-estamos")!;
+    for (const link of links) expect(comoMarcar.contains(link) || onde.contains(link), link.href).toBe(true);
+    expect(container.querySelector("footer")!.querySelector('a[href*="wa.me"]')).toBeNull();
   });
 });

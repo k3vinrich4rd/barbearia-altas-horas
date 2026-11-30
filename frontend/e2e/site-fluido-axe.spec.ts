@@ -25,25 +25,6 @@ const TAMANHOS = [
   { width: 375, height: 812 },
 ];
 
-test("A14: a galeria (grade e visualizador) não tem violação de acessibilidade", async ({ page }) => {
-  for (const tamanho of TAMANHOS) {
-    await page.setViewportSize(tamanho);
-    await page.goto("/");
-    for (const tema of ["escuro", "claro"]) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), tema);
-      await semViolacoes(page, `grade da galeria, ${tamanho.width}px, tema ${tema}`, "#galeria");
-    }
-    // o visualizador só existe com 2 ou mais fotos (27/11/2026: a galeria tem só a foto do salão)
-    const miniaturas = page.locator("#galeria").getByRole("button", { name: /^Ampliar foto:/ });
-    if ((await miniaturas.count()) > 1) {
-      await miniaturas.first().click();
-      await expect(page.getByRole("dialog")).toBeVisible();
-      await semViolacoes(page, `visualizador, ${tamanho.width}px`, '[role="dialog"]');
-      await page.keyboard.press("Escape");
-    }
-  }
-});
-
 test("A25: /, /servicos, /agendar e /agendar/dados não têm violação, a ordem de foco é coerente e a barra fixa não se sobrepõe", async ({
   page,
   request,
@@ -97,4 +78,36 @@ test("A25: /, /servicos, /agendar e /agendar/dados não têm violação, a ordem
   const topo = await page.getByRole("link", { name: "Voltar ao topo" }).boundingBox();
   const barraDepois = await page.locator(".barra-agendar").boundingBox();
   expect(cruza(topo!, barraDepois!)).toBe(false);
+});
+
+// Fatia 16, A23: home (com "04 · Onde estamos") e o caminho até a reserva, com WCAG 2.2 AA, a 360 e a 1280 px.
+test("A23: home e /agendar sem violação wcag22aa, sem rolagem lateral e com botões de pelo menos 44 px, a 360 e 1280 px", async ({
+  page,
+}) => {
+  for (const tamanho of [
+    { width: 360, height: 800 },
+    { width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize(tamanho);
+    for (const caminho of ["/", "/agendar"]) {
+      await page.goto(caminho);
+      await page.waitForLoadState("networkidle");
+      const resultado = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(
+        resultado.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`),
+        `${caminho} a ${tamanho.width}px`,
+      ).toEqual([]);
+      const lateral = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(lateral, `rolagem lateral em ${caminho} a ${tamanho.width}px`).toBeLessThanOrEqual(0);
+      const pequenos = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("main button, main .botao")]
+          .filter((el) => el.offsetParent !== null)
+          .filter((el) => el.getBoundingClientRect().height < 44)
+          .map((el) => el.textContent?.trim()),
+      );
+      expect(pequenos, `botões menores que 44 px em ${caminho} a ${tamanho.width}px`).toEqual([]);
+    }
+  }
 });

@@ -84,3 +84,7 @@ Os 2 erros que ficaram (registrados como estão, sem ajustar a avaliação para 
 - Reindexar é manual (`indexar` apaga e regrava tudo): suficiente para ~40 arquivos.
 - Melhorias a medir com a mesma avaliação: sobreposição entre trechos, *reranking*, e combinar as duas buscas por pontuação (em vez de escolher uma).
 - Uso planejado no produto (pós-beta): assistente de agendamento com `@Tool` consultando `GET /disponibilidade`, só leitura, com design doc e evals antes do código ([estudos aplicados](../estudos-aplicados.md)).
+
+## Como ferramenta do Claude Code
+
+O mesmo `Buscador` está exposto como servidor MCP (Tool Calling): [`mcp-servidor.md`](mcp-servidor.md).

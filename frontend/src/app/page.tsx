@@ -3,15 +3,15 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AvisoDaHome } from "@/componentes/AvisoDaHome";
 import { LinkBotao } from "@/componentes/Botao";
-import { Galeria } from "@/componentes/Galeria";
 import { AlcanceDaHome, ServicosDaHome } from "@/componentes/ListaDeServicos";
 import { ComoMarcar } from "@/componentes/ComoMarcar";
+import { OndeEstamos } from "@/componentes/OndeEstamos";
 import { Trajetoria } from "@/componentes/SecoesDaHome";
 import { IMAGENS, SUBTITULO_DA_HOME, TITULO_DA_HOME } from "@/conteudo/historia";
 
 // Ordem da home (Fatia 16, A4): herói enxuto, "01 · Quem somos" (a Trajetória, com o barbeiro dentro), "02 · O que
-// fazemos", "03 · Como marcar", a galeria (até o F5) e o alcance (só com dado); "Onde estamos" é o rodapé do layout (até o F6).
-// O herói fica sem foto (decisão do Kevin de 27/11): a porta da barbearia continua no site, na galeria (até o F5/F6).
+// fazemos", "03 · Como marcar", o alcance (só com dado) e "04 · Onde estamos" (F6), que tem a foto do salão.
+// O herói fica sem foto (decisão do Kevin de 27/11): a porta da barbearia aparece uma vez só, em "Onde estamos" (A7).
 export default function Home() {
   return (
     <>
@@ -43,8 +43,8 @@ export default function Home() {
       <Trajetoria />
       <ServicosDaHome />
       <ComoMarcar />
-      <Galeria />
       <AlcanceDaHome />
+      <OndeEstamos />
     </>
   );
 }
