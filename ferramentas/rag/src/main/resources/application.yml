@@ -11,6 +11,10 @@ spring:
     username: rag
     password: ${RAG_SENHA:rag_dev}
   ai:
+    mcp:
+      server:
+        # O servidor MCP só liga no perfil "mcp" (application-mcp.yml); no uso normal (indexar, buscar, avaliar) fica desligado.
+        enabled: false
     embedding:
       transformer:
         onnx:
