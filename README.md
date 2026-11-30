@@ -667,7 +667,7 @@ CI da `develop`: [backend](https://github.com/k3vinrich4rd/barbearia-altas-horas
 </details>
 
 <details>
-<summary><b>🤖 Como foi desenvolvido com IA (SDD, RAG, agentes e skills)</b></summary>
+<summary><b>🤖 Como foi desenvolvido com IA (SDD, RAG, MCP, agentes e skills)</b></summary>
 
 <br/>
 
@@ -733,6 +733,10 @@ Duas ferramentas, para dois tipos de pergunta, ambas medidas.
 | [`ferramentas/rag`](ferramentas/rag/README.md) | achar **por pergunta solta** ("o cliente pode cancelar depois de pagar?") | Spring AI 2.0.2 + pgvector + embeddings locais (ONNX, sem chave de API). Divide os `.md` por título (390 trechos de 37 arquivos), gera vetores, busca por distância de cosseno; identificador vai para busca exata (**híbrida**) |
 
 Medido em 17 perguntas (17/11/2026): só vetor acerta 10; a busca híbrida, **15**. O vetor errou todos os identificadores (`R15` e `R16` são quase o mesmo texto para o modelo). Por isso o script é a primeira escolha para ID e o RAG fica para a linguagem natural. Os dois erros que sobraram estão registrados, sem maquiar a avaliação ([detalhes](docs/ia/rag-vetorial.md)). O RAG é ferramenta de desenvolvimento, fora da API; o [assistente para clientes](docs/sdd/fatia-9-assistente-de-duvidas.md) (Fatia 9) é spec, sem código ainda.
+
+### 🔌 MCP e Tool Calling
+
+O mesmo RAG da documentação vira um **servidor MCP local** (`ferramentas/rag`, só no perfil `mcp`, sem custo). Duas ferramentas `@Tool` devolvem trechos da doc com arquivo e pontuação: `buscarNaDocumentacao(pergunta)` e `buscarPorIdentificador(id)`, para `R15`, `D40` e `A7`. Com isso, os agentes consultam as regras e decisões do projeto por ferramenta, em vez de receber tudo no prompt. Detalhes em [`docs/ia/mcp-servidor.md`](docs/ia/mcp-servidor.md) e na [spec](docs/sdd/estudos-mcp-e-mockito.md).
 
 ### 🛠 Skills
 
