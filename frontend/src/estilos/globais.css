@@ -21,6 +21,15 @@
   --medida-icone-m: 1.6em;
   --medida-icone-g: 2.2em;
   --medida-menu-painel: 12rem;
+  /* 128px: teto da barra compacta no celular, sem A+. 176px: teto com A+ (zoom até 150%). */
+  --resumo-fixo-altura: calc(var(--space-16) * 2);
+  --resumo-fixo-altura-ampliada: calc((var(--space-16) * 2) + var(--space-12));
+  /* 44px: alvo de toque do desenho (space-12 48px menos space-1). */
+  --alvo-toque: calc(var(--space-12) - var(--space-1));
+}
+
+html {
+  overflow-x: clip;
 }
 
 body {
@@ -30,10 +39,13 @@ body {
   font-family: var(--tipo-corpo-familia);
   font-size: var(--tipo-corpo-tamanho);
   line-height: var(--tipo-corpo-altura);
+  overflow-x: clip;
 }
 
 main {
   max-width: var(--medida-pagina);
+  min-width: 0;
+  overflow-x: clip;
   margin-inline: auto;
   padding: var(--space-8) var(--space-4) var(--space-16);
 }
@@ -78,6 +90,20 @@ a:hover {
 :focus-visible {
   outline: var(--traco-3) solid var(--foco);
   outline-offset: var(--traco-3);
+}
+
+/* Links e botões soltos: alvo de toque de 44px (PDF p.22). Vale também no desktop. */
+.link-solto {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+}
+
+.sumario-politica li,
+.rodape-links li {
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
 }
 
 small,
@@ -255,6 +281,9 @@ hr {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: var(--tipo-titulo-agenda-familia);
   font-weight: var(--tipo-titulo-agenda-peso);
   text-decoration: none;
@@ -311,12 +340,16 @@ hr {
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  transition: transform var(--mov-rapido) var(--mov-curva);
 }
 
 .botao:hover {
   transform: translateY(calc(var(--space-1) * -0.5));
   color: var(--texto);
+}
+
+.botao:active {
+  transform: scale(0.98);
 }
 
 .botao-principal {
@@ -343,8 +376,12 @@ hr {
 .link-whatsapp {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
   min-height: var(--space-12);
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: var(--tipo-rotulo-peso);
 }
 
@@ -357,6 +394,81 @@ hr {
   flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
+}
+
+.aviso-atraso-acao {
+  min-height: var(--space-12);
+  margin-top: var(--space-3);
+}
+
+.aviso-atraso-acao .botao {
+  justify-content: flex-start;
+}
+
+.reserva-whatsapp {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.reserva-whatsapp-ou {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--texto-apagado);
+}
+
+.reserva-whatsapp-ou::before,
+.reserva-whatsapp-ou::after {
+  content: "";
+  border-top: var(--traco-1) solid var(--borda);
+}
+
+.reserva-whatsapp-rotulo {
+  margin: 0;
+  font-family: var(--tipo-rotulo-familia);
+  font-size: var(--tipo-rotulo-tamanho);
+  font-weight: var(--tipo-rotulo-peso);
+}
+
+.reserva-whatsapp .botao {
+  justify-content: center;
+  min-height: var(--space-12);
+}
+
+@media (min-width: 48rem) {
+  .reserva-caminhos .reserva-caminhos-acoes,
+  .reserva-caminhos .reserva-whatsapp {
+    display: contents;
+  }
+
+  .reserva-caminhos {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .reserva-caminhos > h2 {
+    grid-column: 1 / -1;
+  }
+
+  .reserva-caminhos .reserva-whatsapp-ou {
+    display: none;
+  }
+
+  .reserva-caminhos .reserva-whatsapp-rotulo,
+  .reserva-caminhos .reserva-whatsapp p,
+  .reserva-caminhos .reserva-whatsapp [role="status"] {
+    grid-column: 3;
+  }
+
+  .reserva-caminhos .reserva-whatsapp a {
+    grid-column: 3;
+    justify-self: start;
+  }
 }
 
 /* Formulários */
@@ -402,6 +514,8 @@ input:not([type="checkbox"]):not([type="radio"]),
 textarea,
 select {
   min-height: var(--space-12);
+  min-width: 0;
+  max-width: 100%;
   padding: var(--space-2) var(--space-4);
   border: var(--traco-1) solid var(--borda-forte);
   border-radius: var(--radius-sm);
@@ -519,12 +633,17 @@ input[aria-invalid="true"] {
   border: var(--traco-1) solid var(--borda);
   border-radius: var(--radius-md);
   background: var(--superficie);
-  transition: transform 0.2s ease;
+  transition: transform var(--mov-medio) var(--mov-curva);
 }
 
 .cartao:hover {
-  transform: translateY(calc(var(--space-1) * -1));
   border-color: var(--borda-forte);
+}
+
+@media (min-width: 48rem) {
+  .cartao:hover {
+    transform: translateY(calc(var(--space-1) * -0.5));
+  }
 }
 
 .item h3,
@@ -541,13 +660,14 @@ input[aria-invalid="true"] {
 }
 
 .opcoes {
-  grid-template-columns: repeat(auto-fit, minmax(var(--medida-coluna-minima), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--medida-coluna-minima)), 1fr));
 }
 
 .opcao {
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;
+  min-width: 0;
   padding: var(--space-3) var(--space-4);
   border: var(--traco-1) solid var(--borda-forte);
   border-radius: var(--radius-md);
@@ -746,75 +866,72 @@ dd {
   align-items: center;
 }
 
-.fatos {
-  list-style: none;
-  padding: 0;
-  margin: var(--space-6) 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-6);
+/* Herói enxuto (Fatia 16, F3): sem foto e sem fatos. No computador, o selo do logo ocupa a segunda coluna. */
+.selo-heroi {
+  display: none;
 }
 
-.fatos li {
-  display: grid;
-  border-inline-start: var(--traco-3) solid var(--texto);
-  padding-inline-start: var(--space-3);
-}
-
-/* Faixa "Como funciona" do herói (Fatia 12): três passos de uma linha, sob o herói */
-.faixa-passos {
-  grid-column: 1 / -1;
-  list-style: none;
-  margin: 0;
-  padding: var(--space-4);
-  display: grid;
-  gap: var(--space-3);
-  border: var(--traco-1) solid var(--borda);
-  border-radius: var(--radius-md);
-  background: var(--superficie);
-}
-
-.faixa-passos li {
-  display: grid;
-}
-
-/* Bloco do barbeiro */
-.grade-barbeiros {
+/* "Como marcar" (Fatia 16, F3): os Três jeitos empilhados no celular e lado a lado no computador */
+.tres-jeitos {
   list-style: none;
   margin: var(--space-6) 0 0;
   padding: 0;
   display: grid;
-  gap: var(--space-6);
-}
-
-.cartao-barbeiro {
-  display: flex;
-  flex-wrap: wrap;
   gap: var(--space-4);
-  align-items: center;
 }
 
-.cartao-barbeiro:hover {
-  transform: none;
+.tres-jeitos > li {
+  display: flex;
 }
 
-.foto-barbeiro {
-  display: block;
-  width: var(--space-16);
-  height: var(--space-16);
-  flex: none;
-  border-radius: var(--radius-sm);
-  object-fit: contain;
-  background: var(--fundo);
+.jeito {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
 }
 
-.cartao-barbeiro-texto {
-  flex: 1;
-  min-width: var(--medida-coluna-minima);
-}
-
-.cartao-barbeiro-texto h3 {
+.jeito p,
+.jeito h3 {
   margin: 0;
+}
+
+.jeito-principal {
+  border-color: var(--borda-forte);
+}
+
+/* Cartão 1 de "Como marcar" (A29): os dois rótulos na mesma célula; o botão fica do tamanho do maior (sem CLS) */
+.rotulos-alternados {
+  display: inline-grid;
+}
+
+.rotulos-alternados > * {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.rotulo-reserva {
+  visibility: hidden;
+}
+
+.jeito-acoes {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.antes-de-pagar {
+  margin-top: var(--space-12);
+}
+
+.antes-de-pagar h3 {
+  margin: 0 0 var(--space-2);
 }
 
 /* Estado vazio do alcance: ícone e palavra, tracejado (a forma diz "ainda não há"), sem botão nem número */
@@ -834,19 +951,56 @@ dd {
   margin-bottom: 0;
 }
 
+/* O botão "Próximo livre: …" é inline-flex e não quebra; com zoom 200% alarga o documento (RF-7). */
+.proximo-livre,
+.proximo-livre .botao {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.proximo-livre .botao {
+  white-space: normal;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  justify-content: flex-start;
+  text-align: start;
+}
+
 /* Agendar (Fatia 12C): tira de 7 dias, chips de horário e resumo fixo com Continuar */
+/* A seção e a caixa recortam; os 7 chips rolam só dentro da tira, sem entrar no scrollWidth da página (RF-7). */
+section[aria-labelledby="passo-dia"] {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.dias-tira-caixa {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  contain: inline-size paint;
+}
+
 .dias-tira {
   display: flex;
   gap: var(--space-2);
   overflow-x: auto;
   padding-bottom: var(--space-2);
+  /* Sem min-width:0 a tira (7 chips) estica a página; o overflow-x fica inútil (RF-7). */
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
 }
 
 .dia-chip {
   flex: none;
   display: grid;
   justify-items: center;
-  min-width: var(--space-16);
+  /* Largura travada: "livre", "Fechado" e "sem horário" não alargam o chip (RF-7). 64 px ≥ alvo de 44 px. */
+  width: var(--space-16);
+  max-width: var(--space-16);
+  min-width: var(--alvo-toque);
   min-height: var(--space-12);
   padding: var(--space-2) var(--space-3);
   border: var(--traco-1) solid var(--borda-forte);
@@ -871,6 +1025,37 @@ dd {
 
 .dia-chip-nota {
   font-size: var(--tipo-legenda-tamanho);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* C8 (Fatia 15): dia "Fechado" (sem expediente, ou folga ou férias no dia todo). Diferente de "sem horário" pela palavra e
+ * pelo traço, não só pela cor (WCAG 1.4.1); não se escolhe (aria-disabled). */
+.dia-chip-fechado {
+  border-style: dashed;
+  color: var(--texto-suave);
+  cursor: not-allowed;
+}
+
+/* C8: o vão do almoço entre os períodos, "Fechado · 12h às 13h", sem a palavra almoço. Listrado, sem ser botão. */
+.faixa-fechado {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--traco-1) dashed var(--borda-forte);
+  border-radius: var(--radius-md);
+  color: var(--texto-suave);
+  font-size: var(--tipo-legenda-tamanho);
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 var(--space-2),
+    var(--superficie) var(--space-2) var(--space-4)
+  );
+}
+
+.cronometro-pedidos {
+  margin: var(--space-1) 0 0;
+  color: var(--texto-suave);
 }
 
 .chip-horario[aria-pressed="true"] {
@@ -893,7 +1078,7 @@ dd {
 }
 
 .resumo-fixo-espaco {
-  height: calc(var(--space-16) * 4);
+  height: calc(var(--resumo-fixo-altura-ampliada) + var(--space-4));
 }
 
 .resumo-fixo {
@@ -901,6 +1086,9 @@ dd {
   inset-inline: 0;
   bottom: 0;
   z-index: 5;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
   margin-top: var(--space-6);
   padding: var(--space-3) var(--space-4);
   padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
@@ -929,8 +1117,7 @@ dd {
 }
 
 .retrato img,
-.foto-inteira img,
-.foto-fachada img {
+.foto-inteira img {
   display: block;
   width: 100%;
   height: auto;
@@ -952,20 +1139,62 @@ dd {
   padding: var(--space-3);
 }
 
-.foto-fachada,
 .retrato {
   margin: 0;
 }
 
 .grade-fotos,
-.grade-servicos,
 .passos {
   list-style: none;
   margin: var(--space-6) 0 0;
   padding: 0;
   display: grid;
   gap: var(--space-6);
-  grid-template-columns: repeat(auto-fit, minmax(var(--medida-coluna-minima), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--medida-coluna-minima)), 1fr));
+}
+
+/* "02 · O que fazemos" (Fatia 16, F5): a linha inteira é o link para o agendamento */
+.lista-servicos {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  border-top: var(--traco-1) solid var(--borda);
+}
+
+.lista-servicos li {
+  border-bottom: var(--traco-1) solid var(--borda);
+}
+
+.linha-servico {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-height: var(--alvo-toque);
+  padding: var(--space-3) var(--space-2);
+  color: var(--texto);
+  text-decoration: none;
+  transition: background-color var(--mov-rapido) var(--mov-curva);
+}
+
+.linha-servico:hover {
+  background: var(--superficie);
+}
+
+.linha-servico-nome {
+  flex: 1 1 0;
+  min-width: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--borda-forte);
+  text-underline-offset: var(--space-1);
+}
+
+.linha-servico:hover .linha-servico-nome {
+  text-decoration-color: currentColor;
+}
+
+.linha-servico .preco {
+  margin-inline-start: auto;
+  font-weight: var(--tipo-rotulo-peso);
 }
 
 .cartao-detalhe {
@@ -977,19 +1206,6 @@ dd {
 .passo-numero {
   font-family: var(--tipo-titulo-secao-familia);
   font-size: var(--tipo-titulo-banner-tamanho);
-}
-
-blockquote {
-  margin: var(--space-6) 0;
-  padding-inline-start: var(--space-4);
-  border-inline-start: var(--traco-3) solid var(--texto);
-  font-family: var(--tipo-titulo-banner-familia);
-  font-size: var(--tipo-subtitulo-tamanho);
-}
-
-blockquote footer {
-  font-size: var(--tipo-legenda-tamanho);
-  color: var(--texto-suave);
 }
 
 .linha-do-tempo {
@@ -1121,7 +1337,7 @@ blockquote footer {
 
 .mais {
   display: inline-block;
-  transition: transform 0.2s ease;
+  transition: transform var(--mov-medio) var(--mov-curva);
 }
 
 .duvida[open] .mais {
@@ -1154,9 +1370,7 @@ ul {
 }
 
 .lista,
-.fatos,
 .grade-fotos,
-.grade-servicos,
 .passos,
 .lista-regioes {
   padding-inline-start: 0;
@@ -1236,6 +1450,118 @@ caption {
   padding-bottom: var(--space-2);
 }
 
+/* Celular: barra compacta e scroll-padding para o foco não ficar atrás dela (WCAG 2.4.11).
+ * O padding usa a altura ampliada (teto com A+) para cobrir o zoom sem JavaScript. */
+@media (max-width: 47.999rem) {
+  /* RF-7: com zoom no body, o recorte do html não reduz o scrollWidth; a largura destes
+   * blocos não pode depender da min-content dos filhos (notas da tira, 16 rem, botões). */
+  .cabecalho,
+  main,
+  .rodape,
+  .resumo-fixo {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+    contain: inline-size;
+  }
+
+  html:has(.resumo-fixo) {
+    scroll-padding-bottom: calc(var(--resumo-fixo-altura-ampliada) + var(--space-4));
+  }
+
+  html:has(.resumo-fixo) :is(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])) {
+    scroll-margin-bottom: calc(var(--resumo-fixo-altura-ampliada) + var(--space-4));
+  }
+
+  .resumo-fixo {
+    /* padding space-1 + botão 44px + dl de 2 linhas ≈ 117 px, para no A+ 150% ficar ≤ 176 (RF-2). */
+    padding: var(--space-1) var(--space-4);
+    padding-bottom: calc(var(--space-1) + env(safe-area-inset-bottom));
+    gap: 0;
+    max-height: var(--resumo-fixo-altura-ampliada);
+  }
+
+  .resumo-fixo .botao {
+    min-height: var(--alvo-toque);
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .resumo-fixo dl,
+  .resumo-fixo dd {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .campo input[type="date"] {
+    max-width: 100%;
+  }
+
+  /* RF-7: no zoom 200% a min-content de 16 rem da grade (nome do serviço) ainda media scrollWidth 545. */
+  .opcoes {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .opcao,
+  .opcao span {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* Rótulos ficam no HTML para o leitor de tela e somem da tela no celular. */
+  .resumo-fixo dt {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .resumo-fixo dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "servico total"
+      "quando quando";
+    gap: 0 var(--space-2);
+    font-size: var(--tipo-legenda-tamanho);
+    line-height: var(--tipo-legenda-altura);
+  }
+
+  .resumo-fixo dd:nth-of-type(1) {
+    grid-area: servico;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .resumo-fixo dd:nth-of-type(1)::after {
+    content: " · ";
+    font-weight: var(--tipo-corpo-peso);
+  }
+
+  .resumo-fixo dd:nth-of-type(2) {
+    grid-area: quando;
+    font-weight: var(--tipo-corpo-peso);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .resumo-fixo dd:nth-of-type(3) {
+    grid-area: total;
+  }
+}
+
 /* Telas largas: duas colunas onde o desenho pede */
 @media (min-width: 48rem) {
   .reserva-servicos {
@@ -1251,7 +1577,7 @@ caption {
     inset-inline: auto;
   }
 
-  .faixa-passos {
+  .tres-jeitos {
     grid-template-columns: repeat(3, 1fr);
   }
 }
@@ -1283,6 +1609,29 @@ caption {
 
   .heroi {
     grid-template-columns: 1.2fr 1fr;
+  }
+
+  .selo-heroi {
+    display: block;
+    justify-self: end;
+    width: min(calc(var(--space-16) * 5), 100%);
+    aspect-ratio: 1;
+    padding: var(--space-6);
+    border: var(--traco-1) solid var(--borda-forte);
+    border-radius: 50%;
+  }
+
+  .selo-heroi img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+
+  .antes-de-pagar {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: var(--space-12);
   }
 
   .duas-colunas {
@@ -1655,7 +2004,7 @@ select[aria-invalid="true"] {
 
 /*
  * Fluidez (Fatia 14D). AGUARDA DESENHO (seção 11 da spec): só tokens que já existem, nenhuma cor nova.
- * Microanimações só em transform e opacity, de 150 a 200 ms, zeradas pelo "Sem animação" e por prefers-reduced-motion
+ * Microanimações só em transform e opacity, com tokens --mov-* (150 a 250 ms), zeradas pelo "Sem animação" e por prefers-reduced-motion
  * (as regras do fim do arquivo vencem por virem depois e por !important).
  */
 .esqueleto {
@@ -1678,23 +2027,57 @@ select[aria-invalid="true"] {
 .chip-horario,
 .dia-chip {
   transition:
-    transform 0.15s ease,
-    opacity 0.15s ease;
+    transform var(--mov-rapido) var(--mov-curva),
+    opacity var(--mov-rapido) var(--mov-curva);
 }
 
 .chip-horario[aria-pressed="true"],
 .dia-chip[aria-pressed="true"] {
-  transform: scale(1.04);
+  animation: chip-escolhido var(--mov-rapido) var(--mov-curva);
+}
+
+@keyframes chip-escolhido {
+  50% {
+    transform: scale(1.02);
+  }
 }
 
 .aviso {
-  animation: entrar 0.2s ease;
+  animation: entrar var(--mov-medio) var(--mov-curva);
 }
 
 @keyframes entrar {
   from {
     opacity: 0;
     transform: translateY(calc(var(--space-1) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.periodo-horarios .horarios {
+  animation: aparecer var(--mov-medio) var(--mov-curva);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.titulo-confirmacao {
+  animation: entrar-titulo var(--mov-lento) var(--mov-curva);
+}
+
+@keyframes entrar-titulo {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
   }
   to {
     opacity: 1;
@@ -1728,4 +2111,21 @@ select[aria-invalid="true"] {
   width: 100%;
   max-width: var(--medida-leitura);
   margin-top: var(--space-3);
+}
+
+/* Férias e folgas (Fatia 15, C13): no celular, lista e formulário um embaixo do outro; a partir de 64rem, lado a lado. */
+.folgas-painel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.folgas-previa [role="status"]:empty {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .folgas-painel {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
 }

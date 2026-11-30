@@ -1,16 +1,17 @@
 "use client";
-// Seções interativas da home (Main.dc.html): Trajetória (ouvir, linha do tempo e prêmios), como funciona e dúvidas.
+// Seções interativas da home (Main.dc.html): Trajetória (ouvir, linha do tempo e prêmios) e o link do WhatsApp de "Como marcar".
 // A galeria mora em Galeria.tsx. Tudo por teclado.
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { api, chamar } from "@/api/cliente";
-import { DUVIDAS, HISTORIA, IMAGENS, MARCOS, PASSOS_DA_FAIXA } from "@/conteudo/historia";
+import { FOTO_SEM_DATA, HISTORIA, IMAGENS, MARCOS } from "@/conteudo/historia";
 import { linkDoWhatsapp } from "./ContatoWhatsapp";
 import { Icone } from "./Icone";
 
-/** "Falar no WhatsApp" do herói: o número é público e vem só de GET /barbeiros (6D). Sem número, o botão some. */
-export function WhatsappDoHeroi() {
+/** "Ou abrir o WhatsApp direto", no cartão 3 de "Como marcar" (Fatia 16, F3; spec 09, TJ-5). O número é público e vem
+ * só de GET /barbeiros (6D). Sem número, o link some e o resto do cartão fica. */
+export function WhatsappDireto() {
   const [numero, setNumero] = useState<string | undefined>();
   useEffect(() => {
     let vivo = true;
@@ -29,27 +30,18 @@ export function WhatsappDoHeroi() {
       href={link}
       target="_blank"
       rel="noopener noreferrer"
-      className="botao botao-secundario"
-      aria-label="Falar no WhatsApp (abre o WhatsApp)"
+      className="link-solto nota"
+      aria-label="Ou abrir o WhatsApp direto (abre o WhatsApp)"
     >
-      <Icone nome="conversa" /> Falar no WhatsApp
+      Ou abrir o WhatsApp direto
     </a>
   );
 }
 
-/** Links antigos para `/#historia` (já divulgados) levam à Trajetória (E1): troca o hash e rola até o bloco. */
-function useRedirecionarHistoria() {
-  useEffect(() => {
-    function ir() {
-      if (window.location.hash !== "#historia") return;
-      window.history.replaceState(null, "", "#trajetoria");
-      document.getElementById("trajetoria")?.scrollIntoView();
-    }
-    ir();
-    window.addEventListener("hashchange", ir);
-    return () => window.removeEventListener("hashchange", ir);
-  }, []);
-}
+// Links antigos (/#historia, /#barbeiro, /#trajetoria) e o clique em qualquer âncora da home: NavegacaoPorAncora.tsx
+// (no layout, para valer também vindo de outra rota). `#trajetoria` continua como âncora dentro da seção, para funcionar
+// mesmo antes do JavaScript.
+export { HASHES_DE_QUEM_SOMOS } from "./ancoras";
 
 const AUDIO_OPUS = "/assets/audio/historia.opus";
 const AUDIO_MP3 = "/assets/audio/historia.mp3";
@@ -72,7 +64,6 @@ export function Trajetoria() {
   const trocandoFonte = useRef(false);
   const tempoLimite = useRef<ReturnType<typeof setTimeout> | null>(null);
   const aguardandoPlaying = useRef(false);
-  useRedirecionarHistoria();
 
   function limparTempoLimite() {
     if (tempoLimite.current !== null) {
@@ -235,15 +226,19 @@ export function Trajetoria() {
     tocar(audio);
   }
 
+  // "01 · Quem somos" (Fatia 16, F4): a história do Eduardo contada uma vez só. O bloco "Barbeiro", a citação e o bloco
+  // dos prêmios saíram; cada marco da linha do tempo mostra as fotos dele (Trajetória em fotos, 30/11/2026).
   return (
-    <section id="trajetoria" aria-labelledby="t-trajetoria" className="secao">
-      <div className="duas-colunas">
+    <section id="quem-somos" aria-labelledby="t-quem-somos" className="secao">
+      <div id="trajetoria" className="duas-colunas">
         <figure className="retrato">
           <Image src={IMAGENS.retrato.src} alt={IMAGENS.retrato.alt} width={360} height={360} />
         </figure>
         <div>
-          <p className="sobretitulo">Trajetória</p>
-          <h2 id="t-trajetoria">Quase três décadas na mesma cadeira</h2>
+          <p className="sobretitulo">01 · Quem somos</p>
+          <h2 id="t-quem-somos" tabIndex={-1}>
+            Quase três décadas na mesma cadeira
+          </h2>
           <div className="player-trajetoria">
             <p>
               <button type="button" className="botao botao-secundario" onClick={alternarVoz}>
@@ -297,10 +292,19 @@ export function Trajetoria() {
           {HISTORIA.map((p) => (
             <p key={p}>{p}</p>
           ))}
-          <blockquote>
-            <p>“Amor na ponta da tesoura!”</p>
-            <footer>Eduardo Candido, ao receber o Prêmio Barbeiros do Brasil</footer>
-          </blockquote>
+          <ul className="grade-fotos" aria-label="Foto do Eduardo">
+            <li>
+              <figure className="foto-inteira">
+                <Image
+                  src={FOTO_SEM_DATA.src}
+                  alt={FOTO_SEM_DATA.alt}
+                  width={FOTO_SEM_DATA.largura}
+                  height={FOTO_SEM_DATA.altura}
+                  sizes="(min-width: 60rem) 20rem, 100vw"
+                />
+              </figure>
+            </li>
+          </ul>
         </div>
       </div>
       <h3>Linha do tempo</h3>
@@ -325,63 +329,23 @@ export function Trajetoria() {
         </strong>{" "}
         {MARCOS[marco].texto}
       </p>
-      <h3>Reconhecido duas vezes em 2017</h3>
-      <p>
-        Vinte anos depois de abrir a barbearia, o trabalho do Eduardo foi premiado duas vezes no mesmo ano. Os troféus
-        vieram para Osasco e hoje ficam na prateleira do salão, à vista de quem senta na cadeira.
-      </p>
-      <ul className="grade-fotos">
-        {IMAGENS.premios.map((p, i) => (
-          <li key={p.src} className="cartao">
-            <figure className="foto-inteira">
-              <Image src={p.src} alt={p.alt} width={480} height={480} />
-              <figcaption>
-                <strong>{i === 0 ? "Prêmio Barbeiros do Brasil" : "Prêmio Master Barber · Êxito Profissional"}</strong>
-                <span className="destaque">
-                  {i === 0
-                    ? "2017 · o troféu com a barra de barbeiro que ele fez questão de trazer para Osasco"
-                    : "2017 · reconhecimento pela trajetória e pelo êxito profissional"}
-                </span>
-              </figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** Faixa "Como funciona" dentro do herói (D-11): três passos de uma linha. O prazo do pagamento NÃO tem número aqui:
- * ele só aparece onde existe `expiraEm` (tela de pagamento), porque é configurável de 3 a 60 min (D121, A19). */
-export function FaixaComoFunciona() {
-  return (
-    <ol className="faixa-passos" aria-label="Como funciona">
-      {PASSOS_DA_FAIXA.map((p) => (
-        <li key={p.titulo}>
-          <strong>{p.titulo}</strong>
-          <span className="destaque">{p.texto}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-export function Duvidas() {
-  return (
-    <section id="duvidas" aria-labelledby="t-duvidas" className="secao">
-      <p className="sobretitulo">Dúvidas</p>
-      <h2 id="t-duvidas">Antes de agendar</h2>
-      {DUVIDAS.map((d) => (
-        <details key={d.pergunta} className="duvida">
-          <summary>
-            {d.pergunta}
-            <span aria-hidden="true" className="mais">
-              +
-            </span>
-          </summary>
-          <p>{d.resposta}</p>
-        </details>
-      ))}
+      {MARCOS[marco].fotos && (
+        <ul className="grade-fotos" aria-label={`Fotos de ${MARCOS[marco].ano}`}>
+          {MARCOS[marco].fotos.map((f) => (
+            <li key={f.src}>
+              <figure className="foto-inteira">
+                <Image
+                  src={f.src}
+                  alt={f.alt}
+                  width={f.largura}
+                  height={f.altura}
+                  sizes="(min-width: 60rem) 20rem, 100vw"
+                />
+              </figure>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

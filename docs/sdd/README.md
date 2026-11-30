@@ -64,6 +64,7 @@ flowchart LR
 | 13 · Notificação ao barbeiro quando o cliente marca horário (Web Push, aviso no painel, e-mail preparado) | [fatia-13-notificacao-ao-barbeiro.md](fatia-13-notificacao-ao-barbeiro.md) | ✅ aprovada em 24/11/2026 (implementando) |
 | 14 · Experiência premium (mais 1 minuto no Pix, olhinho na senha, mensagens, Trajetória, fluidez) e agenda nova do painel | [fatia-14-experiencia-premium.md](fatia-14-experiencia-premium.md) | ✅ aprovada em 24/11/2026 (mais 1 minuto só no último minuto; agenda sem antecedência nem horizonte, D197) · **implementada** (14A, 14B, 14C e 14D: A1 a A62 com teste) |
 | 15 · Férias e folgas no painel, expediente público, mais tempo para pagar (2 min até 10 vezes) e agenda sem limite de data | [fatia-15-ferias-folgas-e-horizonte.md](fatia-15-ferias-folgas-e-horizonte.md) | 📝 aguarda aprovação do Kevin (27/11) · ADR 0015 proposto · contrato 1.12.0 |
+| Estudos aplicados · Mockito no backend e servidor MCP sobre o RAG | [estudos-mcp-e-mockito.md](estudos-mcp-e-mockito.md) | ✅ implementada (30/11/2026): critérios EM-1 a EM-16; sem código de produção do backend; o `conferir-spec.sh` só aceita `fatia-N-*` e critérios `A#`, então a conferência foi por `grep` do `@DisplayName` |
 
 ## A IA no processo
 

@@ -7,54 +7,52 @@ import type { components } from "@/api/schema";
 import { formatarPreco } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
 import { EstadoDaConsulta } from "./EstadoDaConsulta";
-import { Icone } from "./Icone";
 
 export type Servico = components["schemas"]["Servico"];
 export type AlcancePublico = components["schemas"]["AlcancePublico"];
 
 export const buscarServicos = () => chamar(api().GET("/servicos"));
 
-export function ServicosDaHome({ comLinkVerTodos = true }: { comLinkVerTodos?: boolean } = {}) {
+/**
+ * "02 · O que fazemos" (Fatia 16, F5, A9 e A10): uma linha por serviço com nome e preço, e a própria linha leva a
+ * `/agendar?servicoId=<id>` com o serviço marcado (sem botão "Agendar este serviço" nem link "Ver todos": a lista
+ * completa é esta). Com todos os serviços da mesma duração, ela aparece uma vez só, no apoio; com durações diferentes,
+ * em cada linha.
+ */
+export function ServicosDaHome() {
   const consulta = useConsulta(buscarServicos, []);
   return (
     <section id="servicos" aria-labelledby="servicos-titulo" className="secao">
-      <p className="sobretitulo">Serviços</p>
-      <h2 id="servicos-titulo">Um barbeiro, todos os serviços</h2>
-      <p className="subtitulo-secao">
-        Todos com a duração mostrada em cada cartão. Sem combos. O valor é pago na reserva.
-      </p>
+      <p className="sobretitulo">02 · O que fazemos</p>
+      <h2 id="servicos-titulo" tabIndex={-1}>
+        Um barbeiro, todos os serviços
+      </h2>
       <EstadoDaConsulta consulta={consulta}>
-        {(servicos) =>
-          servicos.length === 0 ? (
-            <p>Sem serviços no momento.</p>
-          ) : (
+        {(servicos) => {
+          if (servicos.length === 0) return <p>Sem serviços no momento.</p>;
+          const duracoes = new Set(servicos.map((s) => s.duracaoMin));
+          const duracaoUnica = duracoes.size === 1 ? servicos[0].duracaoMin : null;
+          return (
             <>
-              <ul className="grade-servicos">
+              <p className="subtitulo-secao">
+                {duracaoUnica === null
+                  ? "Toque em um serviço para ver os horários."
+                  : `Cada serviço dura ${duracaoUnica} min. Toque em um para ver os horários.`}
+              </p>
+              <ul className="lista-servicos">
                 {servicos.map((s) => (
-                  <li key={s.id} className="cartao cartao-servico">
-                    <h3>{s.nome}</h3>
-                    <p className="cartao-detalhe">
-                      <span className="hora">{s.duracaoMin} min</span>
+                  <li key={s.id}>
+                    <Link href={`/agendar?servicoId=${s.id}`} className="linha-servico">
+                      <span className="linha-servico-nome">{s.nome}</span>
+                      {duracaoUnica === null && <span className="hora">{s.duracaoMin} min</span>}
                       <span className="preco">{formatarPreco(s)}</span>
-                    </p>
-                    <Link
-                      href={`/agendar?servicoId=${s.id}`}
-                      className="botao botao-secundario"
-                      aria-label={`Agendar este serviço: ${s.nome}, ${s.duracaoMin} minutos, ${formatarPreco(s)}`}
-                    >
-                      Agendar este serviço
                     </Link>
                   </li>
                 ))}
               </ul>
-              {comLinkVerTodos && (
-                <p>
-                  <Link href="/servicos">Ver todos os serviços e preços</Link>
-                </p>
-              )}
             </>
-          )
-        }
+          );
+        }}
       </EstadoDaConsulta>
     </section>
   );
@@ -66,9 +64,10 @@ export function textoDaFaixa(faixa: string): string {
 }
 
 /**
- * "De onde vêm nossos clientes" (Fatia 12, E10 + Fatia 11, A50): o bloco SEMPRE existe. Com dados que passam no k (ADR 0014),
- * os municípios; ao clicar, os bairros com a faixa de porcentagem, só o nome ou o "Outros bairros" sem faixa. NUNCA número de
- * pessoas. Sem dados (lista vazia, erro ou limite), o estado vazio digno: sem botão, sem gráfico, sem "0".
+ * "De onde vêm nossos clientes" (Fatia 11, A50, e Fatia 16, A8): o bloco só existe com dados que passam no k (ADR 0014).
+ * Com dados, os municípios; ao clicar, os bairros com a faixa de porcentagem, só o nome ou o "Outros bairros" sem faixa.
+ * NUNCA número de pessoas. Sem dados (lista vazia, erro ou limite) ou carregando, a seção não aparece: uma seção vazia
+ * ocupava uma rolagem inteira sem finalidade (Fatia 16, R5).
  */
 export function AlcanceDaHome() {
   // undefined = ainda carregando; null = sem dados (vazio ou erro)
@@ -84,49 +83,43 @@ export function AlcanceDaHome() {
       vivo = false;
     };
   }, []);
+  if (!alcance) return null;
   return (
     <section id="alcance" aria-labelledby="alcance-titulo" className="secao">
       <p className="sobretitulo">Clientes da região</p>
       <h2 id="alcance-titulo">De onde vêm nossos clientes</h2>
-      {alcance === undefined ? null : alcance === null ? (
-        <div className="estado-vazio">
-          <p>
-            <Icone nome="relogio" /> <strong>Em breve:</strong> de onde vêm nossos clientes.
-          </p>
-          <p className="nota">Mostramos a região quando há clientes suficientes para ninguém ser identificado.</p>
-        </div>
-      ) : (
-        <ul className="lista-regioes">
-          {alcance.regioes.map((r) => {
-            const lista = `bairros-${r.codigoIbge}`;
-            const expandido = aberto === r.codigoIbge;
-            return (
-              <li key={r.codigoIbge}>
-                <button
-                  type="button"
-                  className="botao botao-secundario"
-                  aria-expanded={expandido}
-                  aria-controls={lista}
-                  onClick={() => setAberto(expandido ? undefined : r.codigoIbge)}
-                >
-                  {r.cidade} - {r.uf}
-                </button>
-                {expandido && (
-                  <ul id={lista} className="lista-bairros" aria-label={`Bairros de ${r.cidade}`}>
-                    {r.bairrosComFaixa.length === 0 && <li>Ainda sem bairros para mostrar.</li>}
-                    {r.bairrosComFaixa.map((b) => (
-                      <li key={b.bairro}>
-                        {b.bairro}
-                        {b.faixaPercentual ? <span className="destaque"> · {textoDaFaixa(b.faixaPercentual)}</span> : null}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <ul className="lista-regioes">
+        {alcance.regioes.map((r) => {
+          const lista = `bairros-${r.codigoIbge}`;
+          const expandido = aberto === r.codigoIbge;
+          return (
+            <li key={r.codigoIbge}>
+              <button
+                type="button"
+                className="botao botao-secundario"
+                aria-expanded={expandido}
+                aria-controls={lista}
+                onClick={() => setAberto(expandido ? undefined : r.codigoIbge)}
+              >
+                {r.cidade} - {r.uf}
+              </button>
+              {expandido && (
+                <ul id={lista} className="lista-bairros" aria-label={`Bairros de ${r.cidade}`}>
+                  {r.bairrosComFaixa.length === 0 && <li>Ainda sem bairros para mostrar.</li>}
+                  {r.bairrosComFaixa.map((b) => (
+                    <li key={b.bairro}>
+                      {b.bairro}
+                      {b.faixaPercentual ? (
+                        <span className="destaque"> · {textoDaFaixa(b.faixaPercentual)}</span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
