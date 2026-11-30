@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "altas-horas-documentacao": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "--enable-native-access=ALL-UNNAMED",
+        "-jar",
+        "ferramentas/rag/target/altas-horas-rag-0.1.0-SNAPSHOT.jar",
+        "--spring.profiles.active=mcp"
+      ],
+      "env": {
+        "SPRING_AI_EMBEDDING_TRANSFORMER_CACHE_DIRECTORY": "ferramentas/rag/.cache/modelos",
+        "LOGGING_FILE_NAME": "ferramentas/rag/.cache/mcp.log"
+      }
+    }
+  }
+}
