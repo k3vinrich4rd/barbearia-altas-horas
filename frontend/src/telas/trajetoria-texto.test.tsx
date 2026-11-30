@@ -35,7 +35,7 @@ describe("Trajetória com fatos do repositório (Fatia 14B)", () => {
     renderizar(<Trajetoria />);
     for (const paragrafo of HISTORIA) expect(screen.getByText(paragrafo)).toBeInTheDocument();
     expect(MARCOS.find((m) => m.ano === "Hoje")?.texto).toBe(
-      "Barbeiro na cadeira e professor na Altas Horas Barbearia Academy, onde forma novos barbeiros. O salão do Jardim Bonança acaba de passar por uma reforma, com luminárias novas e cadeiras pretas. A agenda sai do caderno e vem para a internet.",
+      "O Eduardo segue na cadeira e, instrutor formado pela Ibel Formação, também forma novos barbeiros na Altas Horas Barbearia Academy. O salão do Jardim Bonança acaba de passar por uma reforma, com luminárias novas e cadeiras pretas. E a agenda dele sai do caderno e vem para a internet.",
     );
 
     // nenhum ano fora da tabela 6.1 (fato inventado viraria um ano novo)

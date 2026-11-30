@@ -48,6 +48,14 @@ export const HISTORIA: readonly string[] = [
   "Instrutor formado pela Ibel Formação, hoje ele também forma novos barbeiros na Altas Horas Barbearia Academy. Quase 30 anos depois, a cadeira e a tesoura são as mesmas. O que mudou foi o caminho até elas. O filho, Kevin, criou esta agenda para que cada cliente marque do seu jeito. Você pode criar o seu cadastro e marcar por ele. Se estiver na correria do dia a dia, pode só escolher o horário e pagar no Pix, sem cadastro nenhum. E, se preferir como antigamente, é só chamar o Eduardo no WhatsApp, que ele mesmo marca o seu horário.",
 ];
 
+/** Foto do Eduardo sem data nem marco (o Kevin pediu, 30/11/2026): fica em "Quem somos", fora da linha do tempo. */
+export const FOTO_SEM_DATA: FotoDoMarco = {
+  src: "/assets/trajetoria/eduardo-no-salao-antigo.jpg",
+  alt: "Eduardo Candido, de camisa azul e calça jeans, sentado numa moto vermelha dentro de uma barbearia, com uma prateleira de produtos ao fundo",
+  largura: 600,
+  altura: 750,
+};
+
 /** Foto de um marco da linha do tempo: só o Eduardo sozinho ou o salão sem ninguém (spec trajetoria-fotos-por-marco). */
 export type FotoDoMarco = { src: string; alt: string; largura: number; altura: number };
 
@@ -60,27 +68,19 @@ export const MARCOS: readonly { ano: string; titulo: string; texto: string; foto
     ano: "1994",
     titulo: "O primeiro mestre",
     texto:
-      "O Eduardo começa no ofício, aprendendo a cortar com o primeiro mestre. É o começo de um caminho de mais de 30 anos com a tesoura na mão.",
+      "O Eduardo começa no ofício, aprendendo a cortar com o primeiro mestre. É o começo de um caminho de mais de 30 anos com a tesoura na mão, sempre na mesma profissão.",
   },
   {
     ano: "1997",
     titulo: "Abre a Altas Horas",
     texto:
-      "Três anos depois, abre a Barbearia Altas Horas no Jardim Bonança, em Osasco, com o logo de 1997 que até hoje está na porta. É ali que está até hoje, atendendo o bairro na mesma cadeira.",
-    fotos: [
-      {
-        src: "/assets/trajetoria/eduardo-no-salao-antigo.jpg",
-        alt: "Eduardo Candido, de camisa azul e calça jeans, sentado numa moto vermelha dentro do salão, com a prateleira de produtos ao fundo",
-        largura: 600,
-        altura: 750,
-      },
-    ],
+      "Três anos depois, o Eduardo abre a própria barbearia, a Altas Horas, no Jardim Bonança, em Osasco. O logo de 1997 até hoje está na porta, e é ali que ele atende até hoje, na mesma cadeira, o bairro que o viu começar.",
   },
   {
     ano: "2017",
     titulo: "Dois prêmios",
     texto:
-      'Recebe o Prêmio Barbeiros do Brasil e o Prêmio Master Barber · Êxito Profissional, e traz os dois troféus para Osasco. Ao receber o primeiro, resume tudo numa frase: "Amor na ponta da tesoura!" Os troféus ficam na prateleira do salão, à vista de quem senta na cadeira.',
+      'O trabalho do Eduardo é reconhecido duas vezes: ele recebe o Prêmio Barbeiros do Brasil e o Prêmio Master Barber · Êxito Profissional, e faz questão de trazer os dois troféus para Osasco. Ao receber o primeiro, resume tudo numa frase: "Amor na ponta da tesoura!" Os troféus ficam na prateleira do salão, à vista de quem senta na cadeira dele.',
     fotos: [
       {
         src: "/assets/premios/premio-barbeiros-do-brasil-2017.jpg",
@@ -106,7 +106,7 @@ export const MARCOS: readonly { ano: string; titulo: string; texto: string; foto
     ano: "Hoje",
     titulo: "Cadeira e Academy",
     texto:
-      "Barbeiro na cadeira e professor na Altas Horas Barbearia Academy, onde forma novos barbeiros. O salão do Jardim Bonança acaba de passar por uma reforma, com luminárias novas e cadeiras pretas. A agenda sai do caderno e vem para a internet.",
+      "O Eduardo segue na cadeira e, instrutor formado pela Ibel Formação, também forma novos barbeiros na Altas Horas Barbearia Academy. O salão do Jardim Bonança acaba de passar por uma reforma, com luminárias novas e cadeiras pretas. E a agenda dele sai do caderno e vem para a internet.",
     fotos: [
       {
         src: "/assets/trajetoria/eduardo-no-salao-reformado.jpg",

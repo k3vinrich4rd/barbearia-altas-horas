@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { Trajetoria } from "@/componentes/SecoesDaHome";
-import { MARCOS } from "@/conteudo/historia";
+import { FOTO_SEM_DATA, MARCOS } from "@/conteudo/historia";
 import { ligarServidor } from "@/testes/msw";
 import { renderizar } from "@/testes/render";
 
@@ -30,7 +30,7 @@ function tamanhoDoJpeg(bytes: Buffer): { largura: number; altura: number } {
 const fotosDe = (ano: string) => MARCOS.find((m) => m.ano === ano)?.fotos ?? [];
 
 describe("Trajetória em fotos (spec trajetoria-fotos-por-marco)", () => {
-  test("TF-1: cada marco mostra só as fotos dele, sem legenda; 1994 não tem foto e 1997 (aberto) mostra o Eduardo no salão", async () => {
+  test("TF-1: cada marco mostra só as fotos dele, sem legenda; 1994 e 1997 não têm foto; a foto sem data fica fora da linha do tempo", async () => {
     const { user } = renderizar(<Trajetoria />);
     const grupo = screen.getByRole("group", { name: "Escolha um ano da linha do tempo" });
     for (const marco of MARCOS) {
@@ -44,6 +44,10 @@ describe("Trajetória em fotos (spec trajetoria-fotos-por-marco)", () => {
       expect(imagens.map((img) => img.getAttribute("alt"))).toEqual(marco.fotos.map((f) => f.alt));
     }
     expect(fotosDe("1994")).toEqual([]);
+    expect(fotosDe("1997")).toEqual([]);
+    const semData = screen.getByRole("list", { name: "Foto do Eduardo" });
+    expect(within(semData).getByRole("img")).toHaveAttribute("alt", FOTO_SEM_DATA.alt);
+    expect(MARCOS.flatMap((m) => m.fotos ?? []).some((f) => f.src === FOTO_SEM_DATA.src)).toBe(false);
     expect(document.querySelectorAll("#quem-somos figcaption")).toHaveLength(0);
     expect(fotosDe("Hoje").map((f) => f.src)).toEqual([
       "/assets/trajetoria/eduardo-no-salao-reformado.jpg",
@@ -53,7 +57,7 @@ describe("Trajetória em fotos (spec trajetoria-fotos-por-marco)", () => {
   });
 
   test("TF-3: cada foto existe em docs/assets, com a largura e a altura reais do arquivo e sem metadados EXIF (sem GPS)", () => {
-    for (const foto of MARCOS.flatMap((m) => m.fotos ?? [])) {
+    for (const foto of [...MARCOS.flatMap((m) => m.fotos ?? []), FOTO_SEM_DATA]) {
       const bytes = readFileSync(resolve(ASSETS, foto.src.replace("/assets/", "")));
       expect(tamanhoDoJpeg(bytes), foto.src).toEqual({ largura: foto.largura, altura: foto.altura });
       if (foto.src.startsWith("/assets/trajetoria/")) {
