@@ -202,7 +202,7 @@ describe("painel de acessibilidade", () => {
 });
 
 describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
-  test('A5 e A20: "04 · Onde estamos" tem endereço, horário de terça a sábado, o mapa em nova aba (sem iframe), os Instagrams e o WhatsApp da API, formatado', async () => {
+  test('A20: "04 · Onde estamos" (Fatia 16, A5) tem endereço, horário de terça a sábado, o mapa em nova aba (sem iframe), os Instagrams e o WhatsApp da API, formatado', async () => {
     servidor.use(
       http.get(`${BFF}/barbeiros`, () =>
         HttpResponse.json([{ id: "b1", nomeExibicao: "Eduardo Candido", whatsapp: "11900000000" }]),
