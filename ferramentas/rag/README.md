@@ -10,3 +10,5 @@ docker compose --profile rag up -d rag-db
 ```
 
 Como funciona, por que é híbrida e os números da avaliação: [`docs/ia/rag-vetorial.md`](../../docs/ia/rag-vetorial.md).
+
+Servidor MCP (Claude Code consulta a documentação como ferramenta, perfil `mcp`): [`docs/ia/mcp-servidor.md`](../../docs/ia/mcp-servidor.md).

@@ -47,6 +47,12 @@
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-model-transformers</artifactId>
 		</dependency>
+		<!-- Servidor MCP por stdio (Spring AI 2.0.2): expõe as ferramentas @Tool da documentação a clientes como o Claude Code.
+		     Só liga no perfil "mcp" (application-mcp.yml); sem o perfil a ferramenta se comporta como antes. -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-starter-mcp-server</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>

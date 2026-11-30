@@ -1,0 +1,22 @@
+# Perfil "mcp": a ferramenta vira um servidor MCP por stdio (docs/ia/mcp-servidor.md).
+# No stdio a SAÍDA PADRÃO é o protocolo: nada pode escrever nela além do servidor. Por isso o log do console sai e vai para arquivo.
+spring:
+  main:
+    banner-mode: "off"
+    log-startup-info: false
+  ai:
+    mcp:
+      server:
+        enabled: true
+        stdio: true
+        name: altas-horas-documentacao
+        version: 0.1.0
+        type: SYNC
+        instructions: >-
+          Busca na documentação da Barbearia Altas Horas. Use buscarPorIdentificador para R15, D40, A7 ou códigos de erro,
+          e buscarNaDocumentacao para perguntas em português.
+logging:
+  threshold:
+    console: "OFF"
+  file:
+    name: .cache/mcp.log
