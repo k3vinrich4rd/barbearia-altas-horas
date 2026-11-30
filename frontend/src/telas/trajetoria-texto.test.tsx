@@ -31,11 +31,11 @@ const FATOS_COM_FONTE = [
 ];
 
 describe("Trajetória com fatos do repositório (Fatia 14B)", () => {
-  test("A39: \"Quem somos\" (a Trajetória, que absorveu o bloco do barbeiro na Fatia 16) tem os textos de docs/sdd/historia-v3-aprovada.txt; cada ano, nome e prêmio citado está na tabela 6.1 (com fonte no README)", async () => {
+  test('A39: "Quem somos" (a Trajetória, que absorveu o bloco do barbeiro na Fatia 16) tem os textos de docs/sdd/historia-v3-aprovada.txt; cada ano, nome e prêmio citado está na tabela 6.1 (com fonte no README)', async () => {
     renderizar(<Trajetoria />);
     for (const paragrafo of HISTORIA) expect(screen.getByText(paragrafo)).toBeInTheDocument();
     expect(MARCOS.find((m) => m.ano === "Hoje")?.texto).toBe(
-      "Barbeiro na cadeira e professor na Altas Horas Barbearia Academy. A agenda sai do caderno e vem para a internet.",
+      "Barbeiro na cadeira e professor na Altas Horas Barbearia Academy, onde forma novos barbeiros. O salão do Jardim Bonança acaba de passar por uma reforma, com luminárias novas e cadeiras pretas. A agenda sai do caderno e vem para a internet.",
     );
 
     // nenhum ano fora da tabela 6.1 (fato inventado viraria um ano novo)

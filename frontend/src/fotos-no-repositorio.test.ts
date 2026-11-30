@@ -8,7 +8,7 @@ import { describe, expect, test } from "vitest";
 const RAIZ = join(__dirname, "..", "..");
 const IMAGEM = /\.(jpe?g|png|webp|avif|gif|heic|svg)$/i;
 
-/** Imagens aprovadas em docs/assets: logo, banners, o Eduardo (que autorizou), os prêmios e os recortes sem pessoas. */
+/** Imagens aprovadas em docs/assets: logo, banners, o Eduardo (que autorizou), os prêmios, a trajetória em fotos e os recortes sem pessoas. */
 const APROVADAS = [
   "agenda-semana.svg",
   "banner-claro.svg",
@@ -22,6 +22,12 @@ const APROVADAS = [
   "logo-altas-horas.png",
   "premios/premio-barbeiros-do-brasil-2017.jpg",
   "premios/premio-master-barber-2017.jpg",
+  // Trajetória em fotos (30/11/2026): só o Eduardo sozinho ou o salão vazio (porta-retrato da bancada desfocado).
+  "trajetoria/eduardo-no-salao-antigo.jpg",
+  "trajetoria/eduardo-no-salao-reformado.jpg",
+  "trajetoria/eduardo-parede-do-logo.jpg",
+  "trajetoria/eduardo-trofeus-2017.jpg",
+  "trajetoria/salao-reformado.jpg",
 ];
 
 function imagens(pasta: string, ignorar: string[] = []): string[] {
