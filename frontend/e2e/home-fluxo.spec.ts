@@ -184,7 +184,7 @@ for (const tamanho of TAMANHOS) {
       for (const [nome, secao, titulo] of [
         ["Quem somos", "quem-somos", "t-quem-somos"],
         ["Como marcar", "como-marcar", "t-como-marcar"],
-        ["Onde estamos", "onde-estamos", "rodape-onde"],
+        ["Onde estamos", "onde-estamos", "t-onde-estamos"],
       ]) {
         await page.goto(origem);
         await page.waitForLoadState("networkidle");

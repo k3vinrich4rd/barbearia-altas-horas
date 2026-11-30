@@ -35,18 +35,26 @@ export function OndeEstamos() {
           <h3>Contato</h3>
           <ul className="rodape-lista">
             <li>
-              <a href="https://www.instagram.com/altashorascabeleireiros/" rel="noopener noreferrer">
+              <a
+                href="https://www.instagram.com/altashorascabeleireiros/"
+                rel="noopener noreferrer"
+                className="link-solto"
+              >
                 @altashorascabeleireiros
               </a>
             </li>
             <li>
-              <a href="https://www.instagram.com/eduardo_candido_barber/" rel="noopener noreferrer">
+              <a
+                href="https://www.instagram.com/eduardo_candido_barber/"
+                rel="noopener noreferrer"
+                className="link-solto"
+              >
                 @eduardo_candido_barber
               </a>
             </li>
             {link && numero && (
               <li>
-                <a href={link} target="_blank" rel="noopener noreferrer">
+                <a href={link} target="_blank" rel="noopener noreferrer" className="link-solto">
                   {formatarWhatsapp(numero)} <span className="so-leitor">(abre o WhatsApp)</span>
                 </a>
               </li>
