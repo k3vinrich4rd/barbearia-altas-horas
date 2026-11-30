@@ -74,7 +74,7 @@ export const MARCOS: readonly { ano: string; titulo: string; texto: string; foto
     ano: "1997",
     titulo: "Abre a Altas Horas",
     texto:
-      "Três anos depois, o Eduardo abre a própria barbearia, a Altas Horas, no Jardim Bonança, em Osasco. O logo de 1997 até hoje está na porta, e é ali que ele atende até hoje, na mesma cadeira, o bairro que o viu começar.",
+      "Três anos depois, o Eduardo abre a própria barbearia, a Altas Horas, no Jardim Bonança, em Osasco. O logo de 1997 até hoje está na porta, e é ali que ele atende até hoje, na mesma cadeira.",
   },
   {
     ano: "2017",
@@ -106,7 +106,7 @@ export const MARCOS: readonly { ano: string; titulo: string; texto: string; foto
     ano: "Hoje",
     titulo: "Cadeira e Academy",
     texto:
-      "O Eduardo segue na cadeira e, instrutor formado pela Ibel Formação, também forma novos barbeiros na Altas Horas Barbearia Academy. O salão do Jardim Bonança acaba de passar por uma reforma, com luminárias novas e cadeiras pretas. E a agenda dele sai do caderno e vem para a internet.",
+      "O Eduardo segue na cadeira e, instrutor formado pela Ibel Formação, também forma novos barbeiros na Altas Horas Barbearia Academy. O salão do Jardim Bonança acaba de passar por uma reforma, com luminárias e cadeiras pretas. E a agenda dele sai do caderno e vem para a internet.",
     fotos: [
       {
         src: "/assets/trajetoria/eduardo-no-salao-reformado.jpg",
