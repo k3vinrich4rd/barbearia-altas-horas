@@ -168,7 +168,7 @@ export const FOTO_DO_SALAO: FotoDaGaleria = {
   legenda: "O salão",
   alt: "Porta de vidro da barbearia com dois adesivos redondos do logo Altas Horas 1997 e, atrás do vidro, a cadeira preta, a bancada de ferramentas e um troféu na prateleira",
   largura: 1100,
-  altura: 619,
+  altura: 618,
   semPessoas: true,
 };
 
