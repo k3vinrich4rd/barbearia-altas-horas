@@ -3,6 +3,9 @@
 backend/mvnw text eol=lf
 ferramentas/rag/mvnw text eol=lf
 *.tsv text eol=lf
+# Textos que os testes comparam letra por letra com a tela (VZ-4, HR-2): LF também no Windows.
+docs/sdd/*.txt text eol=lf
+*.vtt text eol=lf
 *.cmd text eol=crlf
 *.sh text eol=lf
 *.png binary
