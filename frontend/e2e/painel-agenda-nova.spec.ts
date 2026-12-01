@@ -8,6 +8,9 @@ import { entrarComoAdmin, horarioLivre, reservaPagaDeVisitante } from "./apoio";
 // cancelando pela barbearia, também só pelo teclado.
 
 async function semViolacoes(page: Page, nome: string) {
+  // Na navegação pelo cliente (?data=...), o <title> do metadata do Next chega um instante depois do conteúdo; sem esta
+  // espera o axe às vezes roda nesse intervalo e acusa document-title (falha intermitente vista em 01/12/2026).
+  await expect(page).toHaveTitle(/Agenda do painel/);
   const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(
     resultado.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`),
