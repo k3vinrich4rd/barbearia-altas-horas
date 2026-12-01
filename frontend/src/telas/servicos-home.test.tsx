@@ -16,11 +16,11 @@ async function renderizarLista(servicos: typeof SEIS_SERVICOS) {
   return bloco;
 }
 
-describe('"02 · O que fazemos" na home (Fatia 16, F5)', () => {
+describe('"O que fazemos" na home (Fatia 16, F5)', () => {
   test("A10: com todos os serviços da mesma duração, ela aparece 1× no apoio; nome e preço em cada linha, e a própria linha leva ao agendamento", async () => {
     const bloco = await renderizarLista(SEIS_SERVICOS);
     expect(bloco).toHaveAttribute("id", "servicos");
-    expect(within(bloco).getByText("02 · O que fazemos")).toBeInTheDocument();
+    expect(within(bloco).getByText("O que fazemos")).toBeInTheDocument();
     expect(within(bloco).getByText("Cada serviço dura 60 min. Toque em um para ver os horários.")).toBeInTheDocument();
     expect(bloco.textContent!.split("60 min").length - 1).toBe(1);
 

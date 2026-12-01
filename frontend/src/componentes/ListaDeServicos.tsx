@@ -14,7 +14,7 @@ export type AlcancePublico = components["schemas"]["AlcancePublico"];
 export const buscarServicos = () => chamar(api().GET("/servicos"));
 
 /**
- * "02 · O que fazemos" (Fatia 16, F5, A9 e A10): uma linha por serviço com nome e preço, e a própria linha leva a
+ * "O que fazemos" (Fatia 16, F5, A9 e A10): uma linha por serviço com nome e preço, e a própria linha leva a
  * `/agendar?servicoId=<id>` com o serviço marcado (sem botão "Agendar este serviço" nem link "Ver todos": a lista
  * completa é esta). Com todos os serviços da mesma duração, ela aparece uma vez só, no apoio; com durações diferentes,
  * em cada linha.
@@ -23,7 +23,7 @@ export function ServicosDaHome() {
   const consulta = useConsulta(buscarServicos, []);
   return (
     <section id="servicos" aria-labelledby="servicos-titulo" className="secao">
-      <p className="sobretitulo">02 · O que fazemos</p>
+      <p className="sobretitulo">O que fazemos</p>
       <h2 id="servicos-titulo" tabIndex={-1}>
         Um barbeiro, todos os serviços
       </h2>

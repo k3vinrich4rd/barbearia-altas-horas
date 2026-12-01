@@ -1,4 +1,4 @@
-// "03 · Como marcar" (Fatia 16, F3; substitui o C2 da spec 09): o único lugar da home que explica os jeitos de marcar
+// "Como marcar" (Fatia 16, F3; substitui o C2 da spec 09): o único lugar da home que explica os jeitos de marcar
 // e as regras antes de pagar. Substitui a faixa "Como funciona" do herói e a seção "Dúvidas".
 // O bloco "Antes de pagar" mantém o id "duvidas", para os links antigos (/#duvidas) e o menu atual continuarem chegando aqui.
 import { AcaoDoJeito } from "./AcaoDoJeito";
@@ -8,7 +8,7 @@ import { DUVIDAS, TRES_JEITOS } from "@/conteudo/historia";
 export function ComoMarcar() {
   return (
     <section id="como-marcar" aria-labelledby="t-como-marcar" className="secao">
-      <p className="sobretitulo">03 · Como marcar</p>
+      <p className="sobretitulo">Como marcar</p>
       <h2 id="t-como-marcar" tabIndex={-1}>
         Três jeitos de marcar
       </h2>

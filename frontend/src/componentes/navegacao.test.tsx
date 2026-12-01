@@ -23,16 +23,16 @@ beforeEach(() => {
 });
 
 describe("menu do site", () => {
-  test("A13 (Fatia 16, F2): as 4 seções numeradas na ordem da home, a conta agrupada e um único Agendar horário no fim", () => {
+  test("A13 (Fatia 16, F2): as 4 seções sem número na ordem da home, a conta agrupada e um único Agendar horário no fim", () => {
     renderizar(<Menu />, ANONIMO);
     const principal = screen.getByRole("navigation", { name: "Principal" });
     const links = within(principal).getAllByRole("link");
-    // o número é visual (aria-hidden): o nome acessível é só a seção
+    // A2 (Fatia 17): sem número nos itens do menu
     expect(links.map((l) => l.textContent)).toEqual([
-      "01 Quem somos",
-      "02 O que fazemos",
-      "03 Como marcar",
-      "04 Onde estamos",
+      "Quem somos",
+      "O que fazemos",
+      "Como marcar",
+      "Onde estamos",
     ]);
     expect(within(principal).getByRole("link", { name: "Quem somos" })).toHaveAttribute("href", "/#quem-somos");
     expect(within(principal).getByRole("link", { name: "Como marcar" })).toHaveAttribute("href", "/#como-marcar");
@@ -202,7 +202,7 @@ describe("painel de acessibilidade", () => {
 });
 
 describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
-  test('A20: "04 · Onde estamos" (Fatia 16, A5) tem endereço, horário de terça a sábado, o mapa em nova aba (sem iframe), os Instagrams e o WhatsApp da API, formatado', async () => {
+  test('A20: "Onde estamos" (Fatia 16, A5) tem endereço, horário de terça a sábado, o mapa em nova aba (sem iframe), os Instagrams e o WhatsApp da API, formatado', async () => {
     servidor.use(
       http.get(`${BFF}/barbeiros`, () =>
         HttpResponse.json([{ id: "b1", nomeExibicao: "Eduardo Candido", whatsapp: "11900000000" }]),
@@ -211,7 +211,7 @@ describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
     const { container } = render(<OndeEstamos />);
     const onde = screen.getByRole("region", { name: "A porta da barbearia." });
     expect(onde).toHaveAttribute("id", "onde-estamos");
-    expect(within(onde).getByText("04 · Onde estamos")).toBeInTheDocument();
+    expect(within(onde).getByText("Onde estamos")).toBeInTheDocument();
     expect(onde).toHaveTextContent("R. São Judas Tadeu, 313");
     expect(onde).toHaveTextContent("Osasco/SP");
     expect(onde).toHaveTextContent(/Terça a sábado, das 7h às 20h/);
