@@ -45,6 +45,8 @@ export function ConsentimentoDeRegiao({
           Saiba mais na política de privacidade
         </Link>
       </p>
+      {/* Fatia 19 (decisão 10): o texto da API não cita o campo; esta linha diz o que acontece ao marcar */}
+      {!marcado && children && <p className="nota">Ao marcar, aparece o campo CEP.</p>}
       {marcado && children}
     </div>
   );

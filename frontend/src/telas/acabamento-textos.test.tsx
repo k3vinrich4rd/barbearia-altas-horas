@@ -1,0 +1,109 @@
+// Fatia 19, A13 a A15: ajuda no /entrar, textos mais claros e o aviso do dia fechado em /agendar.
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import Home from "@/app/page";
+import { BARBEIRO, CINCO_SERVICOS, SEIS_SERVICOS } from "@/testes/dados";
+import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
+import { definirBusca, zerarNavegacao } from "@/testes/navegacao";
+import { fixarRelogio, renderizar } from "@/testes/render";
+import { Agendar } from "./Agendar";
+import { ConsultaVisitante } from "./ConsultaVisitante";
+import { Entrar } from "./Entrar";
+
+vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
+ligarServidor();
+
+const WHATSAPP_PUBLICO = "11900000009";
+const barbeiroPublico = { ...BARBEIRO, nomeExibicao: "Eduardo Candido", whatsapp: WHATSAPP_PUBLICO };
+
+beforeEach(() => zerarNavegacao());
+afterEach(() => vi.useRealTimers());
+
+describe("textos do acabamento (Fatia 19)", () => {
+  test("A13: /entrar mostra 'Esqueceu a senha?' com links para /reserva e para o WhatsApp público", async () => {
+    servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([barbeiroPublico])));
+    definirBusca("");
+    renderizar(<Entrar />);
+    const ajuda = (await screen.findByText(/Esqueceu a senha\?/)).closest("p")!;
+    const whatsapp = await within(ajuda).findByRole("link", { name: /fale com o Eduardo no WhatsApp/ });
+    expect(ajuda).toHaveTextContent(
+      /Esqueceu a senha\? Consulte sua reserva pelo número e código, ou fale com o Eduardo no WhatsApp/,
+    );
+    expect(within(ajuda).getByRole("link", { name: "Consulte sua reserva" })).toHaveAttribute("href", "/reserva");
+    expect(whatsapp).toHaveAttribute("href", expect.stringMatching(/^https:\/\/wa\.me\/5511900000009/));
+    expect(whatsapp).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  test("A14: 'Pague pelo site' (nenhum 'Pague no app'), a dica da /reserva e o prazo real de pagamento", async () => {
+    servidor.use(
+      http.get(`${BFF}/servicos`, () => HttpResponse.json(SEIS_SERVICOS)),
+      http.get(`${BFF}/barbeiros`, () => HttpResponse.json([barbeiroPublico])),
+      http.get(`${BFF}/alcance`, () =>
+        HttpResponse.json({ atualizadoEm: "2026-11-27T00:00:00Z", totalCidades: 0, totalBairros: 0, regioes: [] }),
+      ),
+    );
+    const { container, unmount } = renderizar(<Home />);
+    await screen.findByText("Descoloração / Platinado (química)");
+    const home = container.textContent ?? "";
+    expect(home).not.toMatch(/Pague no app/);
+    expect(home.match(/Pague pelo site/g)).toHaveLength(2);
+    // o prazo real: 3 minutos, mais 2 minutos por pedido, até 10 vezes
+    const prazo = container.querySelector("#duvidas")?.textContent ?? "";
+    expect(prazo).toMatch(/3 minutos para pagar/);
+    expect(prazo).toMatch(/acrescentar mais 2 minutos, até 10 vezes/);
+    unmount();
+
+    definirBusca("");
+    renderizar(<ConsultaVisitante />);
+    expect(screen.getByText("O número e o código estão na confirmação que você recebeu.")).toBeInTheDocument();
+  });
+
+  test("A15: tocar num dia fechado mostra 'Fechado aos domingos e segundas.' num role=status e não escolhe o dia", async () => {
+    fixarRelogio("2026-12-01T08:00:00-03:00"); // ter 01/12/2026: a tira vai de ter 1 a seg 7
+    definirBusca(`servicoId=${CINCO_SERVICOS[1].id}`);
+    const aberto = (data: string) => ({
+      aberto: true,
+      motivoFechado: null,
+      inicio: `${data}T09:00:00-03:00`,
+      fim: `${data}T20:00:00-03:00`,
+      almoco: null,
+    });
+    const fechado = { aberto: false, motivoFechado: "FORA_DO_EXPEDIENTE", inicio: null, fim: null, almoco: null };
+    servidor.use(
+      http.get(`${BFF}/servicos`, () => HttpResponse.json(CINCO_SERVICOS)),
+      http.get(`${BFF}/barbeiros`, () => HttpResponse.json([BARBEIRO])),
+      http.get(`${BFF}/disponibilidade`, ({ request }) => {
+        const data = new URL(request.url).searchParams.get("data")!;
+        const dia = new Date(`${data}T12:00:00Z`).getUTCDay();
+        const fora = dia === 0 || dia === 1;
+        return HttpResponse.json({
+          data,
+          fuso: "America/Sao_Paulo",
+          servicoId: CINCO_SERVICOS[1].id,
+          duracaoMin: 30,
+          barbeiros: [
+            {
+              barbeiroId: BARBEIRO.id,
+              nomeExibicao: BARBEIRO.nomeExibicao,
+              horarios: fora ? [] : [`${data}T10:00:00-03:00`],
+              expediente: fora ? fechado : aberto(data),
+            },
+          ],
+        });
+      }),
+    );
+    renderizar(<Agendar />);
+    const tira = await screen.findByRole("group", { name: "Próximos dias" });
+    const domingo = await within(tira).findByRole("button", { name: /^dom 6\s?,\s?Fechado$/ });
+    await waitFor(() =>
+      expect(within(tira).getByRole("button", { name: /^ter 1/ })).toHaveAttribute("aria-pressed", "true"),
+    );
+    expect(screen.queryByText("Fechado aos domingos e segundas.")).toBeNull();
+    fireEvent.click(domingo);
+    expect(screen.getByText("Fechado aos domingos e segundas.")).toHaveAttribute("role", "status");
+    expect(domingo).not.toHaveAttribute("aria-pressed", "true");
+    // escolher um dia aberto tira o aviso
+    fireEvent.click(within(tira).getByRole("button", { name: /^qua 2/ }));
+    expect(screen.queryByText("Fechado aos domingos e segundas.")).toBeNull();
+  });
+});

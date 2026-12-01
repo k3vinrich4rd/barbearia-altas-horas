@@ -47,10 +47,24 @@ const totalDeHorarios = (d: Disponibilidade) => d.barbeiros.reduce((n, b) => n +
 const diaFechado = (d: Disponibilidade) =>
   d.barbeiros.length > 0 && d.barbeiros.every((b) => b.expediente !== undefined && !b.expediente.aberto);
 
+/**
+ * Fatia 19 (decisão 11): o que o toque num dia fechado diz. Dia fora da jornada (domingo e segunda) diz o motivo da
+ * semana; folga ou férias (`FECHADO`) continua sem motivo para o público (FF-12).
+ */
+function textoDoDiaFechado(dia: string, motivo?: string | null): string {
+  const [a, m, d] = dia.split("-").map(Number);
+  const semana = new Date(Date.UTC(a, m - 1, d)).getUTCDay();
+  return motivo === "FORA_DO_EXPEDIENTE" && (semana === 0 || semana === 1)
+    ? TEXTOS.fechadoDomingoESegunda
+    : "Fechado nesse dia.";
+}
+
 /** Como o dia aparece na tira: quantos horários livres e se está fechado. */
 interface ResumoDoDia {
   livres: number;
   fechado: boolean;
+  /** `FORA_DO_EXPEDIENTE` (a jornada não inclui o dia) ou `FECHADO` (folga ou férias): só o primeiro tem texto próprio. */
+  motivo?: string | null;
 }
 
 /** "12h", "13h30": a hora da faixa "Fechado · 12h às 13h", do campo `almoco` (nada fixo no código). */
@@ -71,7 +85,11 @@ function useSemana(servicoId: string, barbeiroId: string, dias: string[], aoLerL
         buscarDisponibilidade(servicoId, d, barbeiroId).then(
           (r): ResumoDoDia => {
             if (r.ultimaDataAgendavel) aoLerLimite(r.ultimaDataAgendavel);
-            return { livres: totalDeHorarios(r), fechado: diaFechado(r) };
+            return {
+              livres: totalDeHorarios(r),
+              fechado: diaFechado(r),
+              motivo: r.barbeiros[0]?.expediente?.motivoFechado,
+            };
           },
           () => null,
         ),
@@ -124,6 +142,8 @@ export function Agendar() {
   const [data, setData] = useState(busca.get("data") ?? "");
   const [escolhido, setEscolhido] = useState<{ chave: string; barbeiroId: string; inicio: string }>();
   const [procurando, setProcurando] = useState(false);
+  /** Fatia 19 (decisão 11): o último dia fechado em que a pessoa tocou na tira; o aviso diz o porquê. */
+  const [diaFechadoTocado, setDiaFechadoTocado] = useState<string | undefined>();
   /** Fatia 17: `/agendar?via=whatsapp` só consulta os horários livres; o pedido sai pelo WhatsApp, sem reserva nem pagamento. */
   const modoWhatsapp = busca.get("via") === "whatsapp";
   const [nomeNoPedido, setNomeNoPedido] = useState("");
@@ -204,6 +224,7 @@ export function Agendar() {
     diaEscolhidoPelaPessoa.current = true;
     setBuscadoAte(undefined);
     setAvisoLimite(undefined);
+    setDiaFechadoTocado(undefined);
     setData(dia);
   }
 
@@ -382,7 +403,10 @@ export function Agendar() {
                     className="dia-chip dia-chip-fechado"
                     aria-disabled="true"
                     data-livre="fechado"
-                    onClick={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setDiaFechadoTocado(dia);
+                    }}
                   >
                     {/* o nome acessível é o texto visível ("dom 6, Fechado"), sem aria-label diferente (WCAG 2.5.3) */}
                     <span>
@@ -411,6 +435,11 @@ export function Agendar() {
             })}
           </div>
         </div>
+        {diaFechadoTocado && semana?.[diaFechadoTocado]?.fechado && (
+          <p role="status" className="nota">
+            {textoDoDiaFechado(diaFechadoTocado, semana[diaFechadoTocado]?.motivo)}
+          </p>
+        )}
         <div className="campo">
           <label htmlFor="data">Outro dia</label>
           <input

@@ -22,14 +22,14 @@ export const TRES_JEITOS: readonly JeitoDeMarcar[] = [
   {
     numero: "1 · Com conta",
     titulo: "Criar conta e agendar",
-    texto: "Pague no app e acompanhe seus horários em Meus agendamentos.",
+    texto: "Pague pelo site e acompanhe seus horários em Meus agendamentos.",
     acao: { href: "/entrar", texto: "Criar conta ou entrar" },
     acaoComSessao: { href: "/meus-agendamentos", texto: "Meus agendamentos" },
   },
   {
     numero: "2 · Sem cadastro",
     titulo: "Agendar sem cadastro",
-    texto: "Só nome, e-mail e WhatsApp. Pague no app e receba o link da reserva.",
+    texto: "Só nome, e-mail e WhatsApp. Pague pelo site e receba o link da reserva.",
     acao: { href: "/agendar", texto: "Agendar sem cadastro", principal: true },
   },
   {
@@ -135,8 +135,7 @@ export const MARCOS: readonly { ano: string; titulo: string; texto: string; foto
 export const DUVIDAS: readonly { pergunta: string; resposta: string }[] = [
   {
     pergunta: "E se eu não pagar no prazo?",
-    resposta:
-      "Na tela de pagamento, um contador mostra quanto tempo falta. Se o tempo acabar, a reserva expira e o horário volta para a agenda, livre para outro cliente. É só escolher de novo.",
+    resposta: TEXTOS.duvidaPrazoDePagamento,
   },
   {
     pergunta: "Posso cancelar ou remarcar?",

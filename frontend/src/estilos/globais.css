@@ -1364,6 +1364,28 @@ address {
   max-width: 70ch;
 }
 
+/* "Confirmo a data": o rótulo inteiro é alvo de toque de 44px (Fatia 19) */
+.aviso-data-distante .caixa label {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+}
+
+/* Tabelas da política (Fatia 19): a região rola no celular; as células têm borda e respiro */
+.politica table {
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+}
+
+.politica th,
+.politica td {
+  padding: var(--space-2) var(--space-3);
+  border: var(--traco-1) solid var(--borda-forte);
+  text-align: start;
+  vertical-align: top;
+}
+
 ol,
 ul {
   padding-inline-start: var(--space-6);
