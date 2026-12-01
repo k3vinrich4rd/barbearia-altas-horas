@@ -81,8 +81,9 @@ export const cobrancaAdmin = (extra: Record<string, unknown> = {}) => ({
 export const configuracaoAdmin = (extra: Record<string, unknown> = {}) => ({
   fuso: "America/Sao_Paulo",
   intervaloEntreAtendimentosMin: 0,
-  granularidadeMin: 30,
+  granularidadeMin: 60,
   expiracaoPagamentoMin: 3,
+  horizonteDias: 365,
   version: 2,
   ...extra,
 });

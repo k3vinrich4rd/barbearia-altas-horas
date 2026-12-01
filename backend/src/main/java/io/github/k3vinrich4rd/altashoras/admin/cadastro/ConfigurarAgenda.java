@@ -35,7 +35,7 @@ class ConfigurarAgenda {
     ConfiguracaoAdmin alterar(Ator ator, ConfiguracaoRequest pedido) {
         PainelDaAgenda.Alterado<ConfiguracaoCadastrada> alterado = agenda.alterarConfiguracao(ator.id(),
                 new NovaConfiguracao(pedido.intervaloEntreAtendimentosMin(), pedido.granularidadeMin(),
-                        pedido.expiracaoPagamentoMin(), pedido.version()));
+                        pedido.expiracaoPagamentoMin(), pedido.horizonteDias(), pedido.version()));
         auditor.registrar(ator, "CONFIGURACAO_ALTERADA", "configuracao", null,
                 Map.of("campos", String.join(",", alterado.campos())));
         return ConfiguracaoAdmin.de(alterado.item());

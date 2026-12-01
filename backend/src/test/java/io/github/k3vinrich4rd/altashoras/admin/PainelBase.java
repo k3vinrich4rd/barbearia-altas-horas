@@ -73,6 +73,8 @@ public abstract class PainelBase {
         jdbc.update("DELETE FROM evento_webhook");
         jdbc.update("DELETE FROM reserva");
         jdbc.update("DELETE FROM event_publication");
+        // Grade de 30 min dos testes antigos (a barbearia real usa 60 desde a V17, D222; a HoraCheiaELimiteIT troca para 60).
+        jdbc.update("UPDATE configuracao_agenda SET granularidade_min = 30, horizonte_dias = 365 WHERE id = 1");
         irPara(TERCA, 9, 30);
     }
 

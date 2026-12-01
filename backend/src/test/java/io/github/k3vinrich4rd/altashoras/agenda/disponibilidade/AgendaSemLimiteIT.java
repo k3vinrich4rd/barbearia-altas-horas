@@ -16,13 +16,13 @@ import io.github.k3vinrich4rd.altashoras.admin.cadastro.FeriasBase;
 class AgendaSemLimiteIT extends FeriasBase {
 
     @Test
-    @DisplayName("A22: hoje 01/12/2026, GET /disponibilidade?data=2028-01-05 dá 200 com horários e a reserva de cliente para 05/01/2028 10:00 dá 201: nenhuma data futura é recusada")
+    @DisplayName("A22: hoje 01/12/2026 (dentro do horizonte de 365 dias, D222), GET /disponibilidade?data=2027-11-24 dá 200 com horários e a reserva de cliente para 24/11/2027 10:00 dá 201: nenhuma data futura é recusada")
     void dataDistante() throws Exception {
-        assertThat(horasDe(LocalDate.of(2028, 1, 5))).hasSize(24).contains("10:00");
+        assertThat(horasDe(LocalDate.of(2027, 11, 24))).hasSize(24).contains("10:00");
 
-        reservar(conta("CLIENTE"), servico, eduardo, em(2028, 1, 5, 10, 0))
+        reservar(conta("CLIENTE"), servico, eduardo, em(2027, 11, 24, 10, 0))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.inicio").value("2028-01-05T10:00:00-03:00"));
+                .andExpect(jsonPath("$.inicio").value("2027-11-24T10:00:00-03:00"));
     }
 
     @Test

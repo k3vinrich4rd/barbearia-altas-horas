@@ -53,9 +53,10 @@ export interface paths {
         /**
          * Horários livres de um dia
          * @description Jornada menos folgas e reservas que ocupam horário (CONFIRMADO, ou AGUARDANDO_PAGAMENTO ainda no prazo),
-         *     em passos de granularidadeMin, **depois de agora** (1.11.0, D197: não há antecedência mínima nem limite de dias à
-         *     frente). `data` anterior a hoje, no fuso da barbearia: `422 ANTECEDENCIA_INSUFICIENTE` ("o horário já passou");
-         *     qualquer data de hoje em diante é aceita. Serviço inativo: 422 SERVICO_INATIVO. Serviço ou barbeiro
+         *     em passos de granularidadeMin (60 na barbearia desde a 1.13.0: só hora cheia), **depois de agora** (1.11.0, D197: não há
+         *     antecedência mínima). `data` anterior a hoje, no fuso da barbearia: `422 ANTECEDENCIA_INSUFICIENTE` ("o horário já
+         *     passou"). Desde a 1.13.0 (D222) o horizonte volta: `data` depois de `ultimaDataAgendavel` (hoje + `horizonteDias`,
+         *     365 por padrão) responde **200 com `horarios` vazio**, sem erro. Serviço inativo: 422 SERVICO_INATIVO. Serviço ou barbeiro
          *     inexistente (ou barbeiro inativo): 404. Resposta com Cache-Control no-store.
          *     Desde a 1.12.0 (ADR 0015) cada barbeiro traz também o `expediente` do dia, para a tela mostrar "fechado" em vez de
          *     "sem horário": `aberto: false` com `motivoFechado` `FORA_DO_EXPEDIENTE` (a jornada não tem intervalo neste dia da
@@ -721,8 +722,10 @@ export interface paths {
          * Trava um horário combinado por WhatsApp, fora do app (reserva manual)
          * @description ADMIN para qualquer barbeiro; BARBEIRO só para si (barbeiro alheio, inexistente ou conta sem vínculo: 404).
          *     A reserva nasce `CONFIRMADO`, com `origem = MANUAL`, sem cobrança, sem aceite de política e sem prazo. Respeita
-         *     jornada, almoço, folga, granularidade e serviço ativo; desde a 1.11.0 (D197) não há antecedência mínima nem horizonte, e um
-         *     horário que já passou (início até agora, inclusive) é `422 ANTECEDENCIA_INSUFICIENTE`. Horário ocupado (inclusive por corrida): `409
+         *     jornada, almoço, folga, granularidade e serviço ativo; desde a 1.11.0 (D197) não há antecedência mínima, e um
+         *     horário que já passou (início até agora, inclusive) é `422 ANTECEDENCIA_INSUFICIENTE`. Desde a 1.13.0 (D222) o dia
+         *     do início tem de ser no máximo hoje + `horizonteDias`: depois disso, `422 FORA_DO_HORIZONTE` ("Dá para marcar até
+         *     DD/MM/AAAA."). Horário ocupado (inclusive por corrida): `409
          *     HORARIO_INDISPONIVEL`. Grava auditoria na mesma transação. Pode ser concluída ou marcada como falta por
          *     `PATCH /admin/agendamentos/{id}/status`; só o ADMIN cancela (sem cobrança, nada vai para devolução). Não guarda
          *     WhatsApp, e-mail nem CPF do cliente; `nomeCliente` e `observacao` são anonimizados 90 dias depois do fim da
@@ -1313,8 +1316,9 @@ export interface components {
             conflitos?: components["schemas"]["ConflitoDeFolga"][];
         };
         /**
-         * @description `FORA_DO_HORIZONTE` está **deprecated** desde a 1.11.0 (D197): a API não o devolve mais, e o nome fica no enum para o front
-         *     antigo e o texto genérico dele não quebrarem. `ANTECEDENCIA_INSUFICIENTE` continua, agora só para "o horário já passou".
+         * @description `FORA_DO_HORIZONTE` ficou deprecated na 1.11.0 (D197) e **voltou na 1.13.0** (D222): a reserva (cliente, visitante e manual)
+         *     em data depois de hoje + `horizonteDias` é `422 FORA_DO_HORIZONTE`, com a data-limite no `detail` ("Dá para marcar até
+         *     DD/MM/AAAA."). `ANTECEDENCIA_INSUFICIENTE` continua só para "o horário já passou".
          * @enum {string}
          */
         CodigoErro: "VALIDACAO_INVALIDA" | "JSON_MALFORMADO" | "CAMPO_DESCONHECIDO" | "CEP_INVALIDO" | "CPF_INVALIDO" | "IDEMPOTENCY_KEY_AUSENTE" | "NAO_AUTENTICADO" | "CREDENCIAIS_INVALIDAS" | "REFRESH_INVALIDO" | "REFRESH_REUTILIZADO" | "WEBHOOK_NAO_AUTENTICADO" | "ACESSO_NEGADO" | "RECURSO_NAO_ENCONTRADO" | "TROCA_DE_SENHA_OBRIGATORIA" | "CEP_NAO_ENCONTRADO" | "FUNCIONALIDADE_DESLIGADA" | "METODO_NAO_PERMITIDO" | "MIDIA_NAO_SUPORTADA" | "EMAIL_JA_CADASTRADO" | "HORARIO_INDISPONIVEL" | "CONFLITO_DE_VERSAO" | "CONFLITO_CONCORRENTE" | "NOME_JA_EXISTE" | "FORA_DO_EXPEDIENTE" | "ANTECEDENCIA_INSUFICIENTE" | "FORA_DO_HORIZONTE" | "ACEITE_POLITICA_OBRIGATORIO" | "TRANSICAO_INVALIDA" | "MOTIVO_OBRIGATORIO" | "PRORROGACAO_FORA_DA_JANELA" | "PRORROGACAO_ESGOTADA" | "RESERVA_EXPIRADA" | "COBRANCA_EM_ANDAMENTO" | "SERVICO_INATIVO" | "IDEMPOTENCIA_CONFLITO" | "JORNADA_SOBREPOSTA" | "FOLGA_COM_RESERVAS" | "USUARIO_JA_VINCULADO" | "LIMITE_EXCEDIDO" | "GATEWAY_INDISPONIVEL" | "CEP_INDISPONIVEL" | "BANCO_INDISPONIVEL" | "EXCLUSAO_BLOQUEADA_POR_RESERVA" | "CONVITE_INVALIDO" | "ERRO_INTERNO";
@@ -1515,6 +1519,12 @@ export interface components {
             data: string;
             /** @example America/Sao_Paulo */
             fuso: string;
+            /**
+             * Format: date
+             * @description 1.13.0 (D222): a data-limite para marcar (hoje + horizonteDias, no fuso da barbearia); o calendário não deixa escolher depois dela. Opcional na resposta: ausente = sem limite conhecido (API anterior).
+             * @example 2027-12-01
+             */
+            ultimaDataAgendavel?: string;
             /** Format: uuid */
             servicoId: string;
             duracaoMin: number;
@@ -2002,8 +2012,8 @@ export interface components {
             };
         };
         /**
-         * @description 1.11.0 (D197): a antecedência mínima e o horizonte foram revogados e **saem da resposta**. No `PUT` os dois ficam
-         *     opcionais, `deprecated` e **ignorados** (um front antigo que ainda os envia não recebe `400` durante o deploy).
+         * @description 1.11.0 (D197): a antecedência mínima foi revogada e **sai da resposta**; no `PUT` fica opcional, `deprecated` e **ignorada**.
+         *     1.13.0 (D222): o `horizonteDias` **volta** (padrão 365, de 7 a 730) na resposta e no `PUT`; ausente no `PUT` = mantém o valor atual.
          */
         ConfiguracaoAgenda: {
             /**
@@ -2022,14 +2032,14 @@ export interface components {
              */
             intervaloEntreAtendimentosMin: number;
             /**
-             * @description H11: 30 min
-             * @example 30
+             * @description H11 (1.13.0, D222): 60 min, só hora cheia
+             * @example 60
              * @enum {integer}
              */
             granularidadeMin: 5 | 10 | 15 | 20 | 30 | 60;
             /**
-             * @deprecated
-             * @description REVOGADO na 1.11.0 (H12, D197): ignorado no PUT e ausente da resposta
+             * @description 1.13.0 (D222, H12 volta): até quantos dias à frente dá para marcar. Opcional no PUT (ausente = mantém); fora de 7 a 730 é 400 com erro no campo
+             * @example 365
              */
             horizonteDias?: number;
             /** @example 3 */

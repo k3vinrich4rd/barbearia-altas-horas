@@ -34,7 +34,7 @@ import io.github.k3vinrich4rd.altashoras.admin.PainelBase;
 class AgendaSemLimitesIT extends PainelBase {
 
     private static final LocalDate DEZ_01 = LocalDate.of(2026, 12, 1);
-    private static final LocalDate JAN_2028 = LocalDate.of(2028, 1, 5);
+    private static final LocalDate NOV_2027 = LocalDate.of(2027, 11, 24);
 
     private UUID eduardo;
     private UUID servico;
@@ -50,7 +50,7 @@ class AgendaSemLimitesIT extends PainelBase {
     }
 
     @Test
-    @DisplayName("A7: às 09:55 de ter 01/12/2026 o horário das 10:00 de hoje aparece livre e reserva (cliente e visitante), e qua 05/01/2028 (400 dias à frente) também")
+    @DisplayName("A7: às 09:55 de ter 01/12/2026 o horário das 10:00 de hoje aparece livre e reserva (cliente e visitante), e qua 24/11/2027 (358 dias à frente) também")
     void semAntecedenciaESemHorizonte() throws Exception {
         relogio.definir(em(9, 55, 0));
         Conta cliente = conta("CLIENTE");
@@ -61,9 +61,9 @@ class AgendaSemLimitesIT extends PainelBase {
         reservarComoVisitante(mvc, ContaDeTeste.ipNovo(), corpoGuest(servico, eduardo, as(10, 30)))
                 .andExpect(status().isCreated());
 
-        disponibilidade(JAN_2028).andExpect(status().isOk())
-                .andExpect(jsonPath("$.barbeiros[0].horarios", hasItem("2028-01-05T10:00:00-03:00")));
-        reservar(mvc, cliente.token(), corpo(servico, eduardo, DadosDeTeste.em(JAN_2028, 10, 0)))
+        disponibilidade(NOV_2027).andExpect(status().isOk())
+                .andExpect(jsonPath("$.barbeiros[0].horarios", hasItem("2027-11-24T10:00:00-03:00")));
+        reservar(mvc, cliente.token(), corpo(servico, eduardo, DadosDeTeste.em(NOV_2027, 10, 0)))
                 .andExpect(status().isCreated());
     }
 
@@ -93,13 +93,13 @@ class AgendaSemLimitesIT extends PainelBase {
     }
 
     @Test
-    @DisplayName("A19: reserva manual às 09:55 de ter 01/12/2026: 10:00 de hoje e qua 05/01/2028 às 10:00 dão 201; 09:30 de hoje (já passou) dá 422 ANTECEDENCIA_INSUFICIENTE")
+    @DisplayName("A19: reserva manual às 09:55 de ter 01/12/2026: 10:00 de hoje e qua 24/11/2027 às 10:00 dão 201; 09:30 de hoje (já passou) dá 422 ANTECEDENCIA_INSUFICIENTE")
     void reservaManualSemLimites() throws Exception {
         relogio.definir(em(9, 55, 0));
         Conta admin = comTokenNovo(conta("ADMIN", "BARBEIRO"), "ADMIN", "BARBEIRO");
 
         manual(admin, as(10, 0)).andExpect(status().isCreated()).andExpect(jsonPath("$.origem").value("MANUAL"));
-        manual(admin, DadosDeTeste.em(JAN_2028, 10, 0)).andExpect(status().isCreated());
+        manual(admin, DadosDeTeste.em(NOV_2027, 10, 0)).andExpect(status().isCreated());
         manual(admin, as(9, 30)).andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("ANTECEDENCIA_INSUFICIENTE"));
     }

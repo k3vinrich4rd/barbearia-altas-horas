@@ -174,12 +174,13 @@ public class PainelDaAgenda {
     public record FolgaGravada(FolgaCadastrada folga, List<ConflitoDaFolga> reservasMantidas) {
     }
 
+    /** {@code horizonteDias} nulo = mantém o valor atual (um front antigo não manda o campo). */
     public record NovaConfiguracao(int intervaloEntreAtendimentosMin, int granularidadeMin, int expiracaoPagamentoMin,
-            long version) {
+            @Nullable Integer horizonteDias, long version) {
     }
 
     public record ConfiguracaoCadastrada(String fuso, int intervaloEntreAtendimentosMin, int granularidadeMin,
-            int expiracaoPagamentoMin, long version) {
+            int expiracaoPagamentoMin, int horizonteDias, long version) {
     }
 
     private static final int MOTIVO_MAXIMO = 300;

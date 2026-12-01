@@ -42,7 +42,7 @@ class V14MigracaoIT {
     }
 
     @Test
-    @DisplayName("A13: com a API no ar a V14 foi aplicada: antecedencia_minima_min e horizonte_dias continuam com DEFAULT e sem uso (expandir → contrair, D199), sem coluna de prorrogação na configuração; reserva.prorrogada_em existe e o CHECK recusa prorrogação em reserva MANUAL")
+    @DisplayName("A13: com a API no ar a V14 foi aplicada: antecedencia_minima_min e horizonte_dias continuam com DEFAULT (o do horizonte passou a 365 na V17, D222; expandir → contrair, D199), sem coluna de prorrogação na configuração; reserva.prorrogada_em existe e o CHECK recusa prorrogação em reserva MANUAL")
     void v14AplicadaNaSubida() {
         assertThat(jdbc.queryForObject("SELECT success FROM flyway_schema_history WHERE version = '14'", Boolean.class))
                 .isTrue();
@@ -54,7 +54,7 @@ class V14MigracaoIT {
                 SELECT column_default FROM information_schema.columns
                 WHERE table_name = 'configuracao_agenda' AND column_name IN ('antecedencia_minima_min', 'horizonte_dias')
                 ORDER BY column_name
-                """, String.class)).containsExactly("120", "30");
+                """, String.class)).containsExactly("120", "365");
         assertThat(colunas(jdbc, "reserva")).contains("prorrogada_em");
 
         UUID barbeiro = ReservaSql.novoBarbeiro(jdbc);
@@ -87,7 +87,7 @@ class V14MigracaoIT {
                     WHERE id = 1
                     """);
 
-            Flyway.configure().dataSource(dados).locations("classpath:db/migration").load().migrate();
+            Flyway.configure().dataSource(dados).locations("classpath:db/migration").target("16").load().migrate();
 
             Map<String, Object> config = velho.queryForMap("SELECT * FROM configuracao_agenda WHERE id = 1");
             // O que a API anterior lê continua lá, com o valor que o admin tinha (rollback sem perda).

@@ -65,10 +65,13 @@ public class ConsultaDisponibilidade {
         }
 
         LocalDate hoje = LocalDate.ofInstant(agora, fuso);
-        // D197: a única regra de data é não ser anterior a hoje (no fuso da barbearia); qualquer data futura é aceita.
+        // D197: não há antecedência mínima; a regra de data é não ser anterior a hoje (no fuso da barbearia).
         if (data.isBefore(hoje)) {
             throw new ExcecaoDeNegocio(CodigoErro.ANTECEDENCIA_INSUFICIENTE, "Este horário já passou.");
         }
+        // D222: depois da data-limite não há horário (200 com lista vazia, sem erro): o calendário não deixa chegar lá.
+        LocalDate ultimaData = config.ultimaDataAgendavel(agora);
+        boolean alemDoLimite = data.isAfter(ultimaData);
 
         List<Barbeiro> ativos = barbeiros.listarAtivosComJornadas();
         if (barbeiroId != null) {
@@ -91,14 +94,14 @@ public class ConsultaDisponibilidade {
                     .map(j -> new Turno(j.getHoraInicio(), j.getHoraFim()))
                     .toList();
             List<Bloqueio> doBarbeiro = bloqueiosDoDia.getOrDefault(barbeiro.getId(), List.of());
-            List<String> horarios = CalculadoraDeHorarios.calcular(data, fuso, turnos, doBarbeiro,
-                            servico.getDuracaoMin(), regras, agora)
+            List<String> horarios = alemDoLimite ? List.<String>of() : CalculadoraDeHorarios.calcular(data, fuso, turnos,
+                            doBarbeiro, servico.getDuracaoMin(), regras, agora)
                     .stream().map(FORMATO_DO_CONTRATO::format).toList();
             ExpedienteDoDia expediente = ExpedienteDoDia.calcular(data, fuso, turnos, doBarbeiro, FORMATO_DO_CONTRATO);
             return new HorariosDoBarbeiro(barbeiro.getId(), barbeiro.getNomeExibicao(), horarios, expediente);
         }).toList();
 
         return new DisponibilidadeResposta(data.toString(), config.getFuso(), servico.getId(), servico.getDuracaoMin(),
-                resposta);
+                resposta, ultimaData.toString());
     }
 }

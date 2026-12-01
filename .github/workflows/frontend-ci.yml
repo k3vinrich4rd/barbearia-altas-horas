@@ -142,6 +142,10 @@ jobs:
       - name: Conferir spec × testes (fatia 14, parte 14A)
         run: sh scripts/conferir-spec.sh 14 --exigir
 
+      # Fatia 18 inteira (hora cheia e limite de datas): A1 a A12 têm teste com o número deles.
+      - name: Conferir spec × testes (fatia 18)
+        run: sh scripts/conferir-spec.sh 18 --exigir
+
       - name: Publicar relatórios (Playwright e cobertura)
         if: always()
         uses: actions/upload-artifact@v7

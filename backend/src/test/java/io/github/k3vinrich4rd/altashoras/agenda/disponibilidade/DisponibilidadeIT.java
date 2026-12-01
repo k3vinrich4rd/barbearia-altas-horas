@@ -59,6 +59,7 @@ class DisponibilidadeIT {
 
     @BeforeEach
     void dados() {
+        DadosDeTeste.gradeDe30Min(jdbc);
         barbeiro = DadosDeTeste.barbeiro(jdbc, true);
         servico30 = DadosDeTeste.servico(jdbc, 30);
         servico60 = DadosDeTeste.servico(jdbc, 60);
@@ -174,9 +175,9 @@ class DisponibilidadeIT {
     // ---- entrada e saída --------------------------------------------------------------------------------------------
 
     @Test
-    @DisplayName("A20: não há horizonte (D197): qua 05/01/2028, 400 dias à frente, tem os 24 horários")
+    @DisplayName("A20: não há antecedência mínima (D197) e o horizonte é de 365 dias (D222): qua 10/11/2027, 358 dias à frente (hoje é 17/11/2026), tem os 24 horários")
     void semHorizonte() throws Exception {
-        assertThat(horas(servico30, LocalDate.of(2028, 1, 5))).hasSize(24);
+        assertThat(horas(servico30, LocalDate.of(2027, 11, 10))).hasSize(24);
     }
 
     @Test

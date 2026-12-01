@@ -46,6 +46,7 @@ class ReservaClienteIT {
 
     @BeforeEach
     void dados() throws Exception {
+        DadosDeTeste.gradeDe30Min(jdbc);
         barbeiro = DadosDeTeste.barbeiro(jdbc, true);
         servico30 = DadosDeTeste.servico(jdbc, "Degradê", 30, 5500, true);
         acesso = Reservas.clienteLogado(mvc);

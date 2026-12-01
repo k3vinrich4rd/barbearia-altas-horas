@@ -78,6 +78,7 @@ class PrazoDeTresMinutosIT {
 
     @BeforeEach
     void dados() {
+        DadosDeTeste.gradeDe30Min(jdbc);
         gateway.reiniciar();
         jdbc.update("DELETE FROM cobranca");
         barbeiro = DadosDeTeste.barbeiro(jdbc, true);
