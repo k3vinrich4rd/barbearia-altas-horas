@@ -4,11 +4,11 @@ import { describe, expect, test } from "vitest";
 import manifest from "./manifest";
 
 describe("manifesto do app (Fatia 13)", () => {
-  test("A39: GET /manifest.webmanifest tem start_url /painel, display standalone, ícones 192 e 512 e um maskable", () => {
+  test("A39: GET /manifest.webmanifest (do cliente desde a Fatia 19) tem display standalone, ícones 192 e 512 e um maskable", () => {
     const m = manifest();
     expect(m.name).toBe("Barbearia Altas Horas");
     expect(m.short_name).toBe("Altas Horas");
-    expect(m.start_url).toBe("/painel");
+    expect(m.start_url).toBe("/"); // o do painel é /manifest-painel.webmanifest (acabamento-manifesto.test.ts, A2)
     expect(m.scope).toBe("/");
     expect(m.display).toBe("standalone");
     const icones = m.icons ?? [];

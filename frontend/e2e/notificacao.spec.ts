@@ -132,12 +132,12 @@ test("A43: visitante e cliente com cadastro marcam com o Eduardo e pagam; o selo
   await expect(convidado.getByRole("heading", { name: "Notificações" })).toBeVisible();
   await expect(convidado.getByRole("heading", { name: "Este aparelho" })).toBeVisible();
 
-  // o service worker é servido sem cache e o manifesto do app existe
+  // o service worker é servido sem cache e o manifesto do app (o do painel, Fatia 19) existe
   const sw = await request.get("http://localhost:3000/sw.js");
   expect(sw.status()).toBe(200);
   expect(sw.headers()["cache-control"]).toContain("no-cache");
   expect(sw.headers()["service-worker-allowed"]).toBe("/");
-  const manifesto = await (await request.get("http://localhost:3000/manifest.webmanifest")).json();
+  const manifesto = await (await request.get("http://localhost:3000/manifest-painel.webmanifest")).json();
   expect(manifesto.start_url).toBe("/painel");
   expect(manifesto.display).toBe("standalone");
 

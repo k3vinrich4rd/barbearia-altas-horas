@@ -20,6 +20,13 @@ const APROVADAS = [
   "fachada-sem-tv.jpg",
   "galeria/salao-vitrine-sem-tv.jpg",
   "logo-altas-horas.png",
+  // Fatia 19: ícones do app e imagem de prévia, gerados do logo (frontend/scripts/gerar-icones.py): sem pessoa.
+  "apple-icon-180.png",
+  "favicon-32.png",
+  "icone-192.png",
+  "icone-512-maskable.png",
+  "icone-512.png",
+  "og-altas-horas.png",
   "premios/premio-barbeiros-do-brasil-2017.jpg",
   "premios/premio-master-barber-2017.jpg",
   // Trajetória em fotos (30/11/2026): só o Eduardo sozinho ou o salão vazio (porta-retrato da bancada desfocado).

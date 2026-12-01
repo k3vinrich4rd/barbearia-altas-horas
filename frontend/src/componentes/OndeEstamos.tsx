@@ -4,15 +4,58 @@
 // O WhatsApp é o número PÚBLICO do barbeiro, vindo de GET /barbeiros (Fatia 6D); sem número, a linha some.
 // O mapa é só um link (sem mapa embutido, sem script de terceiros).
 import Image from "next/image";
+import { NOME_DO_APP, URL_DO_SITE } from "@/conteudo/app";
 import { FOTO_DO_SALAO } from "@/conteudo/historia";
 import { linkDoWhatsapp } from "./ContatoWhatsapp";
 import { ENDERECO_NO_MAPA, formatarWhatsapp, useWhatsappPublico } from "./Rodape";
+
+const INSTAGRAMS = [
+  "https://www.instagram.com/altashorascabeleireiros/",
+  "https://www.instagram.com/eduardo_candido_barber/",
+];
+
+/**
+ * Dados estruturados (Fatia 19, A6): o JSON-LD `HairSalon` usa SÓ o que esta seção já mostra (endereço, horário,
+ * Instagram e o WhatsApp público); nenhum dado novo. O telefone entra quando a API responde, como na tela.
+ */
+export function dadosEstruturados(numero: string | undefined) {
+  const digitos = numero?.replace(/\D/g, "");
+  return {
+    "@context": "https://schema.org",
+    "@type": "HairSalon",
+    name: NOME_DO_APP,
+    url: URL_DO_SITE,
+    image: `${URL_DO_SITE}/assets/og-altas-horas.png`,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Rua São Judas Tadeu, 313",
+      addressLocality: "Osasco",
+      addressRegion: "SP",
+      addressCountry: "BR",
+    },
+    ...(digitos ? { telephone: `+${digitos.startsWith("55") ? digitos : `55${digitos}`}` } : {}),
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        opens: "07:00",
+        closes: "20:00",
+      },
+    ],
+    sameAs: INSTAGRAMS,
+  };
+}
 
 export function OndeEstamos() {
   const numero = useWhatsappPublico(true);
   const link = numero ? linkDoWhatsapp(numero) : undefined;
   return (
     <section id="onde-estamos" aria-labelledby="t-onde-estamos" className="secao">
+      {/* "<" escapado para o JSON nunca fechar a tag; type application/ld+json não executa, a CSP não se aplica */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(dadosEstruturados(numero)).replace(/</g, "\\u003c") }}
+      />
       <div className="duas-colunas">
         <div>
           <p className="sobretitulo">Onde estamos</p>
@@ -25,7 +68,7 @@ export function OndeEstamos() {
             Jd. Bonança · Osasco/SP
           </address>
           <p>
-            <a href={ENDERECO_NO_MAPA} target="_blank" rel="noopener noreferrer">
+            <a href={ENDERECO_NO_MAPA} target="_blank" rel="noopener noreferrer" className="link-solto">
               Abrir no mapa (nova aba)
             </a>
           </p>
@@ -35,20 +78,12 @@ export function OndeEstamos() {
           <h3>Contato</h3>
           <ul className="rodape-lista">
             <li>
-              <a
-                href="https://www.instagram.com/altashorascabeleireiros/"
-                rel="noopener noreferrer"
-                className="link-solto"
-              >
+              <a href={INSTAGRAMS[0]} rel="noopener noreferrer" className="link-solto">
                 @altashorascabeleireiros
               </a>
             </li>
             <li>
-              <a
-                href="https://www.instagram.com/eduardo_candido_barber/"
-                rel="noopener noreferrer"
-                className="link-solto"
-              >
+              <a href={INSTAGRAMS[1]} rel="noopener noreferrer" className="link-solto">
                 @eduardo_candido_barber
               </a>
             </li>
