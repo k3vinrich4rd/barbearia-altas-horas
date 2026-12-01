@@ -42,7 +42,7 @@ function arquivosDeCodigo(pasta: string): string[] {
 }
 
 describe("agenda sem limites", () => {
-  test("A26: o 'Outro dia' tem só o mínimo (hoje), busca qualquer data futura, e a página não fala de 'dias à frente', 'até {data}' nem 'antecedência'; o código não lê NEXT_PUBLIC_HORIZONTE_DIAS", async () => {
+  test("A26 (revisto pela D222, Fatia 18): sem data-limite na resposta, o 'Outro dia' tem só o mínimo (hoje) e busca a data pedida, e a página não fala de 'dias à frente', 'até {data}' nem 'antecedência'; o código não lê NEXT_PUBLIC_HORIZONTE_DIAS", async () => {
     const datas: string[] = [];
     servidor.use(
       http.get(`${BFF}/disponibilidade`, ({ request }) => {
@@ -65,7 +65,7 @@ describe("agenda sem limites", () => {
     expect(pagina).not.toMatch(/antecedência/i);
     expect(pagina).not.toMatch(/Outro dia \(até/);
     expect(pagina).not.toMatch(/Escolha um dia de hoje até/);
-    expect(pagina).toContain("Pode marcar para hoje ou para qualquer data futura.");
+    expect(pagina).toContain("Só aparecem os horários livres, de hoje até a data-limite da agenda.");
 
     const raiz = resolve(__dirname, "..", "..");
     const nome = "NEXT_PUBLIC_" + "HORIZONTE_DIAS";

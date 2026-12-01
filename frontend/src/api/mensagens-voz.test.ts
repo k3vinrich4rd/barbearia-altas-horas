@@ -85,7 +85,7 @@ describe("mensagens com a voz da barbearia (Fatia 14B)", () => {
       [MENSAGENS.HORARIO_INDISPONIVEL, "Alguém pegou esse horário agorinha. Escolha outro logo abaixo."],
       [TEXTOS.diaCheio, "Esse dia já está cheio. Veja o próximo dia com horário."],
       [MENSAGENS.ANTECEDENCIA_INSUFICIENTE, "Esse horário já passou. Escolha um horário mais para frente."],
-      [TEXTOS.notaAgendar, "Só aparecem os horários livres. Pode marcar para hoje ou para qualquer data futura."],
+      [TEXTOS.notaAgendar, "Só aparecem os horários livres, de hoje até a data-limite da agenda."],
       [MENSAGENS.FORA_DO_HORIZONTE, "Essa data não está disponível. Escolha outra em Outro dia."],
       [MENSAGENS.VALIDACAO_INVALIDA, "Falta ajustar os campos marcados. Confira e envie de novo."],
       [MENSAGENS.EMAIL_JA_CADASTRADO, "Esse e-mail já tem conta aqui. Entre com ele, ou use outro e-mail."],
@@ -137,7 +137,7 @@ describe("mensagens com a voz da barbearia (Fatia 14B)", () => {
       [MENSAGENS.CONFLITO_CONCORRENTE, "Muita gente marcando ao mesmo tempo. Toque de novo em um instante."],
       [
         DUVIDAS.find((d) => d.pergunta === "Com quanta antecedência posso agendar?")?.resposta ?? "",
-        "Quando quiser: para hoje mesmo, desde que o horário ainda não tenha passado, ou para qualquer data futura. Pagou, o horário é seu.",
+        "Quando quiser: para hoje mesmo, desde que o horário ainda não tenha passado, ou para os próximos meses, até a data-limite que o calendário mostra. Pagou, o horário é seu.",
       ],
       [
         TEXTOS.buscaSemHorario,
