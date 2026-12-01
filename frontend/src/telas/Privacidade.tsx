@@ -3,6 +3,7 @@
 import type { Components } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
+import remarkGfm from "remark-gfm";
 import { api, chamar } from "@/api/cliente";
 import { formatarDataLonga } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
@@ -27,23 +28,49 @@ export function linkificarTelefoneNaPolitica(md: string): string {
   });
 }
 
-const COMPONENTES: Components = {
-  h1: ({ children }) => <h2>{children}</h2>,
-  h2: ({ children }) => <h3 id={slug(textoDe(children))}>{children}</h3>,
-  h3: ({ children }) => <h4>{children}</h4>,
-  h4: ({ children }) => <h5>{children}</h5>,
-  h5: ({ children }) => <h6>{children}</h6>,
-  a: ({ href, children }) => {
-    const texto = textoDe(children);
-    if (href?.startsWith("https://wa.me/")) {
-      return (
-        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${texto} (abre o WhatsApp)`}>
-          {children}
-        </a>
-      );
-    }
+/** O aviso de beta que vale no site (Fatia 19, D223, decisão 5): no lugar do "rascunho técnico" que vem no texto da API. */
+export const AVISO_DE_BETA =
+  "Versão beta. Este texto ainda passa por revisão jurídica antes de a agenda receber pagamentos reais.";
+
+/**
+ * Deixa o texto da API pronto para ler (Fatia 19, A8): o primeiro bloco de citação ("Rascunho técnico...") vira o aviso de
+ * beta e nenhum código interno de hipótese (H13, H14...) chega à pessoa. O texto de verdade continua vindo da API.
+ */
+export function prepararPolitica(md: string): string {
+  return md
+    .replace(/^> \*\*Rascunho técnico[^\n]*(\n>[^\n]*)*/m, `> **${AVISO_DE_BETA}**`)
+    .replace(/\s*\(H\d+\)/g, "")
+    .replace(/,\s*H\d+(?=\))/g, "");
+}
+
+const componentes = (): Components => {
+  let tabelas = 0;
+  return {
+    h1: ({ children }) => <h2>{children}</h2>,
+    h2: ({ children }) => <h3 id={slug(textoDe(children))}>{children}</h3>,
+    h3: ({ children }) => <h4>{children}</h4>,
+    h4: ({ children }) => <h5>{children}</h5>,
+    h5: ({ children }) => <h6>{children}</h6>,
+    a: ({ href, children }) => {
+      const texto = textoDe(children);
+      if (href?.startsWith("https://wa.me/")) {
+        return (
+          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${texto} (abre o WhatsApp)`}>
+            {children}
+          </a>
+        );
+      }
+      // o GFM transforma e-mail solto em link; a política sempre mostrou o e-mail como texto (Fatia 11), e segue assim
+    if (href?.startsWith("mailto:")) return <>{children}</>;
     return <a href={href}>{children}</a>;
-  },
+    },
+    // Tabelas largas rolam numa região com nome e foco (axe: scrollable-region-focusable), sem estourar a tela no celular
+    table: ({ children }) => (
+      <div className="tabela-rolavel" tabIndex={0} role="region" aria-label={`Tabela ${++tabelas} da política`}>
+        <table>{children}</table>
+      </div>
+    ),
+  };
 };
 
 const sumario = (md: string) =>
@@ -78,8 +105,8 @@ export function Privacidade() {
               </nav>
             )}
             <article className="politica">
-              <ReactMarkdown rehypePlugins={[rehypeSanitize]} components={COMPONENTES}>
-                {linkificarTelefoneNaPolitica(p.politica)}
+              <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]} components={componentes()}>
+                {linkificarTelefoneNaPolitica(prepararPolitica(p.politica))}
               </ReactMarkdown>
             </article>
           </>
