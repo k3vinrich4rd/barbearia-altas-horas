@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Playfair_Display } from "next/font/google";
 import type { ReactNode } from "react";
 import "@/estilos/tokens.css";
@@ -11,15 +11,44 @@ import { NavegacaoPorAncora } from "@/componentes/NavegacaoPorAncora";
 import { PainelDeAcessibilidade } from "@/componentes/PainelDeAcessibilidade";
 import { Rodape } from "@/componentes/Rodape";
 import { SessaoProvider } from "@/componentes/Sessao";
+import { COR_DA_MARCA, DESCRICAO_DO_SITE, IMAGEM_DE_PREVIA, NOME_DO_APP, URL_DO_SITE } from "@/conteudo/app";
 
 // D-1 (design system v2, 18/11/2026): Playfair Display 700, servida pelo nosso domínio no build (nenhum pedido ao Google
 // em tempo de execução), com display: swap. A variável alimenta `--font-display` em globais.css; Georgia é a reserva.
 const playfair = Playfair_Display({ weight: "700", subsets: ["latin"], display: "swap", variable: "--fonte-playfair" });
 
+// Fatia 19 (D223, decisão 3): prévia ao compartilhar (WhatsApp, LinkedIn), ícones e cor do navegador. Cada página
+// acrescenta o seu `title`, a sua `description` e o seu `alternates.canonical` (relativo a `metadataBase`).
 export const metadata: Metadata = {
-  title: { default: "Barbearia Altas Horas", template: "%s · Barbearia Altas Horas" },
-  description: "Agende seu horário na Barbearia Altas Horas, em Osasco, desde 1997.",
+  metadataBase: new URL(URL_DO_SITE),
+  title: { default: NOME_DO_APP, template: `%s · ${NOME_DO_APP}` },
+  description: DESCRICAO_DO_SITE,
+  applicationName: NOME_DO_APP,
+  alternates: { canonical: "/" },
+  icons: {
+    icon: [
+      { url: "/assets/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/assets/icone-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/assets/apple-icon-180.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: NOME_DO_APP,
+    title: NOME_DO_APP,
+    description: DESCRICAO_DO_SITE,
+    images: [IMAGEM_DE_PREVIA],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: NOME_DO_APP,
+    description: DESCRICAO_DO_SITE,
+    images: [IMAGEM_DE_PREVIA.url],
+  },
 };
+
+export const viewport: Viewport = { themeColor: COR_DA_MARCA };
 
 // A CSP usa um nonce novo por requisição (proxy.ts): as páginas precisam ser renderizadas a cada pedido.
 export const dynamic = "force-dynamic";
