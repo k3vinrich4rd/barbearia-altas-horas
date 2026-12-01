@@ -18,7 +18,7 @@
 8. **Preferências lembradas:** tema, tamanho de letra, alto contraste e sem animação ficam em `localStorage` (com try/catch) e valem em todas as páginas; sem preferência salva, o tema segue o padrão atual da marca (escuro).
 9. **Entrar:** abaixo do formulário, "Esqueceu a senha? Consulte sua reserva pelo número e código, ou fale com o Eduardo no WhatsApp." com os dois links (`/reserva` e o `wa.me` público).
 10. **Cadastro coerente:** o texto do consentimento de região só fala do que o formulário pede. Conferir o comportamento atual (Fatia 11): se o CEP aparece só depois de marcar a caixa, o texto deixa isso claro ("ao marcar, aparece o campo CEP"); se não existe campo, ajustar o texto.
-11. **Toque e clareza:** "Abrir no mapa" e o rótulo "Confirmo a data" com área de toque ≥ 44 px; tocar num dia fechado mostra "Fechado aos domingos e segundas." (ou o motivo da folga); "Pague no app" vira "Pague pelo site"; datas de outro ano no resumo mostram o ano (ex.: "quarta, 10/03/2027"); `/reserva` ganha a dica "O número e o código estão na confirmação que você recebeu."; a dúvida de pagamento diz o prazo real (o que a API devolve em `expiraEm`/config: 3 min, mais 2 min por pedido, até 10 vezes; confirmar no código).
+11. **Toque e clareza:** "Abrir no mapa" e o rótulo "Confirmo a data" com área de toque ≥ 44 px; tocar num dia fechado mostra "Fechado aos domingos e segundas." (ou o motivo da folga); "Pague no app" vira "Pague pelo site"; datas de outro ano no resumo mostram o ano (ex.: "quarta, 10/03/2027"); `/reserva` ganha a dica "O número e o código estão na confirmação que você recebeu."; a dúvida de pagamento explica o contador e o pedido de mais tempo, sem número fixo (o prazo é configurável no painel; A19 da Fatia 14).
 
 ## Critérios de aceite (Dado/Quando/Então)
 | # | Dado | Quando | Então | Teste |
@@ -36,7 +36,7 @@
 | A11 | resumo com data em outro ano | renderiza | a data inclui o ano | `acabamento-reserva.test.tsx` |
 | A12 | tema claro e letra maior escolhidos | navego para outra página (remonta) | as preferências continuam aplicadas; com `localStorage` lançando erro, nada quebra | `acabamento-preferencias.test.tsx` |
 | A13 | /entrar | renderiza | mostra a ajuda da decisão 9 com links para /reserva e para o WhatsApp público | `acabamento-textos.test.tsx` |
-| A14 | home, /reserva e a dúvida de pagamento | renderizam | "Pague pelo site" (nenhum "Pague no app"), a dica da /reserva e o prazo real de pagamento | `acabamento-textos.test.tsx` |
+| A14 | home, /reserva e a dúvida de pagamento | renderizam | "Pague pelo site" (nenhum "Pague no app"), a dica da /reserva e a dúvida de pagamento sem número fixo | `acabamento-textos.test.tsx` |
 | A15 | um dia fechado em /agendar | toco nele | aparece a mensagem de fechado (via `role="status"`) | `acabamento-textos.test.tsx` |
 | A16 | home e /agendar/dados no celular (375 px) | Playwright + axe | 0 violações; "Abrir no mapa" e "Confirmo a data" com alvo ≥ 44 px; `/manifest.webmanifest` com `start_url` "/" | `acabamento.spec.ts` |
 

@@ -33,12 +33,12 @@ export const TEXTOS = {
   /** Painel: dia sem cliente. */
   painelSemClientes: "Nenhum cliente marcado neste dia ainda.",
   /**
-   * Dúvida da home "E se eu não pagar no prazo?" (Fatia 19, decisão 11). O prazo real: 3 minutos (padrão da barbearia, vem
+   * Dúvida da home "E se eu não pagar no prazo?" (Fatia 19, decisão 11). O prazo não vai em número aqui (A19 da Fatia 14): 3 minutos é o padrão da barbearia, vem
    * de `expiracaoPagamentoMin`, que o painel muda de 3 a 60) e, no último minuto, "Acrescentar 2 minutos" até 10 vezes
    * (`app.agenda.prorrogacao-pagamento` PT2M e `prorrogacao-maximo` 10; a tela de pagamento mostra os números da API).
    */
   duvidaPrazoDePagamento:
-    "Você tem 3 minutos para pagar, e um contador na tela de pagamento mostra quanto falta. No último minuto, dá para acrescentar mais 2 minutos, até 10 vezes. Se o tempo acabar, a reserva expira e o horário volta para a agenda, livre para outro cliente. É só escolher de novo.",
+    "O prazo para pagar é curto e aparece num contador na tela de pagamento. No último minuto, dá para pedir mais tempo. Se o tempo acabar, a reserva expira e o horário volta para a agenda, livre para outro cliente. É só escolher de novo.",
   /** Fatia 19 (decisão 11): dica de /reserva. */
   dicaDaReserva: "O número e o código estão na confirmação que você recebeu.",
   /** Fatia 19 (decisão 11): toque num dia fechado. */

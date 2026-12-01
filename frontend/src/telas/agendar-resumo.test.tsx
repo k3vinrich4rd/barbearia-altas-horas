@@ -73,7 +73,7 @@ describe("resumo fixo de /agendar (Fatia 12C)", () => {
     expect(within(grupo).getAllByRole("radio")).toHaveLength(3);
   });
 
-  test("A19: antes da reserva, a página fala em prazo curto (sem número) e o Antes de pagar da home fala do prazo real", async () => {
+  test("A19: antes da reserva, a página fala em prazo curto e o Antes de pagar da home fala do prazo, sem número de minutos", async () => {
     renderizar(<Agendar />);
     const resumo = await screen.findByRole("complementary");
     // a nota saiu da barra e ficou no fluxo da página, logo acima do WhatsApp
@@ -83,8 +83,7 @@ describe("resumo fixo de /agendar (Fatia 12C)", () => {
     // Fatia 16, F3: a faixa "Como funciona" saiu da home; o prazo fica só em "E se eu não pagar no prazo?"
     const prazo = DUVIDAS.find((d) => d.pergunta === "E se eu não pagar no prazo?")?.resposta ?? "";
     expect(prazo).toMatch(/contador/);
-    // Fatia 19 (decisão 11): a dúvida passou a dizer o prazo real (3 min, mais 2 min por pedido, até 10 vezes)
-    expect(prazo).toMatch(/3 minutos/);
+    expect(prazo).not.toMatch(/\d+\s*(min|minutos)/i);
   });
 
   test("RF-6: o resumo declara Serviço, Quando e Total com os valores, para o leitor de tela", async () => {

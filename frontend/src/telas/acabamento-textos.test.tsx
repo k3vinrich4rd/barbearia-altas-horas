@@ -34,7 +34,7 @@ describe("textos do acabamento (Fatia 19)", () => {
     expect(whatsapp).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  test("A14: 'Pague pelo site' (nenhum 'Pague no app'), a dica da /reserva e o prazo real de pagamento", async () => {
+  test("A14: 'Pague pelo site' (nenhum 'Pague no app'), a dica da /reserva e o prazo de pagamento explicado sem número fixo", async () => {
     servidor.use(
       http.get(`${BFF}/servicos`, () => HttpResponse.json(SEIS_SERVICOS)),
       http.get(`${BFF}/barbeiros`, () => HttpResponse.json([barbeiroPublico])),
@@ -47,10 +47,11 @@ describe("textos do acabamento (Fatia 19)", () => {
     const home = container.textContent ?? "";
     expect(home).not.toMatch(/Pague no app/);
     expect(home.match(/Pague pelo site/g)).toHaveLength(2);
-    // o prazo real: 3 minutos, mais 2 minutos por pedido, até 10 vezes
+    // o prazo é configurável no painel: a dúvida explica o contador e o pedido de mais tempo, sem número fixo (A19 da Fatia 14)
     const prazo = container.querySelector("#duvidas")?.textContent ?? "";
-    expect(prazo).toMatch(/3 minutos para pagar/);
-    expect(prazo).toMatch(/acrescentar mais 2 minutos, até 10 vezes/);
+    expect(prazo).toMatch(/contador na tela de pagamento/);
+    expect(prazo).toMatch(/pedir mais tempo/);
+    expect(prazo).not.toMatch(/\d+\s*(min|minutos)/i);
     unmount();
 
     definirBusca("");
