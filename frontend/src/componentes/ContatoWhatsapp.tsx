@@ -2,6 +2,7 @@
 // PÚBLICO do barbeiro, que vem de GET /barbeiros (contrato 1.6.0, Fatia 6D): só dígitos, com DDI opcional, ou nulo.
 // Sem número, o bloco some. Nenhum número escrito no código.
 import type { components } from "@/api/schema";
+import { TEXTOS } from "@/conteudo/textos";
 import { Icone } from "./Icone";
 
 export type BarbeiroComWhatsapp = components["schemas"]["BarbeiroPublico"];
@@ -20,6 +21,27 @@ export function preposicaoDoDia(diaDaSemana: string): "na" | "no" {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
   return dia.startsWith("sabado") || dia.startsWith("domingo") ? "no" : "na";
+}
+
+/**
+ * "Abrir o WhatsApp" (Fatia 17, decisão 3): botão de verdade (classe de botão secundário), com a mensagem de quem chega
+ * sem horário escolhido. Usado no cartão 3 de "Como marcar" e no topo do modo WhatsApp de /agendar.
+ */
+export function AbrirWhatsapp({ numero, primeiroNome }: { numero: string; primeiroNome: string }) {
+  const link = linkDoWhatsapp(numero, TEXTOS.whatsappDiretoMensagem(primeiroNome));
+  if (!link) return null;
+  return (
+    <a
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="botao botao-secundario"
+      aria-label={`Abrir o WhatsApp do ${primeiroNome} (abre o WhatsApp)`}
+    >
+      <Icone nome="conversa" />
+      <span>Abrir o WhatsApp</span>
+    </a>
+  );
 }
 
 export function ContatoWhatsapp({ barbeiro }: { barbeiro?: { nomeExibicao: string; whatsapp?: string | null } }) {
