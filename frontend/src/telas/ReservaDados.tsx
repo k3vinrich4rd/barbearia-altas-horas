@@ -27,6 +27,8 @@ import { useSessao } from "@/componentes/Sessao";
 import { TEXTOS } from "@/conteudo/textos";
 
 const CAMPOS = ["nome", "email", "whatsapp", "cep"] as const;
+/** Fatia 19: sem estes três o visitante não reserva (o CEP é opcional). */
+const CAMPOS_OBRIGATORIOS = ["nome", "email", "whatsapp"] as const;
 
 /** D222: a partir de quantos dias à frente a pessoa confirma a data antes de reservar. */
 const DIAS_SEM_CONFIRMAR = 30;
@@ -83,7 +85,9 @@ export function ReservaDados() {
     `/agendar?${new URLSearchParams({ servicoId, barbeiroId, data: inicio.slice(0, 10), ...extra }).toString()}`;
   const primeiroNome = barbeiro?.nomeExibicao.split(" ")[0];
   // D222: horário a mais de 30 dias: aviso e caixinha obrigatória antes de Reservar (só aqui, não no modo WhatsApp)
-  const diasAteLa = Math.round((Date.parse(diaNoFuso(new Date(inicio))) - Date.parse(diaNoFuso(new Date()))) / 86_400_000);
+  const diasAteLa = Math.round(
+    (Date.parse(diaNoFuso(new Date(inicio))) - Date.parse(diaNoFuso(new Date()))) / 86_400_000,
+  );
   const dataDistante = diasAteLa > DIAS_SEM_CONFIRMAR;
   const mensagemWhatsapp =
     barbeiro && servico && primeiroNome
@@ -202,10 +206,32 @@ export function ReservaDados() {
 
   const erro = envio.erro;
   const bloqueado = envio.enviando || envio.esperando;
+  // Fatia 19 (decisões 6 e 7): o botão desabilitado diz por quê (aria-describedby), e a regra do pagamento antecipado fica
+  // sempre à vista acima dele (com data distante, quem avisa é o "Confira a data", que já traz a mesma frase).
+  const faltaDado = !sessao.autenticado && CAMPOS_OBRIGATORIOS.some((c) => valores[c].trim() === "");
+  const faltaConfirmar = dataDistante && !confirmouData;
+  const motivoDoBotao = faltaDado
+    ? TEXTOS.reservarFaltaDado
+    : faltaConfirmar
+      ? TEXTOS.reservarFaltaConfirmar
+      : undefined;
   const botao = (
-    <Botao type="submit" variante="principal" disabled={bloqueado || (dataDistante && !confirmouData)}>
-      {envio.enviando ? "Reservando…" : "Reservar"}
-    </Botao>
+    <>
+      {!dataDistante && <p className="nota regra-antes-de-pagar">{TEXTOS.pagamentoAntecipado}</p>}
+      {motivoDoBotao && (
+        <p id="reservar-ajuda" className="nota">
+          {motivoDoBotao}
+        </p>
+      )}
+      <Botao
+        type="submit"
+        variante="principal"
+        disabled={bloqueado || Boolean(motivoDoBotao)}
+        aria-describedby={motivoDoBotao ? "reservar-ajuda" : undefined}
+      >
+        {envio.enviando ? "Reservando…" : "Reservar"}
+      </Botao>
+    </>
   );
 
   return (

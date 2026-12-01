@@ -11,6 +11,8 @@ import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { Campo } from "@/componentes/Campo";
 import { CampoSenha } from "@/componentes/CampoSenha";
+import { linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
+import { useWhatsappPublico } from "@/componentes/Rodape";
 import { useSessao } from "@/componentes/Sessao";
 
 const AVISOS: Record<string, string> = {
@@ -29,6 +31,8 @@ export function Entrar() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const aviso = AVISOS[busca.get("aviso") ?? ""];
+  const numero = useWhatsappPublico(true);
+  const linkWa = numero ? linkDoWhatsapp(numero) : undefined;
 
   async function aoEnviar(e: React.FormEvent) {
     e.preventDefault();
@@ -77,6 +81,22 @@ export function Entrar() {
           Entrar
         </Botao>
       </form>
+      {/* Fatia 19 (decisão 9): sem recuperação de senha por e-mail ainda; o caminho é a reserva ou o WhatsApp do Eduardo */}
+      <p className="ajuda-senha">
+        Esqueceu a senha?{" "}
+        <Link href="/reserva" className="link-solto">
+          Consulte sua reserva
+        </Link>{" "}
+        pelo número e código, ou{" "}
+        {linkWa ? (
+          <a href={linkWa} target="_blank" rel="noopener noreferrer" className="link-solto">
+            fale com o Eduardo no WhatsApp <span className="so-leitor">(abre o WhatsApp)</span>
+          </a>
+        ) : (
+          "fale com o Eduardo no WhatsApp"
+        )}
+        .
+      </p>
       {/* A16 (Fatia 16, F2): "Criar conta" fica só nas abas; aqui, o atalho para quem só quer marcar */}
       <p>
         Só quer marcar?{" "}

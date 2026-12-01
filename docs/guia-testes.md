@@ -1501,3 +1501,29 @@ Os testes antigos que esperavam o :30 ou "sem limite" **mudaram de valor**: os q
 5. No modo WhatsApp (`?via=whatsapp`) não há esse aviso: o pedido sai pelo WhatsApp e não há pagamento.
 
 **Para o Kevin conferir no painel:** em Regras da agenda, o campo "Até quantos dias à frente dá para marcar" aparece com 365; salve 90 e consulte `GET /disponibilidade` para um dia depois disso: a resposta vem com `horarios: []` e `ultimaDataAgendavel`.
+
+## 5h. Acabamento do beta (Fatia 19)
+
+**O que muda para quem usa:** o site passa a ter prévia ao compartilhar (WhatsApp, LinkedIn), ícones de verdade para instalar na tela inicial (o cliente abre na home e o painel abre em `/painel`), uma política de privacidade legível, a regra "Pagamento antecipado" sempre acima do Reservar, um aviso de por que o Reservar está desabilitado, as preferências de acessibilidade lembradas entre páginas e textos mais claros. Só frontend; nada muda na API.
+
+| Teste | Quantos | O que prova |
+|---|---|---|
+| front: `acabamento-manifesto.test.ts` | 3 | A1 (manifesto público abre em `/`, descrição de cliente, ícones 192 e 512 `any` e 512 `maskable` de arquivos diferentes), A2 (o layout do painel declara o manifesto com `start_url` e `scope` `/painel`), A3 (dimensões batem e cada ícone tem até 30 KB) |
+| front: `acabamento-metadados.test.ts` | 2 | A4 (`metadataBase`, `openGraph` com imagem 1200x630, `twitter`, `themeColor`, `icons`), A5 (descrição e canonical próprios em 5 páginas) |
+| front: `acabamento-seo.test.tsx` | 2 | A6 (JSON-LD `HairSalon` com os dados de "Onde estamos"), A7 (robots bloqueia as 7 rotas privadas; sitemap com as 6 públicas) |
+| front: `acabamento-privacidade.test.tsx` | 1 | A8 (com o texto real 1.2: sem `|---`, sem "H13", tabelas viram `table` e aparece o aviso de beta) |
+| front: `acabamento-reserva.test.tsx` | 4 | A9 (regra do pagamento antecipado acima do Reservar), A10 (motivo ligado ao botão por `aria-describedby`, dois casos), A11 (ano na data de outro ano) |
+| front: `acabamento-preferencias.test.tsx` | 1 | A12 (tema claro e letra maior continuam ao remontar; `localStorage` quebrado não derruba) |
+| front: `acabamento-textos.test.tsx` | 3 | A13 ("Esqueceu a senha?" no `/entrar`), A14 ("Pague pelo site", dica da `/reserva`, prazo real), A15 (aviso do dia fechado em `role="status"`) |
+| E2E: `acabamento.spec.ts` | 1 | A16 (375 px: axe zerado na home e em `/agendar/dados`, alvos de 44 px, manifesto com `start_url "/"`); precisa da API local |
+
+**Roteiro manual (celular):**
+1. Cole o link do site numa conversa do WhatsApp: a prévia mostra o logo com "Agende seu horário" e "Barbearia Altas Horas · Osasco".
+2. No Chrome, "Adicionar à tela inicial" na home: o ícone é o logo sobre fundo preto e o app abre na home. Instalando pelo `/painel` (conta da equipe), o app abre direto no painel.
+3. `/privacidade`: as tabelas aparecem como tabelas (rolam de lado no celular), o topo diz "Versão beta..." e não há "H13".
+4. `/agendar/dados` com um horário de até 30 dias: acima do Reservar está "Pagamento antecipado. Depois de pagar, não há cancelamento nem devolução."; escolha "Continuar sem conta": o Reservar fica desabilitado com "Preencha nome, e-mail e WhatsApp para reservar." até preencher os três.
+5. Com um horário a mais de 30 dias: "Marque Confirmo a data para reservar." e a caixa tem área de toque de 44 px.
+6. Marque "Tema claro" e "A+", abra outra página (ou recarregue): continuam aplicados.
+7. `/entrar`: abaixo do formulário, "Esqueceu a senha?" com os links "Consulte sua reserva" e "fale com o Eduardo no WhatsApp".
+8. `/agendar`: toque no domingo ou na segunda da tira: "Fechado aos domingos e segundas.".
+9. `/cadastro`: "Ao marcar, aparece o campo CEP." sob a caixa de região; ao marcar, o campo CEP aparece.

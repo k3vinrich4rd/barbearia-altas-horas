@@ -199,6 +199,12 @@ test.describe("resumo fixo não cobre o foco", () => {
     await expect(page).toHaveURL(/\/agendar\/dados\?/);
     await page.getByRole("button", { name: "Continuar sem conta" }).click();
 
+    // Desde a Fatia 19 (D223, decisão 7) o Reservar fica desabilitado até nome, e-mail e WhatsApp estarem preenchidos;
+    // quem usa o teclado preenche os campos antes de chegar nele. O que este teste prova continua o mesmo: o resumo fixo
+    // não esconde o foco em nenhum campo até o Reservar.
+    await page.getByLabel("Nome", { exact: true }).fill("Lúcia Teste");
+    await page.getByLabel("E-mail", { exact: true }).fill("lucia.teste@example.com");
+    await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000000");
     await page.getByLabel("Nome", { exact: true }).focus();
     const reservar = page.getByRole("button", { name: "Reservar" });
     const handle = await reservar.elementHandle();
@@ -273,12 +279,20 @@ test.describe("resumo fixo não cobre o foco", () => {
 
     await page.getByRole("radio").first().click();
     await page.locator("#data").fill(horario.dia);
-    await expect(page.locator(".dias-tira .dia-chip-nota").filter({ hasText: /livre|Fechado|sem horário/ }).first()).toBeVisible();
+    await expect(
+      page
+        .locator(".dias-tira .dia-chip-nota")
+        .filter({ hasText: /livre|Fechado|sem horário/ })
+        .first(),
+    ).toBeVisible();
     await page.getByRole("button", { name: horario.hora, exact: true }).first().click();
     await expect(page.locator(".resumo-fixo")).toContainText(horario.hora);
 
     const depois = await medir();
-    expect(depois.scroll, `depois do serviço, do horário e das notas da tira: ${JSON.stringify(depois)}`).toBeLessThanOrEqual(depois.cliente);
+    expect(
+      depois.scroll,
+      `depois do serviço, do horário e das notas da tira: ${JSON.stringify(depois)}`,
+    ).toBeLessThanOrEqual(depois.cliente);
   });
 });
 

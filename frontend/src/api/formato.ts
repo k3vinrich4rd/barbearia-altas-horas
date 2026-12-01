@@ -20,9 +20,12 @@ export function formatarDiaDaSemana(iso: string, fuso: string = FUSO_PADRAO): st
     .replace("-feira", "");
 }
 
-/** "terça, 24/11 às 10:00" */
+/** "terça, 24/11 às 10:00"; de outro ano que não o de hoje, com o ano: "quarta, 10/03/2027 às 10:00" (Fatia 19, A11). */
 export function formatarDataEHora(iso: string, fuso: string = FUSO_PADRAO): string {
-  return `${formatarDiaDaSemana(iso, fuso)}, ${formatarDataCurta(iso, fuso)} às ${formatarHora(iso, fuso)}`;
+  const ano = (d: Date) => new Intl.DateTimeFormat("pt-BR", { timeZone: fuso, year: "numeric" }).format(d);
+  const data = new Date(iso);
+  const dia = ano(data) === ano(new Date()) ? formatarDataCurta(iso, fuso) : formatarDataLonga(iso, fuso);
+  return `${formatarDiaDaSemana(iso, fuso)}, ${dia} às ${formatarHora(iso, fuso)}`;
 }
 
 export function formatarDataLonga(iso: string, fuso: string = FUSO_PADRAO): string {

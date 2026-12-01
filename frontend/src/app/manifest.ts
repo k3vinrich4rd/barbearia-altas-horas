@@ -1,23 +1,20 @@
 import type { MetadataRoute } from "next";
+import { COR_DA_MARCA, DESCRICAO_DO_SITE, ICONES_DO_APP, NOME_DO_APP } from "@/conteudo/app";
 
-// Manifesto do app (Fatia 13, D177): é o que deixa o iPhone adicionar o site à Tela de Início, condição do Web Push no iOS.
-// Cores dos tokens (design/tokens.json): fundo preto e texto branco da marca. Ícones: enquanto o Kevin não entrega os
-// ícones desenhados (D-6), valem o logotipo existente e o mesmo arquivo nos tamanhos 192, 512 e "maskable".
+// Manifesto do app do CLIENTE (Fatia 19, D223): abre na home. O painel tem o seu em /manifest-painel.webmanifest, declarado
+// no layout do painel (start_url /painel), e o Web Push do iOS (D177) segue valendo para quem instala pelo painel.
+// Cores dos tokens (design/tokens.json): fundo preto e texto branco da marca. Ícones gerados de logo-altas-horas.png.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Barbearia Altas Horas",
+    name: NOME_DO_APP,
     short_name: "Altas Horas",
-    description: "Painel da barbearia: agenda e avisos de horários novos.",
+    description: DESCRICAO_DO_SITE,
     lang: "pt-BR",
-    start_url: "/painel",
+    start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#0A0A0A",
-    theme_color: "#0A0A0A",
-    icons: [
-      { src: "/assets/logo-altas-horas.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/assets/logo-altas-horas.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/assets/logo-altas-horas.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-    ],
+    background_color: COR_DA_MARCA,
+    theme_color: COR_DA_MARCA,
+    icons: ICONES_DO_APP,
   };
 }

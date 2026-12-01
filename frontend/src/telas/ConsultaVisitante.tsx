@@ -9,6 +9,7 @@ import type { components } from "@/api/schema";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { Campo } from "@/componentes/Campo";
+import { TEXTOS } from "@/conteudo/textos";
 import { EtiquetaDeStatus } from "@/componentes/EtiquetaDeStatus";
 import { RetirarRegiaoDoVisitante } from "@/componentes/RetirarRegiaoDoVisitante";
 import { LinkBotao } from "@/componentes/Botao";
@@ -64,6 +65,7 @@ export function ConsultaVisitante() {
     <>
       <p className="sobretitulo">Sua reserva</p>
       <h1>Consultar reserva</h1>
+      <p className="nota">{TEXTOS.dicaDaReserva}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -108,9 +110,7 @@ export function ConsultaVisitante() {
             <br />
             Situação: <EtiquetaDeStatus status={reserva.status} />
           </p>
-          {reserva.regiaoAutorizada && (
-            <RetirarRegiaoDoVisitante reservaId={reserva.id} codigo={codigoConsultado} />
-          )}
+          {reserva.regiaoAutorizada && <RetirarRegiaoDoVisitante reservaId={reserva.id} codigo={codigoConsultado} />}
           {reserva.status === "AGUARDANDO_PAGAMENTO" && (
             <LinkBotao href={`/agendar/pagamento/${reserva.id}`} variante="principal">
               Voltar ao pagamento
