@@ -49,7 +49,7 @@ describe("home: Como marcar (Fatia 16, F3)", () => {
     api(COM_WHATSAPP);
     renderizar(<ComoMarcar />);
     const secao = screen.getByRole("region", { name: "Três jeitos de marcar" });
-    expect(within(secao).getByText("03 · Como marcar")).toBeInTheDocument();
+    expect(within(secao).getByText("Como marcar")).toBeInTheDocument();
     const cartoes = within(secao).getAllByRole("article");
     expect(cartoes.map((c) => within(c).getByRole("heading", { level: 3 }).textContent)).toEqual([
       "Criar conta e agendar",
@@ -58,7 +58,10 @@ describe("home: Como marcar (Fatia 16, F3)", () => {
     ]);
     expect(within(cartoes[0]).getByRole("link", { name: "Criar conta ou entrar" })).toHaveAttribute("href", "/entrar");
     expect(within(cartoes[1]).getByRole("link", { name: "Agendar sem cadastro" })).toHaveAttribute("href", "/agendar");
-    expect(within(cartoes[2]).getByRole("link", { name: "Ver horários livres" })).toHaveAttribute("href", "/agendar");
+    expect(within(cartoes[2]).getByRole("link", { name: "Ver horários livres" })).toHaveAttribute(
+      "href",
+      "/agendar?via=whatsapp",
+    );
     expect(secao.querySelectorAll(".botao-principal")).toHaveLength(1);
     expect(within(cartoes[1]).getByRole("link", { name: "Agendar sem cadastro" })).toHaveClass("botao-principal");
   });
@@ -81,22 +84,50 @@ describe("home: Como marcar (Fatia 16, F3)", () => {
     expect(itens[0].open).toBe(true);
   });
 
-  test("TJ-5 e A12: com número, um só link de WhatsApp na seção, no cartão 3, avisando que abre o WhatsApp", async () => {
+  test("A3: com o número público, o cartão 3 tem Ver horários livres (modo WhatsApp) e o botão Abrir o WhatsApp (wa.me com a mensagem, nova aba, rel seguro); sem o link antigo", async () => {
     api(COM_WHATSAPP);
     renderizar(<ComoMarcar />);
-    const link = await screen.findByRole("link", { name: "Ou abrir o WhatsApp direto (abre o WhatsApp)" });
-    expect(link).toHaveAttribute("href", "https://wa.me/5511996941689");
+    const botao = await screen.findByRole("link", { name: "Abrir o WhatsApp do Eduardo (abre o WhatsApp)" });
+    const href = botao.getAttribute("href")!;
+    expect(href.startsWith("https://wa.me/5511996941689?text=")).toBe(true);
+    expect(decodeURIComponent(href.slice(href.indexOf("text=") + 5))).toBe(
+      "Olá, Eduardo! Vim pelo site da Altas Horas e quero marcar um horário.",
+    );
+    expect(botao).toHaveAttribute("target", "_blank");
+    expect(botao).toHaveAttribute("rel", "noopener noreferrer");
+    expect(botao).toHaveClass("botao", "botao-secundario");
+    expect(botao).toHaveTextContent("Abrir o WhatsApp");
+    const cartao = screen.getAllByRole("article")[2];
+    expect(within(cartao).getByRole("link", { name: "Ver horários livres" })).toHaveAttribute(
+      "href",
+      "/agendar?via=whatsapp",
+    );
+    expect(within(cartao).getByRole("link", { name: "Ver horários livres" })).toHaveClass("botao-secundario");
+    expect(within(cartao).getByText(/Veja os horários livres do Eduardo e peça o seu na conversa/)).toBeInTheDocument();
+    expect(screen.queryByText("Ou abrir o WhatsApp direto")).toBeNull();
     const secao = screen.getByRole("region", { name: "Três jeitos de marcar" });
     expect(secao.querySelectorAll('a[href^="https://wa.me/"]')).toHaveLength(1);
-    expect(within(screen.getAllByRole("article")[2]).getByRole("link", { name: /WhatsApp direto/ })).toBe(link);
   });
 
-  test("TJ-5: sem número na API, o link some e o cartão 3 continua com Ver horários livres", async () => {
+  test("A4: sem número público na API, só Ver horários livres aparece no cartão 3", async () => {
     api([{ ...BARBEIRO, nomeExibicao: "Eduardo Candido", whatsapp: null }]);
     renderizar(<ComoMarcar />);
     await waitFor(() => expect(screen.getByRole("link", { name: "Ver horários livres" })).toBeInTheDocument());
     await new Promise((r) => setTimeout(r, 50));
-    expect(screen.queryByRole("link", { name: /WhatsApp direto/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Abrir o WhatsApp/ })).toBeNull();
+    expect(screen.queryByText(/WhatsApp direto/)).toBeNull();
+  });
+
+  test("A5: os cartões 1 e 2 continuam com 1 · Com conta e 2 · Sem cadastro e as mesmas ações", async () => {
+    api(COM_WHATSAPP);
+    renderizar(<ComoMarcar />);
+    const cartoes = screen.getAllByRole("article");
+    expect(within(cartoes[0]).getByText("1 · Com conta")).toBeInTheDocument();
+    expect(within(cartoes[1]).getByText("2 · Sem cadastro")).toBeInTheDocument();
+    expect(within(cartoes[0]).getByRole("link", { name: "Criar conta ou entrar" })).toHaveAttribute("href", "/entrar");
+    expect(within(cartoes[1]).getByRole("link", { name: "Agendar sem cadastro" })).toHaveAttribute("href", "/agendar");
+    expect(within(cartoes[0]).queryByRole("link", { name: /WhatsApp/ })).toBeNull();
+    expect(within(cartoes[1]).queryByRole("link", { name: /WhatsApp/ })).toBeNull();
   });
 });
 
@@ -104,7 +135,7 @@ describe("Como marcar: cartão 1 com sessão (Fatia 16, decisão 6)", () => {
   const cartao1 = () => screen.getByRole("heading", { level: 3, name: "Criar conta e agendar" }).closest("article")!;
   const acaoDoCartao1 = () => within(cartao1()).getByRole("link");
 
-  test("A29: com sessão, o cartão 1 mostra \"Meus agendamentos\" (para /meus-agendamentos) no lugar de \"Criar conta ou entrar\"; sem sessão, o contrário; o resto do cartão não muda", () => {
+  test('A29: com sessão, o cartão 1 mostra "Meus agendamentos" (para /meus-agendamentos) no lugar de "Criar conta ou entrar"; sem sessão, o contrário; o resto do cartão não muda', () => {
     const { unmount } = renderizar(<ComoMarcar />, CLIENTE);
     expect(acaoDoCartao1()).toHaveAccessibleName("Meus agendamentos");
     expect(acaoDoCartao1()).toHaveAttribute("href", "/meus-agendamentos");
@@ -113,7 +144,10 @@ describe("Como marcar: cartão 1 com sessão (Fatia 16, decisão 6)", () => {
     const reserva = acaoDoCartao1().querySelector(".rotulo-reserva")!;
     expect(reserva).toHaveTextContent("Criar conta ou entrar");
     expect(reserva).toHaveAttribute("aria-hidden", "true");
-    const comSessao = { classe: acaoDoCartao1().className, texto: cartao1().querySelector("p:not(.jeito-acoes):not(.sobretitulo)")!.textContent };
+    const comSessao = {
+      classe: acaoDoCartao1().className,
+      texto: cartao1().querySelector("p:not(.jeito-acoes):not(.sobretitulo)")!.textContent,
+    };
     unmount();
 
     renderizar(<ComoMarcar />);
@@ -150,7 +184,8 @@ describe("Como marcar: cartão 1 com sessão (Fatia 16, decisão 6)", () => {
     expect(acaoDoCartao1()).toHaveAccessibleName("Criar conta ou entrar");
 
     // volta do bfcache (pageshow com persisted): pergunta de novo
-    responder = () => HttpResponse.json({ autenticado: true, usuario: { id: "u1", nome: "Cliente" }, papeis: ["CLIENTE"] });
+    responder = () =>
+      HttpResponse.json({ autenticado: true, usuario: { id: "u1", nome: "Cliente" }, papeis: ["CLIENTE"] });
     act(() => {
       window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
     });
@@ -164,7 +199,9 @@ describe("Como marcar: cartão 1 com sessão (Fatia 16, decisão 6)", () => {
     servidor.use(
       http.get(`${BFF}/sessao`, () => {
         pedidos++;
-        return HttpResponse.json(autenticado ? { autenticado, usuario: { id: "u1", nome: "Cliente" }, papeis: ["CLIENTE"] } : { autenticado });
+        return HttpResponse.json(
+          autenticado ? { autenticado, usuario: { id: "u1", nome: "Cliente" }, papeis: ["CLIENTE"] } : { autenticado },
+        );
       }),
     );
     render(

@@ -27,8 +27,13 @@ function escolher(
   );
 }
 
-const MENSAGEM_SEXTA =
-  "Olá, Carlos! Quero marcar Corte Clássico / Social na sexta, 27/11, às 07:00. Esse horário está livre?";
+const MENSAGEM_SEXTA = [
+  "Olá, Carlos!",
+  "Vi no site da Altas Horas e quero marcar:",
+  "• Serviço: Corte Clássico / Social (R$ 45,00 · 60 min)",
+  "• Dia: sexta, 27/11, às 07:00",
+  "Esse horário ainda está livre?",
+].join("\n");
 
 beforeEach(() => {
   zerarNavegacao();
@@ -52,7 +57,7 @@ describe("pedir o horário pelo WhatsApp", () => {
     ).toBeInTheDocument();
   });
 
-  test("WA-2: o href começa com wa.me/55 e o número da API, e o texto decodificado é a mensagem com na sexta, 27/11 e às 07:00", async () => {
+  test("WA-2: o href começa com wa.me/55 e o número da API, e o texto decodificado é a mensagem com sexta, 27/11 e às 07:00", async () => {
     escolher(SEXTA);
     renderizar(<ReservaDados />, ANONIMO);
     const link = await screen.findByRole("link", {
@@ -75,7 +80,7 @@ describe("pedir o horário pelo WhatsApp", () => {
     expect(screen.queryByText("Pelo WhatsApp")).toBeNull();
   });
 
-  test("WA-5: num sábado a mensagem usa 'no sábado, dd/mm'", async () => {
+  test("WA-5: num sábado a mensagem diz 'sábado, dd/mm'", async () => {
     escolher(SABADO);
     renderizar(<ReservaDados />, ANONIMO);
     const link = await screen.findByRole("link", {
@@ -83,8 +88,19 @@ describe("pedir o horário pelo WhatsApp", () => {
     });
     const href = link.getAttribute("href")!;
     const texto = decodeURIComponent(href.slice(href.indexOf("text=") + 5));
-    expect(texto).toBe(
-      "Olá, Carlos! Quero marcar Corte Clássico / Social no sábado, 28/11, às 10:00. Esse horário está livre?",
+    expect(texto).toBe(MENSAGEM_SEXTA.replace("sexta, 27/11, às 07:00", "sábado, 28/11, às 10:00"));
+  });
+
+  test("A12: em /agendar/dados, com o Nome preenchido, a mensagem leva o nome, o preço e a duração (decisão 5)", async () => {
+    escolher(SEXTA);
+    const { user } = renderizar(<ReservaDados />, ANONIMO);
+    await user.click(await screen.findByRole("button", { name: "Continuar sem conta" }));
+    const nome = await screen.findByLabelText("Nome");
+    await user.type(nome, "Lúcia");
+    const link = await screen.findByRole("link", { name: "Pedir este horário pelo WhatsApp (abre o WhatsApp)" });
+    const href = link.getAttribute("href")!;
+    expect(decodeURIComponent(href.slice(href.indexOf("text=") + 5))).toBe(
+      MENSAGEM_SEXTA.replace("Olá, Carlos!", "Olá, Carlos! Meu nome é Lúcia."),
     );
   });
 

@@ -2,6 +2,7 @@
 // Passo 1 da reserva em poucos toques (Fatia 12C, spec 4.2): serviço, (barbeiro só se houver mais de um), tira de 7 dias
 // com o próximo dia livre já escolhido, horários em chips e resumo fixo com "Continuar". Horários no fuso da barbearia,
 // agrupados por barbeiro. A rota e a lógica seguem as mesmas: /agendar → /agendar/dados → pagamento → confirmação.
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { api, chamar } from "@/api/cliente";
@@ -18,7 +19,8 @@ import { useConsulta } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
-import { ContatoWhatsapp } from "@/componentes/ContatoWhatsapp";
+import { AbrirWhatsapp, ContatoWhatsapp, linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
+import { Campo } from "@/componentes/Campo";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { buscarServicos } from "@/componentes/ListaDeServicos";
@@ -116,6 +118,9 @@ export function Agendar() {
   const [data, setData] = useState(busca.get("data") ?? "");
   const [escolhido, setEscolhido] = useState<{ chave: string; barbeiroId: string; inicio: string }>();
   const [procurando, setProcurando] = useState(false);
+  /** Fatia 17: `/agendar?via=whatsapp` só consulta os horários livres; o pedido sai pelo WhatsApp, sem reserva nem pagamento. */
+  const modoWhatsapp = busca.get("via") === "whatsapp";
+  const [nomeNoPedido, setNomeNoPedido] = useState("");
   /** Até que dia a busca já olhou, quando não achou horário ("Procurar mais 30 dias" continua dali). */
   const [buscadoAte, setBuscadoAte] = useState<string | undefined>();
   const diaEscolhidoPelaPessoa = useRef(Boolean(busca.get("data")));
@@ -229,11 +234,49 @@ export function Agendar() {
     roteador.push(`/agendar/dados?${p.toString()}`);
   }
 
+  const comWhatsapp = (barbeiros.dados ?? []).filter((b) => Boolean(b.whatsapp));
+  const contatoDoTopo = comWhatsapp.length === 1 ? comWhatsapp[0] : (barbeiroEscolhido ?? comWhatsapp[0]);
+  const nomeNoTitulo = comWhatsapp.length === 1 ? comWhatsapp[0].nomeExibicao.split(" ")[0] : undefined;
+  const barbeiroDoPedido = barbeiros.dados?.find((b) => b.id === sel?.barbeiroId);
+  const primeiroNomeDoPedido = barbeiroDoPedido?.nomeExibicao.split(" ")[0];
+  const hrefDoPedido =
+    modoWhatsapp && sel && servico && barbeiroDoPedido?.whatsapp && primeiroNomeDoPedido
+      ? linkDoWhatsapp(
+          barbeiroDoPedido.whatsapp,
+          TEXTOS.pedidoWhatsappMensagem({
+            primeiroNome: primeiroNomeDoPedido,
+            nomeCliente: nomeNoPedido,
+            servico: servico.nome,
+            preco: formatarPreco(servico),
+            duracaoMin: servico.duracaoMin,
+            dia: formatarDiaDaSemana(sel.inicio, fusoDoDia),
+            data: formatarDataCurta(sel.inicio, fusoDoDia),
+            hora: formatarHora(sel.inicio, fusoDoDia),
+          }),
+        )
+      : undefined;
+  const hrefDaReserva = sel
+    ? `/agendar/dados?${new URLSearchParams({ servicoId, barbeiroId: sel.barbeiroId, inicio: sel.inicio }).toString()}`
+    : undefined;
+
   return (
     <>
-      <IndicadorDePassos passoAtual={1} />
+      {!modoWhatsapp && <IndicadorDePassos passoAtual={1} />}
       <p className="sobretitulo">Agenda · Eduardo Candido</p>
-      <h1>Agende seu horário</h1>
+      <h1>{modoWhatsapp ? `Horários livres${nomeNoTitulo ? ` do ${nomeNoTitulo}` : ""}` : "Agende seu horário"}</h1>
+      {modoWhatsapp && (
+        <>
+          <p>
+            Aqui você só consulta. Escolha o serviço e o horário e mande o pedido pelo WhatsApp. O horário só fica seu
+            quando o {nomeNoTitulo ?? "barbeiro"} confirmar, e o pagamento é combinado direto com ele.
+          </p>
+          {contatoDoTopo?.whatsapp && (
+            <p>
+              <AbrirWhatsapp numero={contatoDoTopo.whatsapp} primeiroNome={contatoDoTopo.nomeExibicao.split(" ")[0]} />
+            </p>
+          )}
+        </>
+      )}
       {proximoLivre && (
         <p className="proximo-livre">
           <Botao onClick={marcarProximo}>
@@ -304,44 +347,44 @@ export function Agendar() {
         <h2 id="passo-dia">{unico || !barbeiros.dados ? "2" : "3"} · Dia</h2>
         <div className="dias-tira-caixa">
           <div role="group" aria-label="Próximos dias" className="dias-tira">
-          {tira.map((dia) => {
-            const resumo = semana?.[dia];
-            if (resumo?.fechado)
-              // AF-10: "Fechado" não é "sem horário": não responde ao toque e não diz o motivo
+            {tira.map((dia) => {
+              const resumo = semana?.[dia];
+              if (resumo?.fechado)
+                // AF-10: "Fechado" não é "sem horário": não responde ao toque e não diz o motivo
+                return (
+                  <button
+                    key={dia}
+                    type="button"
+                    className="dia-chip dia-chip-fechado"
+                    aria-disabled="true"
+                    data-livre="fechado"
+                    onClick={(e) => e.preventDefault()}
+                  >
+                    {/* o nome acessível é o texto visível ("dom 6, Fechado"), sem aria-label diferente (WCAG 2.5.3) */}
+                    <span>
+                      {rotuloDoDia(dia)}
+                      <span className="so-leitor">,</span>
+                    </span>
+                    <span className="dia-chip-nota">Fechado</span>
+                  </button>
+                );
+              const livres = resumo?.livres;
               return (
                 <button
                   key={dia}
                   type="button"
-                  className="dia-chip dia-chip-fechado"
-                  aria-disabled="true"
-                  data-livre="fechado"
-                  onClick={(e) => e.preventDefault()}
+                  className="dia-chip"
+                  aria-pressed={data === dia}
+                  data-livre={livres === undefined ? "desconhecido" : livres > 0 ? "sim" : "nao"}
+                  onClick={() => escolherDia(dia)}
                 >
-                  {/* o nome acessível é o texto visível ("dom 6, Fechado"), sem aria-label diferente (WCAG 2.5.3) */}
-                  <span>
-                    {rotuloDoDia(dia)}
-                    <span className="so-leitor">,</span>
+                  <span>{rotuloDoDia(dia)}</span>
+                  <span className="dia-chip-nota">
+                    {livres === undefined ? "" : livres > 0 ? "livre" : "sem horário"}
                   </span>
-                  <span className="dia-chip-nota">Fechado</span>
                 </button>
               );
-            const livres = resumo?.livres;
-            return (
-              <button
-                key={dia}
-                type="button"
-                className="dia-chip"
-                aria-pressed={data === dia}
-                data-livre={livres === undefined ? "desconhecido" : livres > 0 ? "sim" : "nao"}
-                onClick={() => escolherDia(dia)}
-              >
-                <span>{rotuloDoDia(dia)}</span>
-                <span className="dia-chip-nota">
-                  {livres === undefined ? "" : livres > 0 ? "livre" : "sem horário"}
-                </span>
-              </button>
-            );
-          })}
+            })}
           </div>
         </div>
         <div className="campo">
@@ -489,11 +532,15 @@ export function Agendar() {
       )}
 
       <p className="nota">{TEXTOS.notaAgendar}</p>
-      <p className="nota">
-        Pagamento antecipado por Pix ou cartão. Você terá um prazo curto para pagar, que aparece na próxima etapa; sem
-        pagamento nesse prazo, o horário volta para a agenda.
-      </p>
-      <ContatoWhatsapp barbeiro={barbeiroEscolhido ?? barbeiros.dados?.find((b) => Boolean(b.whatsapp))} />
+      {!modoWhatsapp && (
+        <>
+          <p className="nota">
+            Pagamento antecipado por Pix ou cartão. Você terá um prazo curto para pagar, que aparece na próxima etapa;
+            sem pagamento nesse prazo, o horário volta para a agenda.
+          </p>
+          <ContatoWhatsapp barbeiro={barbeiroEscolhido ?? barbeiros.dados?.find((b) => Boolean(b.whatsapp))} />
+        </>
+      )}
 
       <div className="resumo-fixo-espaco" aria-hidden="true" />
       <aside aria-labelledby="t-resumo" className="resumo-fixo">
@@ -512,9 +559,44 @@ export function Agendar() {
           <dt>Total</dt>
           <dd>{servico ? formatarPreco(servico) : "-"}</dd>
         </dl>
-        <Botao variante="principal" disabled={!sel} onClick={continuar}>
-          Continuar
-        </Botao>
+        {modoWhatsapp ? (
+          <>
+            {sel && (
+              <Campo
+                id="nome-no-pedido"
+                rotulo="Seu nome (opcional)"
+                autoComplete="name"
+                value={nomeNoPedido}
+                onChange={(e) => setNomeNoPedido(e.target.value)}
+                ajuda="O nome só vai na mensagem do WhatsApp. Não guardamos."
+              />
+            )}
+            {hrefDoPedido ? (
+              <a
+                href={hrefDoPedido}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="botao botao-principal"
+                aria-label="Pedir este horário no WhatsApp (abre o WhatsApp)"
+              >
+                Pedir este horário no WhatsApp
+              </a>
+            ) : (
+              <Botao variante="principal" disabled>
+                Pedir este horário no WhatsApp
+              </Botao>
+            )}
+            {hrefDaReserva && (
+              <p className="nota">
+                Prefere pagar pelo app? <Link href={hrefDaReserva}>Reservar este horário</Link>
+              </p>
+            )}
+          </>
+        ) : (
+          <Botao variante="principal" disabled={!sel} onClick={continuar}>
+            Continuar
+          </Botao>
+        )}
       </aside>
     </>
   );

@@ -36,7 +36,7 @@ test("A57: o visitante vai da home à confirmação, consulta pelo código e o h
   await page.getByRole("button", { name: "Continuar sem conta" }).click();
   await page.getByLabel("Nome").fill("Visitante de Teste");
   await page.getByLabel("E-mail").fill(emailUnico("visitante"));
-  await page.getByLabel("WhatsApp").fill("11900000003");
+  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000003");
   const esperaBff = page.waitForResponse(
     (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/agendamentos/guest",
   );
@@ -125,7 +125,7 @@ test("A57: o visitante vai da home à confirmação, consulta pelo código e o h
   await p2.getByRole("button", { name: "Continuar sem conta" }).click();
   await p2.getByLabel("Nome").fill("Segundo Visitante");
   await p2.getByLabel("E-mail").fill(emailUnico("visitante2"));
-  await p2.getByLabel("WhatsApp").fill("11900000004");
+  await p2.getByRole("textbox", { name: "WhatsApp" }).fill("11900000004");
   await p2.getByRole("button", { name: "Reservar" }).click();
   await expect(p2).toHaveURL(/\/agendar\?/);
   await expect(p2.getByText("Alguém pegou esse horário agorinha. Escolha outro logo abaixo.")).toBeVisible();

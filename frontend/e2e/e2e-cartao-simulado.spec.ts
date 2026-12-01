@@ -30,7 +30,7 @@ test("A63: o cartão simulado abre /pagamento-simulado/{cobrancaId} de verdade, 
   await page.getByRole("button", { name: "Continuar sem conta" }).click();
   await page.getByLabel("Nome").fill("Visitante do Cartão");
   await page.getByLabel("E-mail").fill(emailUnico("cartao"));
-  await page.getByLabel("WhatsApp").fill("11900000005");
+  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000005");
   await page.getByRole("button", { name: "Reservar" }).click();
   await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   await conferirPasso(page, 2);

@@ -1,5 +1,5 @@
 "use client";
-// "04 · Onde estamos" (Fatia 16, F6): endereço e mapa, horário, Instagram e WhatsApp e a foto do salão, num lugar só.
+// "Onde estamos" (Fatia 16, F6): endereço e mapa, horário, Instagram e WhatsApp e a foto do salão, num lugar só.
 // Antes isso morava no rodapé do layout; agora o rodapé da home fica enxuto (A5, A7, A12).
 // O WhatsApp é o número PÚBLICO do barbeiro, vindo de GET /barbeiros (Fatia 6D); sem número, a linha some.
 // O mapa é só um link (sem mapa embutido, sem script de terceiros).
@@ -15,7 +15,7 @@ export function OndeEstamos() {
     <section id="onde-estamos" aria-labelledby="t-onde-estamos" className="secao">
       <div className="duas-colunas">
         <div>
-          <p className="sobretitulo">04 · Onde estamos</p>
+          <p className="sobretitulo">Onde estamos</p>
           <h2 id="t-onde-estamos" tabIndex={-1}>
             A porta da barbearia.
           </h2>

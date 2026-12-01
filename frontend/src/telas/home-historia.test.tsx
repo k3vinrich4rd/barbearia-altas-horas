@@ -20,7 +20,7 @@ describe("home: trajetória, linha do tempo e dúvidas", () => {
     const titulo = within(secao as HTMLElement).getByRole("heading", { level: 2 });
     expect(secao.getAttribute("aria-labelledby")).toBe(titulo.id);
     expect(titulo).toHaveTextContent("Quase três décadas na mesma cadeira");
-    expect(within(secao as HTMLElement).getByText("01 · Quem somos")).toBeInTheDocument();
+    expect(within(secao as HTMLElement).getByText("Quem somos")).toBeInTheDocument();
     // o player vem logo depois do título: nada entre os dois
     expect(titulo.nextElementSibling?.querySelector("button")).toHaveTextContent(/Ouvir a trajetória/);
     // texto v3 idêntico, parágrafo por parágrafo, na ordem

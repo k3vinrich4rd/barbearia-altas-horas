@@ -63,7 +63,7 @@ test("A27: /servicos vai para /#servicos, direto ou por um link de dentro do sit
   await expect(page.locator("#servicos").getByRole("heading", { level: 2 })).toBeInViewport();
 });
 
-test("A28 no celular (360 px): com a home aberta, o 01 · Quem somos do menu e um link para âncora antiga (/#barbeiro, /#trajetoria) levam a quem-somos", async ({
+test("A28 no celular (360 px): com a home aberta, o Quem somos do menu e um link para âncora antiga (/#barbeiro, /#trajetoria) levam a quem-somos", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });

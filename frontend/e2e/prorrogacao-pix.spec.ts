@@ -20,7 +20,7 @@ test("A27: o visitante reserva, gera o Pix, espera o último minuto, acrescenta 
   await page.getByRole("button", { name: "Continuar sem conta" }).click();
   await page.getByLabel("Nome").fill("Visitante de Teste");
   await page.getByLabel("E-mail").fill(emailUnico("prorrogacao"));
-  await page.getByLabel("WhatsApp").fill("11900000005");
+  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000005");
   await page.getByRole("button", { name: "Reservar" }).click();
   await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   const reservaId = page.url().split("/").pop()!.split("?")[0];
