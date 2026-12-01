@@ -32,6 +32,17 @@ export const TEXTOS = {
   confirmado: "Agendado! Seu horário está garantido.", // D207: "Fechado" agora é só dia ou faixa sem atendimento
   /** Painel: dia sem cliente. */
   painelSemClientes: "Nenhum cliente marcado neste dia ainda.",
+  /**
+   * Dúvida da home "E se eu não pagar no prazo?" (Fatia 19, decisão 11). O prazo real: 3 minutos (padrão da barbearia, vem
+   * de `expiracaoPagamentoMin`, que o painel muda de 3 a 60) e, no último minuto, "Acrescentar 2 minutos" até 10 vezes
+   * (`app.agenda.prorrogacao-pagamento` PT2M e `prorrogacao-maximo` 10; a tela de pagamento mostra os números da API).
+   */
+  duvidaPrazoDePagamento:
+    "Você tem 3 minutos para pagar, e um contador na tela de pagamento mostra quanto falta. No último minuto, dá para acrescentar mais 2 minutos, até 10 vezes. Se o tempo acabar, a reserva expira e o horário volta para a agenda, livre para outro cliente. É só escolher de novo.",
+  /** Fatia 19 (decisão 11): dica de /reserva. */
+  dicaDaReserva: "O número e o código estão na confirmação que você recebeu.",
+  /** Fatia 19 (decisão 11): toque num dia fechado. */
+  fechadoDomingoESegunda: "Fechado aos domingos e segundas.",
   /** Dúvida da home "Com quanta antecedência posso agendar?" (D197). */
   duvidaAntecedencia:
     "Quando quiser: para hoje mesmo, desde que o horário ainda não tenha passado, ou para os próximos meses, até a data-limite que o calendário mostra. Pagou, o horário é seu.",
@@ -41,6 +52,11 @@ export const TEXTOS = {
   confiraAData: "Confira a data:",
   dataDistanteSemCancelamento: "Depois de pagar, não há cancelamento nem devolução.",
   confirmoAData: "Confirmo a data",
+  /** Fatia 19 (decisão 6): sempre acima de Reservar, quando o "Confira a data" não aparece. */
+  pagamentoAntecipado: "Pagamento antecipado. Depois de pagar, não há cancelamento nem devolução.",
+  /** Fatia 19 (decisão 7): por que o Reservar está desabilitado. */
+  reservarFaltaDado: "Preencha nome, e-mail e WhatsApp para reservar.",
+  reservarFaltaConfirmar: "Marque Confirmo a data para reservar.",
   /** Busca do próximo dia com horário sem achar nada (o 30 é o tamanho da busca, não regra). */
   buscaSemHorario: "Não achamos horário livre nos próximos 30 dias. Procure mais 30 dias ou escolha em Outro dia.",
   /** Terceiro jeito de marcar: rótulo do grupo no PDF p.6. */
