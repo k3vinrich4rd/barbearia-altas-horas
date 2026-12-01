@@ -15,7 +15,7 @@
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-0A0A0A?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-0A0A0A?style=flat-square&logo=postgresql&logoColor=white)](docs/adr/0003-anti-double-booking-no-banco.md)
 [![Next.js](https://img.shields.io/badge/Next.js-16-0A0A0A?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![Testes](https://img.shields.io/badge/testes_backend-666_✔-0A0A0A?style=flat-square)](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-)
+[![Testes](https://img.shields.io/badge/testes_backend-673_✔-0A0A0A?style=flat-square)](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-)
 [![Contrato](https://img.shields.io/badge/OpenAPI-3.1-0A0A0A?style=flat-square&logo=openapiinitiative&logoColor=white)](docs/contrato/openapi.yaml)
 
 <h1>Seu horário com o Eduardo, garantido.</h1>
@@ -33,15 +33,15 @@
 > [!IMPORTANT]
 > O projeto está em **beta**. O pagamento é **simulado** (Pix e cartão não movimentam dinheiro de verdade). A meta é chegar à **produção** (pagamento real) e, depois, à **Play Store**. O caminho curto está no [roadmap](#-por-dentro-a-parte-técnica).
 
-**Marque do seu jeito:** com conta, sem cadastro ou pelo WhatsApp do Eduardo. Pelo app, o horário só é marcado **depois do Pix ou do cartão** (no beta, o pagamento é simulado). [Ver os três jeitos](#03--como-marcar).
+**Marque do seu jeito:** com conta, sem cadastro ou pelo WhatsApp do Eduardo. Pelo app, o horário só é marcado **depois do Pix ou do cartão** (no beta, o pagamento é simulado). [Ver os três jeitos](#como-marcar).
 
-| 01 · [Quem somos](#01--quem-somos) | 02 · [O que fazemos](#02--o-que-fazemos) | 03 · [Como marcar](#03--como-marcar) | 04 · [Onde estamos](#04--onde-estamos) | 🛠 [Por dentro (técnica)](#-por-dentro-a-parte-técnica) |
+| [Quem somos](#quem-somos) | [O que fazemos](#o-que-fazemos) | [Como marcar](#como-marcar) | [Onde estamos](#onde-estamos) | 🛠 [Por dentro (técnica)](#-por-dentro-a-parte-técnica) |
 |:-:|:-:|:-:|:-:|:-:|
 
 <img src="docs/assets/divisor.svg" width="100%" alt=""/>
 
 
-## 01 · Quem somos
+## Quem somos
 
 ### Quase três décadas na mesma cadeira
 
@@ -60,7 +60,7 @@ Com o dia dividido entre os clientes e os alunos, a agenda sempre ficou no cader
 No fim, o Eduardo começa a manhã com um painel limpo e o dia já organizado, cada atendimento confirmado. Sobra tempo para o que importa: a cadeira e os alunos.
 
 > [!NOTE]
-> **Onde o projeto está:** o site e a API estão no ar em **beta** desde 18/11/2026, com [pagamento simulado](https://barbearia-altas-horas.vercel.app). A API mostra horários livres de verdade, impede conflito de horário, tem conta, painel, privacidade (LGPD) e as fatias 1 a 16 (exceto a 9, que fica para depois do beta). São **666 testes** no backend em PostgreSQL real, 0 falhas, além de 302 testes Vitest e 76 E2E com Playwright no front (CI da `main`, 30/11/2026)).
+> **Onde o projeto está:** o site e a API estão no ar em **beta** desde 18/11/2026, com [pagamento simulado](https://barbearia-altas-horas.vercel.app). A API mostra horários livres de verdade, impede conflito de horário, tem conta, painel, privacidade (LGPD) e as fatias 1 a 18 (exceto a 9, que fica para depois do beta), com horários em hora cheia, limite de datas e o WhatsApp com horários livres. São **673 testes** no backend em PostgreSQL real, 0 falhas (CI da `develop`, 01/12/2026), além de 302 testes Vitest e 76 E2E com Playwright no front (CI da `main`, 30/11/2026).
 
 <br clear="right"/>
 
@@ -119,7 +119,7 @@ timeline
 | <img src="docs/assets/trajetoria/eduardo-no-salao-reformado.jpg" width="240" alt="Eduardo Candido sorrindo, de óculos e camiseta preta, no salão reformado, com as cadeiras cobertas pelas capas do logo ao fundo"/> | <img src="docs/assets/trajetoria/salao-reformado.jpg" width="240" alt="O salão reformado da Altas Horas, vazio: paredes brancas, luminárias pretas num trilho, duas cadeiras pretas, bancada com espelho e uma TV desligada"/> | <img src="docs/assets/trajetoria/eduardo-parede-do-logo.jpg" width="240" alt="Eduardo Candido, de óculos escuros, camisa azul e gravata listrada, com as mãos juntas na frente da parede xadrez com o logo da Barbearia Altas Horas"/> |
 
 
-## 02 · O que fazemos
+## O que fazemos
 
 ### Um barbeiro, todos os serviços
 
@@ -139,9 +139,9 @@ Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi
 
 <sub>Sem combos. Preços, horários e regras são dados que o Eduardo muda no painel, sem mexer no código. Os cinco primeiros entram na migração V8 (20/11/2026); a descoloração/platinado entra na V10.</sub>
 
-<img src="docs/assets/agenda-semana.svg" width="100%" alt="Página da agenda: terça a sábado, das 7h às 20h, com a faixa do almoço das 12h às 13h e exemplos de horários confirmados e aguardando pagamento; horários de 30 em 30 minutos"/>
+<img src="docs/assets/agenda-semana.svg" width="100%" alt="Página da agenda: terça a sábado, das 7h às 20h, com a faixa do almoço das 12h às 13h e exemplos de horários confirmados e aguardando pagamento; todos em hora cheia (7h às 11h e 13h às 19h), com serviços de 60 minutos"/>
 
-<sub>Os horários marcados na imagem são ilustrativos: mostram como o dia aparece para o Eduardo, com o que está pago e o que ainda aguarda pagamento.</sub>
+<sub>Horários em hora cheia (7h às 11h e 13h às 19h; cada serviço dura 60 min). Os horários marcados na imagem são ilustrativos: mostram como o dia aparece para o Eduardo, com o que está pago e o que ainda aguarda pagamento.</sub>
 
 <details>
 <summary><b>📖 Abrir a página de um dia</b> (resposta real da API para uma terça livre)</summary>
@@ -154,7 +154,7 @@ Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | 07:00 | 08:00 | 09:00 | 10:00 | 11:00 | 13:00 | 14:00 | 15:00 | 16:00 | 17:00 | 18:00 | 19:00 |
 
-Com todos os serviços em 60 min, a grade é de hora em hora: quem marca às 9h libera a cadeira às 10h, então não há :30. Somam-se 12 horários para qualquer serviço do catálogo. A agenda também tem um limite de datas (365 dias à frente, ajustável no painel). Horário reservado, mesmo ainda aguardando pagamento, sai da lista; se o prazo de 3 min vence, ele volta sozinho.
+Com todos os serviços em 60 min, a grade é de hora em hora: quem marca às 9h libera a cadeira às 10h, então não há :30. Somam-se 12 horários para qualquer serviço do catálogo. A agenda também tem um **limite de datas**: dá para marcar até 365 dias à frente (o Eduardo ajusta de 7 a 730 dias no painel), e o calendário não deixa escolher depois disso. Horário reservado, mesmo ainda aguardando pagamento, sai da lista; se o prazo de 3 min vence, ele volta sozinho.
 
 ```bash
 curl "http://localhost:8080/disponibilidade?servicoId=6f1c2a8e-0000-4000-8000-000000000002&data=2026-12-01"
@@ -188,7 +188,7 @@ No site a galeria mostra só fotos sem pessoas: hoje, o salão visto da porta de
 </details>
 
 
-## 03 · Como marcar
+## Como marcar
 
 ### Três jeitos de marcar
 
@@ -197,7 +197,7 @@ No site a galeria mostra só fotos sem pessoas: hoje, o salão visto da porta de
 
 | 1 · Com conta | 2 · Sem cadastro | 3 · Pelo WhatsApp |
 |---|---|---|
-| **Criar conta e agendar**<br/>Pague no app e acompanhe seus horários em Meus agendamentos. | **Agendar sem cadastro**<br/>Só nome, e-mail e WhatsApp. Pague no app e receba o link da reserva. | **Combinar com o Eduardo**<br/>Veja os horários livres do Eduardo e peça o seu na conversa. O pagamento é combinado direto com ele. |
+| **Criar conta e agendar**<br/>Pague no app e acompanhe seus horários em Meus agendamentos. | **Agendar sem cadastro**<br/>Só nome, e-mail e WhatsApp. Pague no app e receba o link da reserva. | **Combinar com o Eduardo**<br/>**Ver horários livres** do Eduardo e pedir o seu na conversa, com a mensagem pronta, ou **Abrir o WhatsApp** direto. O pagamento é combinado direto com ele. |
 
 | | Quem | Como marca | O que acontece |
 |:-:|---|---|---|
@@ -210,7 +210,7 @@ No site a galeria mostra só fotos sem pessoas: hoje, o salão visto da porta de
 flowchart LR
     C([Cliente]) --> A["👤 Com cadastro<br/>login e Meus agendamentos"]
     C --> G["🙋 Sem cadastro<br/>nome, e-mail e WhatsApp"]
-    C --> W["💬 WhatsApp do barbeiro<br/>conversa fora do app"]
+    C --> W["💬 WhatsApp do barbeiro<br/>Ver horários livres + mensagem pronta"]
     A --> P["💳 Pagamento 100% antecipado<br/>Pix ou cartão · simulado no beta<br/>3 min para pagar"]
     G --> P
     P -- pagou --> OK([✅ Horário confirmado])
@@ -221,10 +221,44 @@ flowchart LR
 
 | 👤 Com cadastro | 🙋 Sem cadastro | 💬 WhatsApp |
 |:-:|:-:|:-:|
-| <img src="docs/midia/prints/fluxo-agendar-horarios.png" width="260" alt="Tela de agendar com o serviço escolhido, o dia e os horários livres"/> | <img src="docs/midia/prints/fluxo-agendar-dados.png" width="260" alt="Tela de dados do visitante: nome, e-mail e WhatsApp"/> | o cliente combina na conversa; o Eduardo trava o horário no painel, e a vaga some da agenda |
+| <img src="docs/midia/prints/fluxo-agendar-horarios.png" width="260" alt="Tela de agendar com o serviço escolhido, o dia e os horários livres"/> | <img src="docs/midia/prints/fluxo-agendar-dados.png" width="260" alt="Tela de dados do visitante: nome, e-mail e WhatsApp"/> | o cliente vê os horários livres e pede o horário com a mensagem pronta; o Eduardo trava no painel, e a vaga some da agenda |
 | login e **Meus agendamentos** | nome, e-mail, WhatsApp e o código da reserva | **reserva manual**: confirmada, sem cobrança |
 
 <sub>Os prints do fluxo (horário e dados) foram tirados do front na máquina, contra a API no perfil `dev`, com dados fictícios e pagamento simulado (20/11/2026).</sub>
+
+<details>
+<summary><b>💬 O terceiro jeito, por dentro</b> (Ver horários livres, mensagem pronta e Abrir o WhatsApp)</summary>
+
+<br/>
+
+No cartão **3 · Pelo WhatsApp** da home há dois botões lado a lado (empilham no celular):
+
+- **Ver horários livres** abre a agenda em **modo WhatsApp** (`/agendar?via=whatsapp`): o título é "Horários livres do Eduardo" e o aviso diz que ali a pessoa **só consulta**; o horário só fica dela quando o Eduardo confirmar, e o pagamento é combinado direto com ele. Não há passos nem nota de pagamento antecipado, e nada é reservado ou cobrado.
+- **Abrir o WhatsApp** abre a conversa com o Eduardo (nova aba), com a mensagem curta: `Olá, Eduardo! Vim pelo site da Altas Horas e quero marcar um horário.`
+
+Ao escolher serviço, dia e horário no modo WhatsApp, o botão principal vira **Pedir este horário no WhatsApp**, com o campo opcional **Seu nome**. A mensagem já sai pronta, uma linha por informação (exemplo com o catálogo real):
+
+```text
+Olá, Eduardo! Meu nome é Lúcia.
+Vi no site da Altas Horas e quero marcar:
+• Serviço: Corte Clássico / Social (R$ 45,00 · 60 min)
+• Dia: sexta, 27/11, às 07:00
+Esse horário ainda está livre?
+```
+
+Sem nome, a primeira linha é só "Olá, Eduardo!". Quem preferir pagar pelo app encontra, no mesmo resumo, o link **Prefere pagar pelo app? Reservar este horário**. Privacidade: o nome só entra no texto do link `wa.me`, montado no navegador; não vai para a nossa API, não é guardado nem registrado em log, e e-mail e telefone nunca entram na mensagem ([Fatia 17](docs/sdd/fatia-17-whatsapp-com-horarios-livres.md), D221).
+
+</details>
+
+### Horários em hora cheia e limite de datas
+
+| | Como é | Detalhe |
+|:-:|---|---|
+| 🕐 | **Hora cheia** | os horários começam às 7h, 8h, 9h, 10h e 11h, e depois do almoço às 13h, 14h, 15h, 16h, 17h, 18h e 19h; todo serviço dura 60 min, então não há :30 |
+| 📅 | **Até 365 dias à frente** | o calendário não deixa escolher depois da data-limite; o Eduardo ajusta de 7 a 730 dias em *Configuração da agenda*, no painel |
+| ⚠️ | **Confira a data** | se o horário escolhido está a mais de 30 dias, o resumo mostra a data por extenso (por exemplo, terça, 15/06/2027, daqui a 6 meses) e pede a caixinha **Confirmo a data** antes de reservar, porque depois de pagar não há cancelamento nem devolução |
+
+<sub>A API recusa datas depois do limite com `422 FORA_DO_HORIZONTE` e a data-limite no texto do erro. Detalhes na [Fatia 18](docs/sdd/fatia-18-hora-cheia-e-limite-de-datas.md) (D222).</sub>
 
 | Quem | O que faz | Situação |
 |---|---|---|
@@ -260,12 +294,12 @@ Não. Antes de pagar, você confirma que não há cancelamento, remarcação nem
 
 <br/>
 
-Quando quiser: para hoje mesmo, desde que o horário ainda não tenha passado, ou para qualquer data futura. Pagou, o horário é seu.
+Quando quiser: para hoje mesmo, desde que o horário ainda não tenha passado, ou para os próximos meses, **até 365 dias à frente** (a data-limite aparece no calendário). Marcando para daqui a mais de 30 dias, o site pede que você confira a data antes de pagar. Pagou, o horário é seu.
 
 </details>
 
 
-## 04 · Onde estamos
+## Onde estamos
 
 ### A porta da barbearia.
 
@@ -338,9 +372,9 @@ A agenda da barbearia do meu pai, o **Eduardo Candido**, saiu do caderno e do Wh
 
 | 🌐 No ar | 💳 Pagamento | ⏱ Prazo | 🧪 Testes do backend |
 |:-:|:-:|:-:|:-:|
-| [beta na Vercel](https://barbearia-altas-horas.vercel.app) | 100% antecipado, Pix ou cartão (**simulado no beta**) | 3 min para pagar | **666**, 0 falhas |
+| [beta na Vercel](https://barbearia-altas-horas.vercel.app) | 100% antecipado, Pix ou cartão (**simulado no beta**) | 3 min para pagar | **673**, 0 falhas |
 
-<sub>Os 666 testes do backend, os 302 do Vitest e os 76 E2E vêm da CI da `main` em 30/11/2026 (release #161, commit `bc533db`, Backend CI e Frontend CI verdes). A rodada local anterior, com cobertura de 95%, está no [guia de testes](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) (24/11/2026). Nenhum número desta página é estimativa.</sub>
+<sub>Os 673 testes do backend vêm da CI da `develop` em 01/12/2026 (commit `efba21b`, Backend CI verde, com as Fatias 17 e 18). Os 302 do Vitest e os 76 E2E vêm da CI da `main` em 30/11/2026 (release #161, commit `bc533db`, Frontend CI verde). A rodada local anterior, com cobertura de 95%, está no [guia de testes](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) (24/11/2026). Nenhum número desta página é estimativa.</sub>
 
 </details>
 
@@ -655,7 +689,7 @@ O primeiro acesso do Eduardo nasce de variáveis de ambiente na hora em que a AP
 
 | Número | Fonte |
 |---|---|
-| **666** testes no backend, 0 falhas; cobertura **95%** na rodada local de 24/11 | CI da `main` em 30/11/2026 (release #161, commit `bc533db`, Backend CI e Frontend CI verdes); cobertura no [guia de testes, seção 5e](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) |
+| **673** testes no backend, 0 falhas; cobertura **95%** na rodada local de 24/11 | CI da `develop` em 01/12/2026 (commit `efba21b`, Backend CI verde, com as Fatias 17 e 18); cobertura no [guia de testes, seção 5e](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) |
 | **302** testes Vitest e **76** E2E (Playwright) no front; `tsc`, `lint` e `build` limpos | a mesma CI da `main` em 30/11/2026 (commit `bc533db`) |
 | `conferir-spec.sh 14 --exigir`: **62 de 62** | a mesma rodada: todo critério `A#` da Fatia 14 tem um teste com esse número |
 | **17** specs SDD, **701** linhas de critério `A#`, **13** ADRs, **3** skills, **7** agentes de IA, **558** testes de backend com `@DisplayName("A…")` e **105** arquivos de teste do front | contados neste repositório em 26/11/2026, na `develop` (`e91e85d`) |
@@ -675,11 +709,11 @@ Projeto individual: o Kevin (backend Java) usa IA como par de programação, e o
 
 | 📐 Fatias com spec | ✅ Critérios `A#` nas specs | 🧪 Testes do backend | 🧭 ADRs | 🧑‍💻 Agentes | 🛠 Skills |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| **17** em [`docs/sdd`](docs/sdd/README.md) | **701** linhas `A#` | **666** (CI da `main`, 30/11) | **13** em [`docs/adr`](docs/adr) | **7** em [`.claude/agents`](.claude/agents) | **3** em [`.claude/skills`](.claude/skills) |
+| **17** em [`docs/sdd`](docs/sdd/README.md) | **701** linhas `A#` | **673** (CI da `develop`, 01/12) | **13** em [`docs/adr`](docs/adr) | **7** em [`.claude/agents`](.claude/agents) | **3** em [`.claude/skills`](.claude/skills) |
 
 </div>
 
-<sub>Specs, critérios, ADRs, agentes e skills foram contados no repositório em 26/11/2026, na `develop`. Os 666 testes do backend e os 302 + 76 do front vêm da CI da `main` de 30/11/2026.</sub>
+<sub>Specs, critérios, ADRs, agentes e skills foram contados no repositório em 26/11/2026, na `develop`. Os 673 testes do backend vêm da CI da `develop` de 01/12/2026; os 302 + 76 do front, da CI da `main` de 30/11/2026.</sub>
 
 ### O fluxo de uma fatia, da spec ao deploy
 
@@ -801,7 +835,7 @@ cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 O health fica em `http://localhost:8080/actuator/health`. Para o primeiro admin, suba com `ADMIN_EMAIL` e `ADMIN_SENHA` (a senha inicial precisa ser trocada antes de o painel abrir).
 
 ```bash
-cd backend && ./mvnw verify      # 666 testes com PostgreSQL real via Testcontainers (CI da main, 30/11/2026)
+cd backend && ./mvnw verify      # 673 testes com PostgreSQL real via Testcontainers (CI da develop, 01/12/2026)
 ```
 
 O contrato da API ([`docs/contrato/openapi.yaml`](docs/contrato/openapi.yaml)) descreve cada rota, com os erros em pt-BR no formato RFC 9457:
@@ -852,7 +886,7 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | — | **Depois do beta** | assistente de dúvidas (Fatia 9, hoje só em spec, desligado por padrão) |
 
 <details>
-<summary><b>📊 Status das fatias</b> (1 a 14 no repositório; 9 fica para depois do beta)</summary>
+<summary><b>📊 Status das fatias</b> (1 a 18 no repositório; 9 fica para depois do beta)</summary>
 
 <br/>
 
@@ -875,6 +909,10 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | **12 · Site mais fluido** | ✅ | home, galeria, Trajetória e agendar em chips ([spec](docs/sdd/fatia-12-site-fluido.md)) |
 | **13 · Notificação ao barbeiro** | ✅ | Web Push e aviso no painel quando o horário é confirmado ([spec](docs/sdd/fatia-13-notificacao-ao-barbeiro.md)) |
 | **14 · Experiência premium** | ✅ | mais 1 minuto no Pix, senha visível, voz, agenda nova e fluidez ([spec](docs/sdd/fatia-14-experiencia-premium.md)) |
+| **15 · Férias, folgas e mais tempo para pagar** | 📝 | folgas no painel, expediente público e 2 min a mais para pagar; a agenda sem limite de data foi substituída pelo limite da Fatia 18 ([spec](docs/sdd/fatia-15-ferias-folgas-e-horizonte.md), aguarda aprovação) |
+| **16 · Fluxo sem repetição** | ✅ | home em ordem de conversa (quem somos, o que fazemos, como marcar, onde estamos), uma finalidade por seção e um botão principal por tela ([spec](docs/sdd/fatia-16-fluxo-sem-repeticao.md)) |
+| **17 · Home sem numeração e WhatsApp com horários livres** | ✅ | seções sem "01 ·" a "04 ·"; **Ver horários livres** e **Abrir o WhatsApp**; pedido do horário com mensagem pronta, sem reservar nem cobrar ([spec](docs/sdd/fatia-17-whatsapp-com-horarios-livres.md)) |
+| **18 · Hora cheia e limite de datas** | ✅ | horários de hora em hora (7h às 11h, 13h às 19h), até 365 dias à frente (ajustável no painel) e aviso "Confira a data" acima de 30 dias ([spec](docs/sdd/fatia-18-hora-cheia-e-limite-de-datas.md)) |
 | **9 · Assistente de dúvidas** | 📝 | RAG para o cliente, desligado por padrão; **depois do beta** ([spec](docs/sdd/fatia-9-assistente-de-duvidas.md)) |
 
 </details>
