@@ -83,7 +83,8 @@ export function ReservaDados() {
   const hrefWhatsapp =
     barbeiro?.whatsapp && mensagemWhatsapp ? linkDoWhatsapp(barbeiro.whatsapp, mensagemWhatsapp) : undefined;
 
-  const blocoWhatsapp = (
+  // Com o formulário de visitante aberto, "Reservar" é o botão principal e o pedido pelo WhatsApp vira secundário.
+  const blocoWhatsapp = (variante: "principal" | "secundario" = "principal") => (
     <>
       {hrefWhatsapp && primeiroNome && (
         <div className="reserva-whatsapp">
@@ -94,7 +95,7 @@ export function ReservaDados() {
             href={hrefWhatsapp}
             target="_blank"
             rel="noopener noreferrer"
-            className="botao botao-principal"
+            className={`botao botao-${variante}`}
             aria-label={`${TEXTOS.pedidoWhatsappBotao} (abre o WhatsApp)`}
             onClick={() => setPediuWhatsapp(true)}
           >
@@ -205,7 +206,7 @@ export function ReservaDados() {
               Continuar sem conta
             </Botao>
           </div>
-          {blocoWhatsapp}
+          {blocoWhatsapp()}
         </section>
       )}
 
@@ -234,7 +235,7 @@ export function ReservaDados() {
           <form onSubmit={aoEnviar} aria-label="Confirmar reserva">
             {botao}
           </form>
-          {blocoWhatsapp}
+          {blocoWhatsapp()}
         </>
       ) : (
         semConta && (
@@ -281,7 +282,7 @@ export function ReservaDados() {
           </form>
         )
       )}
-      {!sessao.autenticado && semConta && blocoWhatsapp}
+      {!sessao.autenticado && semConta && blocoWhatsapp("secundario")}
     </>
   );
 }

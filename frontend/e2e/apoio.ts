@@ -77,7 +77,7 @@ export async function cadastrarCliente(
   await page.goto("/cadastro");
   await page.getByLabel("Nome").fill("Cliente de Teste");
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("WhatsApp").fill("11900000001");
+  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000001");
   await page.getByLabel("Senha").fill(SENHA_DE_TESTE);
   if (extra.cep) {
     await page.locator("#autoriza-regiao").check(); // o CEP só existe com a caixinha de região marcada (A47)
@@ -156,7 +156,7 @@ export async function reservaPagaDeVisitante(page: Page, h: Horario) {
   await page.getByRole("button", { name: "Continuar sem conta" }).click();
   await page.getByLabel("Nome").fill(nome);
   await page.getByLabel("E-mail").fill(emailUnico("visitante-painel"));
-  await page.getByLabel("WhatsApp").fill("11977776655");
+  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11977776655");
   await page.getByRole("button", { name: "Reservar" }).click();
   await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   await pagarComPixESimular(page);
