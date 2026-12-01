@@ -5,7 +5,7 @@
 openapi: 3.1.0
 info:
   title: Barbearia Altas Horas API
-  version: 1.12.1
+  version: 1.13.0
   summary: Agendamento online da Barbearia Altas Horas (beta de portfólio)
   description: |
     API da agenda online da Barbearia Altas Horas (Jardim Bonança, Osasco, desde 1997).
@@ -117,9 +117,10 @@ paths:
       summary: Horários livres de um dia
       description: |
         Jornada menos folgas e reservas que ocupam horário (CONFIRMADO, ou AGUARDANDO_PAGAMENTO ainda no prazo),
-        em passos de granularidadeMin, **depois de agora** (1.11.0, D197: não há antecedência mínima nem limite de dias à
-        frente). `data` anterior a hoje, no fuso da barbearia: `422 ANTECEDENCIA_INSUFICIENTE` ("o horário já passou");
-        qualquer data de hoje em diante é aceita. Serviço inativo: 422 SERVICO_INATIVO. Serviço ou barbeiro
+        em passos de granularidadeMin (60 na barbearia desde a 1.13.0: só hora cheia), **depois de agora** (1.11.0, D197: não há
+        antecedência mínima). `data` anterior a hoje, no fuso da barbearia: `422 ANTECEDENCIA_INSUFICIENTE` ("o horário já
+        passou"). Desde a 1.13.0 (D222) o horizonte volta: `data` depois de `ultimaDataAgendavel` (hoje + `horizonteDias`,
+        365 por padrão) responde **200 com `horarios` vazio**, sem erro. Serviço inativo: 422 SERVICO_INATIVO. Serviço ou barbeiro
         inexistente (ou barbeiro inativo): 404. Resposta com Cache-Control no-store.
         Desde a 1.12.0 (ADR 0015) cada barbeiro traz também o `expediente` do dia, para a tela mostrar "fechado" em vez de
         "sem horário": `aberto: false` com `motivoFechado` `FORA_DO_EXPEDIENTE` (a jornada não tem intervalo neste dia da
@@ -857,8 +858,10 @@ paths:
       description: |
         ADMIN para qualquer barbeiro; BARBEIRO só para si (barbeiro alheio, inexistente ou conta sem vínculo: 404).
         A reserva nasce `CONFIRMADO`, com `origem = MANUAL`, sem cobrança, sem aceite de política e sem prazo. Respeita
-        jornada, almoço, folga, granularidade e serviço ativo; desde a 1.11.0 (D197) não há antecedência mínima nem horizonte, e um
-        horário que já passou (início até agora, inclusive) é `422 ANTECEDENCIA_INSUFICIENTE`. Horário ocupado (inclusive por corrida): `409
+        jornada, almoço, folga, granularidade e serviço ativo; desde a 1.11.0 (D197) não há antecedência mínima, e um
+        horário que já passou (início até agora, inclusive) é `422 ANTECEDENCIA_INSUFICIENTE`. Desde a 1.13.0 (D222) o dia
+        do início tem de ser no máximo hoje + `horizonteDias`: depois disso, `422 FORA_DO_HORIZONTE` ("Dá para marcar até
+        DD/MM/AAAA."). Horário ocupado (inclusive por corrida): `409
         HORARIO_INDISPONIVEL`. Grava auditoria na mesma transação. Pode ser concluída ou marcada como falta por
         `PATCH /admin/agendamentos/{id}/status`; só o ADMIN cancela (sem cobrança, nada vai para devolução). Não guarda
         WhatsApp, e-mail nem CPF do cliente; `nomeCliente` e `observacao` são anonimizados 90 dias depois do fim da
@@ -1759,8 +1762,9 @@ components:
     CodigoErro:
       type: string
       description: |
-        `FORA_DO_HORIZONTE` está **deprecated** desde a 1.11.0 (D197): a API não o devolve mais, e o nome fica no enum para o front
-        antigo e o texto genérico dele não quebrarem. `ANTECEDENCIA_INSUFICIENTE` continua, agora só para "o horário já passou".
+        `FORA_DO_HORIZONTE` ficou deprecated na 1.11.0 (D197) e **voltou na 1.13.0** (D222): a reserva (cliente, visitante e manual)
+        em data depois de hoje + `horizonteDias` é `422 FORA_DO_HORIZONTE`, com a data-limite no `detail` ("Dá para marcar até
+        DD/MM/AAAA."). `ANTECEDENCIA_INSUFICIENTE` continua só para "o horário já passou".
       enum: [VALIDACAO_INVALIDA, JSON_MALFORMADO, CAMPO_DESCONHECIDO, CEP_INVALIDO, CPF_INVALIDO,
              IDEMPOTENCY_KEY_AUSENTE, NAO_AUTENTICADO, CREDENCIAIS_INVALIDAS, REFRESH_INVALIDO,
              REFRESH_REUTILIZADO, WEBHOOK_NAO_AUTENTICADO, ACESSO_NEGADO, RECURSO_NAO_ENCONTRADO,
@@ -1965,6 +1969,7 @@ components:
       properties:
         data: { type: string, format: date }
         fuso: { type: string, example: America/Sao_Paulo }
+        ultimaDataAgendavel: { type: string, format: date, example: '2027-12-01', description: '1.13.0 (D222): a data-limite para marcar (hoje + horizonteDias, no fuso da barbearia); o calendário não deixa escolher depois dela. Opcional na resposta: ausente = sem limite conhecido (API anterior).' }
         servicoId: { type: string, format: uuid }
         duracaoMin: { type: integer }
         barbeiros:
@@ -2400,15 +2405,15 @@ components:
       type: object
       additionalProperties: false
       description: |
-        1.11.0 (D197): a antecedência mínima e o horizonte foram revogados e **saem da resposta**. No `PUT` os dois ficam
-        opcionais, `deprecated` e **ignorados** (um front antigo que ainda os envia não recebe `400` durante o deploy).
+        1.11.0 (D197): a antecedência mínima foi revogada e **sai da resposta**; no `PUT` fica opcional, `deprecated` e **ignorada**.
+        1.13.0 (D222): o `horizonteDias` **volta** (padrão 365, de 7 a 730) na resposta e no `PUT`; ausente no `PUT` = mantém o valor atual.
       required: [intervaloEntreAtendimentosMin, granularidadeMin, expiracaoPagamentoMin, version]
       properties:
         fuso: { type: string, readOnly: true, example: America/Sao_Paulo, description: 'só leitura: mandar o campo no PUT é 400 CAMPO_DESCONHECIDO' }
         antecedenciaMinimaMin: { type: integer, minimum: 0, deprecated: true, writeOnly: true, description: 'REVOGADA na 1.11.0 (H5, D197): ignorado no PUT e ausente da resposta' }
         intervaloEntreAtendimentosMin: { type: integer, minimum: 0, maximum: 120, example: 0, description: 'H4: sem intervalo' }
-        granularidadeMin: { type: integer, enum: [5, 10, 15, 20, 30, 60], example: 30, description: 'H11: 30 min' }
-        horizonteDias: { type: integer, minimum: 1, maximum: 365, deprecated: true, writeOnly: true, description: 'REVOGADO na 1.11.0 (H12, D197): ignorado no PUT e ausente da resposta' }
+        granularidadeMin: { type: integer, enum: [5, 10, 15, 20, 30, 60], example: 60, description: 'H11 (1.13.0, D222): 60 min, só hora cheia' }
+        horizonteDias: { type: integer, minimum: 7, maximum: 730, example: 365, description: '1.13.0 (D222, H12 volta): até quantos dias à frente dá para marcar. Opcional no PUT (ausente = mantém); fora de 7 a 730 é 400 com erro no campo' }
         expiracaoPagamentoMin: { type: integer, minimum: 3, maximum: 60, example: 3 }
         version: { type: integer, format: int64 }
     Consentimento:
