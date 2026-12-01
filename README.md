@@ -60,7 +60,7 @@ Com o dia dividido entre os clientes e os alunos, a agenda sempre ficou no cader
 No fim, o Eduardo começa a manhã com um painel limpo e o dia já organizado, cada atendimento confirmado. Sobra tempo para o que importa: a cadeira e os alunos.
 
 > [!NOTE]
-> **Onde o projeto está:** o site e a API estão no ar em **beta** desde 18/11/2026, com [pagamento simulado](https://barbearia-altas-horas.vercel.app). A API mostra horários livres de verdade, impede conflito de horário, tem conta, painel, privacidade (LGPD) e as fatias 1 a 18 (exceto a 9, que fica para depois do beta), com horários em hora cheia, limite de datas e o WhatsApp com horários livres. São **673 testes** no backend em PostgreSQL real, 0 falhas (CI da `develop`, 01/12/2026), além de 302 testes Vitest e 76 E2E com Playwright no front (CI da `main`, 30/11/2026).
+> **Onde o projeto está:** o site e a API estão no ar em **beta** desde 18/11/2026, com [pagamento simulado](https://barbearia-altas-horas.vercel.app). A API mostra horários livres de verdade, impede conflito de horário, tem conta, painel, privacidade (LGPD) e as fatias 1 a 18 (exceto a 9, que fica para depois do beta), com horários em hora cheia, limite de datas e o WhatsApp com horários livres. São **673 testes** no backend em PostgreSQL real, 0 falhas (CI da `develop`, 01/12/2026), além de 319 testes Vitest e 77 E2E com Playwright no front (CI do PR da release #166, 01/12/2026).
 
 <br clear="right"/>
 
@@ -374,7 +374,7 @@ A agenda da barbearia do meu pai, o **Eduardo Candido**, saiu do caderno e do Wh
 |:-:|:-:|:-:|:-:|
 | [beta na Vercel](https://barbearia-altas-horas.vercel.app) | 100% antecipado, Pix ou cartão (**simulado no beta**) | 3 min para pagar | **673**, 0 falhas |
 
-<sub>Os 673 testes do backend vêm da CI da `develop` em 01/12/2026 (commit `efba21b`, Backend CI verde, com as Fatias 17 e 18). Os 302 do Vitest e os 76 E2E vêm da CI da `main` em 30/11/2026 (release #161, commit `bc533db`, Frontend CI verde). A rodada local anterior, com cobertura de 95%, está no [guia de testes](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) (24/11/2026). Nenhum número desta página é estimativa.</sub>
+<sub>Os 673 testes do backend vêm da CI da `develop` em 01/12/2026 (commit `efba21b`, Backend CI verde, com as Fatias 17 e 18). Os 319 do Vitest e os 77 E2E vêm do Frontend CI verde do PR da release #166 em 01/12/2026 (commit `efba21b`, com as Fatias 17 e 18). A rodada local anterior, com cobertura de 95%, está no [guia de testes](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) (24/11/2026). Nenhum número desta página é estimativa.</sub>
 
 </details>
 
@@ -690,7 +690,7 @@ O primeiro acesso do Eduardo nasce de variáveis de ambiente na hora em que a AP
 | Número | Fonte |
 |---|---|
 | **673** testes no backend, 0 falhas; cobertura **95%** na rodada local de 24/11 | CI da `develop` em 01/12/2026 (commit `efba21b`, Backend CI verde, com as Fatias 17 e 18); cobertura no [guia de testes, seção 5e](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) |
-| **302** testes Vitest e **76** E2E (Playwright) no front; `tsc`, `lint` e `build` limpos | a mesma CI da `main` em 30/11/2026 (commit `bc533db`) |
+| **319** testes Vitest e **77** E2E (Playwright) no front; `tsc`, `lint` e `build` limpos | Frontend CI do PR da release #166 em 01/12/2026 (commit `efba21b`) |
 | `conferir-spec.sh 14 --exigir`: **62 de 62** | a mesma rodada: todo critério `A#` da Fatia 14 tem um teste com esse número |
 | **17** specs SDD, **701** linhas de critério `A#`, **13** ADRs, **3** skills, **7** agentes de IA, **558** testes de backend com `@DisplayName("A…")` e **105** arquivos de teste do front | contados neste repositório em 26/11/2026, na `develop` (`e91e85d`) |
 
@@ -713,7 +713,7 @@ Projeto individual: o Kevin (backend Java) usa IA como par de programação, e o
 
 </div>
 
-<sub>Specs, critérios, ADRs, agentes e skills foram contados no repositório em 26/11/2026, na `develop`. Os 673 testes do backend vêm da CI da `develop` de 01/12/2026; os 302 + 76 do front, da CI da `main` de 30/11/2026.</sub>
+<sub>Specs, critérios, ADRs, agentes e skills foram contados no repositório em 26/11/2026, na `develop`. Os 673 testes do backend vêm da CI da `develop` de 01/12/2026; os 319 + 77 do front, do Frontend CI do PR da release #166 de 01/12/2026.</sub>
 
 ### O fluxo de uma fatia, da spec ao deploy
 
