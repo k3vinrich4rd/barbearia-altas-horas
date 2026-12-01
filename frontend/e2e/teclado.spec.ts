@@ -199,6 +199,12 @@ test.describe("resumo fixo não cobre o foco", () => {
     await expect(page).toHaveURL(/\/agendar\/dados\?/);
     await page.getByRole("button", { name: "Continuar sem conta" }).click();
 
+    // Desde a Fatia 19 (D223, decisão 7) o Reservar fica desabilitado até nome, e-mail e WhatsApp estarem preenchidos;
+    // quem usa o teclado preenche os campos antes de chegar nele. O que este teste prova continua o mesmo: o resumo fixo
+    // não esconde o foco em nenhum campo até o Reservar.
+    await page.getByLabel("Nome", { exact: true }).fill("Lúcia Teste");
+    await page.getByLabel("E-mail", { exact: true }).fill("lucia.teste@example.com");
+    await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000000");
     await page.getByLabel("Nome", { exact: true }).focus();
     const reservar = page.getByRole("button", { name: "Reservar" });
     const handle = await reservar.elementHandle();
