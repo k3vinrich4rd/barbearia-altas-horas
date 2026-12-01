@@ -9,8 +9,8 @@ import { OndeEstamos } from "@/componentes/OndeEstamos";
 import { Trajetoria } from "@/componentes/SecoesDaHome";
 import { IMAGENS, SUBTITULO_DA_HOME, TITULO_DA_HOME } from "@/conteudo/historia";
 
-// Ordem da home (Fatia 16, A4): herói enxuto, "01 · Quem somos" (a Trajetória, com o barbeiro dentro), "02 · O que
-// fazemos", "03 · Como marcar", o alcance (só com dado) e "04 · Onde estamos" (F6), que tem a foto do salão.
+// Ordem da home (Fatia 16, A4): herói enxuto, "Quem somos" (a Trajetória, com o barbeiro dentro), "O que
+// fazemos", "Como marcar", o alcance (só com dado) e "Onde estamos" (F6), que tem a foto do salão.
 // O herói fica sem foto (decisão do Kevin de 27/11): a porta da barbearia aparece uma vez só, em "Onde estamos" (A7).
 export default function Home() {
   return (

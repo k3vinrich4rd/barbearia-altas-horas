@@ -35,8 +35,8 @@ export const TRES_JEITOS: readonly JeitoDeMarcar[] = [
   {
     numero: "3 · Pelo WhatsApp",
     titulo: "Combinar com o Eduardo",
-    texto: "Veja os horários livres agora e peça o seu na conversa. O pagamento é direto com ele.",
-    acao: { href: "/agendar", texto: "Ver horários livres" },
+    texto: "Veja os horários livres do Eduardo e peça o seu na conversa. O pagamento é combinado direto com ele.",
+    acao: { href: "/agendar?via=whatsapp", texto: "Ver horários livres" },
   },
 ];
 

@@ -1363,6 +1363,21 @@ Página própria **Painel → Férias e folgas** (`/painel/folgas`), só para o 
 | FF-11 | alguém marca entre a prévia e o salvar | `422 FOLGA_COM_RESERVAS`: "Há clientes marcados nesse período. Confira a lista abaixo: você pode manter essas reservas ou cancelar uma por uma antes de salvar a folga.", a lista do `conflitos[]` e as 3 saídas; nada gravado | `painel-folgas.test.tsx` e `mensagens-voz.test.ts` |
 | FF-12 | uma folga do tipo FERIAS e o público em /agendar | só "Fechado", nunca "Férias" nem "Folga" | `agendar-expediente.test.tsx` (AF-10, no PR das telas públicas) |
 
+### 7.9 WhatsApp com horários livres (Fatia 17) ✅
+
+Home sem numeração e modo WhatsApp de `/agendar?via=whatsapp` (D221, critérios A1 a A13 da [spec](sdd/fatia-17-whatsapp-com-horarios-livres.md)). Para o passo a passo do visitante, use o número do Eduardo que a API devolve; nada aqui cria reserva.
+
+| # | O que fazer | O que deve acontecer | Onde está provado |
+|---|---|---|---|
+| WH-1 | abrir a home e o menu | as seções e os itens do menu dizem só "Quem somos", "O que fazemos", "Como marcar" e "Onde estamos", sem "01 ·" a "04 ·" | `home-sem-numeros.test.tsx` (A1, A2) |
+| WH-2 | em "Como marcar", olhar o cartão 3 | dois botões: **Ver horários livres** e **Abrir o WhatsApp** (nova aba, mensagem "Olá, Eduardo! Vim pelo site da Altas Horas e quero marcar um horário."); sem número na API, só o primeiro; cartões 1 e 2 iguais | `como-marcar.test.tsx` (A3 a A5) |
+| WH-3 | tocar em **Ver horários livres** | abre `/agendar?via=whatsapp`: "Horários livres do Eduardo", o aviso "Aqui você só consulta…", o botão Abrir o WhatsApp no topo; sem passos nem nota de pagamento antecipado | `agendar-modo-whatsapp.test.tsx` (A6) |
+| WH-4 | escolher serviço, dia e horário | não vai para `/agendar/dados`; o resumo mostra "Seu nome (opcional)" e **Pedir este horário no WhatsApp** | `agendar-modo-whatsapp.test.tsx` (A7) |
+| WH-5 | digitar um nome e tocar em **Pedir este horário no WhatsApp** | o WhatsApp abre com "Olá, Eduardo! Meu nome é …", o serviço com preço e duração, o dia e a hora e "Esse horário ainda está livre?"; sem nome, só "Olá, Eduardo!"; nenhuma chamada `POST /agendamentos` | `agendar-modo-whatsapp.test.tsx` (A8 a A10) |
+| WH-6 | tocar em **Reservar este horário** | vai para `/agendar/dados` com o mesmo serviço, barbeiro e início | `agendar-modo-whatsapp.test.tsx` (A11) |
+| WH-7 | em `/agendar/dados`, "Continuar sem conta" e preencher o Nome | o link "Pedir este horário pelo WhatsApp" usa a mesma mensagem, com o nome, o preço e a duração | `agendar-whatsapp.test.tsx` (A12) |
+| WH-8 | home a 390 px com axe | 0 violações; os dois botões do cartão 3 com 44 px ou mais; Ver horários livres abre o modo WhatsApp | `e2e/home-whatsapp.spec.ts` (A13, roda no CI) |
+
 ## 8. Jornada completa
 
 > ⏳ Roda quando as Fatias 2 a 7 estiverem na `develop`.

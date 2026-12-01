@@ -6,36 +6,27 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { api, chamar } from "@/api/cliente";
 import { FOTO_SEM_DATA, HISTORIA, IMAGENS, MARCOS } from "@/conteudo/historia";
-import { linkDoWhatsapp } from "./ContatoWhatsapp";
+import { AbrirWhatsapp } from "./ContatoWhatsapp";
 import { Icone } from "./Icone";
 
-/** "Ou abrir o WhatsApp direto", no cartão 3 de "Como marcar" (Fatia 16, F3; spec 09, TJ-5). O número é público e vem
- * só de GET /barbeiros (6D). Sem número, o link some e o resto do cartão fica. */
+/** Botão "Abrir o WhatsApp", no cartão 3 de "Como marcar" (Fatia 17, decisão 2). O número é público e vem só de
+ * GET /barbeiros (6D), com o primeiro nome do barbeiro. Sem número, o botão some e o resto do cartão fica. */
 export function WhatsappDireto() {
-  const [numero, setNumero] = useState<string | undefined>();
+  const [contato, setContato] = useState<{ numero: string; primeiroNome: string } | undefined>();
   useEffect(() => {
     let vivo = true;
     chamar(api().GET("/barbeiros")).then(
-      (lista) => vivo && setNumero(lista.find((b) => Boolean(b.whatsapp))?.whatsapp ?? undefined),
+      (lista) => {
+        const b = lista.find((x) => Boolean(x.whatsapp));
+        if (vivo && b?.whatsapp) setContato({ numero: b.whatsapp, primeiroNome: b.nomeExibicao.split(" ")[0] });
+      },
       () => undefined,
     );
     return () => {
       vivo = false;
     };
   }, []);
-  const link = numero ? linkDoWhatsapp(numero) : undefined;
-  if (!link) return null;
-  return (
-    <a
-      href={link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="link-solto nota"
-      aria-label="Ou abrir o WhatsApp direto (abre o WhatsApp)"
-    >
-      Ou abrir o WhatsApp direto
-    </a>
-  );
+  return contato ? <AbrirWhatsapp numero={contato.numero} primeiroNome={contato.primeiroNome} /> : null;
 }
 
 // Links antigos (/#historia, /#barbeiro, /#trajetoria) e o clique em qualquer âncora da home: NavegacaoPorAncora.tsx
@@ -226,7 +217,7 @@ export function Trajetoria() {
     tocar(audio);
   }
 
-  // "01 · Quem somos" (Fatia 16, F4): a história do Eduardo contada uma vez só. O bloco "Barbeiro", a citação e o bloco
+  // "Quem somos" (Fatia 16, F4): a história do Eduardo contada uma vez só. O bloco "Barbeiro", a citação e o bloco
   // dos prêmios saíram; cada marco da linha do tempo mostra as fotos dele (Trajetória em fotos, 30/11/2026).
   return (
     <section id="quem-somos" aria-labelledby="t-quem-somos" className="secao">
@@ -235,7 +226,7 @@ export function Trajetoria() {
           <Image src={IMAGENS.retrato.src} alt={IMAGENS.retrato.alt} width={360} height={360} />
         </figure>
         <div>
-          <p className="sobretitulo">01 · Quem somos</p>
+          <p className="sobretitulo">Quem somos</p>
           <h2 id="t-quem-somos" tabIndex={-1}>
             Quase três décadas na mesma cadeira
           </h2>

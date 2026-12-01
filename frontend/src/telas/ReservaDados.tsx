@@ -13,7 +13,7 @@ import { Botao, LinkBotao } from "@/componentes/Botao";
 import { Campo } from "@/componentes/Campo";
 import { ConsentimentoDeRegiao } from "@/componentes/ConsentimentoDeRegiao";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
-import { linkDoWhatsapp, preposicaoDoDia } from "@/componentes/ContatoWhatsapp";
+import { linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { buscarServicos } from "@/componentes/ListaDeServicos";
 import { useSessao } from "@/componentes/Sessao";
 import { TEXTOS } from "@/conteudo/textos";
@@ -69,17 +69,48 @@ export function ReservaDados() {
   const primeiroNome = barbeiro?.nomeExibicao.split(" ")[0];
   const mensagemWhatsapp =
     barbeiro && servico && primeiroNome
-      ? TEXTOS.pedidoWhatsappMensagem(
+      ? TEXTOS.pedidoWhatsappMensagem({
           primeiroNome,
-          servico.nome,
-          preposicaoDoDia(formatarDiaDaSemana(inicio)),
-          formatarDiaDaSemana(inicio),
-          formatarDataCurta(inicio),
-          formatarHora(inicio),
-        )
+          nomeCliente: valores.nome,
+          servico: servico.nome,
+          preco: formatarPreco(servico),
+          duracaoMin: servico.duracaoMin,
+          dia: formatarDiaDaSemana(inicio),
+          data: formatarDataCurta(inicio),
+          hora: formatarHora(inicio),
+        })
       : undefined;
   const hrefWhatsapp =
     barbeiro?.whatsapp && mensagemWhatsapp ? linkDoWhatsapp(barbeiro.whatsapp, mensagemWhatsapp) : undefined;
+
+  // Com o formulário de visitante aberto, "Reservar" é o botão principal e o pedido pelo WhatsApp vira secundário.
+  const blocoWhatsapp = (variante: "principal" | "secundario" = "principal") => (
+    <>
+      {hrefWhatsapp && primeiroNome && (
+        <div className="reserva-whatsapp">
+          <p className="reserva-whatsapp-ou">ou</p>
+          <h3 className="reserva-whatsapp-rotulo">{TEXTOS.pedidoWhatsappRotulo}</h3>
+          <p>{TEXTOS.pedidoWhatsappAviso(primeiroNome)}</p>
+          <a
+            href={hrefWhatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`botao botao-${variante}`}
+            aria-label={`${TEXTOS.pedidoWhatsappBotao} (abre o WhatsApp)`}
+            onClick={() => setPediuWhatsapp(true)}
+          >
+            {TEXTOS.pedidoWhatsappBotao}
+          </a>
+          {pediuWhatsapp && (
+            <p role="status">
+              {TEXTOS.pedidoWhatsappNota(primeiroNome)}{" "}
+              <Link href={voltarParaEscolha({ inicio })}>{TEXTOS.pedidoWhatsappOutroHorario}</Link>
+            </p>
+          )}
+        </div>
+      )}
+    </>
+  );
 
   async function reservar() {
     const corpoCliente = { servicoId, barbeiroId, inicio };
@@ -175,29 +206,7 @@ export function ReservaDados() {
               Continuar sem conta
             </Botao>
           </div>
-          {hrefWhatsapp && primeiroNome && (
-            <div className="reserva-whatsapp">
-              <p className="reserva-whatsapp-ou">ou</p>
-              <h3 className="reserva-whatsapp-rotulo">{TEXTOS.pedidoWhatsappRotulo}</h3>
-              <p>{TEXTOS.pedidoWhatsappAviso(primeiroNome)}</p>
-              <a
-                href={hrefWhatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="botao botao-principal"
-                aria-label={`${TEXTOS.pedidoWhatsappBotao} (abre o WhatsApp)`}
-                onClick={() => setPediuWhatsapp(true)}
-              >
-                {TEXTOS.pedidoWhatsappBotao}
-              </a>
-              {pediuWhatsapp && (
-                <p role="status">
-                  {TEXTOS.pedidoWhatsappNota(primeiroNome)}{" "}
-                  <Link href={voltarParaEscolha({ inicio })}>{TEXTOS.pedidoWhatsappOutroHorario}</Link>
-                </p>
-              )}
-            </div>
-          )}
+          {blocoWhatsapp()}
         </section>
       )}
 
@@ -226,29 +235,7 @@ export function ReservaDados() {
           <form onSubmit={aoEnviar} aria-label="Confirmar reserva">
             {botao}
           </form>
-          {hrefWhatsapp && primeiroNome && (
-            <div className="reserva-whatsapp">
-              <p className="reserva-whatsapp-ou">ou</p>
-              <h3 className="reserva-whatsapp-rotulo">{TEXTOS.pedidoWhatsappRotulo}</h3>
-              <p>{TEXTOS.pedidoWhatsappAviso(primeiroNome)}</p>
-              <a
-                href={hrefWhatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="botao botao-principal"
-                aria-label={`${TEXTOS.pedidoWhatsappBotao} (abre o WhatsApp)`}
-                onClick={() => setPediuWhatsapp(true)}
-              >
-                {TEXTOS.pedidoWhatsappBotao}
-              </a>
-              {pediuWhatsapp && (
-                <p role="status">
-                  {TEXTOS.pedidoWhatsappNota(primeiroNome)}{" "}
-                  <Link href={voltarParaEscolha({ inicio })}>{TEXTOS.pedidoWhatsappOutroHorario}</Link>
-                </p>
-              )}
-            </div>
-          )}
+          {blocoWhatsapp()}
         </>
       ) : (
         semConta && (
@@ -295,6 +282,7 @@ export function ReservaDados() {
           </form>
         )
       )}
+      {!sessao.autenticado && semConta && blocoWhatsapp("secundario")}
     </>
   );
 }

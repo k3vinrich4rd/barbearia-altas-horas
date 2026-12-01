@@ -921,9 +921,9 @@ dd {
   margin-top: auto;
   padding-top: var(--space-2);
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--space-1);
+  gap: var(--space-3);
 }
 
 .antes-de-pagar {
@@ -1153,7 +1153,7 @@ section[aria-labelledby="passo-dia"] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--medida-coluna-minima)), 1fr));
 }
 
-/* "02 · O que fazemos" (Fatia 16, F5): a linha inteira é o link para o agendamento */
+/* "O que fazemos" (Fatia 16, F5): a linha inteira é o link para o agendamento */
 .lista-servicos {
   list-style: none;
   margin: var(--space-6) 0 0;

@@ -47,16 +47,30 @@ export const TEXTOS = {
   pedidoWhatsappNota: (nome: string) => `Mandou a mensagem? Agora é com o ${nome}: ele confirma na conversa.`,
   pedidoWhatsappOutroHorario: "Escolher outro horário",
   /**
-   * Mensagem pronta do WhatsApp (proposta, para o Kevin revisar no PR).
-   * Não leva link do painel, id de reserva nem dado pessoal.
+   * Mensagem pronta do pedido de horário pelo WhatsApp (Fatia 17, decisão 5): uma linha por informação.
+   * Sem nome, a primeira linha é só "Olá, Eduardo!". Não leva link do painel, id de reserva, e-mail nem telefone;
+   * o nome só existe no texto do link wa.me, montado no navegador (LGPD, decisão 6).
    */
-  pedidoWhatsappMensagem: (
-    primeiroNome: string,
-    servico: string,
-    preposicao: "na" | "no",
-    dia: string,
-    data: string,
-    hora: string,
-  ) =>
-    `Olá, ${primeiroNome}! Quero marcar ${servico} ${preposicao} ${dia}, ${data}, às ${hora}. Esse horário está livre?`,
+  pedidoWhatsappMensagem: (d: {
+    primeiroNome: string;
+    nomeCliente?: string;
+    servico: string;
+    preco: string;
+    duracaoMin: number;
+    dia: string;
+    data: string;
+    hora: string;
+  }) => {
+    const nome = d.nomeCliente?.trim();
+    return [
+      `Olá, ${d.primeiroNome}!${nome ? ` Meu nome é ${nome}.` : ""}`,
+      "Vi no site da Altas Horas e quero marcar:",
+      `• Serviço: ${d.servico} (${d.preco} · ${d.duracaoMin} min)`,
+      `• Dia: ${d.dia}, ${d.data}, às ${d.hora}`,
+      "Esse horário ainda está livre?",
+    ].join("\n");
+  },
+  /** Mensagem do botão "Abrir o WhatsApp", sem horário escolhido (Fatia 17, decisão 3). */
+  whatsappDiretoMensagem: (primeiroNome: string) =>
+    `Olá, ${primeiroNome}! Vim pelo site da Altas Horas e quero marcar um horário.`,
 } as const;

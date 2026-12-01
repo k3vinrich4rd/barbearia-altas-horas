@@ -16,11 +16,11 @@ import { ehPaginaDeTarefa } from "./tipoDePagina";
 /** Itens do menu (Fatia 16, F2, A13): as 4 seções da home, numeradas na ordem da página. Cada assunto tem um lugar só:
  * saem "Barbeiro", "Galeria" e "Dúvidas" (viram parte de Quem somos, O que fazemos e Como marcar). "Quem somos" aponta
  * para a seção `quem-somos` do F4, que juntou barbeiro e Trajetória; "Como marcar" veio com o F3. */
-export const SECOES_DA_HOME: { href: string; numero: string; texto: string }[] = [
-  { href: "/#quem-somos", numero: "01", texto: "Quem somos" },
-  { href: "/#servicos", numero: "02", texto: "O que fazemos" },
-  { href: "/#como-marcar", numero: "03", texto: "Como marcar" },
-  { href: "/#onde-estamos", numero: "04", texto: "Onde estamos" },
+export const SECOES_DA_HOME: { href: string; texto: string }[] = [
+  { href: "/#quem-somos", texto: "Quem somos" },
+  { href: "/#servicos", texto: "O que fazemos" },
+  { href: "/#como-marcar", texto: "Como marcar" },
+  { href: "/#onde-estamos", texto: "Onde estamos" },
 ];
 
 /** O "Agendar horário" do topo não aparece nas telas de tarefa (A15). Na home ele só existe no menu do celular: no
@@ -130,9 +130,6 @@ export function Menu() {
               {SECOES_DA_HOME.map((s) => (
                 <li key={s.href}>
                   <Link href={s.href} onClick={fechar}>
-                    <span aria-hidden="true" className="menu-numero">
-                      {s.numero}
-                    </span>{" "}
                     {s.texto}
                   </Link>
                 </li>

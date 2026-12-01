@@ -5,7 +5,7 @@
 /** Links antigos já divulgados (/#historia, /#barbeiro) e do menu de antes (/#trajetoria) levam a "Quem somos". */
 export const HASHES_DE_QUEM_SOMOS = ["#historia", "#trajetoria", "#barbeiro"];
 
-/** Rotas antigas que hoje são uma seção da home (A27: /servicos virou "02 · O que fazemos"). */
+/** Rotas antigas que hoje são uma seção da home (A27: /servicos virou "O que fazemos"). */
 const ROTAS_QUE_VIRARAM_SECAO: Record<string, string> = { "/servicos": "#servicos" };
 
 /** Seções e blocos da home que têm título próprio para receber o foco. */

@@ -54,7 +54,7 @@ test("A22: da home ao pagamento, as formas de reservar e o prazo vindo do expira
   await page.getByRole("button", { name: "Continuar sem conta" }).click();
   await page.getByLabel("Nome").fill("Visitante Fluido");
   await page.getByLabel("E-mail").fill(emailUnico("fluido"));
-  await page.getByLabel("WhatsApp").fill("11900000007");
+  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000007");
   await page.getByRole("button", { name: "Reservar" }).click();
 
   await expect(page).toHaveURL(/\/agendar\/pagamento\//);
