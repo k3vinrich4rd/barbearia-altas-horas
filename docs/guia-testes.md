@@ -1462,3 +1462,18 @@ Parar o banco do RAG: `docker compose --profile rag stop rag-db`.
 | RAG: demora na primeira vez | está baixando o modelo de 118 MB para `ferramentas/rag/.cache/` | esperar; da segunda vez em diante usa o cache |
 
 Contrato da API (v1.2.0): `npx @redocly/cli@2.78.0 lint docs/contrato/openapi.yaml` → **0 erros** (✅ 16/11/2026).
+
+---
+
+## 5g. Horários em hora cheia e limite de datas (Fatia 18, parte 1: backend e painel)
+
+**O que muda para quem usa:** a agenda oferece só **hora cheia** (7h, 8h, 9h… sem :30), e não dá mais para marcar depois de **hoje + 365 dias** (o Eduardo muda o número no painel, de 7 a 730). O calendário e o aviso de data distante de `/agendar` entram na segunda parte da fatia (A8 a A11).
+
+| Teste | Quantos | O que prova |
+|---|---|---|
+| `HoraCheiaELimiteIT` | 7 | A1 (a V17 deixa 60 min e 365 dias, CHECK de 7 a 730), A2 (só 7:00 a 11:00 e 13:00 a 19:00), A3 (hoje + 366 vem vazio, com `ultimaDataAgendavel`), A4 (hoje + 365 reserva), A5 (cliente, visitante e reserva manual em hoje + 366 e no ano 3200 dão `422 FORA_DO_HORIZONTE` com a data-limite), A6 (`horizonteDias` 6 ou 731 dá 400 no campo), A7 (salvar 90 e ler 90; hoje + 91 vazio) |
+| front: `painel-configuracao-horizonte.test.tsx` | 1 | A12: o campo "Até quantos dias à frente dá para marcar" mostra 365, recusa fora de 7 a 730 e salva 90 |
+
+Os testes antigos que esperavam o :30 ou "sem limite" **mudaram de valor**: os que marcam em :30 fixam a grade de 30 min no começo (`DadosDeTeste.gradeDe30Min`, e `PainelBase`/`CadastrosBase`; a grade é configurável, D15, e o valor real da barbearia é 60); `AgendaSemLimitesIT` e `AgendaSemLimiteIT` usam 24/11/2027 e `DisponibilidadeIT` (A20) usa 10/11/2027 (358 dias à frente, dentro do limite) no lugar de 05/01/2028; `ConfiguracaoSemLimitesIT` (A18) passa a esperar `horizonteDias` 365 na resposta; `V1MigracaoIT`, `V8CatalogoInicialIT` e `SeedDevIT` esperam 60 min e 12 horários numa terça; `V14MigracaoIT` migra só até a V16 no segundo teste. A antecedência mínima segue revogada (D197).
+
+**Para o Kevin conferir à mão:** no painel, em Regras da agenda, o campo "Até quantos dias à frente dá para marcar" aparece com 365; salve 90 e consulte `GET /disponibilidade` para um dia depois disso: a resposta vem com `horarios: []` e `ultimaDataAgendavel`.
