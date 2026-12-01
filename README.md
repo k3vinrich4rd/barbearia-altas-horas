@@ -197,7 +197,7 @@ No site a galeria mostra só fotos sem pessoas: hoje, o salão visto da porta de
 
 | 1 · Com conta | 2 · Sem cadastro | 3 · Pelo WhatsApp |
 |---|---|---|
-| **Criar conta e agendar**<br/>Pague no app e acompanhe seus horários em Meus agendamentos. | **Agendar sem cadastro**<br/>Só nome, e-mail e WhatsApp. Pague no app e receba o link da reserva. | **Combinar com o Eduardo**<br/>**Ver horários livres** do Eduardo e pedir o seu na conversa, com a mensagem pronta, ou **Abrir o WhatsApp** direto. O pagamento é combinado direto com ele. |
+| **Criar conta e agendar**<br/>Pague pelo site e acompanhe seus horários em Meus agendamentos. | **Agendar sem cadastro**<br/>Só nome, e-mail e WhatsApp. Pague pelo site e receba o link da reserva. | **Combinar com o Eduardo**<br/>**Ver horários livres** do Eduardo e pedir o seu na conversa, com a mensagem pronta, ou **Abrir o WhatsApp** direto. O pagamento é combinado direto com ele. |
 
 | | Quem | Como marca | O que acontece |
 |:-:|---|---|---|
@@ -276,7 +276,7 @@ Sem nome, a primeira linha é só "Olá, Eduardo!". Quem preferir pagar pelo app
 
 <br/>
 
-Na tela de pagamento, um contador mostra quanto tempo falta. Se o tempo acabar, a reserva expira e o horário volta para a agenda, livre para outro cliente. É só escolher de novo.
+Você tem 3 minutos para pagar, e um contador na tela de pagamento mostra quanto falta. No último minuto, dá para acrescentar mais 2 minutos, até 10 vezes. Se o tempo acabar, a reserva expira e o horário volta para a agenda, livre para outro cliente. É só escolher de novo.
 
 </details>
 
@@ -913,6 +913,7 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | **16 · Fluxo sem repetição** | ✅ | home em ordem de conversa (quem somos, o que fazemos, como marcar, onde estamos), uma finalidade por seção e um botão principal por tela ([spec](docs/sdd/fatia-16-fluxo-sem-repeticao.md)) |
 | **17 · Home sem numeração e WhatsApp com horários livres** | ✅ | seções sem "01 ·" a "04 ·"; **Ver horários livres** e **Abrir o WhatsApp**; pedido do horário com mensagem pronta, sem reservar nem cobrar ([spec](docs/sdd/fatia-17-whatsapp-com-horarios-livres.md)) |
 | **18 · Hora cheia e limite de datas** | ✅ | horários de hora em hora (7h às 11h, 13h às 19h), até 365 dias à frente (ajustável no painel) e aviso "Confira a data" acima de 30 dias ([spec](docs/sdd/fatia-18-hora-cheia-e-limite-de-datas.md)) |
+| **19 · Acabamento do beta** | ✅ | manifesto do cliente e do painel, ícones, prévia no WhatsApp, SEO local, política legível, regra do pagamento antes do Reservar e preferências de acessibilidade lembradas ([spec](docs/sdd/fatia-19-acabamento-do-beta.md)) |
 | **9 · Assistente de dúvidas** | 📝 | RAG para o cliente, desligado por padrão; **depois do beta** ([spec](docs/sdd/fatia-9-assistente-de-duvidas.md)) |
 
 </details>
