@@ -138,6 +138,11 @@ jobs:
       - name: Conferir spec × testes (fatia 14, parte 14A)
         run: sh scripts/conferir-spec.sh 14 --exigir
 
+      # Fatia 18, parte do backend e do painel (hora cheia e limite de datas): A1 a A7 e A12 têm teste com o número deles.
+      # A8 a A11 (calendário e aviso de data distante em /agendar) entram na próxima PR e saem do --exceto.
+      - name: Conferir spec × testes (fatia 18, parte 1)
+        run: sh scripts/conferir-spec.sh 18 --exigir --exceto 8-11
+
       - name: Publicar relatórios (Playwright e cobertura)
         if: always()
         uses: actions/upload-artifact@v7
