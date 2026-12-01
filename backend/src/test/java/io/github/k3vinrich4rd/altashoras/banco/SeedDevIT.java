@@ -42,7 +42,7 @@ class SeedDevIT {
     Clock clock;
 
     @Test
-    @DisplayName("A28: no perfil dev, a API mostra os 6 serviços reais e 22 horários do Corte Degradê (60 min) numa terça")
+    @DisplayName("A28: no perfil dev, a API mostra os 6 serviços reais e 12 horários do Corte Degradê (60 min) numa terça (hora cheia, D222)")
     void catalogoEDisponibilidadePelaApi() throws Exception {
         mvc.perform(get("/servicos"))
                 .andExpect(status().isOk())
@@ -51,14 +51,14 @@ class SeedDevIT {
         mvc.perform(get("/barbeiros"))
                 .andExpect(jsonPath("$[0].nomeExibicao").value("Eduardo Candido"));
 
-        // Próxima terça depois de hoje: sempre dentro do horizonte de 30 dias e além das 2 h de antecedência.
+        // Próxima terça depois de hoje: sempre dentro do horizonte de 365 dias.
         LocalDate terca = LocalDate.now(clock).with(TemporalAdjusters.next(DayOfWeek.TUESDAY));
         mvc.perform(get("/disponibilidade")
                         .param("servicoId", "6f1c2a8e-0000-4000-8000-000000000002")
                         .param("data", terca.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.barbeiros[0].nomeExibicao").value("Eduardo Candido"))
-                .andExpect(jsonPath("$.barbeiros[0].horarios.length()").value(22));
+                .andExpect(jsonPath("$.barbeiros[0].horarios.length()").value(12));
     }
 
     @Test

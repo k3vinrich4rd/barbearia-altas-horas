@@ -75,14 +75,14 @@ class ProrrogacaoModulosTest {
     }
 
     @Test
-    @DisplayName("A21: FORA_DO_HORIZONTE, antecedenciaMinimaMin e horizonteDias estão marcados deprecated no contrato; a API não devolve mais o primeiro")
+    @DisplayName("A21: antecedenciaMinimaMin está deprecated no contrato; FORA_DO_HORIZONTE e horizonteDias voltaram na 1.13.0 (D222) e não estão mais deprecated")
     void deprecadosNoContrato() throws IOException {
         Map<String, Object> contrato = openapi();
         assertThat((String) mapa(contrato, "components", "schemas", "CodigoErro").get("description"))
-                .contains("FORA_DO_HORIZONTE").contains("deprecated");
+                .contains("FORA_DO_HORIZONTE").contains("voltou na 1.13.0");
         Map<String, Object> configuracao = mapa(contrato, "components", "schemas", "ConfiguracaoAgenda", "properties");
         assertThat(mapa(configuracao, "antecedenciaMinimaMin").get("deprecated")).isEqualTo(true);
-        assertThat(mapa(configuracao, "horizonteDias").get("deprecated")).isEqualTo(true);
+        assertThat(mapa(configuracao, "horizonteDias").get("deprecated")).isNull();
         assertThat((List<String>) mapa(contrato, "components", "schemas", "ConfiguracaoAgenda").get("required"))
                 .doesNotContain("antecedenciaMinimaMin", "horizonteDias");
         Map<String, Object> caminhos = mapa(contrato, "paths");

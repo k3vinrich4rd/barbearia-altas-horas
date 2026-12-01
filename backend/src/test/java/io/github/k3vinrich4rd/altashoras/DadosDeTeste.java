@@ -40,6 +40,14 @@ public final class DadosDeTeste {
         return servico(jdbc, "Serviço", duracaoMin, 5500, true);
     }
 
+    /**
+     * Grade de 30 min para os testes antigos, que marcam em :30 (a grade é configurável, D15). A barbearia real usa 60
+     * desde a V17 (Fatia 18, D222): quem testa a hora cheia não chama isto.
+     */
+    public static void gradeDe30Min(JdbcTemplate jdbc) {
+        jdbc.update("UPDATE configuracao_agenda SET granularidade_min = 30 WHERE id = 1");
+    }
+
     /** Instante de um horário de Osasco. */
     public static OffsetDateTime em(LocalDate data, int hora, int minuto) {
         return ZonedDateTime.of(data, LocalTime.of(hora, minuto), RelogioFixoDeTeste.FUSO).toOffsetDateTime();

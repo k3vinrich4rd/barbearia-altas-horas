@@ -42,11 +42,11 @@ public abstract class CadastrosBase extends PainelBase {
         restaurarConfiguracao();
     }
 
-    /** Os valores da V1 (D36), com o prazo de pagamento da V7 (3 min, D121): outro teste do contexto pode ter mudado a configuração. */
+    /** Os valores de teste (grade de 30 min, horizonte de 365 dias; a barbearia real usa 60, V17, D222), com o prazo da V7 (3 min, D121): outro teste do contexto pode ter mudado a configuração. */
     protected void restaurarConfiguracao() {
         jdbc.update("""
                 UPDATE configuracao_agenda
-                SET intervalo_entre_atendimentos_min = 0, granularidade_min = 30, expiracao_pagamento_min = 3,
+                SET intervalo_entre_atendimentos_min = 0, granularidade_min = 30, horizonte_dias = 365, expiracao_pagamento_min = 3,
                     atualizado_por = NULL, version = 0
                 WHERE id = 1
                 """);

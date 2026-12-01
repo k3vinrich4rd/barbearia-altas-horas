@@ -311,9 +311,16 @@ public class ReservarHorario {
         LocalDate data = LocalDate.ofInstant(inicio, fuso);
         LocalDate hoje = LocalDate.ofInstant(agora, fuso);
         // D197 (Fatia 14A): cliente, visitante e reserva manual têm uma só regra de tempo: o início depois de agora, no fuso
-        // da barbearia. Data anterior a hoje cai aqui também. Não há antecedência mínima nem limite de dias à frente.
+        // da barbearia. Data anterior a hoje cai aqui também. Não há antecedência mínima.
         if (data.isBefore(hoje) || !inicio.isAfter(agora)) {
             throw new ExcecaoDeNegocio(CodigoErro.ANTECEDENCIA_INSUFICIENTE, "Este horário já passou.");
+        }
+        // D222: o horizonte voltou (365 dias por padrão, ajustável no painel). Vale igual para cliente, visitante e
+        // reserva manual, porque as três passam por aqui.
+        LocalDate ultimaData = config.ultimaDataAgendavel(agora);
+        if (data.isAfter(ultimaData)) {
+            throw new ExcecaoDeNegocio(CodigoErro.FORA_DO_HORIZONTE,
+                    "Dá para marcar até " + ultimaData.format(DateTimeFormatter.ofPattern("dd/MM/uuuu")) + ".");
         }
 
         int diaDaSemana = data.getDayOfWeek().getValue();

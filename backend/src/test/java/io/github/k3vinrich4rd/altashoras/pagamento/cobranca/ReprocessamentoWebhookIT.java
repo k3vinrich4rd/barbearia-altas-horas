@@ -54,6 +54,7 @@ class ReprocessamentoWebhookIT {
 
     @BeforeEach
     void dados() {
+        DadosDeTeste.gradeDe30Min(jdbc);
         gateway.reiniciar();
         barbeiro = DadosDeTeste.barbeiro(jdbc, true);
         servico = DadosDeTeste.servico(jdbc, 30);
