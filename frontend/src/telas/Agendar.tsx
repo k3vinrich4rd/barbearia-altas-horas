@@ -60,7 +60,7 @@ function horaCurta(iso: string, fuso: string) {
 }
 
 /** Livres de cada dia da tira (null = não deu para saber). Uma consulta por dia, ao escolher o serviço. */
-function useSemana(servicoId: string, barbeiroId: string, dias: string[]) {
+function useSemana(servicoId: string, barbeiroId: string, dias: string[], aoLerLimite: (limite: string) => void) {
   const [lido, setLido] = useState<{ chave: string; porDia: Record<string, ResumoDoDia | null> }>();
   const chave = `${servicoId}|${barbeiroId}|${dias[0]}`;
   useEffect(() => {
@@ -69,7 +69,10 @@ function useSemana(servicoId: string, barbeiroId: string, dias: string[]) {
     Promise.all(
       dias.map((d) =>
         buscarDisponibilidade(servicoId, d, barbeiroId).then(
-          (r): ResumoDoDia => ({ livres: totalDeHorarios(r), fechado: diaFechado(r) }),
+          (r): ResumoDoDia => {
+            if (r.ultimaDataAgendavel) aoLerLimite(r.ultimaDataAgendavel);
+            return { livres: totalDeHorarios(r), fechado: diaFechado(r) };
+          },
           () => null,
         ),
       ),
@@ -105,6 +108,9 @@ function comIndisponiveis(horarios: string[]): { inicio: string; livre: boolean 
 const PERIODOS = ["Manhã", "Tarde", "Noite"] as const;
 const periodoDe = (hhmm: string) => (hhmm < "12:00" ? "Manhã" : hhmm < "18:00" ? "Tarde" : "Noite");
 
+/** "2027-12-01" vira "01/12/2027". */
+const dataBr = (dia: string) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}/${dia.slice(0, 4)}`;
+
 const rotuloDoDia = (dia: string) => {
   const meio = `${dia}T12:00:00Z`;
   return `${formatarDiaDaSemana(meio, "UTC").slice(0, 3)} ${Number(dia.slice(8, 10))}`;
@@ -129,9 +135,15 @@ export function Agendar() {
   const inicioDaUrl = useRef(busca.get("inicio"));
   const [proximo, setProximo] = useState<{ chave: string; dia: string; barbeiroId: string; inicio: string }>();
 
+  const [limiteLido, setLimiteLido] = useState<string>();
+  /** D222: a data que a pessoa pediu passou do limite e a tela caiu no último dia permitido. */
+  const [avisoLimite, setAvisoLimite] = useState<string>();
+
   const hoje = diaNoFuso(new Date());
-  // D197: a agenda não tem antecedência mínima nem limite de dias à frente; o seletor só impede o que já passou.
-  const dataValida = data !== "" && data >= hoje;
+  // D197: não há antecedência mínima. D222: o horizonte voltou; `ultimaDataAgendavel` vem de GET /disponibilidade.
+  const limite = limiteLido;
+  const antesDeHoje = data !== "" && data < hoje;
+  const dataValida = data !== "" && !antesDeHoje && (!limite || data <= limite);
   const tira = Array.from({ length: DIAS_DA_TIRA }, (_, i) => somarDias(hoje, i));
 
   const servicos = useConsulta(buscarServicos, []);
@@ -145,7 +157,18 @@ export function Agendar() {
     [servicoId, data, barbeiroEfetivo],
     Boolean(servicoId) && dataValida,
   );
-  const semana = useSemana(servicoId, barbeiroEfetivo, tira);
+  const semana = useSemana(servicoId, barbeiroEfetivo, tira, setLimiteLido);
+  useEffect(() => {
+    const lido = disponibilidade.dados?.ultimaDataAgendavel;
+    if (lido) setLimiteLido(lido);
+  }, [disponibilidade.dados]);
+  // data da URL ou digitada além do limite: cai no último dia permitido e avisa
+  useEffect(() => {
+    if (limite && data > limite) {
+      setData(limite);
+      setAvisoLimite(limite);
+    }
+  }, [limite, data]);
 
   // o próximo dia que tem horário já vem escolhido (a pessoa só troca se quiser)
   useEffect(() => {
@@ -180,6 +203,7 @@ export function Agendar() {
   function escolherDia(dia: string) {
     diaEscolhidoPelaPessoa.current = true;
     setBuscadoAte(undefined);
+    setAvisoLimite(undefined);
     setData(dia);
   }
 
@@ -393,15 +417,21 @@ export function Agendar() {
             id="data"
             type="date"
             min={hoje}
+            max={limite}
             value={data}
             onChange={(e) => escolherDia(e.target.value)}
             onInput={(e) => escolherDia((e.target as HTMLInputElement).value)}
-            aria-describedby={data !== "" && !dataValida ? "data-erro" : undefined}
-            aria-invalid={data !== "" && !dataValida ? true : undefined}
+            aria-describedby={antesDeHoje ? "data-erro" : undefined}
+            aria-invalid={antesDeHoje ? true : undefined}
           />
-          {data !== "" && !dataValida && (
+          {antesDeHoje && (
             <p id="data-erro" className="campo-erro">
               Escolha um dia de hoje em diante.
+            </p>
+          )}
+          {avisoLimite && (
+            <p role="status" id="data-limite" className="nota">
+              {TEXTOS.limiteDeDatas(dataBr(avisoLimite))}
             </p>
           )}
           {disponibilidade.erro && !disponibilidade.erro.acordando && (

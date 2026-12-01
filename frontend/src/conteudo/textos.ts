@@ -35,6 +35,12 @@ export const TEXTOS = {
   /** Dúvida da home "Com quanta antecedência posso agendar?" (D197). */
   duvidaAntecedencia:
     "Quando quiser: para hoje mesmo, desde que o horário ainda não tenha passado, ou para qualquer data futura. Pagou, o horário é seu.",
+  /** Fatia 18 (D222): a data escolhida passou do limite do calendário; `limite` já vem como DD/MM/AAAA. */
+  limiteDeDatas: (limite: string) => `Dá para marcar até ${limite}.`,
+  /** Fatia 18 (D222): aviso de data a mais de 30 dias em /agendar/dados. */
+  confiraAData: "Confira a data:",
+  dataDistanteSemCancelamento: "Depois de pagar, não há cancelamento nem devolução.",
+  confirmoAData: "Confirmo a data",
   /** Busca do próximo dia com horário sem achar nada (o 30 é o tamanho da busca, não regra). */
   buscaSemHorario: "Não achamos horário livre nos próximos 30 dias. Procure mais 30 dias ou escolha em Outro dia.",
   /** Terceiro jeito de marcar: rótulo do grupo no PDF p.6. */
