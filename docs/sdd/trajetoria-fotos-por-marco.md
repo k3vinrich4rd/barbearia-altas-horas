@@ -32,7 +32,7 @@ Ficaram de fora: uma selfie de 206 px fora da barbearia, os prints de story (com
 - Hoje: forma novos barbeiros (README, Academy); a reforma recente (dado do Kevin, 30/11/2026, registrado no README); luminárias e cadeiras (o que se vê na foto).
 
 ## Dados e LGPD
-- Imagem de pessoa é dado pessoal. Só entra o Eduardo, que é o dono e o assunto do site; o Kevin aprovou as fotos em 30/11/2026. **Pendente, fora do código:** a autorização do Eduardo por escrito e o crédito ao fotógrafo, se alguma foto for de profissional (Lei 9.610/98).
+- Imagem de pessoa é dado pessoal. Só entra o Eduardo, que é o dono e o assunto do site; o Kevin aprovou as fotos em 30/11/2026. **Autorização:** o Eduardo autorizou o uso das fotos no site (o Kevin informou em 01/12/2026). Continua valendo dar crédito ao fotógrafo, se alguma foto for de profissional (Lei 9.610/98).
 - A trava A20 (`fotos-no-repositorio.test.ts`) ganhou as 5 fotos na lista aprovada, e a galeria continua só com o recorte do salão.
 
 ## Critérios de aceite (Dado/Quando/Então)

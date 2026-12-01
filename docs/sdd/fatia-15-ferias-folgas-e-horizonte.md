@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | 📝 **aguarda aprovação do Kevin** (rascunho de 26/11/2026). Nenhuma linha de código de produção antes do ok |
+| **Status** | ✅ **implementada e no ar** desde a release #161 (30/11/2026), pelos PRs #128 a #144, seguindo a autonomia que o Kevin deu em 18/11/2026. A agenda sem limite de data (D202) foi substituída pelo limite da Fatia 18 (D222) |
 | **Origem** | pedido do Kevin em 26/11/2026: (1) o cliente marca em **qualquer data futura**; (2) o dono cadastra no painel **férias e folgas** (início e fim com data e hora, motivo opcional, editar e remover), os horários somem para o cliente e, se já houver agendamentos no período, o painel avisa e lista, **sem cancelar sozinho**; (3) a agenda do cliente mostra **"fechado"** em vez de "indisponível", com o expediente e o almoço do dia; (4) **27/11/2026:** mais tempo para pagar passa a **2 minutos por pedido, até 10 vezes** (WCAG 2.2.1) |
 | **Branch** | `feat/fatia-15-ferias-e-folgas` (implementação, depois da aprovação) |
 | **Regras** | R2 (intervalo meio aberto), R5 (só "depois de agora", D197), R14 (pagamento tardio), R15 (reserva ativa), R18 (cliente não cancela), R7 (prazo do pagamento), R23 (alheio = `404`), R30 (nada pessoal em log), H27 (só o dono mexe em folgas) |

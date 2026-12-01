@@ -282,7 +282,7 @@ O Kevin confirmou com a barbearia as regras reais. Elas fecham as HIPÓTESES H1 
 
 ### Férias, folgas, expediente público e mais tempo para pagar (Fatia 15, 27/11/2026)
 
-Todas propostas na mesma PR do contrato `1.11.0 → 1.12.0` (só acréscimos), aguardando o ok do Kevin.
+Todas propostas na mesma PR do contrato `1.11.0 → 1.12.0` (só acréscimos) e implementadas pelos PRs #128 a #144, no ar desde a release #161 (30/11/2026). A D202 foi substituída pela D222 (Fatia 18).
 
 | # | Decisão | Status | Fonte | Detalhe |
 |---|---|---|---|---|
