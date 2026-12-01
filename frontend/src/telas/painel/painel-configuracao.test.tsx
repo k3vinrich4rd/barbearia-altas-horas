@@ -11,7 +11,7 @@ ligarServidor();
 beforeEach(() => zerarNavegacao());
 
 describe("regras da agenda", () => {
-  test("A51: o fuso é só leitura e não vai no PUT; limites do contrato (granularidade, intervalo, prazo de 3 a 60; sem antecedência nem horizonte, D197); CONFLITO_DE_VERSAO recarrega; sucesso diz que vale a partir da próxima requisição", async () => {
+  test("A51: o fuso é só leitura e não vai no PUT; limites do contrato (granularidade, intervalo, prazo de 3 a 60; sem antecedência mínima, D197; o horizonte voltou na Fatia 18); CONFLITO_DE_VERSAO recarrega; sucesso diz que vale a partir da próxima requisição", async () => {
     let atual = configuracaoAdmin({ version: 2 });
     let leituras = 0;
     const puts: Record<string, unknown>[] = [];
@@ -46,9 +46,8 @@ describe("regras da agenda", () => {
     await user.type(screen.getByLabelText("Intervalo entre atendimentos (minutos)"), "121");
     await user.click(screen.getByRole("button", { name: "Salvar regras" }));
     expect(screen.getAllByText(/Informe um número de/)).toHaveLength(2);
-    // D197: a tela não tem mais os campos revogados
+    // D197: a tela não tem mais a antecedência mínima
     expect(screen.queryByLabelText(/Antecedência mínima/)).toBeNull();
-    expect(screen.queryByLabelText(/Agenda aberta até/)).toBeNull();
     expect(puts).toHaveLength(0);
 
     // 3 é o mínimo: o PUT sai sem `fuso` e com a version da tela
@@ -66,6 +65,7 @@ describe("regras da agenda", () => {
       intervaloEntreAtendimentosMin: 10,
       granularidadeMin: 15,
       expiracaoPagamentoMin: 3,
+      horizonteDias: 365,
       version: 2,
     });
     expect("fuso" in puts[0]).toBe(false);

@@ -1,5 +1,5 @@
 "use client";
-// Rodapé do site (Fatia 16, F6): enxuto em todas as telas. Endereço, horário e contato moram em "04 · Onde estamos"
+// Rodapé do site (Fatia 16, F6): enxuto em todas as telas. Endereço, horário e contato moram em "Onde estamos"
 // (OndeEstamos.tsx), na home. O rodapé tem consultar reserva, privacidade, o crédito e voltar ao topo; fora da home,
 // também o link "Onde estamos". Nas telas de tarefa (F2, A15), uma linha só.
 import Link from "next/link";

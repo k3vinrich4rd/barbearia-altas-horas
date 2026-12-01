@@ -45,6 +45,7 @@ class ReservaGuestIT {
 
     @BeforeEach
     void dados() {
+        DadosDeTeste.gradeDe30Min(jdbc);
         barbeiro = DadosDeTeste.barbeiro(jdbc, true);
         servico = DadosDeTeste.servico(jdbc, 30);
     }

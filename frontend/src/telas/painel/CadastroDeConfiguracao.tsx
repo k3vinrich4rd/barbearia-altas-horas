@@ -1,6 +1,6 @@
 "use client";
-// Regras da agenda (A51): o fuso é só leitura e NUNCA vai no PUT (senão 400 CAMPO_DESCONHECIDO). Limites do contrato 1.11.0:
-// a antecedência mínima e o horizonte foram revogados (D197) e saíram desta tela e do PUT.
+// Regras da agenda (A51): o fuso é só leitura e NUNCA vai no PUT (senão 400 CAMPO_DESCONHECIDO). Limites do contrato 1.13.0:
+// a antecedência mínima segue revogada (D197); o horizonte (até quantos dias à frente dá para marcar) voltou (D222).
 import { useState, type FormEvent } from "react";
 import { api, chamar } from "@/api/cliente";
 import { ErroApi } from "@/api/erro";
@@ -14,7 +14,7 @@ import type { ConfiguracaoAgenda } from "./tipos";
 
 const GRANULARIDADES = [5, 10, 15, 20, 30, 60];
 
-type Campos = "intervaloEntreAtendimentosMin" | "expiracaoPagamentoMin";
+type Campos = "intervaloEntreAtendimentosMin" | "expiracaoPagamentoMin" | "horizonteDias";
 const LIMITES: Record<Campos, { min: number; max: number; rotulo: string; ajuda: string }> = {
   intervaloEntreAtendimentosMin: {
     min: 0,
@@ -28,6 +28,12 @@ const LIMITES: Record<Campos, { min: number; max: number; rotulo: string; ajuda:
     rotulo: "Prazo para pagar (minutos)",
     ajuda: "De 3 a 60 minutos. A reserva que não for paga nesse prazo volta a ficar livre.",
   },
+  horizonteDias: {
+    min: 7,
+    max: 730,
+    rotulo: "Até quantos dias à frente dá para marcar",
+    ajuda: "De 7 a 730 dias (365 é um ano). Depois dessa data o calendário não deixa escolher.",
+  },
 };
 
 function Formulario({
@@ -40,6 +46,7 @@ function Formulario({
   const [valores, setValores] = useState({
     intervaloEntreAtendimentosMin: String(atual.intervaloEntreAtendimentosMin),
     expiracaoPagamentoMin: String(atual.expiracaoPagamentoMin),
+    horizonteDias: String(atual.horizonteDias ?? 365),
   });
   const [granularidade, setGranularidade] = useState(String(atual.granularidadeMin));
   const version = atual.version;
@@ -107,7 +114,7 @@ function Formulario({
         value={granularidade}
         onChange={(e) => setGranularidade(e.target.value)}
         erro={erroApi?.doCampo("granularidadeMin")}
-        ajuda="Os horários saem de 5, 10, 15, 20, 30 ou 60 em 60 minutos, a partir do início da jornada."
+        ajuda="Os horários saem de 5, 10, 15, 20, 30 ou 60 em 60 minutos, a partir do início da jornada. Na barbearia é 60: só hora cheia."
       >
         {GRANULARIDADES.map((g) => (
           <option key={g} value={g}>
@@ -123,6 +130,15 @@ function Formulario({
         onChange={(e) => setValores({ ...valores, expiracaoPagamentoMin: e.target.value })}
         erro={erros.expiracaoPagamentoMin ?? erroApi?.doCampo("expiracaoPagamentoMin")}
         ajuda={LIMITES.expiracaoPagamentoMin.ajuda}
+      />
+      <Campo
+        id="c-horizonte"
+        rotulo={LIMITES.horizonteDias.rotulo}
+        inputMode="numeric"
+        value={valores.horizonteDias}
+        onChange={(e) => setValores({ ...valores, horizonteDias: e.target.value })}
+        erro={erros.horizonteDias ?? erroApi?.doCampo("horizonteDias")}
+        ajuda={LIMITES.horizonteDias.ajuda}
       />
       <div className="acoes">
         <Botao type="submit" variante="principal" disabled={envio.enviando}>

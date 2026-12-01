@@ -5,7 +5,15 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, chamar } from "@/api/cliente";
 import { ErroApi } from "@/api/erro";
-import { formatarDataCurta, formatarDataEHora, formatarDiaDaSemana, formatarHora, formatarPreco } from "@/api/formato";
+import {
+  diaNoFuso,
+  formatarDataCurta,
+  formatarDataEHora,
+  formatarDataLonga,
+  formatarDiaDaSemana,
+  formatarHora,
+  formatarPreco,
+} from "@/api/formato";
 import { useConsulta, useEnvio } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
@@ -13,12 +21,18 @@ import { Botao, LinkBotao } from "@/componentes/Botao";
 import { Campo } from "@/componentes/Campo";
 import { ConsentimentoDeRegiao } from "@/componentes/ConsentimentoDeRegiao";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
-import { linkDoWhatsapp, preposicaoDoDia } from "@/componentes/ContatoWhatsapp";
+import { linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { buscarServicos } from "@/componentes/ListaDeServicos";
 import { useSessao } from "@/componentes/Sessao";
 import { TEXTOS } from "@/conteudo/textos";
 
 const CAMPOS = ["nome", "email", "whatsapp", "cep"] as const;
+
+/** D222: a partir de quantos dias à frente a pessoa confirma a data antes de reservar. */
+const DIAS_SEM_CONFIRMAR = 30;
+
+/** "daqui a 6 meses" (de 60 dias em diante) ou "daqui a 45 dias". */
+const daquiA = (dias: number) => (dias >= 60 ? `daqui a ${Math.floor(dias / 30)} meses` : `daqui a ${dias} dias`);
 
 export function ReservaDados() {
   const roteador = useRouter();
@@ -31,6 +45,7 @@ export function ReservaDados() {
 
   const [semConta, setSemConta] = useState(false);
   const [pediuWhatsapp, setPediuWhatsapp] = useState(false);
+  const [confirmouData, setConfirmouData] = useState(false);
   const [valores, setValores] = useState({ nome: "", email: "", whatsapp: "", cep: "" });
   const [regiao, setRegiao] = useState(false);
   const politica = useConsulta(() => chamar(api().GET("/politica-privacidade")), [], semConta);
@@ -67,19 +82,74 @@ export function ReservaDados() {
   const voltarParaEscolha = (extra: Record<string, string> = {}) =>
     `/agendar?${new URLSearchParams({ servicoId, barbeiroId, data: inicio.slice(0, 10), ...extra }).toString()}`;
   const primeiroNome = barbeiro?.nomeExibicao.split(" ")[0];
+  // D222: horário a mais de 30 dias: aviso e caixinha obrigatória antes de Reservar (só aqui, não no modo WhatsApp)
+  const diasAteLa = Math.round((Date.parse(diaNoFuso(new Date(inicio))) - Date.parse(diaNoFuso(new Date()))) / 86_400_000);
+  const dataDistante = diasAteLa > DIAS_SEM_CONFIRMAR;
   const mensagemWhatsapp =
     barbeiro && servico && primeiroNome
-      ? TEXTOS.pedidoWhatsappMensagem(
+      ? TEXTOS.pedidoWhatsappMensagem({
           primeiroNome,
-          servico.nome,
-          preposicaoDoDia(formatarDiaDaSemana(inicio)),
-          formatarDiaDaSemana(inicio),
-          formatarDataCurta(inicio),
-          formatarHora(inicio),
-        )
+          nomeCliente: valores.nome,
+          servico: servico.nome,
+          preco: formatarPreco(servico),
+          duracaoMin: servico.duracaoMin,
+          dia: formatarDiaDaSemana(inicio),
+          data: formatarDataCurta(inicio),
+          hora: formatarHora(inicio),
+        })
       : undefined;
   const hrefWhatsapp =
     barbeiro?.whatsapp && mensagemWhatsapp ? linkDoWhatsapp(barbeiro.whatsapp, mensagemWhatsapp) : undefined;
+
+  // Com o formulário de visitante aberto, "Reservar" é o botão principal e o pedido pelo WhatsApp vira secundário.
+  const blocoWhatsapp = (variante: "principal" | "secundario" = "principal") => (
+    <>
+      {hrefWhatsapp && primeiroNome && (
+        <div className="reserva-whatsapp">
+          <p className="reserva-whatsapp-ou">ou</p>
+          <h3 className="reserva-whatsapp-rotulo">{TEXTOS.pedidoWhatsappRotulo}</h3>
+          <p>{TEXTOS.pedidoWhatsappAviso(primeiroNome)}</p>
+          <a
+            href={hrefWhatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`botao botao-${variante}`}
+            aria-label={`${TEXTOS.pedidoWhatsappBotao} (abre o WhatsApp)`}
+            onClick={() => setPediuWhatsapp(true)}
+          >
+            {TEXTOS.pedidoWhatsappBotao}
+          </a>
+          {pediuWhatsapp && (
+            <p role="status">
+              {TEXTOS.pedidoWhatsappNota(primeiroNome)}{" "}
+              <Link href={voltarParaEscolha({ inicio })}>{TEXTOS.pedidoWhatsappOutroHorario}</Link>
+            </p>
+          )}
+        </div>
+      )}
+    </>
+  );
+
+  const avisoDeData = dataDistante && (
+    <div className="aviso-data-distante">
+      <Aviso tipo="aviso">
+        {TEXTOS.confiraAData}{" "}
+        <strong>
+          {formatarDiaDaSemana(inicio)}, {formatarDataLonga(inicio)}
+        </strong>{" "}
+        ({daquiA(diasAteLa)}). {TEXTOS.dataDistanteSemCancelamento}
+      </Aviso>
+      <div className="caixa">
+        <input
+          id="confirmo-a-data"
+          type="checkbox"
+          checked={confirmouData}
+          onChange={(e) => setConfirmouData(e.target.checked)}
+        />
+        <label htmlFor="confirmo-a-data">{TEXTOS.confirmoAData}</label>
+      </div>
+    </div>
+  );
 
   async function reservar() {
     const corpoCliente = { servicoId, barbeiroId, inicio };
@@ -133,7 +203,7 @@ export function ReservaDados() {
   const erro = envio.erro;
   const bloqueado = envio.enviando || envio.esperando;
   const botao = (
-    <Botao type="submit" variante="principal" disabled={bloqueado}>
+    <Botao type="submit" variante="principal" disabled={bloqueado || (dataDistante && !confirmouData)}>
       {envio.enviando ? "Reservando…" : "Reservar"}
     </Botao>
   );
@@ -175,29 +245,7 @@ export function ReservaDados() {
               Continuar sem conta
             </Botao>
           </div>
-          {hrefWhatsapp && primeiroNome && (
-            <div className="reserva-whatsapp">
-              <p className="reserva-whatsapp-ou">ou</p>
-              <h3 className="reserva-whatsapp-rotulo">{TEXTOS.pedidoWhatsappRotulo}</h3>
-              <p>{TEXTOS.pedidoWhatsappAviso(primeiroNome)}</p>
-              <a
-                href={hrefWhatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="botao botao-principal"
-                aria-label={`${TEXTOS.pedidoWhatsappBotao} (abre o WhatsApp)`}
-                onClick={() => setPediuWhatsapp(true)}
-              >
-                {TEXTOS.pedidoWhatsappBotao}
-              </a>
-              {pediuWhatsapp && (
-                <p role="status">
-                  {TEXTOS.pedidoWhatsappNota(primeiroNome)}{" "}
-                  <Link href={voltarParaEscolha({ inicio })}>{TEXTOS.pedidoWhatsappOutroHorario}</Link>
-                </p>
-              )}
-            </div>
-          )}
+          {blocoWhatsapp()}
         </section>
       )}
 
@@ -224,31 +272,10 @@ export function ReservaDados() {
       {sessao.autenticado ? (
         <>
           <form onSubmit={aoEnviar} aria-label="Confirmar reserva">
+            {avisoDeData}
             {botao}
           </form>
-          {hrefWhatsapp && primeiroNome && (
-            <div className="reserva-whatsapp">
-              <p className="reserva-whatsapp-ou">ou</p>
-              <h3 className="reserva-whatsapp-rotulo">{TEXTOS.pedidoWhatsappRotulo}</h3>
-              <p>{TEXTOS.pedidoWhatsappAviso(primeiroNome)}</p>
-              <a
-                href={hrefWhatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="botao botao-principal"
-                aria-label={`${TEXTOS.pedidoWhatsappBotao} (abre o WhatsApp)`}
-                onClick={() => setPediuWhatsapp(true)}
-              >
-                {TEXTOS.pedidoWhatsappBotao}
-              </a>
-              {pediuWhatsapp && (
-                <p role="status">
-                  {TEXTOS.pedidoWhatsappNota(primeiroNome)}{" "}
-                  <Link href={voltarParaEscolha({ inicio })}>{TEXTOS.pedidoWhatsappOutroHorario}</Link>
-                </p>
-              )}
-            </div>
-          )}
+          {blocoWhatsapp()}
         </>
       ) : (
         semConta && (
@@ -291,10 +318,12 @@ export function ReservaDados() {
                 erro={camposComErro.cep}
               />
             </ConsentimentoDeRegiao>
+            {avisoDeData}
             {botao}
           </form>
         )
       )}
+      {!sessao.autenticado && semConta && blocoWhatsapp("secundario")}
     </>
   );
 }

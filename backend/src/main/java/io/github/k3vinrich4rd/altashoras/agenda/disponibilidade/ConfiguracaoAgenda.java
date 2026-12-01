@@ -1,6 +1,8 @@
 package io.github.k3vinrich4rd.altashoras.agenda.disponibilidade;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -13,7 +15,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * As regras que a barbearia muda sem deploy (linha única, id = 1). Nenhuma delas é fixa no código (D15). Desde a V14
- * (Fatia 14A, D197) a agenda não tem antecedência mínima nem horizonte: as duas colunas deixaram de existir.
+ * (Fatia 14A, D197) a agenda não tem antecedência mínima; o horizonte (até quantos dias à frente dá para marcar)
+ * voltou a valer na V17 (Fatia 18, D222).
  * {@code @Version}: duas telas salvando a configuração ao mesmo tempo não se sobrescrevem (409 CONFLITO_DE_VERSAO).
  */
 @Entity
@@ -37,6 +40,9 @@ public class ConfiguracaoAgenda {
     @Column(name = "expiracao_pagamento_min", nullable = false)
     private int expiracaoPagamentoMin;
 
+    @Column(name = "horizonte_dias", nullable = false)
+    private int horizonteDias;
+
     @Column(name = "atualizado_em", nullable = false)
     private Instant atualizadoEm;
 
@@ -51,7 +57,8 @@ public class ConfiguracaoAgenda {
 
     /** O fuso não muda pelo painel (só leitura, E22). Valores já validados pelo chamador. */
     public void alterar(int intervaloEntreAtendimentosMin, int granularidadeMin, int expiracaoPagamentoMin,
-            UUID atualizadoPor, Instant agora) {
+            int horizonteDias, UUID atualizadoPor, Instant agora) {
+        this.horizonteDias = horizonteDias;
         this.intervaloEntreAtendimentosMin = intervaloEntreAtendimentosMin;
         this.granularidadeMin = granularidadeMin;
         this.expiracaoPagamentoMin = expiracaoPagamentoMin;
@@ -73,6 +80,15 @@ public class ConfiguracaoAgenda {
 
     public int getExpiracaoPagamentoMin() {
         return expiracaoPagamentoMin;
+    }
+
+    public int getHorizonteDias() {
+        return horizonteDias;
+    }
+
+    /** A última data em que dá para marcar: hoje (no fuso da barbearia) mais o horizonte (D222). Um lugar só. */
+    public LocalDate ultimaDataAgendavel(Instant agora) {
+        return LocalDate.ofInstant(agora, ZoneId.of(fuso)).plusDays(horizonteDias);
     }
 
     public long getVersion() {

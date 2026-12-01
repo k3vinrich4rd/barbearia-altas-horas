@@ -40,15 +40,6 @@
   white-space: normal;
 }
 
-/* Fatia 16, F2: o menu numera as 4 seções na ordem da home; o número é visual (o nome do link é a seção) */
-.menu-numero {
-  font-family: var(--tipo-rotulo-familia);
-  font-size: var(--tipo-legenda-tamanho);
-  font-variant-numeric: tabular-nums;
-  color: var(--texto-suave);
-  margin-inline-end: var(--space-2);
-}
-
 /* Painel de acessibilidade: no celular, um botão que abre as opções */
 .painel-a11y-titulo {
   display: none;

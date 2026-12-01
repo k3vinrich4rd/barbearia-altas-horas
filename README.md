@@ -148,15 +148,13 @@ Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi
 
 <br/>
 
-`GET /disponibilidade` do **Corte Degradê** (60 min, como todos os serviços): **22 horários**.
+`GET /disponibilidade` do **Corte Degradê** (60 min, como todos os serviços): **12 horários**, só em hora cheia (desde a Fatia 18, D222).
 
-| Manhã | | | | | Tarde | | | | | |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| 07:00 | 07:30 | 08:00 | 08:30 | 09:00 | 13:00 | 13:30 | 14:00 | 14:30 | 15:00 | 15:30 |
-| 09:30 | 10:00 | 10:30 | 11:00 | | 16:00 | 16:30 | 17:00 | 17:30 | 18:00 | 18:30 |
-| | | | | | 19:00 | | | | | |
+| Manhã | | | | | Tarde | | | | | | |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 07:00 | 08:00 | 09:00 | 10:00 | 11:00 | 13:00 | 14:00 | 15:00 | 16:00 | 17:00 | 18:00 | 19:00 |
 
-Com todos os serviços em 60 min, somem o 11:30 (invadiria o almoço) e o 19:30 (passaria das 20h): sobram os mesmos **22** para qualquer serviço do catálogo. Horário reservado, mesmo ainda aguardando pagamento, sai da lista; se o prazo de 3 min vence, ele volta sozinho.
+Com todos os serviços em 60 min, a grade é de hora em hora: quem marca às 9h libera a cadeira às 10h, então não há :30. Somam-se 12 horários para qualquer serviço do catálogo. A agenda também tem um limite de datas (365 dias à frente, ajustável no painel). Horário reservado, mesmo ainda aguardando pagamento, sai da lista; se o prazo de 3 min vence, ele volta sozinho.
 
 ```bash
 curl "http://localhost:8080/disponibilidade?servicoId=6f1c2a8e-0000-4000-8000-000000000002&data=2026-12-01"
@@ -199,13 +197,13 @@ No site a galeria mostra só fotos sem pessoas: hoje, o salão visto da porta de
 
 | 1 · Com conta | 2 · Sem cadastro | 3 · Pelo WhatsApp |
 |---|---|---|
-| **Criar conta e agendar**<br/>Pague no app e acompanhe seus horários em Meus agendamentos. | **Agendar sem cadastro**<br/>Só nome, e-mail e WhatsApp. Pague no app e receba o link da reserva. | **Combinar com o Eduardo**<br/>Veja os horários livres agora e peça o seu na conversa. O pagamento é direto com ele. |
+| **Criar conta e agendar**<br/>Pague no app e acompanhe seus horários em Meus agendamentos. | **Agendar sem cadastro**<br/>Só nome, e-mail e WhatsApp. Pague no app e receba o link da reserva. | **Combinar com o Eduardo**<br/>Veja os horários livres do Eduardo e peça o seu na conversa. O pagamento é combinado direto com ele. |
 
 | | Quem | Como marca | O que acontece |
 |:-:|---|---|---|
 | 👤 | **1. Com cadastro** | faz login e escolhe o serviço e o horário | paga 100% antes; o horário aparece em **Meus agendamentos** |
 | 🙋 | **2. Sem cadastro** (visitante) | informa nome, e-mail e WhatsApp | paga 100% antes; recebe o código da reserva e não precisa de senha |
-| 💬 | **3. Pelo WhatsApp do barbeiro** | combina a conversa com o barbeiro, fora do app | o barbeiro registra no painel com a **reserva manual**: nasce confirmada, sem cobrança, e o horário sai da agenda |
+| 💬 | **3. Pelo WhatsApp do barbeiro** | vê os horários livres em **Ver horários livres** (sem pagar nem reservar) e pede o horário pelo WhatsApp com a mensagem pronta, ou só abre a conversa | o barbeiro registra no painel com a **reserva manual**: nasce confirmada, sem cobrança, e o horário sai da agenda |
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#0A0A0A','primaryTextColor':'#FFFFFF','primaryBorderColor':'#C0C0C0','lineColor':'#8A8A8A','secondaryColor':'#1F1F1F','tertiaryColor':'#2B2B2B','edgeLabelBackground':'#1F1F1F','fontFamily':'Helvetica, Arial, sans-serif'}}}%%

@@ -394,20 +394,22 @@ class CadastrosDoPainel {
         if (config.getVersion() != nova.version()) {
             throw new ExcecaoDeNegocio(CodigoErro.CONFLITO_DE_VERSAO);
         }
+        int horizonte = nova.horizonteDias() != null ? nova.horizonteDias() : config.getHorizonteDias();
         List<String> campos = camposAlterados(
                 mudou("intervaloEntreAtendimentosMin", config.getIntervaloEntreAtendimentosMin(),
                         nova.intervaloEntreAtendimentosMin()),
                 mudou("granularidadeMin", config.getGranularidadeMin(), nova.granularidadeMin()),
-                mudou("expiracaoPagamentoMin", config.getExpiracaoPagamentoMin(), nova.expiracaoPagamentoMin()));
+                mudou("expiracaoPagamentoMin", config.getExpiracaoPagamentoMin(), nova.expiracaoPagamentoMin()),
+                mudou("horizonteDias", config.getHorizonteDias(), horizonte));
         config.alterar(nova.intervaloEntreAtendimentosMin(), nova.granularidadeMin(), nova.expiracaoPagamentoMin(),
-                alteradaPor, clock.instant());
+                horizonte, alteradaPor, clock.instant());
         em.flush();
         return new Alterado<>(configuracaoDe(config), campos);
     }
 
     private static ConfiguracaoCadastrada configuracaoDe(ConfiguracaoAgenda c) {
         return new ConfiguracaoCadastrada(c.getFuso(), c.getIntervaloEntreAtendimentosMin(), c.getGranularidadeMin(),
-                c.getExpiracaoPagamentoMin(), c.getVersion());
+                c.getExpiracaoPagamentoMin(), c.getHorizonteDias(), c.getVersion());
     }
 
     // ---- apoio ------------------------------------------------------------------------------------------------------

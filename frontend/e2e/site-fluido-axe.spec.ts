@@ -80,7 +80,7 @@ test("A25: /, /servicos, /agendar e /agendar/dados não têm violação, a ordem
   expect(cruza(topo!, barraDepois!)).toBe(false);
 });
 
-// Fatia 16, A23: home (com "04 · Onde estamos") e o caminho até a reserva, com WCAG 2.2 AA, a 360 e a 1280 px.
+// Fatia 16, A23: home (com "Onde estamos") e o caminho até a reserva, com WCAG 2.2 AA, a 360 e a 1280 px.
 test("A23: home e /agendar sem violação wcag22aa, sem rolagem lateral e com botões de pelo menos 44 px, a 360 e 1280 px", async ({
   page,
 }) => {

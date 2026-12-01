@@ -89,7 +89,7 @@ class V8CatalogoInicialIT {
     }
 
     @Test
-    @DisplayName("A3: a jornada padrão (terça a sábado, 7h às 20h, almoço das 12h às 13h) dá 22 horários numa terça livre e nenhum na segunda")
+    @DisplayName("A3: a jornada padrão (terça a sábado, 7h às 20h, almoço das 12h às 13h) dá 12 horários numa terça livre (hora cheia, V17) e nenhum na segunda")
     void jornadaPadrao() throws Exception {
         LocalDate terca = LocalDate.now(clock).with(TemporalAdjusters.next(DayOfWeek.TUESDAY));
         mvc.perform(get("/disponibilidade")
@@ -97,7 +97,7 @@ class V8CatalogoInicialIT {
                         .param("data", terca.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.barbeiros[0].nomeExibicao").value("Eduardo Candido"))
-                .andExpect(jsonPath("$.barbeiros[0].horarios.length()").value(22));
+                .andExpect(jsonPath("$.barbeiros[0].horarios.length()").value(12));
         mvc.perform(get("/disponibilidade")
                         .param("servicoId", "6f1c2a8e-0000-4000-8000-000000000002")
                         .param("data", terca.plusDays(6).toString()))

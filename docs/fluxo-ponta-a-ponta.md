@@ -46,7 +46,7 @@ O desenho do diagrama está no [README](../README.md#ciclo-de-vida-do-agendament
 
 ## 2. Visitante sem conta
 
-Todos os serviços duram **60 min**, numa grade de **30 min** (`granularidade_min = 30` na configuração; ver [D94](planejamento/decisoes.md)).
+Todos os serviços duram **60 min**, numa grade de **60 min**, só hora cheia (`granularidade_min = 60` na configuração desde a V17; ver [D94](planejamento/decisoes.md) e [D222](planejamento/decisoes.md)). A agenda só aceita datas até hoje + `horizonte_dias` (365 por padrão, ajustável no painel): depois disso a consulta vem vazia e a reserva dá `422 FORA_DO_HORIZONTE` (D222).
 
 ### 2.0 A camada do front (Fatia 7A) ✅
 
@@ -54,7 +54,8 @@ O navegador **só fala com o Next** (`/api/**`, o BFF). O BFF confere a rota con
 
 | Passo | Tela | O que o front faz | Chamada do BFF à API |
 |---|---|---|---|
-| escolher | `/agendar` | serviço, dia (de hoje em diante, sem limite de dias à frente, D197) e horário, no **fuso da barbearia**, agrupados por barbeiro | `GET /servicos` · `GET /barbeiros` · `GET /disponibilidade` |
+| escolher | `/agendar` | serviço, dia (de hoje até a data-limite `ultimaDataAgendavel`, 365 dias à frente por padrão, D222; sem antecedência mínima, D197) e horário, no **fuso da barbearia**, agrupados por barbeiro | `GET /servicos` · `GET /barbeiros` · `GET /disponibilidade` |
+| escolher (WhatsApp, Fatia 17) | `/agendar?via=whatsapp` | o terceiro jeito de marcar: mesma agenda e mesmos filtros, só para consultar; sem passos e sem pagamento. "Pedir este horário no WhatsApp" abre `wa.me` com a mensagem pronta (nome opcional, serviço, preço, duração, dia e hora, montada no navegador); "Reservar este horário" leva ao fluxo normal. Não cria reserva | `GET /servicos` · `GET /barbeiros` · `GET /disponibilidade` (nenhum `POST`) |
 | reservar | `/agendar/dados` | "Continuar sem conta", nome, e-mail, WhatsApp e CEP opcional (sem a chave `cep` se vazio); `409 HORARIO_INDISPONIVEL` volta à escolha sem o horário; `409 CONFLITO_CONCORRENTE` repete uma vez | `POST /agendamentos/guest` (o BFF guarda o código no cookie `ah_visitante`) |
 | pagar | `/agendar/pagamento/{id}` | política inteira, aceite desmarcado, CPF validado no navegador e limpo depois de enviar, Pix (copia e cola e QR gerado no navegador) ou link do cartão, contador a partir do `expiraEm`; `X-Idempotency-Key` reaproveitada nas repetições | `GET /politica-pagamento` · `POST /pagamentos/cobrancas` · `GET /agendamentos/guest/{id}` a cada 3 s · `POST /pagamentos/simulacao/{id}/confirmar` (só simulado) |
 | confirmar | `/agendar/confirmacao/{id}` | resumo, aviso sem cancelamento, **código da reserva** com Copiar e link `…/reserva#id=…&codigo=…` (o `#` não vai ao servidor) | `GET /agendamentos/guest/{id}` · `GET /api/visitante` (rota só do BFF) |

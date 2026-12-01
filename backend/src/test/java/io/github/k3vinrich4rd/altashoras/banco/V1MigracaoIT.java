@@ -49,11 +49,12 @@ class V1MigracaoIT {
     }
 
     @Test
-    @DisplayName("Configuração inicial = regras reais: slots de 30 min e 3 min para pagar (a V1 nasceu com 15; a V7 trocou para 3, D121; a V14 deixou a antecedência e o horizonte sem uso, D197 e D199)")
+    @DisplayName("Configuração inicial = regras reais: horários de 60 min (hora cheia), 365 dias à frente e 3 min para pagar (a V1 nasceu com 30 e 15; a V7 trocou o prazo para 3, D121; a V17 trocou a grade para 60 e o horizonte para 365, D222)")
     void configuracaoReal() {
         var cfg = jdbc.queryForMap("SELECT * FROM configuracao_agenda WHERE id = 1");
         assertThat(cfg).containsEntry("intervalo_entre_atendimentos_min", 0)
-                .containsEntry("granularidade_min", 30)
+                .containsEntry("granularidade_min", 60)
+                .containsEntry("horizonte_dias", 365)
                 .containsEntry("expiracao_pagamento_min", 3)
                 .containsEntry("fuso", "America/Sao_Paulo");
         assertThat(jdbc.queryForObject("SELECT texto FROM politica_pagamento WHERE versao = 1", String.class))

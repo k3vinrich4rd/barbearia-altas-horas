@@ -55,6 +55,7 @@ class SemDadoPessoalNoLogPagamentoIT {
 
     @BeforeEach
     void reiniciar() {
+        DadosDeTeste.gradeDe30Min(jdbc);
         gateway.reiniciar();
     }
 

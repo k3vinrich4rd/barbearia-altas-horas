@@ -1363,6 +1363,21 @@ Página própria **Painel → Férias e folgas** (`/painel/folgas`), só para o 
 | FF-11 | alguém marca entre a prévia e o salvar | `422 FOLGA_COM_RESERVAS`: "Há clientes marcados nesse período. Confira a lista abaixo: você pode manter essas reservas ou cancelar uma por uma antes de salvar a folga.", a lista do `conflitos[]` e as 3 saídas; nada gravado | `painel-folgas.test.tsx` e `mensagens-voz.test.ts` |
 | FF-12 | uma folga do tipo FERIAS e o público em /agendar | só "Fechado", nunca "Férias" nem "Folga" | `agendar-expediente.test.tsx` (AF-10, no PR das telas públicas) |
 
+### 7.9 WhatsApp com horários livres (Fatia 17) ✅
+
+Home sem numeração e modo WhatsApp de `/agendar?via=whatsapp` (D221, critérios A1 a A13 da [spec](sdd/fatia-17-whatsapp-com-horarios-livres.md)). Para o passo a passo do visitante, use o número do Eduardo que a API devolve; nada aqui cria reserva.
+
+| # | O que fazer | O que deve acontecer | Onde está provado |
+|---|---|---|---|
+| WH-1 | abrir a home e o menu | as seções e os itens do menu dizem só "Quem somos", "O que fazemos", "Como marcar" e "Onde estamos", sem "01 ·" a "04 ·" | `home-sem-numeros.test.tsx` (A1, A2) |
+| WH-2 | em "Como marcar", olhar o cartão 3 | dois botões: **Ver horários livres** e **Abrir o WhatsApp** (nova aba, mensagem "Olá, Eduardo! Vim pelo site da Altas Horas e quero marcar um horário."); sem número na API, só o primeiro; cartões 1 e 2 iguais | `como-marcar.test.tsx` (A3 a A5) |
+| WH-3 | tocar em **Ver horários livres** | abre `/agendar?via=whatsapp`: "Horários livres do Eduardo", o aviso "Aqui você só consulta…", o botão Abrir o WhatsApp no topo; sem passos nem nota de pagamento antecipado | `agendar-modo-whatsapp.test.tsx` (A6) |
+| WH-4 | escolher serviço, dia e horário | não vai para `/agendar/dados`; o resumo mostra "Seu nome (opcional)" e **Pedir este horário no WhatsApp** | `agendar-modo-whatsapp.test.tsx` (A7) |
+| WH-5 | digitar um nome e tocar em **Pedir este horário no WhatsApp** | o WhatsApp abre com "Olá, Eduardo! Meu nome é …", o serviço com preço e duração, o dia e a hora e "Esse horário ainda está livre?"; sem nome, só "Olá, Eduardo!"; nenhuma chamada `POST /agendamentos` | `agendar-modo-whatsapp.test.tsx` (A8 a A10) |
+| WH-6 | tocar em **Reservar este horário** | vai para `/agendar/dados` com o mesmo serviço, barbeiro e início | `agendar-modo-whatsapp.test.tsx` (A11) |
+| WH-7 | em `/agendar/dados`, "Continuar sem conta" e preencher o Nome | o link "Pedir este horário pelo WhatsApp" usa a mesma mensagem, com o nome, o preço e a duração | `agendar-whatsapp.test.tsx` (A12) |
+| WH-8 | home a 390 px com axe | 0 violações; os dois botões do cartão 3 com 44 px ou mais; Ver horários livres abre o modo WhatsApp | `e2e/home-whatsapp.spec.ts` (A13, roda no CI) |
+
 ## 8. Jornada completa
 
 > ⏳ Roda quando as Fatias 2 a 7 estiverem na `develop`.
@@ -1462,3 +1477,27 @@ Parar o banco do RAG: `docker compose --profile rag stop rag-db`.
 | RAG: demora na primeira vez | está baixando o modelo de 118 MB para `ferramentas/rag/.cache/` | esperar; da segunda vez em diante usa o cache |
 
 Contrato da API (v1.2.0): `npx @redocly/cli@2.78.0 lint docs/contrato/openapi.yaml` → **0 erros** (✅ 16/11/2026).
+
+---
+
+## 5g. Horários em hora cheia e limite de datas (Fatia 18)
+
+**O que muda para quem usa:** a agenda oferece só **hora cheia** (7h, 8h, 9h… sem :30), e não dá mais para marcar depois de **hoje + 365 dias** (o Eduardo muda o número no painel, de 7 a 730). O calendário de `/agendar` não deixa escolher depois do limite, e `/agendar/dados` pede para confirmar a data quando o horário está a mais de 30 dias.
+
+| Teste | Quantos | O que prova |
+|---|---|---|
+| `HoraCheiaELimiteIT` | 7 | A1 (a V17 deixa 60 min e 365 dias, CHECK de 7 a 730), A2 (só 7:00 a 11:00 e 13:00 a 19:00), A3 (hoje + 366 vem vazio, com `ultimaDataAgendavel`), A4 (hoje + 365 reserva), A5 (cliente, visitante e reserva manual em hoje + 366 e no ano 3200 dão `422 FORA_DO_HORIZONTE` com a data-limite), A6 (`horizonteDias` 6 ou 731 dá 400 no campo), A7 (salvar 90 e ler 90; hoje + 91 vazio) |
+| front: `agendar-limite-de-datas.test.tsx` | 3 | A8 (o "Outro dia" tem `max` na data-limite e o dia seguinte cai no limite), A9 (`data=3200-01-01` na URL cai no último dia e mostra "Dá para marcar até 01/12/2027."; vale também no modo WhatsApp) |
+| front: `agendar-data-distante.test.tsx` | 3 | A10 (a 45 dias: aviso "Confira a data" e Reservar só com "Confirmo a data"; a 6 meses diz "daqui a 6 meses"), A11 (a 10 dias: sem aviso) |
+| front: `painel-configuracao-horizonte.test.tsx` | 1 | A12: o campo "Até quantos dias à frente dá para marcar" mostra 365, recusa fora de 7 a 730 e salva 90 |
+
+Os testes antigos que esperavam o :30 ou "sem limite" **mudaram de valor**: os que marcam em :30 fixam a grade de 30 min no começo (`DadosDeTeste.gradeDe30Min`, e `PainelBase`/`CadastrosBase`; a grade é configurável, D15, e o valor real da barbearia é 60); `AgendaSemLimitesIT` e `AgendaSemLimiteIT` usam 24/11/2027 e `DisponibilidadeIT` (A20) usa 10/11/2027 (358 dias à frente, dentro do limite) no lugar de 05/01/2028; `ConfiguracaoSemLimitesIT` (A18) passa a esperar `horizonteDias` 365 na resposta; `V1MigracaoIT`, `V8CatalogoInicialIT` e `SeedDevIT` esperam 60 min e 12 horários numa terça; `V14MigracaoIT` migra só até a V16 no segundo teste. A antecedência mínima segue revogada (D197).
+
+**Roteiro manual do limite e do aviso (celular ou computador):**
+1. Em `/agendar`, escolha um serviço e abra "Outro dia": o calendário não deixa passar do dia-limite (hoje + 365 dias, ou o número que o Eduardo salvou no painel).
+2. Na URL, troque `data=` por `data=3200-01-01` (`/agendar?servicoId=…&data=3200-01-01`): a tela cai no último dia permitido e diz "Dá para marcar até DD/MM/AAAA.". O mesmo vale em `/agendar?via=whatsapp`.
+3. Escolha um horário a menos de 30 dias e siga: `/agendar/dados` não mostra aviso, e Reservar já está habilitado.
+4. Volte, escolha um horário a mais de 30 dias (um mês e meio, por exemplo) e siga: aparece "Confira a data: terça, 15/06/2027 (daqui a N meses). Depois de pagar, não há cancelamento nem devolução.", e Reservar fica desabilitado até marcar "Confirmo a data".
+5. No modo WhatsApp (`?via=whatsapp`) não há esse aviso: o pedido sai pelo WhatsApp e não há pagamento.
+
+**Para o Kevin conferir no painel:** em Regras da agenda, o campo "Até quantos dias à frente dá para marcar" aparece com 365; salve 90 e consulte `GET /disponibilidade` para um dia depois disso: a resposta vem com `horarios: []` e `ultimaDataAgendavel`.
