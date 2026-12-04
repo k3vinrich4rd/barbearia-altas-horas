@@ -47,6 +47,20 @@ async function acimaDaBarra(alvo: Locator, barra: Locator, nome: string) {
   expect(a!.y + a!.height, nome).toBeLessThanOrEqual(b!.y + 1);
 }
 
+
+/** Próxima terça a sábado, a partir de amanhã, no fuso America/Sao_Paulo — sempre com faixa Tarde. */
+function proximoDiaAberto(agora = new Date()): string {
+  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
+  const [ano, mes, dia] = ymd.split("-").map(Number);
+  const base = Date.UTC(ano, mes - 1, dia);
+  for (let i = 1; i <= 14; i += 1) {
+    const cand = new Date(base + i * 86_400_000);
+    const dow = cand.getUTCDay();
+    if (dow >= 2 && dow <= 6) return cand.toISOString().slice(0, 10);
+  }
+  throw new Error("não achei um dia aberto nos próximos 14 dias");
+}
+
 async function urlDados(request: Parameters<typeof horarioLivre>[0], h?: Horario) {
   const horario = h ?? (await horarioLivre(request));
   return {
@@ -78,25 +92,13 @@ test("A5: em /agendar a 360 px o último serviço, a faixa de expediente e o úl
   await acimaDaBarra(servicos.last(), barra, "último serviço");
 
   await servicos.first().check();
+  const dataAberta = proximoDiaAberto();
+  await page.getByLabel("Outro dia").fill(dataAberta);
   const expediente = page.getByText(/^Atende das /).first();
   await expect(expediente).toBeVisible();
   await acimaDaBarra(expediente, barra, "faixa de expediente");
 
-  // Depois das 18h de hoje só resta a faixa Noite; escolhe o próximo dia livre com Tarde.
   const tarde = page.getByRole("group", { name: "Tarde" });
-  if (!(await tarde.isVisible())) {
-    const diasLivres = page.locator(".dias-tira button[aria-pressed]").filter({ hasNotText: /Fechado/ });
-    const n = await diasLivres.count();
-    for (let i = 0; i < n; i += 1) {
-      await diasLivres.nth(i).click();
-      try {
-        await tarde.waitFor({ state: "visible", timeout: 8_000 });
-        break;
-      } catch {
-        // tenta o próximo dia livre
-      }
-    }
-  }
   await expect(tarde).toBeVisible();
   const ultimoTarde = tarde.getByRole("button").last();
   await acimaDaBarra(ultimoTarde, barra, "último horário da tarde");
@@ -482,5 +484,98 @@ test("A18: o Seu nome não vai a storage, cookie, log, analytics nem a nenhuma r
     await nenhumRastroNoNavegador(page, sentinelaSessao);
   } finally {
     fiscalSessao.soltar();
+  }
+});
+
+
+async function rolarAteOFim(page: Page) {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.locator(".rodape").evaluate((el) => el.scrollIntoView({ block: "end" }));
+}
+
+async function ultimaLinhaDoRodape(page: Page) {
+  const credito = page.locator(".rodape-credito").last();
+  if (await credito.count()) return credito;
+  return page.locator(".rodape a, .rodape li, .rodape p").last();
+}
+
+test("o fim do rodapé na home e em /minha-conta, a 360 e 1280, não fica atrás da barra Agendar horário", async ({
+  page,
+}) => {
+  for (const tamanho of [CELULAR, DESKTOP]) {
+    await page.setViewportSize(tamanho);
+    for (const caminho of ["/", "/minha-conta"]) {
+      if (caminho === "/minha-conta") {
+        await page.context().clearCookies();
+        await cadastrarCliente(page, emailUnico("rodape"));
+      }
+      await page.goto(caminho);
+      await page.waitForLoadState("networkidle");
+      await rolarAteOFim(page);
+      const linha = await ultimaLinhaDoRodape(page);
+      await expect(linha).toBeVisible();
+      const barra = page.locator(".barra-agendar");
+      // A barra só aparece abaixo de 60rem; no desktop o teste confirma que ela não está na tela.
+      if (tamanho.width >= 960) {
+        await expect(barra).toBeHidden();
+        continue;
+      }
+      await expect(barra).toBeVisible();
+      const a = await linha.boundingBox();
+      const b = await barra.boundingBox();
+      expect(a, `rodapé em ${caminho} a ${tamanho.width}`).not.toBeNull();
+      expect(b, `barra em ${caminho} a ${tamanho.width}`).not.toBeNull();
+      expect(cruza(a!, b!), `última linha do rodapé em ${caminho} a ${tamanho.width} não pode cruzar a barra`).toBe(
+        false,
+      );
+    }
+  }
+});
+
+async function tabAteOLink(page: Page, nome: string) {
+  const link = page.getByRole("contentinfo").getByRole("link", { name: nome, exact: true });
+  await expect(link).toBeVisible();
+  for (let i = 0; i < 80; i += 1) {
+    if (await link.evaluate((el) => el === document.activeElement)) return link;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`Tab não chegou em "${nome}"`);
+}
+
+async function focoNaoCobertoPeloResumo(page: Page, nome: string) {
+  const alvo = await tabAteOLink(page, nome);
+  const resumo = page.locator(".resumo-fixo").first();
+  if (!(await resumo.isVisible())) return;
+  const posicaoFixa = await resumo.evaluate((el) => getComputedStyle(el).position);
+  if (posicaoFixa !== "fixed") return;
+  const a = await alvo.boundingBox();
+  const b = await resumo.boundingBox();
+  expect(a, nome).not.toBeNull();
+  expect(b, `resumo (${nome})`).not.toBeNull();
+  expect(cruza(a!, b!), `${nome} com foco não pode ficar atrás do resumo`).toBe(false);
+  const coberto = await alvo.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const noPonto = document.elementFromPoint(x, y);
+    return noPonto ? el.contains(noPonto) || noPonto === el : false;
+  });
+  expect(coberto, `elementFromPoint no centro de ${nome} deve ser o próprio link`).toBe(true);
+}
+
+test("em /agendar e /agendar/dados, Tab até Onde estamos e Política de privacidade não deixa o foco atrás do resumo, a 360 e 1280", async ({
+  page,
+  request,
+}) => {
+  await cadastrarCliente(page, emailUnico("foco"));
+  const { url } = await urlDados(request);
+  for (const tamanho of [CELULAR, DESKTOP]) {
+    await page.setViewportSize(tamanho);
+    for (const caminho of ["/agendar", url]) {
+      await page.goto(caminho);
+      await page.waitForLoadState("networkidle");
+      await focoNaoCobertoPeloResumo(page, "Onde estamos");
+      await focoNaoCobertoPeloResumo(page, "Política de privacidade");
+    }
   }
 });

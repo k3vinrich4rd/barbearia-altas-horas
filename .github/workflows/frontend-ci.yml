@@ -150,10 +150,9 @@ jobs:
       - name: Conferir spec × testes (fatia 19)
         run: sh scripts/conferir-spec.sh 19 --exigir
 
-      # Fatia 20: nesta PR de docs o conferir-spec roda sem --exigir (os testes entram no PR de front).
-      # A16 e A17 (WhatsApp em Meus dados) ficam de fora. O --exigir vale só no PR de front.
+      # Fatia 20: A1 a A15, A18 e A19 têm teste neste PR de front. A16 e A17 ficam no PR da D226.
       - name: Conferir spec × testes (fatia 20)
-        run: sh scripts/conferir-spec.sh 20 --exceto 16-17
+        run: sh scripts/conferir-spec.sh 20 --exigir --exceto 16-17
 
       - name: Publicar relatórios (Playwright e cobertura)
         if: always()

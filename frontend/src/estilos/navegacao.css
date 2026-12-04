@@ -253,7 +253,7 @@
     padding-bottom: var(--barra-agendar-reserva);
   }
   html:has(.barra-agendar) .rodape {
-    padding-bottom: var(--space-8);
+    padding-bottom: var(--barra-agendar-reserva);
   }
 }
 
@@ -275,6 +275,14 @@
 /* Rodapé das telas de tarefa (A15): uma linha só */
 .rodape-enxuto {
   padding-bottom: var(--space-8);
+}
+
+/* Com o resumo fixo, o rodapé (inclusive o enxuto) reserva a altura real da barra + área segura. */
+@media (max-width: 47.999rem) {
+  html:has(.resumo-fixo) .rodape,
+  html:has(.resumo-fixo) .rodape-enxuto {
+    padding-bottom: var(--resumo-fixo-reserva);
+  }
 }
 
 /* Indicador de 3 passos do agendamento pago. Sem cor para estado: ✓, negrito e sublinhado. */
