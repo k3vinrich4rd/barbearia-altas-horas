@@ -139,7 +139,7 @@ class WhatsappDoPerfilIT {
     void formatoDoCadastro() throws Exception {
         Conta conta = ContaDeTeste.cadastrar(mvc);
         Sessao sessao = nova(conta);
-        for (String ruim : List.of("(11) 9000-001", "123", "abc", "55 11 90000-0001 12")) {
+        for (String ruim : List.of("(11) 9000-001", "123", "55 11 90000-0001 12")) {
             trocar(sessao, corpo(ruim)).andExpect(status().isBadRequest())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                     .andExpect(jsonPath("$.code").value("VALIDACAO_INVALIDA"))
@@ -153,6 +153,23 @@ class WhatsappDoPerfilIT {
         // Nada do que foi recusado mexeu no banco.
         assertThat(jdbc.queryForObject("SELECT whatsapp FROM usuario WHERE id = ?::uuid", String.class, conta.id()))
                 .isEqualTo("5511900000011");
+    }
+
+    @Test
+    @DisplayName("D226: o pattern do contrato (só dígitos e ()+ .-) vale antes de sanitizar: letras, símbolos e quebra de linha dão 400 VALIDACAO_INVALIDA \"formato inválido\"; toda a máscara aceita passa")
+    void caracteresDaMascara() throws Exception {
+        Conta conta = ContaDeTeste.cadastrar(mvc);
+        Sessao sessao = nova(conta);
+        for (String ruim : List.of("abc", "(11) 90000-0001 x", "11\\n90000-0001", "11/90000-0001", "<b>1190000001</b>", "1190000001;")) {
+            trocar(sessao, corpo(ruim)).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDACAO_INVALIDA"))
+                    .andExpect(jsonPath("$.errors.length()").value(1))
+                    .andExpect(jsonPath("$.errors[0].field").value("whatsapp"))
+                    .andExpect(jsonPath("$.errors[0].message").value("formato inválido"));
+        }
+        for (String boa : List.of("(11) 90000-0001", "+55 11 90000.0001", "11-90000-0001", "11900000001", "(11)90000-0001")) {
+            trocar(sessao, corpo(boa)).andExpect(status().isOk()).andExpect(jsonPath("$.whatsapp").value(boa.replaceAll("\\D", "")));
+        }
     }
 
     @Test
@@ -246,10 +263,14 @@ class WhatsappDoPerfilIT {
         }
         trocar(sessao, corpo("(21) 98765-4399")).andExpect(status().isTooManyRequests())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(header().exists("Retry-After"))
-                .andExpect(jsonPath("$.code").value("LIMITE_EXCEDIDO"));
+                .andExpect(header().string("Retry-After", org.hamcrest.Matchers.matchesPattern("\\d+")))
+                .andExpect(jsonPath("$.code").value("LIMITE_EXCEDIDO"))
+                .andExpect(jsonPath("$.traceId").isNotEmpty());
         assertThat(jdbc.queryForObject("SELECT whatsapp FROM usuario WHERE id = ?::uuid", String.class, conta.id()))
                 .isEqualTo("21987654319");
+        long espera = Long.parseLong(trocar(sessao, corpo("(21) 98765-4399")).andExpect(status().isTooManyRequests())
+                .andReturn().getResponse().getHeader("Retry-After"));
+        assertThat(espera).isBetween(1L, 3600L);
 
         trocar(nova(outra), corpo("(21) 98765-4398")).andExpect(status().isOk());
 
