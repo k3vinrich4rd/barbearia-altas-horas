@@ -146,7 +146,7 @@ describe("barbeiros, jornada e folgas", () => {
       tipo: "FOLGA",
       motivo: "Curso",
     });
-    await user.click(screen.getByRole("button", { name: "Salvar e manter os horários" }));
+    await user.click(screen.getByRole("button", { name: "Salvar e manter os agendamentos" }));
     expect(await screen.findByText("Folga lançada.")).toBeInTheDocument();
 
     // remover pede confirmação
