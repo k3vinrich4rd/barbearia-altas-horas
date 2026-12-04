@@ -247,7 +247,8 @@ export interface paths {
          *     são `400 VALIDACAO_INVALIDA` em `whatsapp`. Campo além de `whatsapp` (`nome`, `email`, `id`, região): `400
          *     CAMPO_DESCONHECIDO`. O `PUT /me` continua só a região. Isso não muda o WhatsApp comercial do barbeiro (`PUT
          *     /admin/barbeiros/{id}`). Nas reservas da própria conta, o painel lê o número atual da conta; reserva de visitante
-         *     guarda o número dela e não muda. Repetir o mesmo número válido devolve `200` com o perfil. Limite de 10 pedidos
+         *     guarda o número dela e não muda. Repetir o mesmo número válido devolve `200` com o perfil. O `whatsapp` precisa ser
+         *     texto JSON: número, booleano, objeto ou lista, sem aspas, é `400 JSON_MALFORMADO`, sem coerção (1.14.3). Limite de 10 pedidos
          *     por hora por conta: passou, `429 LIMITE_EXCEDIDO` com `Retry-After` (requisito da implementação, D226).
          */
         patch: operations["atualizarMeuWhatsapp"];
@@ -2832,7 +2833,7 @@ export interface operations {
                     "application/json": components["schemas"]["Perfil"];
                 };
             };
-            /** @description Pedido inválido: formato do WhatsApp, campo obrigatório faltando, ou campo que a operação não aceita. */
+            /** @description Pedido inválido: formato do WhatsApp, campo obrigatório faltando, campo que a operação não aceita, ou `whatsapp` que não é texto JSON (`JSON_MALFORMADO`, 1.14.3). */
             400: {
                 headers: {
                     [name: string]: unknown;

@@ -15,23 +15,26 @@ beforeEach(() => zerarNavegacao());
 afterEach(() => vi.useRealTimers());
 
 describe("formatador único do WhatsApp salvo (contrato: de 10 a 13 dígitos)", () => {
-  test("D226: 10 e 11 dígitos com DDD; 12 e 13 dígitos com o DDI +NN na frente, comece ou não com 55", () => {
+  test("D226: nacional de 10 e 11 dígitos com DDD; +55 (DD) só quando começa com 55; outro DDI só com + e os dígitos", () => {
     expect(formatarWhatsapp("1130001234")).toBe("(11) 3000-1234");
     expect(formatarWhatsapp("11912345678")).toBe("(11) 91234-5678");
     expect(formatarWhatsapp("551130001234")).toBe("+55 (11) 3000-1234");
     expect(formatarWhatsapp("5511912345678")).toBe("+55 (11) 91234-5678");
-    expect(formatarWhatsapp("351212345678")).toBe("+35 (12) 1234-5678");
-    expect(formatarWhatsapp("4420912345678")).toBe("+44 (20) 91234-5678");
-    expect(formatarWhatsapp("+44 (20) 91234-5678")).toBe("+44 (20) 91234-5678");
+    // Sem 55 na frente: nada de cortar um DDI suposto de 2 dígitos.
+    expect(formatarWhatsapp("351912345678")).toBe("+351912345678");
+    expect(formatarWhatsapp("12125551234")).toBe("+12125551234");
+    expect(formatarWhatsapp("4420912345678")).toBe("+4420912345678");
+    expect(formatarWhatsapp("+44 20 9123 45678")).toBe("+4420912345678");
     // Fora da faixa do contrato: só os dígitos, sem máscara inventada.
     expect(formatarWhatsapp("123456789")).toBe("123456789");
     expect(formatarWhatsapp("12345678901234")).toBe("12345678901234");
   });
 
-  test("D226: Meus dados mostra 12 e 13 dígitos sem 55 com o mesmo formato do painel", async () => {
+  test("D226: Meus dados mostra +55 (DD) para 55 e só + e os dígitos para outro DDI, como o painel", async () => {
     for (const [numero, esperado] of [
-      ["351212345678", "+35 (12) 1234-5678"],
-      ["4420912345678", "+44 (20) 91234-5678"],
+      ["351912345678", "+351912345678"],
+      ["12125551234", "+12125551234"],
+      ["5511912345678", "+55 (11) 91234-5678"],
     ]) {
       servidor.use(
         http.get(`${BFF}/me`, () =>
@@ -58,10 +61,10 @@ describe("formatador único do WhatsApp salvo (contrato: de 10 a 13 dígitos)", 
     fixarRelogio();
     servidor.use(
       http.get(`${BFF}/admin/barbeiros`, () =>
-        HttpResponse.json([barbeiroAdmin({ nomeExibicao: "Eduardo Candido", whatsapp: "4420912345678" })]),
+        HttpResponse.json([barbeiroAdmin({ nomeExibicao: "Eduardo Candido", whatsapp: "351912345678" })]),
       ),
     );
     renderizar(<CadastroDeBarbeiros />, ADMIN);
-    expect(await screen.findByText("+44 (20) 91234-5678")).toBeInTheDocument();
+    expect(await screen.findByText("+351912345678")).toBeInTheDocument();
   });
 });
