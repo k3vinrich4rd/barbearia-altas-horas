@@ -72,7 +72,7 @@ describe("login e logout", () => {
     r = renderizar(<Entrar />);
     await entrar(r.user);
     expect((await screen.findAllByText(/Tente de novo em \d+ s/)).length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: "Entrar" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Entrar" })).toHaveAttribute("aria-disabled", "true");
     r.unmount();
 
     // logout: chama a rota, volta à home e o menu muda

@@ -49,6 +49,19 @@
   margin-inline-start: auto;
 }
 
+/* Fatia 20, A13: no celular a faixa de acessibilidade fica baixa, com alvo de 44 px. */
+@media (max-width: 59.999rem) {
+  .painel-a11y {
+    padding-block: var(--space-1);
+    justify-content: flex-end;
+  }
+  .painel-a11y-alternar {
+    min-height: var(--space-12);
+    min-width: var(--space-12);
+  }
+}
+
+
 .painel-a11y-opcoes {
   display: none;
   flex-wrap: wrap;
@@ -227,6 +240,23 @@
   min-height: var(--space-12);
 }
 
+/* Fatia 20: a barra não cobre o fim de "Onde estamos" nem de Meus dados (A7, A8).
+ * Só abaixo de 60rem, que é quando a barra aparece. */
+@media (max-width: 59.999rem) {
+  html:has(.barra-agendar) {
+    scroll-padding-bottom: var(--barra-agendar-reserva);
+  }
+  html:has(.barra-agendar) :is(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])) {
+    scroll-margin-bottom: var(--barra-agendar-reserva);
+  }
+  html:has(.barra-agendar) main {
+    padding-bottom: var(--barra-agendar-reserva);
+  }
+  html:has(.barra-agendar) .rodape {
+    padding-bottom: var(--barra-agendar-reserva);
+  }
+}
+
 .rodape {
   padding-bottom: calc(var(--space-16) + var(--space-4) + env(safe-area-inset-bottom));
 }
@@ -245,6 +275,14 @@
 /* Rodapé das telas de tarefa (A15): uma linha só */
 .rodape-enxuto {
   padding-bottom: var(--space-8);
+}
+
+/* Com o resumo fixo, o rodapé (inclusive o enxuto) reserva a altura real da barra + área segura. */
+@media (max-width: 47.999rem) {
+  html:has(.resumo-fixo) .rodape,
+  html:has(.resumo-fixo) .rodape-enxuto {
+    padding-bottom: var(--resumo-fixo-reserva);
+  }
 }
 
 /* Indicador de 3 passos do agendamento pago. Sem cor para estado: ✓, negrito e sublinhado. */

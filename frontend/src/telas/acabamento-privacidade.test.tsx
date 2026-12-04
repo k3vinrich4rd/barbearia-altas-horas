@@ -33,7 +33,7 @@ describe("política de privacidade legível (Fatia 19)", () => {
     expect(texto).not.toMatch(/H13/);
     expect(texto).not.toMatch(/Rascunho técnico/);
     expect(texto).toContain(
-      "Versão beta. Este texto ainda passa por revisão jurídica antes de a agenda receber pagamentos reais.",
+      "Versão beta. Este texto descreve o que o site faz hoje e ainda passa por revisão jurídica.",
     );
 
     const tabelas = screen.getAllByRole("table");

@@ -23,6 +23,32 @@ export function Esqueleto() {
   );
 }
 
+/** Fallback do Suspense de /cadastro e /entrar (Fatia 20, A12): reserva a altura do formulário. */
+export function EsqueletoDeFormulario() {
+  return (
+    <div className="esqueleto esqueleto-formulario" role="status" aria-busy="true">
+      <span className="so-leitor">{TEXTOS.carregando}</span>
+      <span className="esqueleto-bloco esqueleto-titulo" aria-hidden="true" />
+      <span className="esqueleto-bloco esqueleto-campo" aria-hidden="true" />
+      <span className="esqueleto-bloco esqueleto-campo" aria-hidden="true" />
+      <span className="esqueleto-bloco esqueleto-campo" aria-hidden="true" />
+      <span className="esqueleto-bloco esqueleto-botao" aria-hidden="true" />
+    </div>
+  );
+}
+
+/** Esqueleto da lista de "O que fazemos" (Fatia 20, A11). */
+export function EsqueletoDaListaDeServicos() {
+  return (
+    <div className="esqueleto esqueleto-lista-servicos" role="status" aria-busy="true">
+      <span className="so-leitor">{TEXTOS.carregando}</span>
+      {Array.from({ length: 6 }, (_, i) => (
+        <span key={i} className="esqueleto-bloco esqueleto-linha-servico" aria-hidden="true" />
+      ))}
+    </div>
+  );
+}
+
 export function EstadoDaConsulta<T>({
   consulta,
   children,
