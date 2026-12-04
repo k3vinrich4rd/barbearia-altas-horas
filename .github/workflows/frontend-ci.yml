@@ -150,9 +150,9 @@ jobs:
       - name: Conferir spec × testes (fatia 19)
         run: sh scripts/conferir-spec.sh 19 --exigir
 
-      # Fatia 20: A1 a A15, A18 e A19 têm teste neste PR de front. A16 e A17 ficam no PR da D226.
+      # Fatia 20: A16 e A17 (Meus dados) têm teste neste PR da D226. Só o A19 fica de fora da conferência.
       - name: Conferir spec × testes (fatia 20)
-        run: sh scripts/conferir-spec.sh 20 --exigir --exceto 16-17
+        run: sh scripts/conferir-spec.sh 20 --exigir --exceto 19
 
       - name: Publicar relatórios (Playwright e cobertura)
         if: always()

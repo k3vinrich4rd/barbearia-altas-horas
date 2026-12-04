@@ -72,13 +72,13 @@ class RegiaoConsentidaIT extends AlcanceBase {
                 .containsEntry("uf", "SP").containsEntry("regiao_municipio_ibge", "3534401");
         assertThat(jdbc.queryForMap("""
                 SELECT versao_texto, aceito FROM consentimento WHERE usuario_id = ? AND finalidade = 'REGIAO_ALCANCE'
-                """, cliente)).containsEntry("versao_texto", "1.2").containsEntry("aceito", true);
+                """, cliente)).containsEntry("versao_texto", "1.3").containsEntry("aceito", true);
 
         // PUT /me: outra conta que só agora autoriza
         String outro = ContaDeTeste.emailNovo();
         UUID segundo = UUID.fromString(JsonPath.read(cadastrar(outro, "").andExpect(status().isCreated()).andReturn()
                 .getResponse().getContentAsString(), "$.id"));
-        comoCliente(put("/me"), segundo, "{ \"cep\": \"06010000\", \"autorizaRegiao\": true, \"versaoTextoRegiao\": \"1.2\" }")
+        comoCliente(put("/me"), segundo, "{ \"cep\": \"06010000\", \"autorizaRegiao\": true, \"versaoTextoRegiao\": \"1.3\" }")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.regiaoAutorizada").value(true))
                 .andExpect(jsonPath("$.endereco.bairro").value("Centro"));
         assertThat(localidade(outro)).containsEntry("regiao_municipio_ibge", "3534401").containsEntry("uf", "SP");
@@ -91,7 +91,7 @@ class RegiaoConsentidaIT extends AlcanceBase {
                 SELECT regiao_bairro, regiao_cidade, regiao_uf, regiao_municipio_ibge, regiao_consentimento_versao
                 FROM reserva WHERE barbeiro_id = ?""", c.barbeiro())).containsEntry("regiao_bairro", "Centro")
                 .containsEntry("regiao_cidade", "Osasco").containsEntry("regiao_uf", "SP")
-                .containsEntry("regiao_municipio_ibge", "3534401").containsEntry("regiao_consentimento_versao", "1.2");
+                .containsEntry("regiao_municipio_ibge", "3534401").containsEntry("regiao_consentimento_versao", "1.3");
 
         assertThat(saida.getAll()).doesNotContain("06010000").doesNotContain("06010-000").doesNotContain(email)
                 .doesNotContain("Centro").doesNotContain("3534401");
@@ -120,7 +120,7 @@ class RegiaoConsentidaIT extends AlcanceBase {
         Catalogo c = catalogo();
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/agendamentos/guest")
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                .content(corpoGuest(c, "10:00", "06010-000", true).replace("\"versaoTextoRegiao\": \"1.2\"",
+                .content(corpoGuest(c, "10:00", "06010-000", true).replace("\"versaoTextoRegiao\": \"1.3\"",
                         "\"versaoTextoRegiao\": \"0.9\""))
                 .with(io.github.k3vinrich4rd.altashoras.ContaDeTeste.ip(ContaDeTeste.ipNovo())))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[0].field").value("versaoTextoRegiao"));
@@ -137,7 +137,7 @@ class RegiaoConsentidaIT extends AlcanceBase {
         assertThat(jdbc.queryForMap("""
                 SELECT regiao_bairro, regiao_municipio_ibge, regiao_consentimento_versao FROM reserva WHERE cliente_id = ?""",
                 comConsentimento)).containsEntry("regiao_bairro", "Centro").containsEntry("regiao_municipio_ibge", "3534401")
-                .containsEntry("regiao_consentimento_versao", "1.2");
+                .containsEntry("regiao_consentimento_versao", "1.3");
 
         UUID semConsentimento = clienteComRegiao(CENTRO);
         jdbc.update("DELETE FROM consentimento WHERE usuario_id = ?", semConsentimento); // a localidade ficou, a prova não

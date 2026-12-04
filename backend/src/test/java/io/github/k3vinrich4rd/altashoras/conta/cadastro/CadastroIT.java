@@ -73,7 +73,7 @@ class CadastroIT {
                 .andExpect(jsonPath("$.regiaoAutorizada").value(false))
                 .andReturn().getResponse().getContentAsString();
         Map<String, Object> campos = JsonPath.read(corpo, "$");
-        assertThat(campos).containsOnlyKeys("id", "nome", "email", "papeis", "endereco", "regiaoAutorizada", "deveTrocarSenha");
+        assertThat(campos).containsOnlyKeys("id", "nome", "email", "whatsapp", "papeis", "endereco", "regiaoAutorizada", "deveTrocarSenha");
         assertThat(corpo).doesNotContain("senha\"").doesNotContain(ContaDeTeste.SENHA).doesNotContain("$2");
     }
 
@@ -150,7 +150,7 @@ class CadastroIT {
         String sql = "SELECT c.aceito FROM consentimento c JOIN usuario u ON u.id = c.usuario_id WHERE u.email = ?";
         assertThat(jdbc.queryForList(sql, Boolean.class, aceitou)).containsExactly(true);
         assertThat(jdbc.queryForList(sql, Boolean.class, semCampo.email())).containsExactly(false);
-        assertThat(jdbc.queryForObject("SELECT DISTINCT versao_texto FROM consentimento", String.class)).isEqualTo("1.2");
+        assertThat(jdbc.queryForObject("SELECT DISTINCT versao_texto FROM consentimento", String.class)).isEqualTo("1.3");
     }
 
     @Test

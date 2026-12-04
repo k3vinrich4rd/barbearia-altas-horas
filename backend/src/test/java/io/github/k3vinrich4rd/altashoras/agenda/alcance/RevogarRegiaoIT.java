@@ -54,7 +54,7 @@ class RevogarRegiaoIT extends AlcanceBase {
         Cenario cenario = cenario();
         alcanceDoAdmin("?nivel=MUNICIPIO&periodo=ULTIMOS_90_DIAS").andExpect(jsonPath("$.grupos[0].clientes").value(6));
 
-        comoCliente(put("/me/consentimentos/regiao"), cenario.quemRevoga(), "{ \"aceito\": false, \"versaoTexto\": \"1.2\" }")
+        comoCliente(put("/me/consentimentos/regiao"), cenario.quemRevoga(), "{ \"aceito\": false, \"versaoTexto\": \"1.3\" }")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.finalidade").value("REGIAO_ALCANCE"))
                 .andExpect(jsonPath("$.aceito").value(false));
 

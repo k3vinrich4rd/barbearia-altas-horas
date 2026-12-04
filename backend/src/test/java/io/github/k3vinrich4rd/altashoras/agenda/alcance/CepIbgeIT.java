@@ -23,7 +23,7 @@ class CepIbgeIT extends AlcanceBase {
 
     private String cadastrarAutorizando(String cep) throws Exception {
         String email = ContaDeTeste.emailNovo();
-        cadastrar(email, ", \"cep\": \"" + cep + "\", \"autorizaRegiao\": true, \"versaoTextoRegiao\": \"1.2\"")
+        cadastrar(email, ", \"cep\": \"" + cep + "\", \"autorizaRegiao\": true, \"versaoTextoRegiao\": \"1.3\"")
                 .andExpect(status().isCreated());
         return email;
     }
