@@ -28,9 +28,9 @@ export function linkificarTelefoneNaPolitica(md: string): string {
   });
 }
 
-/** O aviso de beta que vale no site (Fatia 19, D223, decisão 5): no lugar do "rascunho técnico" que vem no texto da API. */
+/** O aviso de beta que vale no site (Fatia 20, D228): no lugar do "rascunho técnico" que vem no texto da API. */
 export const AVISO_DE_BETA =
-  "Versão beta. Este texto ainda passa por revisão jurídica antes de a agenda receber pagamentos reais.";
+  "Versão beta. Este texto descreve o que o site faz hoje e ainda passa por revisão jurídica.";
 
 /**
  * Deixa o texto da API pronto para ler (Fatia 19, A8): o primeiro bloco de citação ("Rascunho técnico...") vira o aviso de

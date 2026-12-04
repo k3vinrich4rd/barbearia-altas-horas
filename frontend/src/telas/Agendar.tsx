@@ -9,6 +9,7 @@ import { api, chamar } from "@/api/cliente";
 import {
   diaNoFuso,
   formatarDataCurta,
+  formatarDataLonga,
   formatarDiaDaSemana,
   formatarHora,
   formatarPreco,
@@ -24,6 +25,7 @@ import { Campo } from "@/componentes/Campo";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { buscarServicos } from "@/componentes/ListaDeServicos";
+import { useSessao } from "@/componentes/Sessao";
 import { TEXTOS } from "@/conteudo/textos";
 
 const DIAS_DA_TIRA = 7;
@@ -134,6 +136,18 @@ const rotuloDoDia = (dia: string) => {
   return `${formatarDiaDaSemana(meio, "UTC").slice(0, 3)} ${Number(dia.slice(8, 10))}`;
 };
 
+
+/** Fatia 20, A18: nome no pedido pelo WhatsApp. Depois do trim, 2 a 60, só letras, espaços, hífen e apóstrofo. */
+export function erroDoNomeNoPedido(nome: string): string | undefined {
+  const t = nome.trim();
+  if (!t) return "Informe seu nome.";
+  if (t.length < 2 || t.length > 60) return "O nome deve ter de 2 a 60 caracteres.";
+  if (![...t].every((c) => /\p{L}/u.test(c) || c === " " || c === "-" || c === "'" || c === "’")) {
+    return "Use só letras, espaços, hífen e apóstrofo.";
+  }
+  return undefined;
+}
+
 export function Agendar() {
   const roteador = useRouter();
   const busca = useSearchParams();
@@ -147,6 +161,9 @@ export function Agendar() {
   /** Fatia 17: `/agendar?via=whatsapp` só consulta os horários livres; o pedido sai pelo WhatsApp, sem reserva nem pagamento. */
   const modoWhatsapp = busca.get("via") === "whatsapp";
   const [nomeNoPedido, setNomeNoPedido] = useState("");
+  const [erroNome, setErroNome] = useState<string | undefined>();
+  const campoNome = useRef<HTMLInputElement>(null);
+  const sessao = useSessao();
   /** Até que dia a busca já olhou, quando não achou horário ("Procurar mais 30 dias" continua dali). */
   const [buscadoAte, setBuscadoAte] = useState<string | undefined>();
   const diaEscolhidoPelaPessoa = useRef(Boolean(busca.get("data")));
@@ -284,13 +301,16 @@ export function Agendar() {
   const nomeNoTitulo = comWhatsapp.length === 1 ? comWhatsapp[0].nomeExibicao.split(" ")[0] : undefined;
   const barbeiroDoPedido = barbeiros.dados?.find((b) => b.id === sel?.barbeiroId);
   const primeiroNomeDoPedido = barbeiroDoPedido?.nomeExibicao.split(" ")[0];
+  const nomeDaSessao = sessao.autenticado ? sessao.usuario?.nome?.trim() : undefined;
+  const nomeValidoNoPedido = erroDoNomeNoPedido(nomeNoPedido) ? undefined : nomeNoPedido.trim();
+  const nomeEfetivo = nomeDaSessao || nomeValidoNoPedido;
   const hrefDoPedido =
-    modoWhatsapp && sel && servico && barbeiroDoPedido?.whatsapp && primeiroNomeDoPedido
+    modoWhatsapp && sel && servico && barbeiroDoPedido?.whatsapp && primeiroNomeDoPedido && nomeEfetivo
       ? linkDoWhatsapp(
           barbeiroDoPedido.whatsapp,
           TEXTOS.pedidoWhatsappMensagem({
             primeiroNome: primeiroNomeDoPedido,
-            nomeCliente: nomeNoPedido,
+            nomeCliente: nomeEfetivo,
             servico: servico.nome,
             preco: formatarPreco(servico),
             duracaoMin: servico.duracaoMin,
@@ -445,14 +465,20 @@ export function Agendar() {
           <input
             id="data"
             type="date"
+            lang="pt-BR"
             min={hoje}
             max={limite}
             value={data}
             onChange={(e) => escolherDia(e.target.value)}
             onInput={(e) => escolherDia((e.target as HTMLInputElement).value)}
-            aria-describedby={antesDeHoje ? "data-erro" : undefined}
+            aria-describedby={`${dataValida ? "data-escolhida " : ""}${antesDeHoje ? "data-erro" : ""}`.trim() || undefined}
             aria-invalid={antesDeHoje ? true : undefined}
           />
+          {dataValida && !antesDeHoje && (
+            <p id="data-escolhida" className="nota">
+              Data escolhida: {formatarDataLonga(`${data}T12:00:00-03:00`)}
+            </p>
+          )}
           {antesDeHoje && (
             <p id="data-erro" className="campo-erro">
               Escolha um dia de hoje em diante.
@@ -620,13 +646,18 @@ export function Agendar() {
         </dl>
         {modoWhatsapp ? (
           <>
-            {sel && (
+            {sel && !nomeDaSessao && (
               <Campo
+                ref={campoNome}
                 id="nome-no-pedido"
-                rotulo="Seu nome (opcional)"
+                rotulo="Seu nome"
                 autoComplete="name"
                 value={nomeNoPedido}
-                onChange={(e) => setNomeNoPedido(e.target.value)}
+                onChange={(e) => {
+                  setNomeNoPedido(e.target.value);
+                  setErroNome(undefined);
+                }}
+                erro={erroNome}
                 ajuda="O nome só vai na mensagem do WhatsApp. Não guardamos."
               />
             )}
@@ -641,7 +672,16 @@ export function Agendar() {
                 Pedir este horário no WhatsApp
               </a>
             ) : (
-              <Botao variante="principal" disabled>
+              <Botao
+                variante="principal"
+                disabled={!sel}
+                onClick={() => {
+                  if (nomeDaSessao) return;
+                  const erro = erroDoNomeNoPedido(nomeNoPedido);
+                  setErroNome(erro ?? "Informe seu nome.");
+                  campoNome.current?.focus();
+                }}
+              >
                 Pedir este horário no WhatsApp
               </Botao>
             )}

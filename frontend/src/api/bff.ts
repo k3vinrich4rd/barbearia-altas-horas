@@ -30,6 +30,7 @@ const postar = <T>(caminho: string, corpo?: unknown) =>
 export interface UsuarioDaSessao {
   id?: string;
   nome?: string;
+  email?: string;
   papeis?: string[];
 }
 export interface RespostaLogin {
@@ -39,7 +40,7 @@ export interface RespostaLogin {
 }
 export interface EstadoDaSessao {
   autenticado: boolean;
-  usuario?: { id: string; nome: string };
+  usuario?: { id: string; nome: string; email?: string };
   papeis?: string[];
   deveTrocarSenha?: boolean;
 }

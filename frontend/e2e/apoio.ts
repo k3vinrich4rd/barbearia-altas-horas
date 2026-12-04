@@ -72,10 +72,10 @@ export async function pagarComPixESimular(page: Page) {
 export async function cadastrarCliente(
   page: Page,
   email = emailUnico("cliente"),
-  extra: { cep?: string; marketing?: boolean } = {},
+  extra: { cep?: string; marketing?: boolean; nome?: string } = {},
 ) {
   await page.goto("/cadastro");
-  await page.getByLabel("Nome").fill("Cliente de Teste");
+  await page.getByLabel("Nome").fill(extra.nome ?? "Cliente de Teste");
   await page.getByLabel("E-mail").fill(email);
   await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000001");
   await page.getByLabel("Senha").fill(SENHA_DE_TESTE);

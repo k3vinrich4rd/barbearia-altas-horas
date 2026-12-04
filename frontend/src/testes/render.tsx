@@ -8,12 +8,12 @@ import { vi } from "vitest";
 export const ANONIMO: EstadoDaSessao = { autenticado: false };
 export const CLIENTE: EstadoDaSessao = {
   autenticado: true,
-  usuario: { id: "u1", nome: "Cliente Teste" },
+  usuario: { id: "u1", nome: "Cliente Teste", email: "cliente@exemplo.test" },
   papeis: ["CLIENTE"],
 };
 export const ADMIN: EstadoDaSessao = {
   autenticado: true,
-  usuario: { id: "u2", nome: "Admin Teste" },
+  usuario: { id: "u2", nome: "Admin Teste", email: "admin@exemplo.test" },
   papeis: ["ADMIN"],
 };
 

@@ -1,4 +1,4 @@
-# 📑 Contrato da API · v1.13.0
+# 📑 Contrato da API · v1.14.1
 
 | | |
 |---|---|
@@ -57,7 +57,8 @@ Legenda de "Quem pode": 🌐 público · 👤 `CLIENTE` · 🧾 guest com `X-Gue
 | `POST` | `/auth/login` | login (cliente, barbeiro, admin) | 🌐 | `200` | `400`, `401 CREDENCIAIS_INVALIDAS`, `429 LIMITE_EXCEDIDO` | [4.4](#44-autenticação-e-conta) |
 | `POST` | `/auth/refresh` | troca o refresh (rotativo) | 🌐 (com refresh) | `200` | `401 REFRESH_INVALIDO`, `401 REFRESH_REUTILIZADO` | [4.4](#44-autenticação-e-conta) |
 | `POST` | `/auth/logout` | encerra a família do refresh | 🌐 (com refresh) | `204` | — | [4.4](#44-autenticação-e-conta) |
-| `GET` | `/me` | meu perfil | 👤 ✂️ 🛠 | `200` | `401` | [4.4](#44-autenticação-e-conta) |
+| `GET` | `/me` | meu perfil (desde a **1.14.0**, com `whatsapp`) | 👤 ✂️ 🛠 | `200` | `401` | [4.4](#44-autenticação-e-conta) |
+| `PATCH` | `/me` | atualiza o WhatsApp da própria conta; o id vem do token, sem id na rota (**novo na 1.14.0**, D226; **1.14.1:** máscara na entrada e 10 por hora por conta) | 👤 ✂️ 🛠 | `200` | `400 VALIDACAO_INVALIDA`, `400 CAMPO_DESCONHECIDO`, `401`, `429 LIMITE_EXCEDIDO` (10/h por conta) | [4.4](#44-autenticação-e-conta) |
 | `PUT` | `/me/senha` | troca a própria senha e encerra as outras sessões | 👤 ✂️ 🛠 | `204` | `400`, `401 CREDENCIAIS_INVALIDAS` (senha atual errada), `401 NAO_AUTENTICADO` | [4.4](#44-autenticação-e-conta) |
 | `GET` | `/me/dados` | exportar meus dados (LGPD) | 👤 ✂️ 🛠 | `200` | `401`, `429` (5 por hora por conta, H22) | [4.9](#49-privacidade) |
 | `DELETE` | `/me` | excluir minha conta (LGPD) | 👤 (só cliente) | `204` | `401`, `403 ACESSO_NEGADO` (admin e barbeiro sem papel de cliente não se excluem), `409 EXCLUSAO_BLOQUEADA_POR_RESERVA`, `409 USUARIO_JA_VINCULADO` (cliente que também é barbeiro ativo: o dono desliga o acesso antes, **1.8.0**) | [4.9](#49-privacidade) |
@@ -116,6 +117,7 @@ Legenda de "Quem pode": 🌐 público · 👤 `CLIENTE` · 🧾 guest com `X-Gue
 | `GET /disponibilidade` | — | — | um dia por chamada | — | — | < 300 ms |
 | `POST /auth/login` | — | `email`, `senha` | — | 5 erros/15 min por e-mail + IP | — | — |
 | `POST /auth/cadastro` | — | `nome`, `email`, `whatsapp`, `senha`, `cep?`, `aceitaMarketing`, `autorizaRegiao?`, `versaoTextoRegiao?` | — | 5/h por IP | — | — |
+| `PATCH /me` | identidade do token (`sub`); sem id na rota (R23) | `whatsapp` | — | 10/h por conta | repetir o mesmo número válido é `200` com o perfil | — |
 | `POST /agendamentos` | o próprio cliente (do token) | `servicoId`, `barbeiroId`, `inicio` | — | — | — (o horário já é único) | < 400 ms |
 | `GET /agendamentos/{id}` | `cliente_id = sub` senão `404` | — | — | — | — | — |
 | `POST /agendamentos/{id}/prorrogacao` | `cliente_id = sub` senão `404` | nenhum (sem corpo) | — | até 10 pedidos por reserva (**1.12.0**) | `X-Idempotency-Key` opcional: a mesma chave do último pedido devolve `200` com o mesmo corpo (**1.12.0**) | — |
@@ -193,7 +195,7 @@ Aceita `01001-000` ou `01001000`; outro formato → `400 CEP_INVALIDO` sem chama
 ```
 `201` + `Location: /me`
 ```json
-{ "id": "c0000000-0000-4000-8000-00000000000a", "nome": "Cliente Teste A", "email": "cliente.a@exemplo.test", "papeis": ["CLIENTE"], "endereco": { "cep": null, "bairro": "Sé", "cidade": "São Paulo", "uf": "SP", "completo": true }, "regiaoAutorizada": true }
+{ "id": "c0000000-0000-4000-8000-00000000000a", "nome": "Cliente Teste A", "email": "cliente.a@exemplo.test", "whatsapp": "11900000001", "papeis": ["CLIENTE"], "endereco": { "cep": null, "bairro": "Sé", "cidade": "São Paulo", "uf": "SP", "completo": true }, "regiaoAutorizada": true }
 ```
 Validações: `nome` 2–120; `email` válido e único (R24); `whatsapp` 10 a 13 dígitos depois de sanitizar; `senha` de 10 a 72 **bytes** em UTF-8 (o BCrypt corta em 72 bytes, e letra acentuada ocupa 2); `cep` opcional, 8 dígitos, **só vale com `autorizaRegiao = true`** (a caixinha de consentimento de região, desmarcada por padrão; sem ela o CEP é ignorado, nem consultado nem guardado, e **o CEP nunca é guardado**); com a caixinha, `versaoTextoRegiao` precisa ser a vigente (`400 VALIDACAO_INVALIDA` em `versaoTextoRegiao`); `aceitaMarketing` opcional, padrão `false` (R28). CEP não resolvido → sem região (R31). `endereco.cep` é `deprecated` e sempre `null` (1.9.0). Resposta **nunca** tem `senha` nem `senhaHash`.
 
@@ -211,7 +213,9 @@ Validações: `nome` 2–120; `email` válido e único (R24); `whatsapp` 10 a 13
 
 `POST /auth/logout` `{ "refreshToken": "r1_9Yc..." }` → `204`.
 
-`GET /me` → `200` com o mesmo formato do cadastro, mais `deveTrocarSenha`.
+`GET /me` → `200` com o mesmo formato do cadastro, mais `deveTrocarSenha`. Desde a **1.14.0 (D226)** o perfil traz `whatsapp` (só dígitos, ou `null` quando a conta não tem número, como o admin inicial).
+
+`PATCH /me` `{ "whatsapp": "(11) 90000-0002" }` → `200` com o perfil atualizado (o número na resposta sai só com dígitos). O id vem do token (`sub`), nunca da rota nem do corpo (R23). Vale para qualquer conta autenticada (cliente, barbeiro ou admin). Na entrada, `whatsapp` aceita máscara (`pattern` `^[0-9()+ .-]+$`, `maxLength` 20); depois de sanitizar, precisa ter de 10 a 13 dígitos (a mesma regra do cadastro, que no schema do `POST /auth/cadastro` segue descrita só no texto, sem `pattern`/`maxLength`). Caracteres fora da máscara, mais de 20 caracteres, menos de 10 ou mais de 13 dígitos depois de sanitizar, ausente, vazio ou `null` → `400 VALIDACAO_INVALIDA` em `whatsapp` (`errors[].message`: "formato inválido", "deve ter de 10 a 13 dígitos" ou "obrigatório"). Campo além de `whatsapp` (`nome`, `email`, `id`, região) → `400 CAMPO_DESCONHECIDO`. Sem token → `401`. O 11º pedido na hora, na mesma conta, → `429 LIMITE_EXCEDIDO` com `Retry-After` em segundos (requisito da implementação, D226: o limite ainda não existe no backend). Não dá para apagar o número. O `PUT /me` continua **só** a região. O WhatsApp comercial do barbeiro continua em `PUT /admin/barbeiros/{id}`. Nas reservas da própria conta, o painel lê o número atual da conta; reserva de visitante guarda o número dela e não muda. Repetir o mesmo número válido devolve `200` com o perfil.
 
 `PUT /me/senha` `{ "senhaAtual": "...", "novaSenha": "..." }` → `204`. A versão da credencial sobe e **todos** os refresh do usuário são revogados; senha atual errada → `401 CREDENCIAIS_INVALIDAS`.
 
@@ -513,6 +517,8 @@ Hoje o CI confere o contrato com o lint do Redocly e com o `ContratoExemplosDeEr
 
 | Versão | Data | Mudança | Quebra o front? |
 |---|---|---|---|
+| 1.14.1 | 2026-12-04 | **Complemento da D226 (revisão de segurança):** `AtualizarWhatsappRequest.whatsapp` ganha `maxLength` 20 e `pattern` `^[0-9()+ .-]+$` (máscara na entrada); a normalização para 10 a 13 dígitos continua na descrição e na regra, como no cadastro. `PATCH /me` declara `429 LIMITE_EXCEDIDO` com `Retry-After` (10 pedidos por hora por conta; o limite é requisito da implementação). O cadastro não muda. Contra a `develop` (1.13.0) o `oasdiff` 1.41.0 não aponta quebra (o `PATCH /me` entra já com as restrições). Contra o 1.14.0 ele aponta `request-property-max-length-set` e `request-property-pattern-added`: a operação ainda não está na develop nem implementada, o front ainda não a chama, e a descrição do 1.14.0 já pedia máscara e 10 a 13 dígitos. | não |
+| 1.14.0 | 2026-12-04 | **WhatsApp no perfil da própria conta (D226):** `Perfil` ganha `whatsapp` opcional na resposta (`string` só com dígitos ou `null` quando a conta não tem número). Rota nova `PATCH /me` (`AtualizarWhatsappRequest`, só `whatsapp`; id do token, sem id na rota) atualiza o número da conta, com o mesmo formato do cadastro (máscara aceita; 10 a 13 dígitos depois de sanitizar). Erros: `400 VALIDACAO_INVALIDA`, `400 CAMPO_DESCONHECIDO`, `401`. O `PUT /me` continua só a região. Não quebra: campo novo opcional na resposta e operação nova. | não (só acrescenta) |
 | 1.13.0 | 2026-12-01 | **Fatia 18 (D222):** horários em hora cheia (`granularidadeMin` = 60 na barbearia) e limite de datas. `horizonteDias` volta (padrão 365, de 7 a 730) no `GET`/`PUT /admin/configuracao` (ausente no `PUT` = mantém); `GET /disponibilidade` ganha `ultimaDataAgendavel` (`date`) e devolve `horarios: []` depois dele; reserva de cliente, visitante e manual depois do limite é `422 FORA_DO_HORIZONTE` com a data-limite no `detail`. A antecedência mínima continua revogada. Compatível: campo novo opcional na resposta. |
 | 1.12.1 | 2026-11-27 | Correção de compatibilidade (ressalva de QA da PR #118, D206): `Folga.tipo` e `FolgaSalva.reservasMantidas` deixam de ser obrigatórios na **resposta**, porque a API de hoje ainda não os envia; ausente = `FOLGA` e lista vazia. Viram obrigatórios numa versão maior, depois de o código da Fatia 15 estar em produção | não (afrouxa a resposta) |
 | 1.12.0 (proposta) | 2026-11-27 | **Fatia 15 (ADR 0015):** férias e folgas. `FolgaRequest` ganha `tipo` (`FOLGA` padrão, `FERIAS`) e `manterReservas` (só escrita); `Folga` ganha `tipo` e `atualizadaEm`; schemas novos `TipoFolga`, `FolgaSalva` (resposta do `POST` e do `PUT`, com `reservasMantidas[]`) e `ConflitoDeFolga`; rotas novas `PUT /admin/barbeiros/{id}/folgas/{folgaId}` e `GET /admin/barbeiros/{id}/folgas/conflitos`; `422 FOLGA_COM_RESERVAS` com a extensão `conflitos[]` (`Problema.conflitos`). **Disponibilidade:** `barbeiros[].expediente` (`ExpedienteDoDia`: `aberto`, `motivoFechado` só `FORA_DO_EXPEDIENTE` ou `FECHADO`, `inicio`, `fim`, `almoco`). **Prorrogação (27/11, revoga a D190 e altera a D188):** 120 s por pedido, até 10; `prorrogacao.usadas`, `maximo` e `restantes`; `usada` `deprecated`; `X-Idempotency-Key` opcional nas duas rotas; código novo `422 PRORROGACAO_ESGOTADA`. Agenda sem limite de data confirmada (D197, nada muda). `redocly lint` 2.78.0: 0 erros, 0 avisos | não (só acrescenta; campos novos opcionais na entrada). Caso de borda: a repetição **sem** chave de um pedido de mais tempo devolvia `200` e agora devolve `422 PRORROGACAO_FORA_DA_JANELA`, sem somar nos dois casos |

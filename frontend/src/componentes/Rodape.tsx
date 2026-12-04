@@ -21,20 +21,32 @@ export function formatarWhatsapp(numero: string): string {
   return d;
 }
 
-export function useWhatsappPublico(ativo: boolean) {
-  const [numero, setNumero] = useState<string | undefined>();
+/** Número e primeiro nome públicos do barbeiro (GET /barbeiros). Sem número, os dois vêm indefinidos. */
+export function useContatoPublico(ativo: boolean) {
+  const [contato, setContato] = useState<{ numero?: string; primeiroNome?: string }>({});
   useEffect(() => {
     if (!ativo) return;
     let vivo = true;
     chamar(api().GET("/barbeiros")).then(
-      (lista) => vivo && setNumero(lista.find((b) => Boolean(b.whatsapp))?.whatsapp ?? undefined),
+      (lista) => {
+        if (!vivo) return;
+        const b = lista.find((x) => Boolean(x.whatsapp));
+        setContato({
+          numero: b?.whatsapp ?? undefined,
+          primeiroNome: b?.nomeExibicao.split(" ")[0],
+        });
+      },
       () => undefined,
     );
     return () => {
       vivo = false;
     };
   }, [ativo]);
-  return numero;
+  return contato;
+}
+
+export function useWhatsappPublico(ativo: boolean) {
+  return useContatoPublico(ativo).numero;
 }
 
 export function Rodape() {

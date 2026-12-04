@@ -210,7 +210,8 @@ export interface paths {
         /**
          * Meu perfil
          * @description `endereco.cep` é `deprecated` e sempre nulo desde a 1.9.0 (o CEP não é guardado); `regiaoAutorizada` diz se a conta
-         *     autoriza o uso de bairro e cidade no alcance. Sem região, `endereco` não aparece.
+         *     autoriza o uso de bairro e cidade no alcance. Sem região, `endereco` não aparece. Desde a 1.14.0 (D226) o perfil
+         *     traz `whatsapp` (só dígitos, ou `null` quando a conta não tem número, como o admin inicial).
          */
         get: operations["meuPerfil"];
         /**
@@ -220,6 +221,8 @@ export interface paths {
          *     Sem `autorizaRegiao = true`, ou sem CEP, é **revogação**: a localidade do perfil e a região de todas as reservas da conta
          *     são apagadas e a conta sai do alcance; a linha de revogação fica no histórico. Versão diferente da vigente: `400
          *     VALIDACAO_INVALIDA` em `versaoTextoRegiao`. CEP inexistente ou provedor fora **nunca** derrubam a chamada (R31).
+         *     O WhatsApp da conta não entra neste corpo: a troca é `PATCH /me` (1.14.0, D226); campo extra continua `400
+         *     CAMPO_DESCONHECIDO`.
          */
         put: operations["atualizarMinhaRegiao"];
         post?: never;
@@ -235,7 +238,19 @@ export interface paths {
         delete: operations["excluirConta"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Atualiza o WhatsApp da minha conta (1.14.0)
+         * @description Só o número de contato da **conta** autenticada. O id vem do token (`sub`), nunca da rota nem do corpo (R23).
+         *     O `whatsapp` na entrada aceita máscara (`pattern` `^[0-9()+ .-]+$`, `maxLength` 20); depois de sanitizar, precisa
+         *     ter de 10 a 13 dígitos (a mesma regra do cadastro). A resposta devolve só dígitos. Não dá para apagar o número
+         *     (ausente, vazio ou `null`: `400 VALIDACAO_INVALIDA`). Caracteres fora da máscara ou mais de 20 caracteres também
+         *     são `400 VALIDACAO_INVALIDA` em `whatsapp`. Campo além de `whatsapp` (`nome`, `email`, `id`, região): `400
+         *     CAMPO_DESCONHECIDO`. O `PUT /me` continua só a região. Isso não muda o WhatsApp comercial do barbeiro (`PUT
+         *     /admin/barbeiros/{id}`). Nas reservas da própria conta, o painel lê o número atual da conta; reserva de visitante
+         *     guarda o número dela e não muda. Repetir o mesmo número válido devolve `200` com o perfil. Limite de 10 pedidos
+         *     por hora por conta: passou, `429 LIMITE_EXCEDIDO` com `Retry-After` (requisito da implementação, D226).
+         */
+        patch: operations["atualizarMeuWhatsapp"];
         trace?: never;
     };
     "/me/senha": {
@@ -1609,12 +1624,24 @@ export interface components {
             autorizaRegiao?: boolean;
             versaoTextoRegiao?: string;
         };
+        AtualizarWhatsappRequest: {
+            /**
+             * @description máscara aceita na entrada (dígitos e `()+ .-`, até 20 caracteres); depois de sanitizar, 10 a 13 dígitos (a mesma regra do cadastro). A resposta do perfil devolve só dígitos
+             * @example (11) 90000-0001
+             */
+            whatsapp: string;
+        };
         Perfil: {
             /** Format: uuid */
             id: string;
             nome: string;
             /** Format: email */
             email: string;
+            /**
+             * @description 1.14.0 (D226): só dígitos, com DDD e DDI opcional; nulo quando a conta não tem número (ex.: admin inicial). Opcional na resposta até a API passar a enviá-lo
+             * @example 11900000001
+             */
+            whatsapp?: string | null;
             papeis: components["schemas"]["Papel"][];
             endereco?: {
                 /**
@@ -2444,10 +2471,13 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problema"];
             };
         };
-        /** @description Limite de tentativas */
+        /** @description Limite de tentativas (`429 LIMITE_EXCEDIDO`), com `Retry-After` em segundos. */
         Erro429: {
             headers: {
-                /** @description segundos */
+                /**
+                 * @description segundos
+                 * @example 3600
+                 */
                 "Retry-After"?: number;
                 [name: string]: unknown;
             };
@@ -2773,6 +2803,46 @@ export interface operations {
             401: components["responses"]["Erro401"];
             403: components["responses"]["Erro403"];
             409: components["responses"]["Erro409"];
+        };
+    };
+    atualizarMeuWhatsapp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "whatsapp": "(11) 90000-0001"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AtualizarWhatsappRequest"];
+            };
+        };
+        responses: {
+            /** @description Perfil atualizado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Perfil"];
+                };
+            };
+            /** @description Pedido inválido: formato do WhatsApp, campo obrigatório faltando, ou campo que a operação não aceita. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            401: components["responses"]["Erro401"];
+            429: components["responses"]["Erro429"];
         };
     };
     trocarSenha: {

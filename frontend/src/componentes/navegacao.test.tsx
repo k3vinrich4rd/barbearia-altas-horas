@@ -226,7 +226,7 @@ describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
     );
     expect(screen.getByRole("link", { name: "@eduardo_candido_barber" })).toBeInTheDocument();
     const whats = await screen.findByRole("link", { name: /\(11\) 90000-0000 \(abre o WhatsApp\)/ });
-    expect(whats).toHaveAttribute("href", "https://wa.me/5511900000000");
+    expect(whats.getAttribute("href") ?? "").toMatch(/^https:\/\/wa\.me\/5511900000000\?text=/);
   });
 
   test("A7: a foto do salão fica em Onde estamos, com as medidas reais", () => {

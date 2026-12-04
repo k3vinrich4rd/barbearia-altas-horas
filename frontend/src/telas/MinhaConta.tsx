@@ -1,15 +1,16 @@
 "use client";
-// Meus dados (A39 a A41, A49): consentimento de marketing e de região, baixar os dados e excluir a conta.
+// Meus dados (A39 a A41, A49, A16 e A17): WhatsApp da conta, consentimento de marketing e de região, baixar os dados e excluir a conta.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { baixarArquivo } from "@/api/arquivo";
 import { cepComOitoDigitos } from "@/api/validacao";
 import { api, chamar } from "@/api/cliente";
 import { ErroApi } from "@/api/erro";
 import { diaNoFuso } from "@/api/formato";
+import { mascararWhatsapp, soNumeros, whatsappComFormatoValido } from "@/api/formato-painel";
 import { useConsulta, useEnvio } from "@/api/hooks";
-import { textoDoCodigo } from "@/api/mensagens";
+import { textoDoCodigo, TEXTO_SEM_RESPOSTA } from "@/api/mensagens";
 import type { components } from "@/api/schema";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
@@ -18,6 +19,7 @@ import { ConsentimentoDeRegiao } from "@/componentes/ConsentimentoDeRegiao";
 import { Icone } from "@/componentes/Icone";
 import { Dialogo } from "@/componentes/Dialogo";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
+import { formatarWhatsapp } from "@/componentes/Rodape";
 import { useSessao } from "@/componentes/Sessao";
 
 type Consentimento = components["schemas"]["Consentimento"];
@@ -37,12 +39,7 @@ export function MinhaConta() {
             </p>
             <section aria-labelledby="t-pessoais" className="cartao">
               <h2 id="t-pessoais">Dados pessoais</h2>
-              <dl>
-                <dt>Nome</dt>
-                <dd>{p.nome}</dd>
-                <dt>E-mail</dt>
-                <dd>{p.email}</dd>
-              </dl>
+              <Whatsapp perfil={p} />
             </section>
             <Marketing />
             <Regiao perfil={p} />
@@ -53,6 +50,148 @@ export function MinhaConta() {
           </>
         )}
       </EstadoDaConsulta>
+    </>
+  );
+}
+
+const TEXTO_SEM_WHATSAPP = "Você ainda não tem um WhatsApp nesta conta.";
+const TEXTO_WHATSAPP_FORMATO = "O WhatsApp deve ter de 10 a 13 dígitos.";
+const TEXTO_WHATSAPP_OBRIGATORIO = "Informe o WhatsApp.";
+
+/**
+ * Nome, e-mail e WhatsApp da conta (A16, A17, D226). O número vem do `GET /me` e a troca é `PATCH /me` pelo BFF: só dígitos
+ * na resposta, máscara no campo, a mesma de Barbeiros. O número nunca vai para URL, log nem armazenamento do navegador.
+ */
+function Whatsapp({ perfil }: { perfil: Perfil }) {
+  const [numero, setNumero] = useState<string | null>(perfil.whatsapp ?? null);
+  const [aberto, setAberto] = useState(false);
+  const [valor, setValor] = useState("");
+  const [erroCampo, setErroCampo] = useState<string | undefined>();
+  const [salvo, setSalvo] = useState(false);
+  const envio = useEnvio();
+  const abrir = useRef<HTMLButtonElement>(null);
+  const campo = useRef<HTMLInputElement>(null);
+  const devolverFoco = useRef(false);
+
+  useEffect(() => {
+    if (!aberto && devolverFoco.current) {
+      devolverFoco.current = false;
+      abrir.current?.focus();
+    }
+  }, [aberto]);
+
+  function alternar() {
+    if (aberto) {
+      setAberto(false);
+      devolverFoco.current = true;
+      return;
+    }
+    setValor(numero ? mascararWhatsapp(numero) : "");
+    setErroCampo(undefined);
+    setSalvo(false);
+    envio.limparErro();
+    setAberto(true);
+    // o campo ainda não existe neste ciclo: foca assim que aparecer
+    setTimeout(() => campo.current?.focus(), 0);
+  }
+
+  function erroNoCampo(texto: string) {
+    setErroCampo(texto);
+    campo.current?.focus();
+  }
+
+  async function salvar(e?: React.FormEvent) {
+    e?.preventDefault();
+    const digitos = soNumeros(valor);
+    setSalvo(false);
+    if (!digitos) return erroNoCampo(TEXTO_WHATSAPP_OBRIGATORIO);
+    if (!whatsappComFormatoValido(digitos)) return erroNoCampo(TEXTO_WHATSAPP_FORMATO);
+    setErroCampo(undefined);
+    const r = await envio.executar(() => chamar(api().PATCH("/me", { body: { whatsapp: digitos } })));
+    if (r) {
+      setNumero(r.whatsapp ?? null);
+      setSalvo(true);
+      setAberto(false);
+      devolverFoco.current = true;
+    }
+  }
+
+  // Erro de campo que a API devolveu (400 em `whatsapp`): a mesma mensagem do cliente, com o foco no campo.
+  const erroApi = envio.erro;
+  const doCampo = erroApi?.code === "VALIDACAO_INVALIDA" ? erroApi.doCampo("whatsapp") : undefined;
+  const textoDoCampo = erroCampo ?? (doCampo ? (doCampo === "obrigatório" ? TEXTO_WHATSAPP_OBRIGATORIO : TEXTO_WHATSAPP_FORMATO) : undefined);
+  useEffect(() => {
+    if (doCampo) campo.current?.focus();
+  }, [doCampo, erroApi]);
+  const semSessao = erroApi && (erroApi.status === 401 || erroApi.code === "NAO_AUTENTICADO");
+  const semResposta = erroApi?.acordando === true;
+  const outroErro = erroApi && !doCampo && !semSessao && !semResposta ? erroApi : undefined;
+
+  return (
+    <>
+      <dl>
+        <dt>Nome</dt>
+        <dd>{perfil.nome}</dd>
+        <dt>E-mail</dt>
+        <dd>{perfil.email}</dd>
+        <dt>WhatsApp</dt>
+        <dd>{numero ? formatarWhatsapp(numero) : TEXTO_SEM_WHATSAPP}</dd>
+      </dl>
+      <button
+        type="button"
+        className="botao botao-secundario"
+        ref={abrir}
+        onClick={alternar}
+        aria-expanded={aberto}
+        aria-controls={aberto ? "form-whatsapp" : undefined}
+      >
+        {numero ? "Alterar WhatsApp" : "Informar WhatsApp"}
+      </button>
+      <p role="status">{envio.enviando ? "Salvando…" : salvo ? "WhatsApp atualizado." : ""}</p>
+      {aberto && (
+        <form id="form-whatsapp" onSubmit={(e) => void salvar(e)} noValidate aria-label="Alterar WhatsApp">
+          <Campo
+            ref={campo}
+            id="whatsapp"
+            rotulo="WhatsApp"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={valor}
+            onChange={(e) => {
+              setValor(mascararWhatsapp(e.target.value));
+              setErroCampo(undefined);
+              if (envio.erro) envio.limparErro();
+            }}
+            erro={textoDoCampo}
+          />
+          <Botao
+            type="submit"
+            variante="principal"
+            aria-busy={envio.enviando || undefined}
+            disabled={envio.enviando || envio.esperando}
+          >
+            {envio.enviando ? "Salvando…" : "Salvar WhatsApp"}
+          </Botao>
+        </form>
+      )}
+      {semSessao && (
+        <Aviso tipo="erro" focar>
+          Entre na sua conta para continuar. <Link href="/entrar?voltar=%2Fminha-conta">Entrar</Link>
+        </Aviso>
+      )}
+      {semResposta && (
+        <Aviso tipo="erro" focar>
+          {TEXTO_SEM_RESPOSTA}
+          <div className="acoes">
+            <Botao onClick={() => void salvar()} disabled={envio.enviando}>
+              Tentar de novo
+            </Botao>
+          </div>
+        </Aviso>
+      )}
+      {outroErro && <AvisoDeErro erro={outroErro} />}
+      {envio.esperando && <Aviso tipo="aviso">Tente de novo em {envio.restante} s.</Aviso>}
     </>
   );
 }

@@ -6,7 +6,7 @@ import { api, chamar } from "@/api/cliente";
 import type { components } from "@/api/schema";
 import { formatarPreco } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
-import { EstadoDaConsulta } from "./EstadoDaConsulta";
+import { EstadoDaConsulta, EsqueletoDaListaDeServicos } from "./EstadoDaConsulta";
 
 export type Servico = components["schemas"]["Servico"];
 export type AlcancePublico = components["schemas"]["AlcancePublico"];
@@ -19,41 +19,92 @@ export const buscarServicos = () => chamar(api().GET("/servicos"));
  * completa é esta). Com todos os serviços da mesma duração, ela aparece uma vez só, no apoio; com durações diferentes,
  * em cada linha.
  */
+const CHAVE_SERVICOS = "altas-horas:servicos";
+
+function lerServicosGuardados(): Servico[] | undefined {
+  try {
+    const bruto = sessionStorage.getItem(CHAVE_SERVICOS);
+    if (!bruto) return undefined;
+    const lido: unknown = JSON.parse(bruto);
+    return Array.isArray(lido) && lido.length > 0 ? (lido as Servico[]) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function guardarServicos(lista: Servico[]) {
+  try {
+    sessionStorage.setItem(CHAVE_SERVICOS, JSON.stringify(lista));
+  } catch {
+    // armazenamento indisponível: a próxima visita cai no esqueleto
+  }
+}
+
+function ListaDosServicos({ servicos }: { servicos: Servico[] }) {
+  if (servicos.length === 0) return <p>Sem serviços no momento.</p>;
+  const duracoes = new Set(servicos.map((s) => s.duracaoMin));
+  const duracaoUnica = duracoes.size === 1 ? servicos[0].duracaoMin : null;
+  return (
+    <>
+      <p className="subtitulo-secao">
+        {duracaoUnica === null
+          ? "Toque em um serviço para ver os horários."
+          : `Cada serviço dura ${duracaoUnica} min. Toque em um para ver os horários.`}
+      </p>
+      <ul className="lista-servicos">
+        {servicos.map((s) => (
+          <li key={s.id}>
+            <Link href={`/agendar?servicoId=${s.id}`} className="linha-servico">
+              <span className="linha-servico-nome">{s.nome}</span>
+              {duracaoUnica === null && <span className="hora">{s.duracaoMin} min</span>}
+              <span className="preco">{formatarPreco(s)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export function ServicosDaHome() {
   const consulta = useConsulta(buscarServicos, []);
+  const [guardados, setGuardados] = useState<Servico[] | undefined>();
+  useEffect(() => {
+    setGuardados(lerServicosGuardados());
+  }, []);
+  useEffect(() => {
+    if (consulta.dados && consulta.dados.length > 0) {
+      guardarServicos(consulta.dados);
+      setGuardados(consulta.dados);
+    }
+  }, [consulta.dados]);
+
+  const lista = consulta.dados ?? guardados;
+  const confirmando = Boolean(lista) && (consulta.carregando || consulta.acordando);
+
   return (
     <section id="servicos" aria-labelledby="servicos-titulo" className="secao">
       <p className="sobretitulo">O que fazemos</p>
       <h2 id="servicos-titulo" tabIndex={-1}>
         Um barbeiro, todos os serviços
       </h2>
-      <EstadoDaConsulta consulta={consulta}>
-        {(servicos) => {
-          if (servicos.length === 0) return <p>Sem serviços no momento.</p>;
-          const duracoes = new Set(servicos.map((s) => s.duracaoMin));
-          const duracaoUnica = duracoes.size === 1 ? servicos[0].duracaoMin : null;
-          return (
-            <>
-              <p className="subtitulo-secao">
-                {duracaoUnica === null
-                  ? "Toque em um serviço para ver os horários."
-                  : `Cada serviço dura ${duracaoUnica} min. Toque em um para ver os horários.`}
-              </p>
-              <ul className="lista-servicos">
-                {servicos.map((s) => (
-                  <li key={s.id}>
-                    <Link href={`/agendar?servicoId=${s.id}`} className="linha-servico">
-                      <span className="linha-servico-nome">{s.nome}</span>
-                      {duracaoUnica === null && <span className="hora">{s.duracaoMin} min</span>}
-                      <span className="preco">{formatarPreco(s)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </>
-          );
-        }}
-      </EstadoDaConsulta>
+      {lista ? (
+        <>
+          <ListaDosServicos servicos={lista} />
+          {confirmando && (
+            <p role="status" className="nota">
+              Confirmando os preços…
+            </p>
+          )}
+        </>
+      ) : consulta.erro && !consulta.acordando ? (
+        <EstadoDaConsulta consulta={consulta}>{() => null}</EstadoDaConsulta>
+      ) : (
+        <>
+          <EsqueletoDaListaDeServicos />
+          {consulta.acordando && <EstadoDaConsulta consulta={consulta}>{() => null}</EstadoDaConsulta>}
+        </>
+      )}
     </section>
   );
 }
