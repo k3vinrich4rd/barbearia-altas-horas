@@ -73,7 +73,7 @@ class CadastroIT {
                 .andExpect(jsonPath("$.regiaoAutorizada").value(false))
                 .andReturn().getResponse().getContentAsString();
         Map<String, Object> campos = JsonPath.read(corpo, "$");
-        assertThat(campos).containsOnlyKeys("id", "nome", "email", "papeis", "endereco", "regiaoAutorizada", "deveTrocarSenha");
+        assertThat(campos).containsOnlyKeys("id", "nome", "email", "whatsapp", "papeis", "endereco", "regiaoAutorizada", "deveTrocarSenha");
         assertThat(corpo).doesNotContain("senha\"").doesNotContain(ContaDeTeste.SENHA).doesNotContain("$2");
     }
 

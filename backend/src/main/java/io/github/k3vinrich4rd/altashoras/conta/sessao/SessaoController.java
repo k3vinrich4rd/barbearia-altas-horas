@@ -5,6 +5,7 @@ import java.util.UUID;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -51,10 +52,12 @@ class SessaoController {
 
     /** O id vem do token (claim sub), nunca de um parâmetro: ninguém pede o perfil de outra pessoa. */
     @GetMapping("/me")
-    PerfilResposta meuPerfil(@AuthenticationPrincipal Jwt token) {
+    ResponseEntity<PerfilResposta> meuPerfil(@AuthenticationPrincipal Jwt token) {
         UUID id = UUID.fromString(token.getSubject());
+        // O perfil tem o WhatsApp da conta (D226): nunca fica em cache (no-store).
         return usuarios.findById(id)
-                .map(usuario -> PerfilResposta.de(usuario, consentimentos.regiaoAutorizada(id)))
+                .map(usuario -> ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                        .body(PerfilResposta.de(usuario, consentimentos.regiaoAutorizada(id))))
                 .orElseThrow(() -> new ExcecaoDeNegocio(CodigoErro.NAO_AUTENTICADO));
     }
 

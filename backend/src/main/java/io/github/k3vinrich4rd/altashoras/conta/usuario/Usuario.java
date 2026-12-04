@@ -97,6 +97,11 @@ public class Usuario {
         this.regiaoMunicipioIbge = municipioIbge;
     }
 
+    /** O número de contato da própria conta (D226): já vem só com dígitos, validado como no cadastro. */
+    public void alterarWhatsapp(String digitos) {
+        this.whatsapp = digitos;
+    }
+
     /** Retirar a autorização de região (E3): some a localidade inteira do perfil. */
     public void apagarRegiao() {
         this.bairro = null;

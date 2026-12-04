@@ -77,6 +77,8 @@ app:
     exportacao-janela: 1h
     notificacao-teste-max: 5     # avisos de teste (POST /admin/notificacoes/teste) por conta (D-10)
     notificacao-teste-janela: 1h
+    whatsapp-max: 10      # trocas do WhatsApp (PATCH /me) por conta (D226)
+    whatsapp-janela: 1h
   privacidade:
     # Canal de contato do titular, escrito na política (E13). Vem do ambiente: nunca no repositório (D-4).
     contato: ${APP_PRIVACIDADE_CONTATO:}
