@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { api, chamar } from "@/api/cliente";
 import { formatarCentavos, formatarDataEHora } from "@/api/formato";
-import { mascararWhatsapp } from "@/api/formato-painel";
+import { formatarWhatsapp } from "@/api/formato-painel";
 import { useConsulta, useEnvio } from "@/api/hooks";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
@@ -102,7 +102,7 @@ export function PainelPendencias() {
                             {c.contato?.whatsapp && (
                               <>
                                 <br />
-                                <span>{mascararWhatsapp(c.contato.whatsapp)}</span>
+                                <span>{formatarWhatsapp(c.contato.whatsapp)}</span>
                               </>
                             )}
                           </td>
