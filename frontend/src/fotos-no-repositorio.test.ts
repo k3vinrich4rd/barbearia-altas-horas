@@ -18,6 +18,9 @@ const APROVADAS = [
   "eduardo-candido-avatar.png",
   "eduardo-candido.jpg",
   "fachada-sem-tv.jpg",
+  // Fatia 21 (D229): fachada de perto e prédio visto da rua, sem pessoas, sem placa, sem metadados (Eduardo autorizou).
+  "fachada-frente.webp",
+  "fachada-rua-313.webp",
   "galeria/salao-vitrine-sem-tv.jpg",
   "logo-altas-horas.png",
   // Fatia 19: ícones do app e imagem de prévia, gerados do logo (frontend/scripts/gerar-icones.py): sem pessoa.

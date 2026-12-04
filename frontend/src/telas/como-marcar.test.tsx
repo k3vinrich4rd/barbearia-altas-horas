@@ -3,7 +3,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import Home from "@/app/page";
 import { ComoMarcar } from "@/componentes/ComoMarcar";
-import { SUBTITULO_DA_HOME } from "@/conteudo/historia";
+import { FOTO_DA_FACHADA, SUBTITULO_DA_HOME } from "@/conteudo/historia";
 import { BARBEIRO, SEIS_SERVICOS } from "@/testes/dados";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { SessaoProvider } from "@/componentes/Sessao";
@@ -25,7 +25,7 @@ function api(barbeiros: unknown[]) {
 }
 
 describe("home: herói enxuto (Fatia 16, F3)", () => {
-  test("TJ-1 e A8: subtítulo do PDF, um botão e o link dos serviços; sem fatos, sem Como funciona, sem WhatsApp e sem foto no herói", async () => {
+  test("TJ-1 e A8: subtítulo do PDF, um botão e o link dos serviços; sem fatos, sem Como funciona, sem WhatsApp; no herói, só a foto da fachada (Fatia 21)", async () => {
     api(COM_WHATSAPP);
     const { container } = renderizar(<Home />);
     await screen.findByText("Descoloração / Platinado (química)");
@@ -36,7 +36,8 @@ describe("home: herói enxuto (Fatia 16, F3)", () => {
     expect(within(heroi).getAllByRole("link", { name: "Agendar horário" })).toHaveLength(1);
     expect(within(heroi).getByRole("link", { name: "Ver serviços e preços" })).toHaveAttribute("href", "#servicos");
     expect(within(heroi).queryByRole("list")).toBeNull();
-    expect(within(heroi).queryByRole("img")).toBeNull(); // o selo do logo é decorativo (alt="")
+    // Fatia 21 (A1, D229): a foto da fachada substitui o selo do logo; é a única imagem do herói
+    expect(within(heroi).getAllByRole("img").map((img) => img.getAttribute("alt"))).toEqual([FOTO_DA_FACHADA.alt]);
     expect(heroi.querySelector('a[href^="https://wa.me/"]')).toBeNull();
     expect(heroi).not.toHaveTextContent("R. São Judas Tadeu");
     expect(screen.queryByRole("list", { name: "Como funciona" })).toBeNull();

@@ -5,7 +5,7 @@
 // O mapa é só um link (sem mapa embutido, sem script de terceiros).
 import Image from "next/image";
 import { NOME_DO_APP, URL_DO_SITE } from "@/conteudo/app";
-import { FOTO_DO_SALAO } from "@/conteudo/historia";
+import { FOTO_DA_RUA } from "@/conteudo/historia";
 import { linkDoWhatsapp } from "./ContatoWhatsapp";
 import { TEXTOS } from "@/conteudo/textos";
 import { ENDERECO_NO_MAPA, formatarWhatsapp, useContatoPublico } from "./Rodape";
@@ -101,13 +101,14 @@ export function OndeEstamos() {
             )}
           </ul>
         </div>
-        <figure className="foto-inteira">
+        {/* Fatia 21 (A2, A3): o prédio visto da rua substitui a foto da vitrine */}
+        <figure className="foto-inteira foto-da-rua">
           <Image
-            src={FOTO_DO_SALAO.src}
-            alt={FOTO_DO_SALAO.alt}
-            width={FOTO_DO_SALAO.largura}
-            height={FOTO_DO_SALAO.altura}
-            sizes="(min-width: 60rem) 32rem, 100vw"
+            src={FOTO_DA_RUA.src}
+            alt={FOTO_DA_RUA.alt}
+            width={FOTO_DA_RUA.largura}
+            height={FOTO_DA_RUA.altura}
+            sizes="(min-width: 60rem) 24rem, 100vw"
           />
         </figure>
       </div>

@@ -66,16 +66,17 @@ describe("home: fluxo sem repetição (Fatia 16)", () => {
     expect(vezes("Prêmio Barbeiros do Brasil", quemSomos)).toBe(vezes("Prêmio Barbeiros do Brasil"));
   });
 
-  test("A7: a foto do salão aparece 1×, em onde-estamos; o herói não tem foto", async () => {
+  // A7 substituído pela Fatia 21 (A2, D229): o herói ganhou a foto da fachada; cada foto continua aparecendo 1× só.
+  test("A7: cada foto da porta aparece 1×: o prédio visto da rua em onde-estamos e a fachada de perto só no herói", async () => {
     usarApi();
     const { container } = await renderizarHome();
-    const fotos = [...container.querySelectorAll("img")].filter((img) =>
-      img.getAttribute("src")?.includes("salao-vitrine"),
-    );
-    expect(fotos).toHaveLength(1);
-    expect(container.querySelector("#onde-estamos")!.contains(fotos[0])).toBe(true);
-    const heroi = container.querySelector("#inicio")!;
-    expect([...heroi.querySelectorAll("img")].filter((img) => img.getAttribute("alt"))).toEqual([]);
+    const com = (nome: string) =>
+      [...container.querySelectorAll("img")].filter((img) => img.getAttribute("src")?.includes(nome));
+    expect(com("fachada-rua-313")).toHaveLength(1);
+    expect(container.querySelector("#onde-estamos")!.contains(com("fachada-rua-313")[0])).toBe(true);
+    expect(com("fachada-frente")).toHaveLength(1);
+    expect(container.querySelector("#inicio")!.contains(com("fachada-frente")[0])).toBe(true);
+    expect(com("salao-vitrine")).toEqual([]);
   });
 
   test("A6: um retrato do Eduardo, dentro de quem-somos; #barbeiro não existe", async () => {
