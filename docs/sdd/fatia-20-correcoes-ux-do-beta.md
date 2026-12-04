@@ -57,7 +57,7 @@ A implementação é do PR de backend e front da D226. Voz da barbearia (E21): a
 | Erro de campo obrigatório (ausente, vazio ou `null`) | `Informe o WhatsApp.` |
 | Falha de rede | `A agenda não respondeu desta vez. Toque em Tentar de novo; se continuar, chame a gente no WhatsApp.` |
 | Conta expirada ou `401` / `NAO_AUTENTICADO` | `Entre na sua conta para continuar.` (com o link **Entrar**) |
-| Máscara (a mesma de `formatarWhatsapp`) | 11 dígitos: `(11) 99999-9999`; 10 dígitos: `(11) 9999-9999`. O `PATCH` aceita a máscara; a resposta devolve só dígitos. |
+| Máscara (a mesma de `formatarWhatsapp`) | Nacional, 11 dígitos: `(11) 99999-9999`; 10 dígitos: `(11) 9999-9999`. Com DDI 55, 12 ou 13 dígitos: `+55 (11) 9999-9999` ou `+55 (11) 99999-9999`, e é assim que Meus dados mostra o número salvo com 55. Outro DDI (12 ou 13 dígitos, ou um número de fora de 10 ou 11): só `+` e os dígitos, sem máscara (ex.: `+351912345678`). O `PATCH` aceita a máscara; a resposta devolve só dígitos. |
 | Controle | `type="tel"`, `inputMode="tel"`, `autoComplete="tel"`. No erro de formato, o foco vai para o campo `#whatsapp`, anunciado com `aria-describedby` e `aria-invalid`. |
 
 ### 4.2 Textos exatos (A18 — nome no pedido pelo WhatsApp)
@@ -88,7 +88,7 @@ flowchart TD
 ```
 
 ## 6. Critérios de aceite (Dado/Quando/Então)
-A coluna “Tela · T2” cita a linha da revisão (A18 é o pedido do Kevin do mesmo dia). A coluna “Teste” fica por último, para o `conferir-spec.sh`. Os critérios **A16 e A17** são implementados pelo PR de backend e front da **D226** (depois do #184). O critério **A19** (aviso de beta da D228) entra no PR de front desta fatia. O CI confere todos os critérios, sem exceção.
+A coluna “Tela · T2” cita a linha da revisão (A18 é o pedido do Kevin do mesmo dia). A coluna “Teste” fica por último, para o `conferir-spec.sh`. Os critérios **A16 e A17** são implementados pelo PR de backend e front da **D226** (depois do #184). O critério **A19** é o aviso de beta da D228. O CI confere todos os critérios, sem exceção.
 
 | # | Tela · T2 | Problema | Proposta | Dado | Quando | Então | Teste |
 |---|---|---|---|---|---|---|---|
@@ -120,7 +120,7 @@ A coluna “Tela · T2” cita a linha da revisão (A18 é o pedido do Kevin do 
 - Desempenho: esqueleto e cache evitam o vazio da primeira carga; nada de estilo inline novo; Lighthouse da home e de `/agendar` sem piora em relação à `develop`.
 
 ## 8. Testes e CI
-- Vitest nos arquivos da coluna “Teste”, salvo A16 e A17 (PR da D226).
+- Vitest nos arquivos da coluna “Teste”.
 - E2E (`correcoes-beta.spec.ts`) a **360 e 1280** px, com clique real onde o critério pede (A5 a A10, A13 a A15, A18).
 - CI: o `frontend-ci.yml` roda `sh scripts/conferir-spec.sh 20 --exigir`, sem `--exceto`: A1 a A19 têm teste (A16 e A17 vieram com o PR da D226, A19 com `politica-privacidade.test.tsx`).
 
