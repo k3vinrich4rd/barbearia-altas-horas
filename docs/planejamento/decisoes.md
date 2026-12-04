@@ -325,7 +325,7 @@ Fonte das decisões de tela: specs de UX do redesign de 27/11 (agenda fluida, ho
 
 | # | Decisão | Status | Fonte | Detalhe |
 |---|---|---|---|---|
-| D224 | **O botão que envia `manterReservas: true` se chama "Salvar e manter os agendamentos".** É o texto aprovado pelo Kevin em 27/11/2026 (spec de UX "Férias e folgas"). No código da `develop` em 04/12/2026 (`9c35555`) o botão ainda aparece como **"Salvar e manter os horários"** (`PainelFolgas.tsx`, testes Vitest e E2E). Esta PR não mexe no código; o front acompanha numa PR posterior. | aceita | Kevin, 27/11/2026 (spec de UX "férias e folgas") | [spec da Fatia 15](../sdd/fatia-15-ferias-folgas-e-horizonte.md), seção 5 (linha do botão) e FF-4 |
+| D224 | **O botão que envia `manterReservas: true` se chama "Salvar e manter os agendamentos".** É o texto aprovado pelo Kevin em 27/11/2026 (spec de UX "Férias e folgas"). O front passou a usar esse texto na PR #177 (`4f700d3`, merge `205308f`): `PainelFolgas.tsx`, testes Vitest e E2E. | aceita | Kevin, 27/11/2026 (spec de UX "férias e folgas") | [spec da Fatia 15](../sdd/fatia-15-ferias-folgas-e-horizonte.md), seção 5 (linha do botão) e FF-4 |
 
 ## Pontos em que uma IA discordou da fonte oficial
 
