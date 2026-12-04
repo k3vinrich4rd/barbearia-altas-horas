@@ -62,7 +62,7 @@ O Kevin confirmou com a barbearia as regras reais. Elas fecham as HIPÓTESES H1 
 | # | Decisão | Status | Fonte | Detalhe |
 |---|---|---|---|---|
 | D31 | **Pagamento 100% antecipado** para todo agendamento (cliente logado e guest), por **Pix** ou **cartão de crédito**; o conceito de "sinal" sai do modelo. Cliente logado também nasce `AGUARDANDO_PAGAMENTO` | aceita | Kevin, 16/11/2026 | [contrato 4.7](../contrato/contrato-api.md#47-pagamento-100-antecipado), R6 a R8 |
-| D32 | Cartão de crédito só pelo **checkout hospedado do gateway** (`urlCheckout`): o número do cartão nunca passa pela API nem pelo front próprio, o que tira o projeto do escopo pesado do PCI DSS | proposta | decisão técnica do Claude (orquestração) | [OpenAPI](../contrato/openapi.yaml) `Cobranca.cartao` |
+| D32 | Cartão de crédito só pelo **checkout hospedado do gateway** (`urlCheckout`): o número do cartão nunca passa pela API nem pelo front próprio, o que tira o projeto do escopo pesado do PCI DSS | proposta | decisão técnica da coordenação | [OpenAPI](../contrato/openapi.yaml) `Cobranca.cartao` |
 | D33 | **Sem cancelamento e sem remarcação pelo cliente**: as rotas `/agendamentos/{id}/cancelamento` e `/remarcacao` saem do contrato; só a barbearia cancela, com motivo | aceita | Kevin, 16/11/2026 | R18, R22 |
 | D34 | **Aceite obrigatório** antes do pagamento: `aceitePolitica: true` + `versaoPolitica` no corpo da cobrança; a reserva guarda versão e data do aceite (prova para o caso de contestação); sem aceite → `422 ACEITE_POLITICA_OBRIGATORIO` | aceita | Kevin, 16/11/2026 | R18, [contrato](../contrato/contrato-api.md#aceite_politica_obrigatorio) |
 | D35 | **Pagamento tardio**: com o horário livre, a reserva volta de `EXPIRADO` para `CONFIRMADO` pela mesma constraint; com o horário ocupado, `PAGA_APOS_EXPIRACAO` vira pendência administrativa | aceita | Kevin, 16/11/2026 | R14 |
@@ -90,7 +90,7 @@ O Kevin confirmou com a barbearia as regras reais. Elas fecham as HIPÓTESES H1 
 | D47 | No teste de concorrência, quem perde a disputa pode receber `23P01` **ou** `40P01` (deadlock entre as que esperam); o que não muda é **uma** reserva vencedora. Confirma na prática o retry + `409 CONFLITO_CONCORRENTE` previsto em D27 | aceita | falha real do `ConcorrenciaReservaIT` com a máquina sob carga | [ADR 0003](../adr/0003-anti-double-booking-no-banco.md) |
 | D48 | `JOIN FETCH` sem `DISTINCT`: o Hibernate 6+ já devolve cada entidade uma vez, e o PostgreSQL recusa `SELECT DISTINCT` com `ORDER BY lower(...)` | aceita | erro real do PostgreSQL na primeira execução | `BarbeiroRepository` |
 | D49 | Foco do produto: a agenda é **da Barbearia Altas Horas e do Eduardo Candido**. O modelo aceita mais de um barbeiro (entidade `Barbeiro`), mas nada é construído para outras barbearias agora | aceita | Kevin, 16/11/2026 | [README](../../README.md) |
-| D50 | GitHub Copilot entra no fluxo como **revisor e executor de tarefas pequenas**, guiado por `.github/copilot-instructions.md` (as mesmas regras do `CLAUDE.md`) e com o ambiente do agente definido em `copilot-setup-steps.yml` | aceita | Kevin, 16/11/2026 | [automação](../automacao.md) |
+| D50 | O agente revisor do GitHub entra no fluxo como **revisor e executor de tarefas pequenas**, guiado por `.github/copilot-instructions.md` (as mesmas regras do `CLAUDE.md`) e com o ambiente do agente definido em `copilot-setup-steps.yml` | aceita | Kevin, 16/11/2026 | [automação](../automacao.md) |
 
 ### Fatia 3 (17/11/2026)
 
@@ -353,9 +353,9 @@ Fonte das decisões de tela: specs de UX do redesign de 27/11 (agenda fluida, ho
 
 | Ponto | O que a IA disse | O que a fonte diz | Valeu |
 |---|---|---|---|
-| Data da 4.1.2 | Gemini: 23/10/2026 | API do GitHub: 22/10/2026 17:04 UTC | a fonte |
-| Simular Pix no Asaas | Gemini: `receiveInCash` | a doc manda **não** usar e oferece "Confirmar pagamento" (só sandbox) | a fonte |
-| Simular Pix no Mercado Pago | Gemini: simulador genérico | `payer.first_name = "APRO"` na API de Orders | a fonte |
-| Postgres free do Render | Gemini: 256 MB / 100 conexões | não confirmado; não usado (o banco é o Aiven) | descartado |
-| Expiração preguiçosa | Gemini: tirar o `UPDATE` da inserção | mantido com lock ordenado e nova tentativa em `40P01` (ADR 0003) | decisão registrada |
-| CPF | Gemini: guardar cifrado | mantido sem guardar no beta; crítica registrada no ADR 0009 | decisão da revisão de arquitetura com o Kevin |
+| Data da 4.1.2 | IA consultada (pesquisa): 23/10/2026 | API do GitHub: 22/10/2026 17:04 UTC | a fonte |
+| Simular Pix no Asaas | IA consultada (pesquisa): `receiveInCash` | a doc manda **não** usar e oferece "Confirmar pagamento" (só sandbox) | a fonte |
+| Simular Pix no Mercado Pago | IA consultada (pesquisa): simulador genérico | `payer.first_name = "APRO"` na API de Orders | a fonte |
+| Postgres free do Render | IA consultada (pesquisa): 256 MB / 100 conexões | não confirmado; não usado (o banco é o Aiven) | descartado |
+| Expiração preguiçosa | IA consultada (pesquisa): tirar o `UPDATE` da inserção | mantido com lock ordenado e nova tentativa em `40P01` (ADR 0003) | decisão registrada |
+| CPF | IA consultada (pesquisa): guardar cifrado | mantido sem guardar no beta; crítica registrada no ADR 0009 | decisão da revisão de arquitetura com o Kevin |
