@@ -24,6 +24,9 @@
   /* 128px: teto da barra compacta no celular, sem A+. 176px: teto com A+ (zoom até 150%). */
   --resumo-fixo-altura: calc(var(--space-16) * 2);
   --resumo-fixo-altura-ampliada: calc((var(--space-16) * 2) + var(--space-12));
+  /* Fatia 20: espaço abaixo do conteúdo (maior que a barra, inclui área segura). */
+  --resumo-fixo-reserva: calc(var(--resumo-fixo-altura-ampliada) + var(--space-8) + env(safe-area-inset-bottom));
+  --barra-agendar-reserva: calc(var(--space-16) + var(--space-4) + env(safe-area-inset-bottom));
   /* 44px: alvo de toque do desenho (space-12 48px menos space-1). */
   --alvo-toque: calc(var(--space-12) - var(--space-1));
 }
@@ -366,11 +369,13 @@ hr {
   border: var(--traco-2) solid var(--erro);
 }
 
-.botao:disabled {
+.botao:disabled,
+.botao[aria-disabled="true"] {
   border-style: dashed;
   color: var(--texto-suave);
   cursor: not-allowed;
   transform: none;
+  pointer-events: none;
 }
 
 .link-whatsapp {
@@ -1078,7 +1083,7 @@ section[aria-labelledby="passo-dia"] {
 }
 
 .resumo-fixo-espaco {
-  height: calc(var(--resumo-fixo-altura-ampliada) + var(--space-4));
+  height: var(--resumo-fixo-reserva);
 }
 
 .resumo-fixo {
@@ -1089,6 +1094,7 @@ section[aria-labelledby="passo-dia"] {
   min-width: 0;
   max-width: 100%;
   overflow-x: clip;
+  overflow-y: auto;
   margin-top: var(--space-6);
   padding: var(--space-3) var(--space-4);
   padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
@@ -1489,11 +1495,15 @@ caption {
   }
 
   html:has(.resumo-fixo) {
-    scroll-padding-bottom: calc(var(--resumo-fixo-altura-ampliada) + var(--space-4));
+    scroll-padding-bottom: var(--resumo-fixo-reserva);
   }
 
   html:has(.resumo-fixo) :is(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])) {
-    scroll-margin-bottom: calc(var(--resumo-fixo-altura-ampliada) + var(--space-4));
+    scroll-margin-bottom: var(--resumo-fixo-reserva);
+  }
+
+  html:has(.resumo-fixo) main {
+    padding-bottom: var(--resumo-fixo-reserva);
   }
 
   .resumo-fixo {
@@ -2150,4 +2160,29 @@ select[aria-invalid="true"] {
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
+}
+
+
+/* Fatia 20: esqueleto do formulário (A12) e da lista de serviços (A11). */
+.esqueleto-formulario .esqueleto-titulo {
+  height: var(--space-8);
+  width: min(var(--medida-coluna-minima), 70%);
+}
+.esqueleto-formulario .esqueleto-campo {
+  height: var(--space-16);
+}
+.esqueleto-formulario .esqueleto-botao {
+  height: var(--space-12);
+  width: min(var(--medida-menu-painel), 50%);
+}
+.esqueleto-lista-servicos .esqueleto-linha-servico {
+  height: var(--space-12);
+}
+
+/* Fatia 20, A3: dados da sessão em /agendar/dados. */
+.dados-da-sessao {
+  margin: var(--space-4) 0 var(--space-6);
+}
+.dados-da-sessao dl {
+  margin: 0 0 var(--space-3);
 }

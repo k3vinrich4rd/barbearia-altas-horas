@@ -82,12 +82,13 @@ describe("modo WhatsApp de /agendar (Fatia 17)", () => {
     expect(screen.queryByRole("heading", { name: "Agende seu horário" })).toBeNull();
   });
 
-  test("A7: escolhido o serviço e o horário, não navega para /agendar/dados; aparece o pedido e o campo de nome opcional", async () => {
+  test("A7: escolhido o serviço e o horário, não navega para /agendar/dados; aparece o campo Seu nome e o botão do pedido", async () => {
     api();
     const { user } = renderizar(<Agendar />, ANONIMO);
     await escolherHorario(user);
-    expect(await pedido()).toBeInTheDocument();
-    expect(screen.getByLabelText("Seu nome (opcional)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Seu nome")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pedir este horário no WhatsApp" })).toBeEnabled();
+    expect(screen.queryByRole("link", { name: "Pedir este horário no WhatsApp (abre o WhatsApp)" })).toBeNull();
     expect(roteador.push).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Continuar" })).toBeNull();
   });
@@ -96,7 +97,7 @@ describe("modo WhatsApp de /agendar (Fatia 17)", () => {
     api();
     const { user } = renderizar(<Agendar />, ANONIMO);
     await escolherHorario(user);
-    await user.type(await screen.findByLabelText("Seu nome (opcional)"), "Lúcia");
+    await user.type(await screen.findByLabelText("Seu nome"), "Lúcia");
     const link = await pedido();
     const href = link.getAttribute("href")!;
     expect(href.startsWith(`https://wa.me/55${NUMERO}?text=`)).toBe(true);
@@ -113,20 +114,20 @@ describe("modo WhatsApp de /agendar (Fatia 17)", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  test('A9: sem nome, a primeira linha é só "Olá, Eduardo!" e o resto é igual', async () => {
+  test("A9: sem nome, o pedido ainda não é um link wa.me e o Reservar este horário segue no lugar", async () => {
     api();
     const { user } = renderizar(<Agendar />, ANONIMO);
     await escolherHorario(user);
-    const linhas = textoDoLink((await pedido()).getAttribute("href")!).split("\n");
-    expect(linhas[0]).toBe("Olá, Eduardo!");
-    expect(linhas).toHaveLength(5);
-    expect(linhas[1]).toBe("Vi no site da Altas Horas e quero marcar:");
+    expect(screen.queryByRole("link", { name: "Pedir este horário no WhatsApp (abre o WhatsApp)" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Pedir este horário no WhatsApp" })).toBeEnabled();
+    expect(await screen.findByRole("link", { name: "Reservar este horário" })).toBeInTheDocument();
   });
 
   test("A10: pedir pelo WhatsApp não chama POST /agendamentos nem /agendamentos/guest", async () => {
     api();
     const { user } = renderizar(<Agendar />, ANONIMO);
     await escolherHorario(user);
+    await user.type(await screen.findByLabelText("Seu nome"), "Lúcia");
     await user.click(await pedido());
     await new Promise((r) => setTimeout(r, 50));
     expect(posts).toEqual([]);

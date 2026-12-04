@@ -65,7 +65,7 @@ describe("indicador de passos do agendamento", () => {
       http.get(`${BFF}/barbeiros`, () => HttpResponse.json([BARBEIRO])),
     );
     renderizar(<ReservaDados />, ANONIMO);
-    expect(await screen.findByRole("heading", { level: 1, name: "Seus dados" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Confirmar horário" })).toBeInTheDocument();
     conferirPassos(1);
   });
 

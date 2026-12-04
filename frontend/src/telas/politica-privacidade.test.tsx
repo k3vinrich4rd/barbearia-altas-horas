@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { BFF, erro, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { renderizar } from "@/testes/render";
-import { linkificarTelefoneNaPolitica, Privacidade } from "./Privacidade";
+import { AVISO_DE_BETA, linkificarTelefoneNaPolitica, prepararPolitica, Privacidade } from "./Privacidade";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
 ligarServidor();
@@ -71,5 +71,32 @@ describe("telefone no texto da política", () => {
       "Fale no [(11) 3333-4444](https://wa.me/551133334444).",
     );
     expect(linkificarTelefoneNaPolitica("escreva para contato@exemplo.test")).toBe("escreva para contato@exemplo.test");
+  });
+});
+
+describe("aviso de beta da política (Fatia 20, D228)", () => {
+  test("A19: o aviso de beta descreve o que o site faz hoje e ainda passa por revisão jurídica", async () => {
+    expect(AVISO_DE_BETA).toBe(
+      "Versão beta. Este texto descreve o que o site faz hoje e ainda passa por revisão jurídica.",
+    );
+    const md = "> **Rascunho técnico.** Texto interno (H13).\n\n## Sobre esta política\n\nCorpo.";
+    const preparado = prepararPolitica(md);
+    expect(preparado).toContain(AVISO_DE_BETA);
+    expect(preparado).not.toContain("Rascunho técnico");
+    expect(preparado).not.toContain("antes de a agenda receber pagamentos reais");
+
+    servidor.use(
+      http.get(`${BFF}/politica-privacidade`, () =>
+        HttpResponse.json({
+          versao: "1.2",
+          textoConsentimento: "x",
+          atualizadaEm: "2026-12-04T12:00:00-03:00",
+          politica: md,
+        }),
+      ),
+    );
+    renderizar(<Privacidade />);
+    expect(await screen.findByText(AVISO_DE_BETA)).toBeInTheDocument();
+    expect(screen.queryByText(/antes de a agenda receber pagamentos reais/)).toBeNull();
   });
 });
