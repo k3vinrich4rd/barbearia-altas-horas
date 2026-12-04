@@ -26,7 +26,7 @@
 | `docs/assets/fachada-frente.webp` | `fachada-frente-perto.jpg` | 4:5, começa um pouco acima da grade branca; os dois selos e a faixa no terço de baixo, com margem; janelas de cima cortadas | 928 × 1160 | 146.014 bytes (≈143 KB) |
 | `docs/assets/fachada-rua-313.webp` | `fachada-rua-inteira.jpg` | 3:4, do número 313 na parede até a calçada | 555 × 740 | 71.878 bytes (≈70 KB) |
 
-A spec pedia “cerca de 1080 px de largura”. O recorte 4:5 que guarda os logos inteiros tem 928 px no original; ampliar até 1080 borraria a foto (A1 pede “sem desfoque”). Fica 928 px.
+**Desvio de largura aceito (04/12/2026):** a foto do herói tem **928 px** de largura, não os ~1080 px da spec, porque o recorte 4:5 com os dois logos inteiros só tem 928 px no original, e ampliar até 1080 borraria a foto (A1 pede “sem desfoque”).
 
 ## 4. Decisão (D230)
 No desktop, a foto nova **substitui** a atual (fachada-sem-tv / salao-vitrine-sem-tv). Um comportamento só:
