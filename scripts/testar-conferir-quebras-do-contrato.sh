@@ -1,0 +1,30 @@
+#!/usr/bin/env sh
+# Teste de shell do conferir-quebras-do-contrato.sh (D229): a exceção precisa citar uma D### que existe
+# como decisão em docs/planejamento/decisoes.md. Usa arquivos temporários; não toca no projeto.
+# Os casos que chegam ao oasdiff precisam dele no PATH ou em $OASDIFF e de origin/main buscada.
+set -eu
+raiz="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$raiz"
+t="$(mktemp -d)"
+trap 'rm -rf "$t"' EXIT
+falhou=0
+espera() { # espera <rc esperado> <nome> -- comando
+  esperado="$1"; nome="$2"; shift 3
+  if "$@" >"$t/saida" 2>&1; then rc=0; else rc=$?; fi
+  if [ "$rc" -eq "$esperado" ]; then echo "ok   $nome (rc=$rc)"; else echo "FALHA $nome: rc=$rc, esperado $esperado"; cat "$t/saida"; falhou=1; fi
+}
+s=scripts/conferir-quebras-do-contrato.sh
+
+printf 'PATCH /me exemplo de quebra (D999, decisão inexistente)\n' > "$t/d999.txt"
+espera 1 "D999 inexistente falha" -- env ACEITAS="$t/d999.txt" sh "$s"
+grep -q 'D999' "$t/saida" || { echo "FALHA mensagem não cita a D999"; falhou=1; }
+
+printf 'PATCH /me exemplo de quebra (sem decisão)\n' > "$t/sem-d.txt"
+espera 1 "linha sem D### falha" -- env ACEITAS="$t/sem-d.txt" sh "$s"
+
+printf '| D226 | decisão |\n\nTexto que só menciona a D998 de passagem.\n' > "$t/decisoes.md"
+printf 'PATCH /me exemplo (D998)\n' > "$t/solta.txt"
+espera 1 "D### só mencionada no texto falha" -- env ACEITAS="$t/solta.txt" DECISOES="$t/decisoes.md" sh "$s"
+
+espera 0 "estado real (D226) passa" -- sh "$s"
+exit "$falhou"
