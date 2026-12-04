@@ -55,7 +55,7 @@ Os arquivos antigos ficam no repositório (README e galeria), mas saem da home. 
 | A7 | Lighthouse mobile (herói e Onde estamos) | A imagem do LCP é a fachada, com até 200 KB, e os dois `alt` vêm no HTML. | `fotos-novas-fachada.test.tsx` · `fotos-novas-fachada.spec.ts` |
 
 ## 7. Acessibilidade e desempenho
-- `next/image` com `width` e `height` reais (sem CLS), `sizes` e `priority` na foto do herói (LCP).
+- `next/image` com `width` e `height` reais (sem CLS) e `sizes`. A foto do herói fica sem preload (sem `priority`): no celular o LCP é o título, e o preload dos 146 KB piorava o LCP em ~280 ms no Lighthouse mobile.
 - A foto da rua tem largura máxima de 24rem, para aparecer inteira sem faixa vazia ao lado.
 - Nada de estilo inline. Lighthouse da home sem piora no LCP em relação à `develop`.
 

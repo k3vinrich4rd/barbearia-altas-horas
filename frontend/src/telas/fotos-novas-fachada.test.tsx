@@ -57,7 +57,7 @@ async function renderizarHome() {
 }
 
 describe("fotos novas da fachada (Fatia 21)", () => {
-  test("A1: o herói usa a fachada de perto em 4:5, WebP de até 200 KB, sem ampliar, com sizes e carregamento imediato (sem preload)", async () => {
+  test("A1: o herói usa a fachada de perto em 4:5, WebP de até 200 KB, sem ampliar, com sizes e sem preload (o LCP do celular é o título)", async () => {
     const { container } = await renderizarHome();
     const heroi = container.querySelector("#inicio") as HTMLElement;
     const foto = within(heroi).getByRole("img", { name: ALT_FACHADA });
@@ -65,7 +65,7 @@ describe("fotos novas da fachada (Fatia 21)", () => {
     expect(foto).toHaveAttribute("width", "928");
     expect(foto).toHaveAttribute("height", "1160");
     expect(foto.getAttribute("sizes")).toBe("(min-width: 60rem) 26rem, 100vw");
-    expect(foto.getAttribute("loading")).toBe("eager"); // já aparece na dobra; sem preload para não atrasar o título (LCP)
+    expect(foto.getAttribute("loading")).toBe("lazy"); // sem preload: não atrasa o título, que é o LCP no celular
     const webp = lerWebp(FOTO_DA_FACHADA.src);
     expect(webp.largura / webp.altura).toBe(4 / 5);
     expect([webp.largura, webp.altura]).toEqual([FOTO_DA_FACHADA.largura, FOTO_DA_FACHADA.altura]);

@@ -37,7 +37,8 @@ export default function Home() {
           </p>
         </div>
         {/* Fatia 21 (A1, A2): a foto da fachada substitui o selo do logo. No celular o LCP é o título, não a foto:
-            sem preload (priority), para os 146 KB não disputarem a banda com o texto; eager, porque já aparece na dobra. */}
+            sem preload (nem priority nem eager, que o React 19 também pré-carrega), para os 146 KB não disputarem a banda
+            com o título no 4G lento. Lighthouse mobile: com preload o LCP piorou ~280 ms; lazy mantém o da develop. */}
         <figure className="foto-heroi">
           <Image
             src={FOTO_DA_FACHADA.src}
@@ -45,7 +46,6 @@ export default function Home() {
             width={FOTO_DA_FACHADA.largura}
             height={FOTO_DA_FACHADA.altura}
             sizes="(min-width: 60rem) 26rem, 100vw"
-            loading="eager"
           />
         </figure>
       </section>
