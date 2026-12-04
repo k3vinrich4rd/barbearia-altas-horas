@@ -69,6 +69,74 @@ function mensagem(nome: string) {
   });
 }
 
+
+function sentinelaUnico(prefixo = "Ymara Quedil") {
+  const sufixo = Date.now()
+    .toString()
+    .split("")
+    .map((d) => "abcdefghij"[Number(d)])
+    .join("");
+  return `${prefixo} ${sufixo}`;
+}
+
+async function vazarNomeNasRequisicoes(sentinela: string) {
+  const vistos: string[] = [];
+  const pendentes: Promise<void>[] = [];
+  const listener = ({ request }: { request: Request }) => {
+    pendentes.push(
+      request
+        .clone()
+        .text()
+        .catch(() => "")
+        .then((corpo) => {
+          const cabecos = [...request.headers.entries()].map(([k, v]) => `${k}: ${v}`).join("\n");
+          vistos.push(`${request.method} ${request.url}\n${cabecos}\n${corpo}`);
+        }),
+    );
+  };
+  servidor.events.on("request:start", listener);
+  return {
+    async conferir() {
+      await Promise.all(pendentes);
+      for (const trecho of vistos) {
+        expect(trecho, "requisição ao servidor não pode levar o nome").not.toContain(sentinela);
+        expect(trecho).not.toContain(encodeURIComponent(sentinela));
+      }
+    },
+    soltar() {
+      servidor.events.removeListener("request:start", listener);
+    },
+  };
+}
+
+function escutarConsole() {
+  const saidas: string[] = [];
+  const espias = (["log", "info", "warn", "debug", "error"] as const).map((m) => {
+    const original = console[m].bind(console);
+    return vi.spyOn(console, m).mockImplementation((...args: unknown[]) => {
+      saidas.push(args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" "));
+      original(...args);
+    });
+  });
+  return {
+    saidas,
+    soltar() {
+      for (const e of espias) e.mockRestore();
+    },
+  };
+}
+
+async function nenhumRastroLocal(sentinela: string) {
+  expect(localStorage.getItem(sentinela)).toBeNull();
+  expect(JSON.stringify(localStorage)).not.toContain(sentinela);
+  expect(JSON.stringify(sessionStorage)).not.toContain(sentinela);
+  expect(document.cookie).not.toContain(sentinela);
+  if (typeof indexedDB !== "undefined" && typeof indexedDB.databases === "function") {
+    const bases = await indexedDB.databases();
+    expect(JSON.stringify(bases)).not.toContain(sentinela);
+  }
+}
+
 describe("nome na mensagem do WhatsApp (Fatia 20, A18)", () => {
   test("A18: a validação recusa vazio, tamanho fora de 2 a 60 e caractere estranho", () => {
     expect(erroDoNomeNoPedido("")).toBe("Informe seu nome.");
@@ -166,5 +234,63 @@ describe("nome na mensagem do WhatsApp (Fatia 20, A18)", () => {
     expect(screen.queryByLabelText("Seu nome")).toBeNull();
     const href = (await pedido()).getAttribute("href")!;
     expect(textoDoLink(href)).toContain("Meu nome é Cliente Teste.");
+  });
+
+  test("A18: deslogado, o Seu nome não vai a storage, cookie, log, analytics nem a nenhuma requisição ao servidor; só aparece no href do wa.me, codificado", async () => {
+    api();
+    const sentinela = sentinelaUnico();
+    const pedidos = await vazarNomeNasRequisicoes(sentinela);
+    const cons = escutarConsole();
+    try {
+      const { user } = renderizar(<Agendar />, ANONIMO);
+      await escolherHorario(user);
+      await user.type(await screen.findByLabelText("Seu nome"), sentinela);
+      const href = (await pedido()).getAttribute("href")!;
+      expect(href).toContain(encodeURIComponent(sentinela));
+      expect(href).not.toContain(sentinela);
+      expect(textoDoLink(href)).toContain(`Meu nome é ${sentinela}.`);
+      await pedidos.conferir();
+      await nenhumRastroLocal(sentinela);
+      expect(cons.saidas.join("\n")).not.toContain(sentinela);
+    } finally {
+      pedidos.soltar();
+      cons.soltar();
+    }
+  });
+
+  test("A18: logado, o nome da sessão não vai a storage, cookie, log, analytics nem a nenhuma requisição ao servidor; só aparece no href do wa.me, codificado", async () => {
+    api();
+    const sentinela = sentinelaUnico("Naira Velomo");
+    const pedidos = await vazarNomeNasRequisicoes(sentinela);
+    const cons = escutarConsole();
+    try {
+      servidor.use(
+        http.get(`${BFF}/sessao`, () =>
+          HttpResponse.json({
+            autenticado: true,
+            usuario: { id: "u1", nome: sentinela, email: "cliente@exemplo.test" },
+            papeis: ["CLIENTE"],
+          }),
+        ),
+      );
+      render(
+        <SessaoProvider>
+          <Agendar />
+        </SessaoProvider>,
+      );
+      const user = userEvent.setup();
+      await escolherHorario(user);
+      expect(screen.queryByLabelText("Seu nome")).toBeNull();
+      const href = (await pedido()).getAttribute("href")!;
+      expect(href).toContain(encodeURIComponent(sentinela));
+      expect(href).not.toContain(sentinela);
+      expect(textoDoLink(href)).toContain(`Meu nome é ${sentinela}.`);
+      await pedidos.conferir();
+      await nenhumRastroLocal(sentinela);
+      expect(cons.saidas.join("\n")).not.toContain(sentinela);
+    } finally {
+      pedidos.soltar();
+      cons.soltar();
+    }
   });
 });

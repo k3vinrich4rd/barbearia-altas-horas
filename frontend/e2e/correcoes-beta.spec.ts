@@ -36,7 +36,9 @@ function cruza(
 }
 
 async function acimaDaBarra(alvo: Locator, barra: Locator, nome: string) {
-  await alvo.scrollIntoViewIfNeeded();
+  // scrollIntoViewIfNeeded pode ficar tentando até o timeout quando a barra fixa
+  // cobre o alvo; o scroll nativo + a asserção abaixo é que comprovam o espaço.
+  await alvo.evaluate((el) => el.scrollIntoView({ block: "end", inline: "nearest" }));
   const a = await alvo.boundingBox();
   const b = await barra.boundingBox();
   expect(a, nome).not.toBeNull();
@@ -83,11 +85,16 @@ test("A5: em /agendar a 360 px o último serviço, a faixa de expediente e o úl
   // Depois das 18h de hoje só resta a faixa Noite; escolhe o próximo dia livre com Tarde.
   const tarde = page.getByRole("group", { name: "Tarde" });
   if (!(await tarde.isVisible())) {
-    const dias = page.locator(".dias-tira button:not([disabled])");
-    const n = await dias.count();
+    const diasLivres = page.locator(".dias-tira button[aria-pressed]").filter({ hasNotText: /Fechado/ });
+    const n = await diasLivres.count();
     for (let i = 0; i < n; i += 1) {
-      await dias.nth(i).click();
-      if (await tarde.isVisible()) break;
+      await diasLivres.nth(i).click();
+      try {
+        await tarde.waitFor({ state: "visible", timeout: 8_000 });
+        break;
+      } catch {
+        // tenta o próximo dia livre
+      }
     }
   }
   await expect(tarde).toBeVisible();
@@ -346,4 +353,134 @@ test("A18: a 360 e 1280, deslogado o Seu nome é obrigatório e o wa.me leva o n
   await expect(link).toBeVisible();
   const texto = new URL((await link.getAttribute("href")) ?? "").searchParams.get("text") ?? "";
   expect(texto).toContain("Meu nome é Cliente de Teste.");
+});
+
+function sentinelaUnico(prefixo = "Ymara Quedil") {
+  const sufixo = Date.now()
+    .toString()
+    .split("")
+    .map((d) => "abcdefghij"[Number(d)])
+    .join("");
+  return `${prefixo} ${sufixo}`;
+}
+
+function fiscalizarNome(page: Page, sentinela: string) {
+  const requisicoes: string[] = [];
+  const consoles: string[] = [];
+  const onRequest = (req: { url: () => string; method: () => string; headers: () => Record<string, string>; postData: () => string | null }) => {
+    requisicoes.push(`${req.method()} ${req.url()}\n${JSON.stringify(req.headers())}\n${req.postData() ?? ""}`);
+  };
+  const onConsole = (msg: { text: () => string }) => {
+    consoles.push(msg.text());
+  };
+  page.on("request", onRequest);
+  page.on("console", onConsole);
+  return {
+    requisicoes,
+    consoles,
+    soltar() {
+      page.off("request", onRequest);
+      page.off("console", onConsole);
+    },
+  };
+}
+
+async function nenhumRastroNoNavegador(page: Page, sentinela: string) {
+  const rastro = await page.evaluate(async (nome) => {
+    const chaves = (storage: Storage) => {
+      const pares: string[] = [];
+      for (let i = 0; i < storage.length; i += 1) {
+        const chave = storage.key(i);
+        if (chave) pares.push(`${chave}=${storage.getItem(chave)}`);
+      }
+      return pares.join("\n");
+    };
+    const idb: string[] = [];
+    if (typeof indexedDB !== "undefined" && typeof indexedDB.databases === "function") {
+      const bases = await indexedDB.databases();
+      idb.push(JSON.stringify(bases));
+      for (const info of bases) {
+        if (!info.name) continue;
+        const db = await new Promise<IDBDatabase | null>((resolve) => {
+          const aberto = indexedDB.open(info.name!, info.version);
+          aberto.onsuccess = () => resolve(aberto.result);
+          aberto.onerror = () => resolve(null);
+        });
+        if (!db) continue;
+        for (const store of Array.from(db.objectStoreNames)) {
+          const tx = db.transaction(store, "readonly");
+          const dados = await new Promise<unknown>((resolve) => {
+            const pedido = tx.objectStore(store).getAll();
+            pedido.onsuccess = () => resolve(pedido.result);
+            pedido.onerror = () => resolve(null);
+          });
+          idb.push(`${info.name}/${store}=${JSON.stringify(dados)}`);
+        }
+        db.close();
+      }
+    }
+    return {
+      local: chaves(localStorage),
+      sessao: chaves(sessionStorage),
+      cookie: document.cookie,
+      idb: idb.join("\n"),
+    };
+  }, sentinela);
+  expect(rastro.local, "localStorage").not.toContain(sentinela);
+  expect(rastro.sessao, "sessionStorage").not.toContain(sentinela);
+  expect(rastro.cookie, "document.cookie").not.toContain(sentinela);
+  expect(rastro.idb, "IndexedDB").not.toContain(sentinela);
+}
+
+test("A18: o Seu nome não vai a storage, cookie, log, analytics nem a nenhuma requisição ao servidor, logado e deslogado; só aparece no href do wa.me, codificado", async ({
+  page,
+}) => {
+  await page.setViewportSize(CELULAR);
+
+  const sentinelaVisitante = sentinelaUnico();
+  await page.context().clearCookies();
+  await escolherPrimeiroHorarioNoModoWhatsapp(page);
+  const fiscalVisitante = fiscalizarNome(page, sentinelaVisitante);
+  try {
+    const campo = page.getByLabel("Seu nome");
+    await campo.fill(sentinelaVisitante);
+    const link = page.getByRole("link", { name: "Pedir este horário no WhatsApp (abre o WhatsApp)" });
+    await expect(link).toBeVisible();
+    const href = (await link.getAttribute("href")) ?? "";
+    expect(href).toContain(encodeURIComponent(sentinelaVisitante));
+    expect(href).not.toContain(sentinelaVisitante);
+    const texto = new URL(href).searchParams.get("text") ?? "";
+    expect(texto).toContain(`Meu nome é ${sentinelaVisitante}.`);
+    for (const trecho of fiscalVisitante.requisicoes) {
+      expect(trecho, "requisição ao servidor não pode levar o nome").not.toContain(sentinelaVisitante);
+      expect(trecho).not.toContain(encodeURIComponent(sentinelaVisitante));
+    }
+    expect(fiscalVisitante.consoles.join("\n")).not.toContain(sentinelaVisitante);
+    await nenhumRastroNoNavegador(page, sentinelaVisitante);
+  } finally {
+    fiscalVisitante.soltar();
+  }
+
+  const sentinelaSessao = sentinelaUnico("Naira Velomo");
+  await cadastrarCliente(page, emailUnico("a18priv"), { nome: sentinelaSessao });
+  const fiscalSessao = fiscalizarNome(page, sentinelaSessao);
+  try {
+    await escolherPrimeiroHorarioNoModoWhatsapp(page);
+    await expect(page.getByLabel("Seu nome")).toHaveCount(0);
+    const link = page.getByRole("link", { name: "Pedir este horário no WhatsApp (abre o WhatsApp)" });
+    await expect(link).toBeVisible();
+    const href = (await link.getAttribute("href")) ?? "";
+    expect(href).toContain(encodeURIComponent(sentinelaSessao));
+    expect(href).not.toContain(sentinelaSessao);
+    const texto = new URL(href).searchParams.get("text") ?? "";
+    expect(texto).toContain(`Meu nome é ${sentinelaSessao}.`);
+    for (const trecho of fiscalSessao.requisicoes) {
+      expect(trecho, "requisição ao servidor não pode levar o nome").not.toContain(sentinelaSessao);
+      expect(trecho).not.toContain(encodeURIComponent(sentinelaSessao));
+    }
+    expect(fiscalSessao.consoles.join("\n")).not.toContain(sentinelaSessao);
+    await nenhumRastroNoNavegador(page, sentinelaSessao);
+  } finally {
+    fiscalSessao.soltar();
+  }
 });
