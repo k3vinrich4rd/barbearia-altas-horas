@@ -52,6 +52,16 @@ printf '| A1 | x | y | z | `bff-sessao` |\n| A2 | x | y | z | `inexistente` |\n'
 printf '| A1 | x | y | z | `antigo` · substituído pela Fatia 8 (A1) |\n' > "$t/docs/sdd/fatia-6-troca.md"
 printf '| A1 | x | y | z | `antigo` · substituído pela Fatia 8 (A2) |\n' > "$t/docs/sdd/fatia-5-troca.md"
 
+printf 'test("A2 e A1: dois rotulos", () => {});
+test("FF-3, FF-4 e FF-9: lista", () => {});
+it("AF-10 (E18): com parenteses", () => {});
+test("MT-1 e MT-1b: com letra", () => {});
+test("MT-4c: so a letra", () => {});
+' > "$t/frontend/src/varios-rotulos.test.tsx"
+printf '| A1 | x | y | z | `varios-rotulos.test.tsx` |\n| FF-4 | x | y | z | `varios-rotulos.test.tsx` |\n| FF-9 | x | y | z | `varios-rotulos.test.tsx` |\n| AF-10 | x | y | z | `varios-rotulos.test.tsx` |\n| MT-1b | x | y | z | `varios-rotulos.test.tsx` |\n' > "$t/docs/sdd/fatia-10-telas.md"
+printf '| FF-12 | x | y | z | `varios-rotulos.test.tsx` |\n' > "$t/docs/sdd/fatia-11-telas.md"
+printf '| MT-4 | x | y | z | `varios-rotulos.test.tsx` |\n' > "$t/docs/sdd/fatia-12-telas.md"
+
 falhas=0
 confere() { # descricao, codigo-esperado, comando...
   desc="$1"; esperado="$2"; shift 2
@@ -71,5 +81,9 @@ confere "--exceto pula faixa e número" 0 $c --exigir --exceto 10-16
 grep -q "Critérios: 3 · com teste: 3" "$t/saida.txt" || { echo "  FALHOU contagem do --exceto"; falhas=$((falhas + 1)); }
 confere "substituído por critério da outra fatia COM teste passa" 0 sh "$t/scripts/conferir-spec.sh" 6 --exigir
 confere "substituído por critério da outra fatia SEM teste derruba" 1 sh "$t/scripts/conferir-spec.sh" 5 --exigir
+confere "rótulos MT/AF/FF e título com vários rótulos são achados" 0 sh "$t/scripts/conferir-spec.sh" 10 --exigir
+grep -q "Critérios: 5 · com teste: 5" "$t/saida.txt" || { echo "  FALHOU contagem dos rótulos de tela"; falhas=$((falhas + 1)); }
+confere "rótulo de tela sem teste derruba (FF-12), e --exceto não o pula" 1 sh "$t/scripts/conferir-spec.sh" 11 --exigir --exceto 1-99
+confere "MT-4 não é achado dentro de MT-4c" 1 sh "$t/scripts/conferir-spec.sh" 12 --exigir
 confere "opção desconhecida é erro de uso" 2 $c --nada
 [ "$falhas" -eq 0 ] && echo "testar-conferir-spec: tudo certo" || { echo "testar-conferir-spec: $falhas falha(s)"; exit 1; }
