@@ -333,6 +333,12 @@ Fonte das decisões de tela: specs de UX do redesign de 27/11 (agenda fluida, ho
 |---|---|---|---|---|
 | D225 | **Cartão 1 de "Como marcar" com sessão (decisão 6 da Fatia 16; detalha o item 6 da D219).** Com sessão, o cartão 1 mostra "Meus agendamentos" (`/meus-agendamentos`) no lugar de "Criar conta ou entrar" (`/entrar`) (A29, PR #155). A troca vale para qualquer sessão autenticada: com papel ADMIN ou BARBEIRO o cartão também mostra "Meus agendamentos" por enquanto, porque a spec não diferencia o papel. Isso pode mudar se o Kevin decidir outra coisa. Sem sessão, carregando ou com erro em `/api/sessao`, fica o estado sem sessão. | aceita | Kevin, 27/11/2026 ([spec da Fatia 16](../sdd/fatia-16-fluxo-sem-repeticao.md), seção 9, decisão 6); PR #155 | D219, A29 |
 
+### WhatsApp no perfil da própria conta (04/12/2026)
+
+| # | Decisão | Status | Fonte | Detalhe |
+|---|---|---|---|---|
+| D226 | **O cliente vê e atualiza o WhatsApp da própria conta em "Meus dados".** O WhatsApp já é obrigatório no cadastro e fica guardado na conta, mas o `GET /me` não o devolvia e não havia edição: a tela só mostrava nome e e-mail, sem jeito de alterar o número. **Contrato 1.14.0:** `Perfil.whatsapp` (só dígitos, ou `null` quando a conta não tem número, como o admin inicial) e `PATCH /me` com `{ "whatsapp" }`, **sem id na rota** — a identidade vem do token (`sub`, R23, anti-BOLA). O formato reaproveita o do cadastro (máscara aceita; 10 a 13 dígitos depois de sanitizar). Não dá para apagar o número. Nome e e-mail não entram neste `PATCH` (campo extra: `400 CAMPO_DESCONHECIDO`). O `PUT /me` continua só a região. O WhatsApp comercial do barbeiro continua em `PUT /admin/barbeiros/{id}`. Nas reservas da própria conta, o painel já lê o número atual da conta; reserva de visitante guarda o número dela e não muda. Erros no padrão RFC 9457: `400 VALIDACAO_INVALIDA`, `400 CAMPO_DESCONHECIDO`, `401`. Esta decisão não cria regra arquitetural nova: segue `/me`, token e o formato já usados no cadastro. A implementação (API e tela) fica para o PR de código, depois deste contrato. | aceita | Kevin, 04/12/2026 (correções do beta: "Meus dados" deve exibir o WhatsApp e permitir atualizar) | [contrato 1.14.0](../contrato/contrato-api.md#44-autenticação-e-conta) |
+
 ## Pontos em que uma IA discordou da fonte oficial
 
 | Ponto | O que a IA disse | O que a fonte diz | Valeu |

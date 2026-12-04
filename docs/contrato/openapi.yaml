@@ -5,7 +5,7 @@
 openapi: 3.1.0
 info:
   title: Barbearia Altas Horas API
-  version: 1.13.0
+  version: 1.14.0
   summary: Agendamento online da Barbearia Altas Horas (beta de portfólio)
   description: |
     API da agenda online da Barbearia Altas Horas (Jardim Bonança, Osasco, desde 1997).
@@ -295,7 +295,8 @@ paths:
       summary: Meu perfil
       description: |
         `endereco.cep` é `deprecated` e sempre nulo desde a 1.9.0 (o CEP não é guardado); `regiaoAutorizada` diz se a conta
-        autoriza o uso de bairro e cidade no alcance. Sem região, `endereco` não aparece.
+        autoriza o uso de bairro e cidade no alcance. Sem região, `endereco` não aparece. Desde a 1.14.0 (D226) o perfil
+        traz `whatsapp` (só dígitos, ou `null` quando a conta não tem número, como o admin inicial).
       responses:
         '200':
           description: Perfil
@@ -313,6 +314,8 @@ paths:
         Sem `autorizaRegiao = true`, ou sem CEP, é **revogação**: a localidade do perfil e a região de todas as reservas da conta
         são apagadas e a conta sai do alcance; a linha de revogação fica no histórico. Versão diferente da vigente: `400
         VALIDACAO_INVALIDA` em `versaoTextoRegiao`. CEP inexistente ou provedor fora **nunca** derrubam a chamada (R31).
+        O WhatsApp da conta não entra neste corpo: a troca é `PATCH /me` (1.14.0, D226); campo extra continua `400
+        CAMPO_DESCONHECIDO`.
       requestBody:
         required: true
         content:
@@ -325,6 +328,43 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Perfil' }
         '400': { $ref: '#/components/responses/Erro400' }
+        '401': { $ref: '#/components/responses/Erro401' }
+    patch:
+      tags: [conta]
+      operationId: atualizarMeuWhatsapp
+      summary: Atualiza o WhatsApp da minha conta (1.14.0)
+      description: |
+        Só o número de contato da **conta** autenticada. O id vem do token (`sub`), nunca da rota nem do corpo (R23).
+        O `whatsapp` aceita máscara e, depois de sanitizar, precisa ter de 10 a 13 dígitos (o mesmo formato do cadastro);
+        a resposta devolve só dígitos. Não dá para apagar o número (ausente, vazio ou `null`: `400 VALIDACAO_INVALIDA`).
+        Campo além de `whatsapp` (`nome`, `email`, `id`, região): `400 CAMPO_DESCONHECIDO`. O `PUT /me` continua só a
+        região. Isso não muda o WhatsApp comercial do barbeiro (`PUT /admin/barbeiros/{id}`). Nas reservas da própria
+        conta, o painel lê o número atual da conta; reserva de visitante guarda o número dela e não muda. Repetir o
+        mesmo número válido devolve `200` com o perfil.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtualizarWhatsappRequest' }
+            example: { whatsapp: '(11) 90000-0001' }
+      responses:
+        '200':
+          description: Perfil atualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Perfil' }
+        '400':
+          description: "Pedido inválido: formato do WhatsApp, campo obrigatório faltando, ou campo que a operação não aceita."
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+              examples:
+                whatsappInvalido:
+                  summary: "WhatsApp com menos de 10 dígitos (exemplo ilustrativo, PATCH /me)"
+                  value: {"detail": "Um ou mais campos estão inválidos.", "instance": "/me", "status": 400, "title": "Dados inválidos", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#validacao_invalida", "code": "VALIDACAO_INVALIDA", "traceId": "a4c81e0b7d2f4e6a9b13c5d8e0f2467a", "errors": [{"field": "whatsapp", "message": "deve ter de 10 a 13 dígitos"}]}
+                campoDesconhecido:
+                  summary: "Campo que o PATCH /me não aceita (exemplo ilustrativo)"
+                  value: {"detail": "O corpo tem um campo que a API não aceita.", "instance": "/me", "status": 400, "title": "Campo desconhecido", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#campo_desconhecido", "code": "CAMPO_DESCONHECIDO", "traceId": "b5d92f1c8e3a4f7b0c24d6e9f103578b", "errors": []}
         '401': { $ref: '#/components/responses/Erro401' }
     delete:
       tags: [privacidade]
@@ -2044,6 +2084,12 @@ components:
         cep: { type: string, pattern: '^[0-9]{5}-?[0-9]{3}$', description: 'só vale com `autorizaRegiao = true`; nunca é guardado' }
         autorizaRegiao: { type: boolean, description: 'false ou ausente (ou sem CEP) = retirar a autorização' }
         versaoTextoRegiao: { type: string, maxLength: 20 }
+    AtualizarWhatsappRequest:
+      type: object
+      additionalProperties: false
+      required: [whatsapp]
+      properties:
+        whatsapp: { type: string, description: 'aceita máscara; 10 a 13 dígitos depois de sanitizar (o mesmo do cadastro). A resposta do perfil devolve só dígitos', example: '(11) 90000-0001' }
     Perfil:
       type: object
       required: [id, nome, email, papeis]
@@ -2051,6 +2097,7 @@ components:
         id: { type: string, format: uuid }
         nome: { type: string }
         email: { type: string, format: email }
+        whatsapp: { type: [string, 'null'], pattern: '^[0-9]{10,13}$', description: '1.14.0 (D226): só dígitos, com DDD e DDI opcional; nulo quando a conta não tem número (ex.: admin inicial). Opcional na resposta até a API passar a enviá-lo', example: '11900000001' }
         papeis:
           type: array
           items: { $ref: '#/components/schemas/Papel' }

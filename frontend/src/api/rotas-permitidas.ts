@@ -35,6 +35,7 @@ export const ROTAS_PERMITIDAS: readonly string[] = [
   "GET /politica-privacidade",
   "GET /servicos",
   "PATCH /admin/agendamentos/{id}/status",
+  "PATCH /me",
   "POST /admin/agendamentos",
   "POST /admin/barbeiros",
   "POST /admin/barbeiros/{id}/convite",
