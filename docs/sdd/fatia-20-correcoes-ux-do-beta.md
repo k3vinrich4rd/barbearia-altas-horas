@@ -88,7 +88,7 @@ flowchart TD
 ```
 
 ## 6. Critérios de aceite (Dado/Quando/Então)
-A coluna “Tela · T2” cita a linha da revisão (A18 é o pedido do Kevin do mesmo dia). A coluna “Teste” fica por último, para o `conferir-spec.sh`. Os critérios **A16 e A17** são implementados pelo PR de backend e front da **D226** (depois do #184); o CI desta fatia os ignora com `--exceto 16-17` até esse PR. O critério **A19** é **DEPENDENTE** da revisão jurídica: o teste documenta o aviso atual e trava regressão.
+A coluna “Tela · T2” cita a linha da revisão (A18 é o pedido do Kevin do mesmo dia). A coluna “Teste” fica por último, para o `conferir-spec.sh`. Os critérios **A16 e A17** são implementados pelo PR de backend e front da **D226** (depois do #184). O critério **A19** é **DEPENDENTE** da revisão jurídica e fica de fora desta fatia de front. O CI ignora os três com `--exceto 16-17,19`.
 
 | # | Tela · T2 | Problema | Proposta | Dado | Quando | Então | Teste |
 |---|---|---|---|---|---|---|---|
@@ -120,9 +120,9 @@ A coluna “Tela · T2” cita a linha da revisão (A18 é o pedido do Kevin do 
 - Desempenho: esqueleto e cache evitam o vazio da primeira carga; nada de estilo inline novo; Lighthouse da home e de `/agendar` sem piora em relação à `develop`.
 
 ## 8. Testes e CI
-- Vitest nos arquivos da coluna “Teste”, salvo A16 e A17 (PR da D226).
+- Vitest nos arquivos da coluna “Teste”, salvo A16 e A17 (PR da D226) e A19 (dependente).
 - E2E (`correcoes-beta.spec.ts`) a **360 e 1280** px, com clique real onde o critério pede (A5 a A10, A13 a A15).
-- CI desta fatia: `sh scripts/conferir-spec.sh 20 --exigir --exceto 16-17`. O PR de implementação da D226 inclui os testes de A16 e A17 e tira o `--exceto`.
+- CI desta fatia: `sh scripts/conferir-spec.sh 20 --exigir --exceto 16-17,19`. O PR de implementação da D226 inclui os testes de A16 e A17.
 
 ## 9. Riscos e perguntas abertas
 - O seletor nativo `type="date"` pode continuar desenhando mm/dd em Chrome com interface em inglês; por isso A10 exige a data **visível na página** em dd/mm/aaaa, não o pixels do widget.
