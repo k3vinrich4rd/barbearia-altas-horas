@@ -98,11 +98,27 @@ export function mascararWhatsapp(texto: string): string {
 }
 
 /**
- * O formatador único do WhatsApp salvo (Meus dados e painel), coerente com os 10 a 13 dígitos do contrato:
- * 10 ou 11 dígitos viram (DD) NNNN-NNNN ou (DD) NNNNN-NNNN; 12 ou 13 dígitos trazem o DDI na frente, qualquer que seja,
- * como +NN (DD) NNNN-NNNN ou +NN (DD) NNNNN-NNNN. Fora dessa faixa devolve só os dígitos.
+ * Número nacional (DDD + número, sem DDI): DDD de 11 a 99 e, depois dele, celular com 9 na frente (11 dígitos) ou fixo
+ * começando de 2 a 5 (10 dígitos). Um número de fora, como 12125551234, não passa nesta conferência.
+ */
+function ehNacional(n: string): boolean {
+  if (!/^[1-9][1-9]/.test(n)) return false;
+  if (n.length === 11) return n[2] === "9";
+  if (n.length === 10) return /[2-5]/.test(n[2]);
+  return false;
+}
+
+/**
+ * O formatador único do WhatsApp salvo (Meus dados, painel e rodapé), coerente com os 10 a 13 dígitos do contrato:
+ * - nacional de 10 ou 11 dígitos: (DD) NNNN-NNNN ou (DD) NNNNN-NNNN;
+ * - 12 ou 13 dígitos começando com 55: +55 (DD) NNNN-NNNN ou +55 (DD) NNNNN-NNNN;
+ * - qualquer outro número de 10 a 13 dígitos: só "+" e os dígitos, sem máscara (não supõe o tamanho do DDI).
+ * Fora dessa faixa devolve só os dígitos.
  */
 export function formatarWhatsapp(numero: string): string {
   const n = soNumeros(numero);
-  return n.length >= WHATSAPP_MINIMO && n.length <= WHATSAPP_MAXIMO ? mascararWhatsapp(n) : n;
+  if (n.length < WHATSAPP_MINIMO || n.length > WHATSAPP_MAXIMO) return n;
+  if (ehNacional(n)) return mascaraNacional(n);
+  if (n.length >= 12 && n.startsWith("55") && ehNacional(n.slice(2))) return `+55 ${mascaraNacional(n.slice(2))}`;
+  return `+${n}`;
 }

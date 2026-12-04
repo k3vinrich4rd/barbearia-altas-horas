@@ -28,12 +28,7 @@ describe("menu do site", () => {
     const principal = screen.getByRole("navigation", { name: "Principal" });
     const links = within(principal).getAllByRole("link");
     // A2 (Fatia 17): sem número nos itens do menu
-    expect(links.map((l) => l.textContent)).toEqual([
-      "Quem somos",
-      "O que fazemos",
-      "Como marcar",
-      "Onde estamos",
-    ]);
+    expect(links.map((l) => l.textContent)).toEqual(["Quem somos", "O que fazemos", "Como marcar", "Onde estamos"]);
     expect(within(principal).getByRole("link", { name: "Quem somos" })).toHaveAttribute("href", "/#quem-somos");
     expect(within(principal).getByRole("link", { name: "Como marcar" })).toHaveAttribute("href", "/#como-marcar");
     expect(links.map((l) => l.getAttribute("href"))).toEqual(SECOES_DA_HOME.map((s) => s.href));
@@ -276,7 +271,7 @@ describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
 
   test("formata o número público para exibição", () => {
     expect(formatarWhatsapp("11906941689")).toBe("(11) 90694-1689");
-    expect(formatarWhatsapp("5511906941689")).toBe("(11) 90694-1689");
+    expect(formatarWhatsapp("5511906941689")).toBe("+55 (11) 90694-1689");
     expect(formatarWhatsapp("1133334444")).toBe("(11) 3333-4444");
   });
 });
