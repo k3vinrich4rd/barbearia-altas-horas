@@ -70,14 +70,29 @@ export function textoDeCentavos(centavos: number): string {
 /** Só os números de um telefone. */
 export const soNumeros = (texto: string) => texto.replace(/\D/g, "");
 
-/** Máscara do WhatsApp enquanto digita: (11) 91234-5678 (celular) ou (11) 1234-5678; o 55 do país fica de fora. */
-export function mascararWhatsapp(texto: string): string {
-  let n = soNumeros(texto);
-  if (n.length > 11 && n.startsWith("55")) n = n.slice(2);
-  n = n.slice(0, 11);
+/** O contrato (1.14.0, D226) aceita de 10 a 13 dígitos: DDD + número, com o DDI opcional. */
+export const WHATSAPP_MINIMO = 10;
+export const WHATSAPP_MAXIMO = 13;
+
+/** Confere só a contagem de dígitos (a API continua sendo quem decide): de 10 a 13, com ou sem máscara. */
+export function whatsappComFormatoValido(texto: string): boolean {
+  const n = soNumeros(texto).length;
+  return n >= WHATSAPP_MINIMO && n <= WHATSAPP_MAXIMO;
+}
+
+function mascaraNacional(n: string): string {
   if (n.length <= 2) return n.length ? `(${n}` : "";
   const ddd = n.slice(0, 2);
   const resto = n.slice(2);
   const corte = resto.length > 8 ? 5 : 4;
   return resto.length <= corte ? `(${ddd}) ${resto}` : `(${ddd}) ${resto.slice(0, corte)}-${resto.slice(corte)}`;
+}
+
+/**
+ * Máscara do WhatsApp enquanto digita, até os 13 dígitos do contrato: (11) 91234-5678 (celular) ou (11) 1234-5678.
+ * Com mais de 11 dígitos os 2 primeiros são o DDI e a máscara os mantém: +55 (11) 91234-5678. Nada é cortado antes dos 13.
+ */
+export function mascararWhatsapp(texto: string): string {
+  const n = soNumeros(texto).slice(0, WHATSAPP_MAXIMO);
+  return n.length > 11 ? `+${n.slice(0, 2)} ${mascaraNacional(n.slice(2))}` : mascaraNacional(n);
 }
