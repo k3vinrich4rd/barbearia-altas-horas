@@ -241,12 +241,14 @@ export interface paths {
         /**
          * Atualiza o WhatsApp da minha conta (1.14.0)
          * @description Só o número de contato da **conta** autenticada. O id vem do token (`sub`), nunca da rota nem do corpo (R23).
-         *     O `whatsapp` aceita máscara e, depois de sanitizar, precisa ter de 10 a 13 dígitos (o mesmo formato do cadastro);
-         *     a resposta devolve só dígitos. Não dá para apagar o número (ausente, vazio ou `null`: `400 VALIDACAO_INVALIDA`).
-         *     Campo além de `whatsapp` (`nome`, `email`, `id`, região): `400 CAMPO_DESCONHECIDO`. O `PUT /me` continua só a
-         *     região. Isso não muda o WhatsApp comercial do barbeiro (`PUT /admin/barbeiros/{id}`). Nas reservas da própria
-         *     conta, o painel lê o número atual da conta; reserva de visitante guarda o número dela e não muda. Repetir o
-         *     mesmo número válido devolve `200` com o perfil.
+         *     O `whatsapp` na entrada aceita máscara (`pattern` `^[0-9()+ .-]+$`, `maxLength` 20); depois de sanitizar, precisa
+         *     ter de 10 a 13 dígitos (a mesma regra do cadastro). A resposta devolve só dígitos. Não dá para apagar o número
+         *     (ausente, vazio ou `null`: `400 VALIDACAO_INVALIDA`). Caracteres fora da máscara ou mais de 20 caracteres também
+         *     são `400 VALIDACAO_INVALIDA` em `whatsapp`. Campo além de `whatsapp` (`nome`, `email`, `id`, região): `400
+         *     CAMPO_DESCONHECIDO`. O `PUT /me` continua só a região. Isso não muda o WhatsApp comercial do barbeiro (`PUT
+         *     /admin/barbeiros/{id}`). Nas reservas da própria conta, o painel lê o número atual da conta; reserva de visitante
+         *     guarda o número dela e não muda. Repetir o mesmo número válido devolve `200` com o perfil. Limite de 10 pedidos
+         *     por hora por conta: passou, `429 LIMITE_EXCEDIDO` com `Retry-After` (requisito da implementação, D226).
          */
         patch: operations["atualizarMeuWhatsapp"];
         trace?: never;
@@ -1624,7 +1626,7 @@ export interface components {
         };
         AtualizarWhatsappRequest: {
             /**
-             * @description aceita máscara; 10 a 13 dígitos depois de sanitizar (o mesmo do cadastro). A resposta do perfil devolve só dígitos
+             * @description máscara aceita na entrada (dígitos e `()+ .-`, até 20 caracteres); depois de sanitizar, 10 a 13 dígitos (a mesma regra do cadastro). A resposta do perfil devolve só dígitos
              * @example (11) 90000-0001
              */
             whatsapp: string;
@@ -2469,10 +2471,13 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problema"];
             };
         };
-        /** @description Limite de tentativas */
+        /** @description Limite de tentativas (`429 LIMITE_EXCEDIDO`), com `Retry-After` em segundos. */
         Erro429: {
             headers: {
-                /** @description segundos */
+                /**
+                 * @description segundos
+                 * @example 3600
+                 */
                 "Retry-After"?: number;
                 [name: string]: unknown;
             };
@@ -2837,6 +2842,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Erro401"];
+            429: components["responses"]["Erro429"];
         };
     };
     trocarSenha: {
