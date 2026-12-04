@@ -4,4 +4,5 @@ import { afterEach } from "vitest";
 
 afterEach(() => {
   if (typeof document !== "undefined") cleanup();
+  if (typeof sessionStorage !== "undefined") sessionStorage.clear();
 });

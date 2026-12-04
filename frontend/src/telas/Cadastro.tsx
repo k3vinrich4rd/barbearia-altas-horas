@@ -189,8 +189,17 @@ export function Cadastro() {
         )}
         {envio.erro?.code === "VALIDACAO_INVALIDA" && <Aviso tipo="erro">{textoDoCodigo("VALIDACAO_INVALIDA")}</Aviso>}
         {envio.esperando && <Aviso tipo="aviso">Tente de novo em {envio.restante} s.</Aviso>}
-        <Botao type="submit" variante="principal" disabled={envio.enviando || envio.esperando}>
-          Criar conta
+        {envio.enviando && <p className="nota">Pode levar um instante.</p>}
+        <p role="status" aria-live="polite" className="so-leitor">
+          {envio.enviando ? "Criando conta…" : ""}
+        </p>
+        <Botao
+          type="submit"
+          variante="principal"
+          aria-busy={envio.enviando || undefined}
+          aria-disabled={envio.enviando || envio.esperando || undefined}
+        >
+          {envio.enviando ? "Criando conta…" : "Criar conta"}
         </Botao>
       </form>
       <p>

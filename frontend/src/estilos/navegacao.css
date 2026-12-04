@@ -49,6 +49,19 @@
   margin-inline-start: auto;
 }
 
+/* Fatia 20, A13: no celular a faixa de acessibilidade fica baixa, com alvo de 44 px. */
+@media (max-width: 59.999rem) {
+  .painel-a11y {
+    padding-block: var(--space-1);
+    justify-content: flex-end;
+  }
+  .painel-a11y-alternar {
+    min-height: var(--space-12);
+    min-width: var(--space-12);
+  }
+}
+
+
 .painel-a11y-opcoes {
   display: none;
   flex-wrap: wrap;
@@ -225,6 +238,23 @@
   width: 100%;
   justify-content: center;
   min-height: var(--space-12);
+}
+
+/* Fatia 20: a barra não cobre o fim de "Onde estamos" nem de Meus dados (A7, A8).
+ * Só abaixo de 60rem, que é quando a barra aparece. */
+@media (max-width: 59.999rem) {
+  html:has(.barra-agendar) {
+    scroll-padding-bottom: var(--barra-agendar-reserva);
+  }
+  html:has(.barra-agendar) :is(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])) {
+    scroll-margin-bottom: var(--barra-agendar-reserva);
+  }
+  html:has(.barra-agendar) main {
+    padding-bottom: var(--barra-agendar-reserva);
+  }
+  html:has(.barra-agendar) .rodape {
+    padding-bottom: var(--space-8);
+  }
 }
 
 .rodape {

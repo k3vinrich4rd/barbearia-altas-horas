@@ -72,7 +72,7 @@ export function ReservaDados() {
     return (
       <>
         <IndicadorDePassos passoAtual={1} />
-        <h1>Seus dados</h1>
+        <h1>Confirmar horário</h1>
         <p>Escolha o serviço e o horário primeiro.</p>
         <LinkBotao href="/agendar">Escolher horário</LinkBotao>
       </>
@@ -237,9 +237,8 @@ export function ReservaDados() {
   return (
     <>
       <IndicadorDePassos passoAtual={1} />
-      <h1>Seus dados</h1>
+      <h1>Confirmar horário</h1>
 
-      <div className="resumo-fixo-espaco" aria-hidden="true" />
       <aside aria-labelledby="t-resumo-dados" className="resumo-fixo">
         <h2 id="t-resumo-dados" className="so-leitor">
           Resumo
@@ -297,6 +296,25 @@ export function ReservaDados() {
 
       {sessao.autenticado ? (
         <>
+          {sessao.usuario && (
+        <section className="dados-da-sessao" aria-labelledby="t-dados-da-sessao">
+          <h2 id="t-dados-da-sessao">Seus dados</h2>
+          <dl>
+            <dt>Nome</dt>
+            <dd>{sessao.usuario.nome}</dd>
+            {sessao.usuario.email && (
+              <>
+                <dt>E-mail</dt>
+                <dd>{sessao.usuario.email}</dd>
+              </>
+            )}
+          </dl>
+          <p>
+            A reserva fica no nome {sessao.usuario.nome}
+            {sessao.usuario.email ? `, no e-mail ${sessao.usuario.email}` : ""}.
+          </p>
+        </section>
+          )}
           <form onSubmit={aoEnviar} aria-label="Confirmar reserva">
             {avisoDeData}
             {botao}
@@ -350,6 +368,7 @@ export function ReservaDados() {
         )
       )}
       {!sessao.autenticado && semConta && blocoWhatsapp("secundario")}
+      <div className="resumo-fixo-espaco" aria-hidden="true" />
     </>
   );
 }

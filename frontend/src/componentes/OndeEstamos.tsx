@@ -7,7 +7,8 @@ import Image from "next/image";
 import { NOME_DO_APP, URL_DO_SITE } from "@/conteudo/app";
 import { FOTO_DO_SALAO } from "@/conteudo/historia";
 import { linkDoWhatsapp } from "./ContatoWhatsapp";
-import { ENDERECO_NO_MAPA, formatarWhatsapp, useWhatsappPublico } from "./Rodape";
+import { TEXTOS } from "@/conteudo/textos";
+import { ENDERECO_NO_MAPA, formatarWhatsapp, useContatoPublico } from "./Rodape";
 
 const INSTAGRAMS = [
   "https://www.instagram.com/altashorascabeleireiros/",
@@ -47,8 +48,12 @@ export function dadosEstruturados(numero: string | undefined) {
 }
 
 export function OndeEstamos() {
-  const numero = useWhatsappPublico(true);
-  const link = numero ? linkDoWhatsapp(numero) : undefined;
+  const contato = useContatoPublico(true);
+  const numero = contato.numero;
+  const link =
+    numero && contato.primeiroNome
+      ? linkDoWhatsapp(numero, TEXTOS.whatsappDiretoMensagem(contato.primeiroNome))
+      : undefined;
   return (
     <section id="onde-estamos" aria-labelledby="t-onde-estamos" className="secao">
       {/* "<" escapado para o JSON nunca fechar a tag; type application/ld+json não executa, a CSP não se aplica */}

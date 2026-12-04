@@ -12,7 +12,8 @@ import { Botao } from "@/componentes/Botao";
 import { Campo } from "@/componentes/Campo";
 import { CampoSenha } from "@/componentes/CampoSenha";
 import { linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
-import { useWhatsappPublico } from "@/componentes/Rodape";
+import { TEXTOS } from "@/conteudo/textos";
+import { useContatoPublico } from "@/componentes/Rodape";
 import { useSessao } from "@/componentes/Sessao";
 
 const AVISOS: Record<string, string> = {
@@ -31,8 +32,11 @@ export function Entrar() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const aviso = AVISOS[busca.get("aviso") ?? ""];
-  const numero = useWhatsappPublico(true);
-  const linkWa = numero ? linkDoWhatsapp(numero) : undefined;
+  const contato = useContatoPublico(true);
+  const linkWa =
+    contato.numero && contato.primeiroNome
+      ? linkDoWhatsapp(contato.numero, TEXTOS.whatsappDiretoMensagem(contato.primeiroNome))
+      : undefined;
 
   async function aoEnviar(e: React.FormEvent) {
     e.preventDefault();
@@ -77,8 +81,17 @@ export function Entrar() {
         />
         {envio.erro && <AvisoDeErro erro={envio.erro} />}
         {envio.esperando && <Aviso tipo="aviso">Tente de novo em {envio.restante} s.</Aviso>}
-        <Botao type="submit" variante="principal" disabled={envio.enviando || envio.esperando}>
-          Entrar
+        {envio.enviando && <p className="nota">Pode levar um instante.</p>}
+        <p role="status" aria-live="polite" className="so-leitor">
+          {envio.enviando ? "Entrando…" : ""}
+        </p>
+        <Botao
+          type="submit"
+          variante="principal"
+          aria-busy={envio.enviando || undefined}
+          aria-disabled={envio.enviando || envio.esperando || undefined}
+        >
+          {envio.enviando ? "Entrando…" : "Entrar"}
         </Botao>
       </form>
       {/* Fatia 19 (decisão 9): sem recuperação de senha por e-mail ainda; o caminho é a reserva ou o WhatsApp do Eduardo */}

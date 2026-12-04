@@ -157,11 +157,11 @@ export async function sessao(request: Request, depsEntrada?: DepsBff): Promise<R
     return new Response(JSON.stringify({ autenticado: false }), { status: 200, headers: h });
   }
   if (!resposta.ok) return resposta;
-  const perfil = (await resposta.json()) as { id: string; nome: string; papeis: string[]; deveTrocarSenha?: boolean };
+  const perfil = (await resposta.json()) as { id: string; nome: string; email?: string; papeis: string[]; deveTrocarSenha?: boolean };
   return json(
     {
       autenticado: true,
-      usuario: { id: perfil.id, nome: perfil.nome },
+      usuario: { id: perfil.id, nome: perfil.nome, ...(perfil.email ? { email: perfil.email } : {}) },
       papeis: perfil.papeis,
       deveTrocarSenha: perfil.deveTrocarSenha === true,
     },
