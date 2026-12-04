@@ -368,7 +368,6 @@ export function ReservaDados() {
         )
       )}
       {!sessao.autenticado && semConta && blocoWhatsapp("secundario")}
-      <div className="resumo-fixo-espaco" aria-hidden="true" />
     </>
   );
 }
