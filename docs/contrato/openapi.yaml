@@ -5,7 +5,7 @@
 openapi: 3.1.0
 info:
   title: Barbearia Altas Horas API
-  version: 1.14.1
+  version: 1.14.2
   summary: Agendamento online da Barbearia Altas Horas (beta de portfólio)
   description: |
     API da agenda online da Barbearia Altas Horas (Jardim Bonança, Osasco, desde 1997).
@@ -1774,8 +1774,8 @@ components:
           schema: { $ref: '#/components/schemas/Problema' }
           examples:
             limiteExcedido:
-              summary: "Limite de tentativas (exemplo ilustrativo, PATCH /me: 10 por hora por conta)"
-              value: {"detail": "Aguarde um pouco e tente de novo.", "instance": "/me", "status": 429, "title": "Muitas tentativas", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#limite_excedido", "code": "LIMITE_EXCEDIDO", "traceId": "c6e03a2d9f4b5081d35e7fa0142689c0", "errors": []}
+              summary: "Limite de tentativas estourado (exemplo ilustrativo; vale para toda rota com limite)"
+              value: {"detail": "Aguarde um pouco e tente de novo.", "status": 429, "title": "Muitas tentativas", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#limite_excedido", "code": "LIMITE_EXCEDIDO", "traceId": "c6e03a2d9f4b5081d35e7fa0142689c0", "errors": []}
     Erro503: { description: Serviço externo indisponível, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } } }
   schemas:
     Problema:
