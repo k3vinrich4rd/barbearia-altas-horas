@@ -36,7 +36,7 @@ class PerfilSemCepIT extends AlcanceBase {
                 .andExpect(jsonPath("$.conta.endereco.cep").doesNotExist()).andExpect(jsonPath("$.conta.endereco.bairro").value("Centro"))
                 .andExpect(jsonPath("$.conta.regiaoAutorizada").value(true))
                 .andExpect(jsonPath("$.consentimentos[?(@.finalidade == 'REGIAO_ALCANCE')].aceito").value(true))
-                .andExpect(jsonPath("$.consentimentos[?(@.finalidade == 'REGIAO_ALCANCE')].versaoTexto").value("1.2"))
+                .andExpect(jsonPath("$.consentimentos[?(@.finalidade == 'REGIAO_ALCANCE')].versaoTexto").value("1.3"))
                 .andReturn().getResponse().getContentAsString();
         assertThat(exportacao).doesNotContain("06010000").doesNotContain("06010-000");
         provedores.verificar();
