@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { entrarComoAdmin, horarioLivre, reservaDeVisitanteNaApi } from "./apoio";
 
 // C13 (Fatia 15, ADR 0015) com a API real: a página Férias e folgas do ADMIN, a prévia dos clientes marcados antes de
-// salvar (E24) e o "Salvar e manter os horários" (manterReservas). No fim a folga é removida, para não tirar horário dos
+// salvar (E24) e o "Salvar e manter os agendamentos" (manterReservas). No fim a folga é removida, para não tirar horário dos
 // outros testes.
 async function semViolacoes(page: Page, nome: string) {
   const resultado = await new AxeBuilder({ page })
@@ -44,7 +44,7 @@ test("FF-3, FF-4, FF-9 e FF-10: o ADMIN marca uma folga num dia com cliente, vê
   await expect(lista.getByText(new RegExp(`${dia}/${mes} às ${horario.hora}`))).toBeVisible();
   await semViolacoes(page, "prévia com clientes 360");
 
-  await page.getByRole("button", { name: "Salvar e manter os horários" }).click();
+  await page.getByRole("button", { name: "Salvar e manter os agendamentos" }).click();
   await expect(
     page.getByText(/^Folga lançada\. \d+ clientes? contin(ua|uam) marcados? nesse período\.$/),
   ).toBeVisible();

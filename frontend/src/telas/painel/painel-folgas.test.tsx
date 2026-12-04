@@ -123,13 +123,13 @@ describe("férias e folgas no painel (Fatia 15)", () => {
     expect(itens[1]).toHaveTextContent(/Cliente 5 · visitante/);
     expect(itens[1]).toHaveTextContent(/Aguardando pagamento/i);
     // as três saídas, nenhuma escolhida por padrão
-    expect(screen.getByRole("button", { name: "Salvar e manter os horários" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Salvar e manter os agendamentos" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancelar um a um" })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("button", { name: "Trocar as datas" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Salvar" })).toBeNull();
   });
 
-  test("FF-4: 'Salvar e manter os horários' manda manterReservas: true; o aviso diz quantos continuam marcados e lista as reservas mantidas com 'Ver na agenda'", async () => {
+  test("FF-4: 'Salvar e manter os agendamentos' manda manterReservas: true; o aviso diz quantos continuam marcados e lista as reservas mantidas com 'Ver na agenda'", async () => {
     const chamadas = servir({
       conflitos: () => [conflito(4), conflito(5)],
       salvar: (corpo) =>
@@ -137,7 +137,7 @@ describe("férias e folgas no painel (Fatia 15)", () => {
     });
     const { user } = await abrirFormulario();
     await datas(user, "2026-11-26", "2026-11-26");
-    await user.click(await screen.findByRole("button", { name: "Salvar e manter os horários" }));
+    await user.click(await screen.findByRole("button", { name: "Salvar e manter os agendamentos" }));
     expect(await screen.findByText("Folga lançada. 2 clientes continuam marcados nesse período.")).toBeInTheDocument();
     expect(chamadas.salvos[0].corpo).toMatchObject({ manterReservas: true, tipo: "FOLGA" });
     const mantidas = screen.getByRole("list", { name: "Reservas mantidas" });
@@ -246,7 +246,7 @@ describe("férias e folgas no painel (Fatia 15)", () => {
     expect(
       within(screen.getByRole("list", { name: "Clientes marcados no período" })).getByText(/Cliente 6/),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Salvar e manter os horários" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Salvar e manter os agendamentos" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancelar um a um" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Trocar as datas" })).toBeInTheDocument();
     expect(chamadas.salvos[0].corpo).not.toHaveProperty("manterReservas");
@@ -269,7 +269,7 @@ describe("férias e folgas no painel (Fatia 15)", () => {
     const { user } = await abrirFormulario();
     await datas(user, "2026-11-27", "2026-11-25");
     expect(await screen.findByText("O fim da folga deve ser depois do início.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Salvar e manter os horários" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Salvar e manter os agendamentos" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     expect(chamadas.previas).toHaveLength(0);
     expect(chamadas.salvos).toHaveLength(0);

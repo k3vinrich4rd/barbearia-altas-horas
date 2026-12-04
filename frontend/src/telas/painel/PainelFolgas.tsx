@@ -437,7 +437,7 @@ function FormularioDeFolga({
           {comClientes ? (
             <>
               <Botao variante="principal" disabled={envio.enviando} onClick={() => void salvar(true)}>
-                Salvar e manter os horários
+                Salvar e manter os agendamentos
               </Botao>
               <Botao aria-pressed={cancelarUmAUm} onClick={() => setCancelarUmAUm((v) => !v)}>
                 Cancelar um a um
