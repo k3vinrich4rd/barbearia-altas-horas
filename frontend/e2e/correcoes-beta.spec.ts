@@ -163,9 +163,12 @@ test("A9: nas telas de tarefa a 360 px não há a barra Agendar horário; /agend
   for (const caminho of ["/agendar", url]) {
     await page.goto(caminho);
     await page.waitForLoadState("networkidle");
-    await expect(page.locator(".resumo-fixo-espaco").first(), caminho).toBeAttached();
-    const reserva = await page.locator(".resumo-fixo-espaco").first().evaluate((el) => (el as HTMLElement).offsetHeight);
-    expect(reserva, caminho).toBeGreaterThan(0);
+    // Uma reserva só: o rodapé guarda a altura do resumo fixo (sem espaçador nem padding no main).
+    const resumo = await page.locator(".resumo-fixo").first().boundingBox();
+    const reserva = await page
+      .getByRole("contentinfo")
+      .evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom));
+    expect(reserva, caminho).toBeGreaterThanOrEqual(resumo!.height - 1);
   }
 });
 

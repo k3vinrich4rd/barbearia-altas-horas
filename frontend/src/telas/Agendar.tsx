@@ -627,7 +627,6 @@ export function Agendar() {
         </>
       )}
 
-      <div className="resumo-fixo-espaco" aria-hidden="true" />
       <aside aria-labelledby="t-resumo" className="resumo-fixo">
         <h2 id="t-resumo" className="so-leitor">
           Resumo
