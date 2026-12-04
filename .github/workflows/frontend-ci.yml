@@ -150,6 +150,11 @@ jobs:
       - name: Conferir spec × testes (fatia 19)
         run: sh scripts/conferir-spec.sh 19 --exigir
 
+      # Fatia 20 (correções de UX e front do beta): A1 a A17 têm teste com o número deles.
+      # A16 e A17 são DEPENDENTES: o teste documenta o estado atual até o contrato/API ou a revisão jurídica.
+      - name: Conferir spec × testes (fatia 20)
+        run: sh scripts/conferir-spec.sh 20 --exigir
+
       - name: Publicar relatórios (Playwright e cobertura)
         if: always()
         uses: actions/upload-artifact@v7

@@ -914,6 +914,7 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | **17 · Home sem numeração e WhatsApp com horários livres** | ✅ | seções sem "01 ·" a "04 ·"; **Ver horários livres** e **Abrir o WhatsApp**; pedido do horário com mensagem pronta, sem reservar nem cobrar ([spec](docs/sdd/fatia-17-whatsapp-com-horarios-livres.md)) |
 | **18 · Hora cheia e limite de datas** | ✅ | horários de hora em hora (7h às 11h, 13h às 19h), até 365 dias à frente (ajustável no painel) e aviso "Confira a data" acima de 30 dias ([spec](docs/sdd/fatia-18-hora-cheia-e-limite-de-datas.md)) |
 | **19 · Acabamento do beta** | ✅ | manifesto do cliente e do painel, ícones, prévia no WhatsApp, SEO local, política legível, regra do pagamento antes do Reservar e preferências de acessibilidade lembradas ([spec](docs/sdd/fatia-19-acabamento-do-beta.md)) |
+| **20 · Correções de UX e front do beta** | 📝 | envio com “Criando conta…” / “Entrando…”, dados da sessão em `/agendar/dados`, barras fixas sem cobrir texto, data em dd/mm/aaaa, lista de serviços na primeira carga, links `wa.me` com mensagem pronta ([spec](docs/sdd/fatia-20-correcoes-ux-do-beta.md); D226 a D228) |
 | **9 · Assistente de dúvidas** | 📝 | RAG para o cliente, desligado por padrão; **depois do beta** ([spec](docs/sdd/fatia-9-assistente-de-duvidas.md)) |
 
 </details>
