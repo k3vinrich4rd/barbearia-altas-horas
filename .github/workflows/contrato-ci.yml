@@ -1,0 +1,38 @@
+name: Contrato CI
+
+# D229: toda mudança no contrato é comparada com o contrato publicado na main.
+# A base vem sempre de origin/main, nunca da própria branch do PR.
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quebras:
+    name: Quebras do contrato contra a main (oasdiff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OASDIFF_VERSAO: 1.41.0
+      # SHA-256 de oasdiff_1.41.0_linux_amd64.tar.gz (checksums.txt da release oficial).
+      OASDIFF_SHA256: 96365453163118e6503eb71742643d9ee67f91aedbaadd1a1ce9c6213e3b71c7
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Buscar a main
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+      - name: Instalar oasdiff fixado
+        run: |
+          curl -sSfL -o /tmp/oasdiff.tgz "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSAO}/oasdiff_${OASDIFF_VERSAO}_linux_amd64.tar.gz"
+          echo "${OASDIFF_SHA256}  /tmp/oasdiff.tgz" | sha256sum -c -
+          tar -xzf /tmp/oasdiff.tgz -C /tmp oasdiff
+          /tmp/oasdiff --version
+      - name: Comparar com origin/main
+        env:
+          OASDIFF: /tmp/oasdiff
+        run: sh scripts/conferir-quebras-do-contrato.sh origin/main docs/contrato/openapi.yaml
