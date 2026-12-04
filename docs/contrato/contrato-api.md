@@ -513,7 +513,7 @@ Só a assinatura; não entram no beta.
 
 Além do lint do Redocly e do `ContratoExemplosDeErroTest`, o job **"Quebras do contrato contra a main (oasdiff)"** (`.github/workflows/contrato-ci.yml`) compara o `openapi.yaml` do PR com o **publicado na `main`**: `git show origin/main:docs/contrato/openapi.yaml`, depois de um `git fetch` da `main` (checkout com `fetch-depth: 0`). A base nunca é a própria branch do PR. A comparação é `oasdiff breaking <main> docs/contrato/openapi.yaml --fail-on ERR --err-ignore docs/contrato/oasdiff-quebras-aceitas.txt`, com o oasdiff fixado na **1.41.0** (binário da release oficial, conferido por SHA-256, sem segredo). Para rodar local: `sh scripts/conferir-quebras-do-contrato.sh`.
 
-**Arquivo de exceções.** `docs/contrato/oasdiff-quebras-aceitas.txt` lista as quebras aceitas, uma por linha, no formato do oasdiff (`MÉTODO /rota` + a mensagem do erro) e **cada linha cita a D###** que a justifica; o script falha se uma linha não citar. Uma quebra nova só passa se entrar nesse arquivo no mesmo PR, com a D### e a linha "Quebra o front?" do histórico abaixo.
+**Arquivo de exceções.** `docs/contrato/oasdiff-quebras-aceitas.txt` lista as quebras aceitas, uma por linha, no formato do oasdiff (`MÉTODO /rota` + a mensagem do erro) e **cada linha cita a D###** que a justifica; o script falha se uma linha não citar, ou se a D### citada não existir como linha ou título de decisão em `docs/planejamento/decisoes.md` (menção solta não vale; o caso está em `scripts/testar-conferir-quebras-do-contrato.sh`). Uma quebra nova só passa se entrar nesse arquivo no mesmo PR, com a D### e a linha "Quebra o front?" do histórico abaixo.
 
 ## 7. Histórico de versões
 

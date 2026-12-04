@@ -36,3 +36,7 @@ jobs:
         env:
           OASDIFF: /tmp/oasdiff
         run: sh scripts/conferir-quebras-do-contrato.sh origin/main docs/contrato/openapi.yaml
+      - name: Teste do script de quebras (D### precisa existir)
+        env:
+          OASDIFF: /tmp/oasdiff
+        run: sh scripts/testar-conferir-quebras-do-contrato.sh
