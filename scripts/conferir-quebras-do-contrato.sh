@@ -1,21 +1,35 @@
 #!/bin/sh
 # Compara o contrato do PR com o da main (D229). Falha em toda quebra que não está em
-# docs/contrato/oasdiff-quebras-aceitas.txt (cada linha cita a D### que a justifica).
+# docs/contrato/oasdiff-quebras-aceitas.txt (cada linha cita a D### que a justifica, e a D###
+# precisa existir como linha ou título de decisão em docs/planejamento/decisoes.md).
 # Uso: sh scripts/conferir-quebras-do-contrato.sh [ref-base] [contrato]   (padrão: origin/main e docs/contrato/openapi.yaml)
 set -eu
 BASE_REF="${1:-origin/main}"
 CONTRATO="${2:-docs/contrato/openapi.yaml}"
-ACEITAS="docs/contrato/oasdiff-quebras-aceitas.txt"
+ACEITAS="${ACEITAS:-docs/contrato/oasdiff-quebras-aceitas.txt}"
+DECISOES="${DECISOES:-docs/planejamento/decisoes.md}"
 OASDIFF="${OASDIFF:-oasdiff}"
+if grep -v '^[[:space:]]*$' "$ACEITAS" | grep -v -q 'D[0-9][0-9][0-9]'; then
+  echo "Erro: toda linha de $ACEITAS precisa citar a D### que justifica a quebra." >&2
+  exit 1
+fi
+# Cada D### citada precisa ser uma decisão de verdade: linha da tabela ("| D226 |") ou título ("## D226").
+# Menção solta no meio de um texto não vale.
+faltando=""
+for d in $(grep -o 'D[0-9][0-9][0-9]' "$ACEITAS" | sort -u); do
+  if ! grep -Eq "^\| *$d *\||^#+ .*\b$d\b" "$DECISOES"; then
+    faltando="$faltando $d"
+  fi
+done
+if [ -n "$faltando" ]; then
+  echo "Erro: $ACEITAS cita decisão que não existe em $DECISOES:$faltando. Registre a decisão (linha \"| D### |\" ou título) ou corrija a citação." >&2
+  exit 1
+fi
 BASE="$(mktemp)"
 trap 'rm -f "$BASE"' EXIT
 git show "$BASE_REF:docs/contrato/openapi.yaml" > "$BASE"
 if cmp -s "$BASE" "$CONTRATO"; then
   echo "Aviso: o contrato é igual ao de $BASE_REF (nada a comparar nesta mudança)."
-fi
-if grep -v '^[[:space:]]*$' "$ACEITAS" | grep -v -q 'D[0-9][0-9][0-9]'; then
-  echo "Erro: toda linha de $ACEITAS precisa citar a D### que justifica a quebra." >&2
-  exit 1
 fi
 echo "Base: $BASE_REF ($(grep -m1 '^  version:' "$BASE" | tr -d ' ')) · PR: $(grep -m1 '^  version:' "$CONTRATO" | tr -d ' ')"
 "$OASDIFF" breaking "$BASE" "$CONTRATO" --fail-on ERR --err-ignore "$ACEITAS"
