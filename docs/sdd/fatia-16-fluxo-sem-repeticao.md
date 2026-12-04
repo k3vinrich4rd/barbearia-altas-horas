@@ -66,7 +66,7 @@ Sem rosto (nem olho, nem perfil nítido), sem criança, sem TV ligada, sem espel
 | A4 | a home | lê a ordem | `inicio`, `quem-somos`, `servicos`, `como-marcar`, (`alcance`, só com dado), `onde-estamos` | `home-ordem.test.tsx` |
 | A5 | o texto da home | conta | "R. São Judas Tadeu, 313", "Terça a sábado" e o WhatsApp formatado 1× cada, em `onde-estamos`; "Amor na ponta da tesoura" 1×; "Prêmio Barbeiros do Brasil" no máximo 2×, em `quem-somos` | `home-fluxo.test.tsx` |
 | A6 | a home | procura o retrato do Eduardo e a seção Barbeiro | 1 retrato, em `quem-somos`; `#barbeiro` não existe | `home-fluxo.test.tsx` |
-| A7 | a home | procura a foto do salão | 1×, em `onde-estamos`; o herói não tem foto | `home-fluxo.test.tsx` · substituído pela Fatia 21 (A2): o herói mostra a fachada (D229); cada foto aparece 1× |
+| A7 | a home | procura a foto do salão | 1×, em `onde-estamos`; o herói não tem foto | `home-fluxo.test.tsx` · substituído pela Fatia 21 (A2): o herói mostra a fachada (D230); cada foto aparece 1× |
 | A8 | a home | procura "Como funciona", "Quem corta o seu cabelo", "Reconhecido duas vezes", o alcance sem dado e "Ver todos os serviços" | nada disso existe | `home-fluxo.test.tsx` |
 | A9 | "O que fazemos" | toca uma linha | abre `/agendar?servicoId=<id>` com o serviço marcado; não há "Agendar este serviço" | `home-fluxo.spec.ts` |
 | A10 | a lista de serviços | todos com a mesma duração | a duração aparece 1× no apoio; com durações diferentes, em cada linha; nome e preço em cada linha | `servicos-home.test.tsx` |

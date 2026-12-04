@@ -5,7 +5,7 @@
 | **Status** | aprovada pelo Kevin em 04/12/2026 (19:04) · implementada na branch `feature/ux-fotos-novas-fachada` |
 | **Base** | `develop` (fb79db8) |
 | **Origem** | spec “fatia fotos novas” (Drive, 04/12/2026), critérios A1 a A7 |
-| **Decisão** | D229 (A2): no desktop, a foto nova SUBSTITUI a atual (fachada-sem-tv / salao-vitrine-sem-tv) |
+| **Decisão** | D230 (A2): no desktop, a foto nova SUBSTITUI a atual (fachada-sem-tv / salao-vitrine-sem-tv) |
 | **Não cobre** | fotos da trajetória; apresentação do beta |
 
 ## 1. Objetivo · Usuários · Fora do escopo
@@ -28,7 +28,7 @@
 
 A spec pedia “cerca de 1080 px de largura”. O recorte 4:5 que guarda os logos inteiros tem 928 px no original; ampliar até 1080 borraria a foto (A1 pede “sem desfoque”). Fica 928 px.
 
-## 4. Decisão (D229)
+## 4. Decisão (D230)
 No desktop, a foto nova **substitui** a atual (fachada-sem-tv / salao-vitrine-sem-tv). Um comportamento só:
 - o herói mostra `fachada-frente.webp` em todas as larguras, no lugar do selo do logo (que era decorativo);
 - “Onde estamos” mostra `fachada-rua-313.webp` no lugar da vitrine.
@@ -47,7 +47,7 @@ Os arquivos antigos ficam no repositório (README e galeria), mas saem da home. 
 | # | Onde | Critério | Teste |
 |---|---|---|---|
 | A1 | Home (herói) | No celular, o herói usa a fachada de perto em 4:5, começando um pouco acima da grade branca, com os logos no terço de baixo e as janelas de cima cortadas. WebP sem ampliar, até 200 KB, sem desfoque e sem metadado. | `fotos-novas-fachada.test.tsx` · `fotos-novas-fachada.spec.ts` (360 e 1280) |
-| A2 | Home (herói no computador) | A foto nova substitui fachada-sem-tv / salao-vitrine-sem-tv (D229). Um comportamento só: uma imagem no herói, sem o selo, e nenhuma das fotos antigas na home. | `fotos-novas-fachada.test.tsx` |
+| A2 | Home (herói no computador) | A foto nova substitui fachada-sem-tv / salao-vitrine-sem-tv (D230). Um comportamento só: uma imagem no herói, sem o selo, e nenhuma das fotos antigas na home. | `fotos-novas-fachada.test.tsx` |
 | A3 | Onde estamos | O prédio visto da rua entra como a foto de “Onde estamos”, em 3:4, do número 313 até a calçada. WebP até 200 KB, sem desfoque. | `fotos-novas-fachada.test.tsx` · `fotos-novas-fachada.spec.ts` (360 e 1280) |
 | A4 | Herói e Onde estamos | Os `alt` são exatamente os da seção 5. | `fotos-novas-fachada.test.tsx` |
 | A5 | Herói | Na foto 1 os dois selos redondos e a faixa ficam inteiros, sem corte no anel. Sem desfoque nem pixelação da fachada ou dos logos; o CSS não recorta nem filtra a imagem. | `fotos-novas-fachada.test.tsx` · `fotos-novas-fachada.spec.ts` |

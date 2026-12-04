@@ -11,7 +11,7 @@ import { FOTO_DA_FACHADA, SUBTITULO_DA_HOME, TITULO_DA_HOME } from "@/conteudo/h
 
 // Ordem da home (Fatia 16, A4): herói enxuto, "Quem somos" (a Trajetória, com o barbeiro dentro), "O que
 // fazemos", "Como marcar", o alcance (só com dado) e "Onde estamos" (F6), com a foto do prédio.
-// Herói com a foto da fachada (Fatia 21, D229): substitui o selo do logo. "Onde estamos" mostra o prédio visto da rua.
+// Herói com a foto da fachada (Fatia 21, D230): substitui o selo do logo. "Onde estamos" mostra o prédio visto da rua.
 export default function Home() {
   return (
     <>

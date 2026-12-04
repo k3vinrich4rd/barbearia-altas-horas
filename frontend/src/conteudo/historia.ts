@@ -192,7 +192,7 @@ export const IMAGENS = {
 } as const;
 
 /**
- * Fotos novas da fachada (Fatia 21, D229): autorizadas pelo Eduardo (01/12/2026), sem pessoas, sem placa e sem
+ * Fotos novas da fachada (Fatia 21, D230): autorizadas pelo Eduardo (01/12/2026), sem pessoas, sem placa e sem
  * metadados. No herói e em "Onde estamos" elas SUBSTITUEM o selo do logo e a vitrine (A2, decisão do Kevin).
  * Recorte sem ampliar (sem desfoque): 4:5 e 3:4 exatos, largura e altura reais para não ter CLS.
  */

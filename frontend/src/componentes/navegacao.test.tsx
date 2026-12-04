@@ -224,7 +224,7 @@ describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
     expect(whats.getAttribute("href") ?? "").toMatch(/^https:\/\/wa\.me\/5511900000000\?text=/);
   });
 
-  // Fatia 21 (A3, D229): a foto de "Onde estamos" passou a ser o prédio visto da rua
+  // Fatia 21 (A3, D230): a foto de "Onde estamos" passou a ser o prédio visto da rua
   test("A7: a foto da porta fica em Onde estamos, com as medidas reais", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     render(<OndeEstamos />);

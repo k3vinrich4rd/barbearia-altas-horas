@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-// Fatia 21 (D229): fotos novas da fachada no herói e em "Onde estamos", a 360 e 1280 px.
+// Fatia 21 (D230): fotos novas da fachada no herói e em "Onde estamos", a 360 e 1280 px.
 const CELULAR = { width: 360, height: 800 };
 const DESKTOP = { width: 1280, height: 800 };
 const ALT_FACHADA =

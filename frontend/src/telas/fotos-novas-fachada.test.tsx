@@ -12,7 +12,7 @@ import { renderizar } from "@/testes/render";
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
 ligarServidor();
 
-// Fatia 21 (D229): fotos novas da fachada. O herói e "Onde estamos" trocam o selo e a vitrine pelas fotos novas.
+// Fatia 21 (D230): fotos novas da fachada. O herói e "Onde estamos" trocam o selo e a vitrine pelas fotos novas.
 const ASSETS = join(__dirname, "..", "..", "..", "docs", "assets");
 const LIMITE_BYTES = 200 * 1024;
 const ALT_FACHADA =
@@ -76,7 +76,7 @@ describe("fotos novas da fachada (Fatia 21)", () => {
     for (const foto of [FOTO_DA_FACHADA, FOTO_DA_RUA]) expect(lerWebp(foto.src).blocos, foto.src).toEqual(["VP8 "]);
   });
 
-  test("A2: um comportamento só: a foto nova substitui o selo do logo e a vitrine (D229); fachada-sem-tv e salao-vitrine saem da home", async () => {
+  test("A2: um comportamento só: a foto nova substitui o selo do logo e a vitrine (D230); fachada-sem-tv e salao-vitrine saem da home", async () => {
     const { container } = await renderizarHome();
     const heroi = container.querySelector("#inicio") as HTMLElement;
     expect(heroi.querySelectorAll("img")).toHaveLength(1);

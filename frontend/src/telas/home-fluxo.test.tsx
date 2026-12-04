@@ -66,7 +66,7 @@ describe("home: fluxo sem repetição (Fatia 16)", () => {
     expect(vezes("Prêmio Barbeiros do Brasil", quemSomos)).toBe(vezes("Prêmio Barbeiros do Brasil"));
   });
 
-  // A7 substituído pela Fatia 21 (A2, D229): o herói ganhou a foto da fachada; cada foto continua aparecendo 1× só.
+  // A7 substituído pela Fatia 21 (A2, D230): o herói ganhou a foto da fachada; cada foto continua aparecendo 1× só.
   test("A7: cada foto da porta aparece 1×: o prédio visto da rua em onde-estamos e a fachada de perto só no herói", async () => {
     usarApi();
     const { container } = await renderizarHome();

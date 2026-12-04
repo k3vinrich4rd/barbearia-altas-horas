@@ -36,7 +36,7 @@ describe("home: herói enxuto (Fatia 16, F3)", () => {
     expect(within(heroi).getAllByRole("link", { name: "Agendar horário" })).toHaveLength(1);
     expect(within(heroi).getByRole("link", { name: "Ver serviços e preços" })).toHaveAttribute("href", "#servicos");
     expect(within(heroi).queryByRole("list")).toBeNull();
-    // Fatia 21 (A1, D229): a foto da fachada substitui o selo do logo; é a única imagem do herói
+    // Fatia 21 (A1, D230): a foto da fachada substitui o selo do logo; é a única imagem do herói
     expect(within(heroi).getAllByRole("img").map((img) => img.getAttribute("alt"))).toEqual([FOTO_DA_FACHADA.alt]);
     expect(heroi.querySelector('a[href^="https://wa.me/"]')).toBeNull();
     expect(heroi).not.toHaveTextContent("R. São Judas Tadeu");
