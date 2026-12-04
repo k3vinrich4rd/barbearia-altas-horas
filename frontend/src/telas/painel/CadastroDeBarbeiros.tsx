@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { api, chamar } from "@/api/cliente";
 import { ErroApi } from "@/api/erro";
-import { mascararWhatsapp, soNumeros, whatsappComFormatoValido } from "@/api/formato-painel";
+import { formatarWhatsapp, mascararWhatsapp, soNumeros, whatsappComFormatoValido } from "@/api/formato-painel";
 import { useConsulta, useEnvio } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
@@ -54,8 +54,7 @@ export function CadastroDeBarbeiros() {
     const novos: typeof erros = {};
     const numeros = soNumeros(whatsapp);
     if (nome.trim().length < 2 || nome.trim().length > 80) novos.nome = "O nome deve ter de 2 a 80 caracteres.";
-    if (numeros && !whatsappComFormatoValido(numeros))
-      novos.whatsapp = "Digite o DDD e o número (de 10 a 13 números).";
+    if (numeros && !whatsappComFormatoValido(numeros)) novos.whatsapp = "Digite o DDD e o número (de 10 a 13 números).";
     setErros(novos);
     if (Object.keys(novos).length > 0 || editando === null) return;
     // Desligar tira o acesso e mantém o histórico (D153): pede confirmação antes, com as consequências por escrito.
@@ -146,7 +145,7 @@ export function CadastroDeBarbeiros() {
                   {barbeiros.map((b) => (
                     <tr key={b.id}>
                       <th scope="row">{b.nomeExibicao}</th>
-                      <td>{b.whatsapp ? mascararWhatsapp(b.whatsapp) : "Sem número"}</td>
+                      <td>{b.whatsapp ? formatarWhatsapp(b.whatsapp) : "Sem número"}</td>
                       <td>{b.usuarioId ? "Vinculada" : "Sem conta"}</td>
                       <td>
                         <EtiquetaDeAcesso barbeiro={b} />

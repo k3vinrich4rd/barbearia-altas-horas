@@ -10,7 +10,7 @@ import { useEffect, useId, useState } from "react";
 import { api, chamar } from "@/api/cliente";
 import { ErroApi } from "@/api/erro";
 import { diaNoFuso, formatarHora } from "@/api/formato";
-import { formatarDiaPorExtenso, mascararWhatsapp } from "@/api/formato-painel";
+import { formatarDiaPorExtenso, formatarWhatsapp } from "@/api/formato-painel";
 import { useConsulta, useEnvio } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
@@ -171,7 +171,7 @@ export function PainelAgenda() {
         <p id={nomeId} className="agenda-titulo">
           <strong>{atual.servico?.nome}</strong> · {atual.cliente.nome}
         </p>
-        {atual.cliente.whatsapp && <p>WhatsApp: {mascararWhatsapp(atual.cliente.whatsapp)}</p>}
+        {atual.cliente.whatsapp && <p>WhatsApp: {formatarWhatsapp(atual.cliente.whatsapp)}</p>}
         {atual.cobrancaStatus && <p>Pagamento: {STATUS_DA_COBRANCA[atual.cobrancaStatus] ?? atual.cobrancaStatus}</p>}
         {atual.status === "AGUARDANDO_PAGAMENTO" && atual.expiraEm && (
           <p>Aguardando pagamento até {formatarHora(atual.expiraEm)}.</p>

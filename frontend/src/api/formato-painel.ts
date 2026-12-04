@@ -96,3 +96,13 @@ export function mascararWhatsapp(texto: string): string {
   const n = soNumeros(texto).slice(0, WHATSAPP_MAXIMO);
   return n.length > 11 ? `+${n.slice(0, 2)} ${mascaraNacional(n.slice(2))}` : mascaraNacional(n);
 }
+
+/**
+ * O formatador único do WhatsApp salvo (Meus dados e painel), coerente com os 10 a 13 dígitos do contrato:
+ * 10 ou 11 dígitos viram (DD) NNNN-NNNN ou (DD) NNNNN-NNNN; 12 ou 13 dígitos trazem o DDI na frente, qualquer que seja,
+ * como +NN (DD) NNNN-NNNN ou +NN (DD) NNNNN-NNNN. Fora dessa faixa devolve só os dígitos.
+ */
+export function formatarWhatsapp(numero: string): string {
+  const n = soNumeros(numero);
+  return n.length >= WHATSAPP_MINIMO && n.length <= WHATSAPP_MAXIMO ? mascararWhatsapp(n) : n;
+}

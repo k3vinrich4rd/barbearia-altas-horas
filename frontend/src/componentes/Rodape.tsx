@@ -6,19 +6,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, chamar } from "@/api/cliente";
+import { formatarWhatsapp as formatarWhatsappSalvo } from "@/api/formato-painel";
 import { ehPaginaDeTarefa } from "./tipoDePagina";
 
 export const ENDERECO_NO_MAPA =
   "https://www.google.com/maps/search/?api=1&query=" +
   encodeURIComponent("R. São Judas Tadeu, 313, Jardim Bonança, Osasco - SP");
 
-/** "11906941689" vira "(11) 90694-1689"; com DDI 55, ele é tirado da exibição. */
+/**
+ * Contato público: "11906941689" vira "(11) 90694-1689"; o DDI 55 é tirado da exibição, outro DDI aparece como +NN
+ * (o mesmo formatador de Meus dados e do painel).
+ */
 export function formatarWhatsapp(numero: string): string {
   let d = numero.replace(/\D/g, "");
   if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
-  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-  return d;
+  return formatarWhatsappSalvo(d);
 }
 
 /** Número e primeiro nome públicos do barbeiro (GET /barbeiros). Sem número, os dois vêm indefinidos. */
