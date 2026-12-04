@@ -1,0 +1,2 @@
+PATCH /me the `whatsapp` request property's maxLength was set to `20` (D226, complemento da revisão de segurança, 1.14.1: a rota ainda não estava implementada nem era chamada pelo front)
+PATCH /me added the pattern `^[0-9()+ .-]+$` to the request property `whatsapp` (D226, complemento da revisão de segurança, 1.14.1: a rota ainda não estava implementada nem era chamada pelo front)

@@ -8,7 +8,7 @@ import { cepComOitoDigitos } from "@/api/validacao";
 import { api, chamar } from "@/api/cliente";
 import { ErroApi } from "@/api/erro";
 import { diaNoFuso } from "@/api/formato";
-import { mascararWhatsapp, soNumeros, whatsappComFormatoValido } from "@/api/formato-painel";
+import { formatarWhatsapp, mascararWhatsapp, soNumeros, whatsappComFormatoValido } from "@/api/formato-painel";
 import { useConsulta, useEnvio } from "@/api/hooks";
 import { textoDoCodigo, TEXTO_SEM_RESPOSTA } from "@/api/mensagens";
 import type { components } from "@/api/schema";
@@ -19,7 +19,6 @@ import { ConsentimentoDeRegiao } from "@/componentes/ConsentimentoDeRegiao";
 import { Icone } from "@/componentes/Icone";
 import { Dialogo } from "@/componentes/Dialogo";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
-import { formatarWhatsapp } from "@/componentes/Rodape";
 import { useSessao } from "@/componentes/Sessao";
 
 type Consentimento = components["schemas"]["Consentimento"];
@@ -119,7 +118,9 @@ function Whatsapp({ perfil }: { perfil: Perfil }) {
   // Erro de campo que a API devolveu (400 em `whatsapp`): a mesma mensagem do cliente, com o foco no campo.
   const erroApi = envio.erro;
   const doCampo = erroApi?.code === "VALIDACAO_INVALIDA" ? erroApi.doCampo("whatsapp") : undefined;
-  const textoDoCampo = erroCampo ?? (doCampo ? (doCampo === "obrigatório" ? TEXTO_WHATSAPP_OBRIGATORIO : TEXTO_WHATSAPP_FORMATO) : undefined);
+  const textoDoCampo =
+    erroCampo ??
+    (doCampo ? (doCampo === "obrigatório" ? TEXTO_WHATSAPP_OBRIGATORIO : TEXTO_WHATSAPP_FORMATO) : undefined);
   useEffect(() => {
     if (doCampo) campo.current?.focus();
   }, [doCampo, erroApi]);
@@ -324,8 +325,8 @@ function Regiao({ perfil }: { perfil: Perfil }) {
     <section aria-labelledby="titulo-regiao" className="cartao">
       <h2 id="titulo-regiao">Minha região</h2>
       <p>
-        Mostra no site e no painel de onde vêm os clientes, sempre somada à de outras pessoas. O CEP não é guardado: ficam só
-        o bairro e a cidade.
+        Mostra no site e no painel de onde vêm os clientes, sempre somada à de outras pessoas. O CEP não é guardado:
+        ficam só o bairro e a cidade.
       </p>
       <p role="status">
         {autorizada
