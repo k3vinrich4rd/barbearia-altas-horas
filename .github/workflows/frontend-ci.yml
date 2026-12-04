@@ -154,6 +154,10 @@ jobs:
       - name: Conferir spec × testes (fatia 20)
         run: sh scripts/conferir-spec.sh 20 --exigir --exceto 19
 
+      # Fatia 21: fotos novas da fachada (D229), A1 a A7.
+      - name: Conferir spec × testes (fatia 21)
+        run: sh scripts/conferir-spec.sh 21 --exigir
+
       - name: Publicar relatórios (Playwright e cobertura)
         if: always()
         uses: actions/upload-artifact@v7
