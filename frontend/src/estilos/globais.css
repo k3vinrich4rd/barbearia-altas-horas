@@ -27,6 +27,8 @@
   /* Fatia 20: espaço abaixo do conteúdo (maior que a barra, inclui área segura). */
   --resumo-fixo-reserva: calc(var(--resumo-fixo-altura-ampliada) + var(--space-8) + env(safe-area-inset-bottom));
   --barra-agendar-reserva: calc(var(--space-16) + var(--space-4) + env(safe-area-inset-bottom));
+  /* Reserva única no fim da página, do tamanho do resumo compacto que fica fixo (128px) + área segura. */
+  --resumo-fixo-ocupa: calc(var(--resumo-fixo-altura) + env(safe-area-inset-bottom));
   /* 44px: alvo de toque do desenho (space-12 48px menos space-1). */
   --alvo-toque: calc(var(--space-12) - var(--space-1));
 }
@@ -1082,10 +1084,6 @@ section[aria-labelledby="passo-dia"] {
   min-height: calc(var(--space-16) * 7);
 }
 
-.resumo-fixo-espaco {
-  height: var(--resumo-fixo-reserva);
-}
-
 .resumo-fixo {
   position: fixed;
   inset-inline: 0;
@@ -1502,10 +1500,6 @@ caption {
     scroll-margin-bottom: var(--resumo-fixo-reserva);
   }
 
-  html:has(.resumo-fixo) main {
-    padding-bottom: var(--resumo-fixo-reserva);
-  }
-
   .resumo-fixo {
     /* padding space-1 + botão 44px + dl de 2 linhas ≈ 117 px, para no A+ 150% ficar ≤ 176 (RF-2). */
     padding: var(--space-1) var(--space-4);
@@ -1598,10 +1592,6 @@ caption {
 @media (min-width: 48rem) {
   .reserva-servicos {
     min-height: 0;
-  }
-
-  .resumo-fixo-espaco {
-    display: none;
   }
 
   .resumo-fixo {
@@ -1780,6 +1770,8 @@ caption {
 
 .painel-conteudo {
   display: grid;
+  /* Sem trilha explícita, a coluna implícita crescia até o min-content da tabela (768px a 360px). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   min-width: 0;
 }
