@@ -122,7 +122,7 @@ A coluna “Tela · T2” cita a linha da revisão (A18 é o pedido do Kevin do 
 ## 8. Testes e CI
 - Vitest nos arquivos da coluna “Teste”, salvo A16 e A17 (PR da D226).
 - E2E (`correcoes-beta.spec.ts`) a **360 e 1280** px, com clique real onde o critério pede (A5 a A10, A13 a A15, A18).
-- CI desta fatia: `sh scripts/conferir-spec.sh 20 --exigir --exceto 16-17`. O PR de implementação da D226 inclui os testes de A16 e A17.
+- CI: a PR de docs roda `sh scripts/conferir-spec.sh 20 --exceto 16-17` (sem `--exigir`, para não ficar vermelha sozinha). A PR de front roda o mesmo comando com `--exigir`. O PR de implementação da D226 inclui os testes de A16 e A17.
 
 ## 9. Riscos e perguntas abertas
 - O seletor nativo `type="date"` pode continuar desenhando mm/dd em Chrome com interface em inglês; por isso A10 exige a data **visível na página** em dd/mm/aaaa, não o pixels do widget.
