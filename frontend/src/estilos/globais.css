@@ -24,6 +24,11 @@
   --medida-icone-g: 2.2em;
   /* Fatia 23 (D232): desenho de barbearia ao lado do texto (serviços, jeitos de marcar, endereço): 32 px no tamanho padrão. */
   --medida-icone-desenho: 2rem;
+  /* Fatia 23B (D232): ornamentos da home (divisor, kit, poste e cadeira). */
+  --medida-divisor: 15rem;
+  --medida-kit: 21.75rem;
+  --medida-poste: 4.5rem;
+  --medida-cadeira: 9rem;
   --medida-menu-painel: 12rem;
   /* 128px: teto da barra compacta no celular, sem A+. 176px: teto com A+ (zoom até 150%). */
   --resumo-fixo-altura: calc(var(--space-16) * 2);
@@ -263,6 +268,147 @@ hr {
 
 .opcao > .icone-desenho {
   margin-inline-start: auto;
+}
+
+/*
+ * Fatia 23B (D232): ornamentos de barbearia da home. Decoração estática, sem clique, só com tokens; textura só na
+ * faixa do poste, nunca atrás de texto (decisão 6). Abaixo da dobra, content-visibility adia o desenho.
+ */
+.ornamento {
+  display: block;
+  pointer-events: none;
+  color: var(--texto-suave);
+}
+
+.tinta-destaque {
+  color: var(--desenho-destaque);
+}
+
+.ornamento-divisor {
+  width: min(100%, var(--medida-divisor));
+  height: auto;
+  margin: var(--space-12) auto 0;
+  color: var(--borda-forte);
+}
+
+.moldura {
+  position: relative;
+}
+
+.ornamento.canto {
+  position: absolute;
+  width: var(--space-8);
+  height: var(--space-8);
+  color: var(--borda-forte);
+}
+
+.canto-a {
+  inset-block-start: calc(var(--space-2) * -1);
+  inset-inline-start: calc(var(--space-2) * -1);
+}
+
+.canto-b {
+  inset-block-end: calc(var(--space-2) * -1);
+  inset-inline-end: calc(var(--space-2) * -1);
+  transform: rotate(180deg);
+}
+
+.coluna-retrato {
+  display: grid;
+  gap: var(--space-8);
+  align-content: start;
+}
+
+.ornamento-lateral {
+  display: none;
+}
+
+.ornamento.poste {
+  width: var(--medida-poste);
+  height: auto;
+  color: var(--texto);
+}
+
+.faixa-vermelha {
+  fill: var(--desenho-destaque);
+}
+
+.faixa-azul {
+  fill: var(--desenho-agenda);
+}
+
+.ornamento.cadeira {
+  width: var(--medida-cadeira);
+  height: auto;
+}
+
+.encerramento-home {
+  margin-top: var(--space-16);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto calc(var(--space-16) + var(--space-8));
+}
+
+.ornamento-kit {
+  width: min(100%, var(--medida-kit));
+  height: auto;
+  margin: 0 auto;
+}
+
+.faixa-poste {
+  height: var(--space-2);
+  margin-top: var(--space-6);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--desenho-destaque) 0 var(--space-2),
+    var(--texto) var(--space-2) var(--space-3),
+    var(--desenho-agenda) var(--space-3) calc(var(--space-4) + var(--space-1)),
+    var(--texto) calc(var(--space-4) + var(--space-1)) var(--space-6)
+  );
+}
+
+/* Fatia 23B (acréscimo das 9h22): a fachada desenhada ocupa a coluna inteira, em 4:3 (sem CLS). */
+.ilustracao-fachada {
+  margin: 0;
+}
+
+.fachada-ilustrada {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  color: var(--texto);
+}
+
+.fachada-ilustrada .traco-suave {
+  stroke: var(--texto-suave);
+}
+
+.fachada-ilustrada .traco-azul {
+  stroke: var(--desenho-agenda);
+}
+
+.fachada-ilustrada .tinta-vermelha {
+  fill: var(--desenho-destaque);
+  stroke: none;
+}
+
+.fachada-ilustrada .fachada-letra {
+  font-family: var(--font-display);
+  fill: currentColor;
+  stroke: none;
+  text-anchor: middle;
+}
+
+/* Poste e cadeira só a partir do tablet (decisão 5) */
+@media (min-width: 48rem) {
+  .ornamento-lateral {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--space-8);
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto calc(var(--medida-poste) * 3);
+  }
 }
 
 /* Painel de acessibilidade, sempre visível no topo */
@@ -1717,6 +1863,11 @@ caption {
   --texto-apagado: var(--preto);
   --borda: var(--preto);
   --borda-forte: var(--preto);
+}
+
+/* Fatia 23B: no alto contraste a faixa do poste vira texto e fundo, como o xadrez */
+:root[data-contraste="alto"] .faixa-poste {
+  background: repeating-linear-gradient(135deg, var(--texto) 0 var(--space-2), var(--fundo) var(--space-2) var(--space-4));
 }
 
 /* Sem animação: pelo botão do painel ou pela preferência do sistema */

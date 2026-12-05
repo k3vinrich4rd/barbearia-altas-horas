@@ -6,6 +6,7 @@ import { LinkBotao } from "@/componentes/Botao";
 import { AlcanceDaHome, ServicosDaHome } from "@/componentes/ListaDeServicos";
 import { ComoMarcar } from "@/componentes/ComoMarcar";
 import { OndeEstamos } from "@/componentes/OndeEstamos";
+import { Cantos, Divisor, KitDeBancada } from "@/componentes/Ornamentos";
 import { Trajetoria } from "@/componentes/SecoesDaHome";
 import { FOTO_DA_FACHADA, SUBTITULO_DA_HOME, TITULO_DA_HOME } from "@/conteudo/historia";
 
@@ -39,7 +40,7 @@ export default function Home() {
         {/* Fatia 21 (A1, A2): a foto da fachada substitui o selo do logo. No celular o LCP é o título, não a foto:
             sem preload (nem priority nem eager, que o React 19 também pré-carrega), para os 146 KB não disputarem a banda
             com o título no 4G lento. Lighthouse mobile: com preload o LCP piorou ~280 ms; lazy mantém o da develop. */}
-        <figure className="foto-heroi">
+        <figure className="foto-heroi moldura">
           <Image
             src={FOTO_DA_FACHADA.src}
             alt={FOTO_DA_FACHADA.alt}
@@ -47,13 +48,21 @@ export default function Home() {
             height={FOTO_DA_FACHADA.altura}
             sizes="(min-width: 60rem) 26rem, 100vw"
           />
+          {/* Fatia 23B (D232): cantos de moldura fora da foto */}
+          <Cantos />
         </figure>
       </section>
+      <Divisor />
       <Trajetoria />
       <ServicosDaHome />
       <ComoMarcar />
       <AlcanceDaHome />
       <OndeEstamos />
+      {/* Fatia 23B (D232): kit de bancada e a faixa do poste fecham a home; textura só nesta faixa (decisão 6) */}
+      <div className="encerramento-home" aria-hidden="true">
+        <KitDeBancada />
+        <div className="faixa-poste" />
+      </div>
     </>
   );
 }
