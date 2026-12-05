@@ -69,7 +69,7 @@ export function FachadaIlustrada() {
       />
       <circle cx="184" cy="256" r="30" />
       <circle cx="184" cy="256" r="25" />
-      <text x="184" y="241" fontSize="6.5" className="fachada-letra">
+      <text x="184" y="243" fontSize="5.5" className="fachada-letra">
         BARBEARIA
       </text>
       <text x="184" y="268" fontSize="30" className="fachada-letra">
@@ -80,7 +80,7 @@ export function FachadaIlustrada() {
       </text>
       <circle cx="296" cy="256" r="30" />
       <circle cx="296" cy="256" r="25" />
-      <text x="296" y="241" fontSize="6.5" className="fachada-letra">
+      <text x="296" y="243" fontSize="5.5" className="fachada-letra">
         BARBEARIA
       </text>
       <text x="296" y="268" fontSize="30" className="fachada-letra">
