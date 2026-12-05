@@ -190,3 +190,22 @@ export const IMAGENS = {
     alt: "Porta de vidro da Barbearia Altas Horas com dois adesivos redondos do logo e, atrás do vidro, a cadeira preta, a bancada e um troféu na prateleira",
   },
 } as const;
+
+/**
+ * Fotos novas da fachada (Fatia 21, D230): autorizadas pelo Eduardo (01/12/2026), sem pessoas, sem placa e sem
+ * metadados. No herói e em "Onde estamos" elas SUBSTITUEM o selo do logo e a vitrine (A2, decisão do Kevin).
+ * Recorte sem ampliar (sem desfoque): 4:5 e 3:4 exatos, largura e altura reais para não ter CLS.
+ */
+export const FOTO_DA_FACHADA = {
+  src: "/assets/fachada-frente.webp",
+  alt: "Fachada da Barbearia Altas Horas, no número 313 da Rua São Judas Tadeu, com o logo nas portas de vidro.",
+  largura: 928,
+  altura: 1160,
+} as const;
+
+export const FOTO_DA_RUA = {
+  src: "/assets/fachada-rua-313.webp",
+  alt: "Prédio da barbearia visto da rua, com o número 313 na parede.",
+  largura: 555,
+  altura: 740,
+} as const;

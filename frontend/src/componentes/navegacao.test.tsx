@@ -10,7 +10,7 @@ import { Menu, SECOES_DA_HOME } from "./Menu";
 import { PainelDeAcessibilidade } from "./PainelDeAcessibilidade";
 import NaoEncontrada from "@/app/not-found";
 import Home from "@/app/page";
-import { FOTO_DO_SALAO } from "@/conteudo/historia";
+import { FOTO_DA_RUA } from "@/conteudo/historia";
 import { OndeEstamos } from "./OndeEstamos";
 import { formatarWhatsapp, Rodape } from "./Rodape";
 
@@ -224,14 +224,15 @@ describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
     expect(whats.getAttribute("href") ?? "").toMatch(/^https:\/\/wa\.me\/5511900000000\?text=/);
   });
 
-  test("A7: a foto do salão fica em Onde estamos, com as medidas reais", () => {
+  // Fatia 21 (A3, D230): a foto de "Onde estamos" passou a ser o prédio visto da rua
+  test("A7: a foto da porta fica em Onde estamos, com as medidas reais", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     render(<OndeEstamos />);
     const foto = within(screen.getByRole("region", { name: "A porta da barbearia." })).getByRole("img", {
-      name: FOTO_DO_SALAO.alt,
+      name: FOTO_DA_RUA.alt,
     });
-    expect(foto).toHaveAttribute("width", String(FOTO_DO_SALAO.largura));
-    expect(foto).toHaveAttribute("height", String(FOTO_DO_SALAO.altura));
+    expect(foto).toHaveAttribute("width", String(FOTO_DA_RUA.largura));
+    expect(foto).toHaveAttribute("height", String(FOTO_DA_RUA.altura));
   });
 
   test("sem número na API, a linha do WhatsApp some e o título do contato não muda", async () => {

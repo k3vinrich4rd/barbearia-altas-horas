@@ -7,11 +7,11 @@ import { AlcanceDaHome, ServicosDaHome } from "@/componentes/ListaDeServicos";
 import { ComoMarcar } from "@/componentes/ComoMarcar";
 import { OndeEstamos } from "@/componentes/OndeEstamos";
 import { Trajetoria } from "@/componentes/SecoesDaHome";
-import { IMAGENS, SUBTITULO_DA_HOME, TITULO_DA_HOME } from "@/conteudo/historia";
+import { FOTO_DA_FACHADA, SUBTITULO_DA_HOME, TITULO_DA_HOME } from "@/conteudo/historia";
 
 // Ordem da home (Fatia 16, A4): herói enxuto, "Quem somos" (a Trajetória, com o barbeiro dentro), "O que
-// fazemos", "Como marcar", o alcance (só com dado) e "Onde estamos" (F6), que tem a foto do salão.
-// O herói fica sem foto (decisão do Kevin de 27/11): a porta da barbearia aparece uma vez só, em "Onde estamos" (A7).
+// fazemos", "Como marcar", o alcance (só com dado) e "Onde estamos" (F6), com a foto do prédio.
+// Herói com a foto da fachada (Fatia 21, D230): substitui o selo do logo. "Onde estamos" mostra o prédio visto da rua.
 export default function Home() {
   return (
     <>
@@ -36,9 +36,18 @@ export default function Home() {
             </Link>
           </p>
         </div>
-        <div className="selo-heroi">
-          <Image src={IMAGENS.logo.src} alt="" width={320} height={320} />
-        </div>
+        {/* Fatia 21 (A1, A2): a foto da fachada substitui o selo do logo. No celular o LCP é o título, não a foto:
+            sem preload (nem priority nem eager, que o React 19 também pré-carrega), para os 146 KB não disputarem a banda
+            com o título no 4G lento. Lighthouse mobile: com preload o LCP piorou ~280 ms; lazy mantém o da develop. */}
+        <figure className="foto-heroi">
+          <Image
+            src={FOTO_DA_FACHADA.src}
+            alt={FOTO_DA_FACHADA.alt}
+            width={FOTO_DA_FACHADA.largura}
+            height={FOTO_DA_FACHADA.altura}
+            sizes="(min-width: 60rem) 26rem, 100vw"
+          />
+        </figure>
       </section>
       <Trajetoria />
       <ServicosDaHome />
