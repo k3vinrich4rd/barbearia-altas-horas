@@ -24,7 +24,7 @@
 | Arquivo | Origem | Recorte | Medidas | Peso |
 |---|---|---|---|---|
 | `docs/assets/fachada-frente.webp` | `fachada-frente-perto.jpg` | 4:5, começa um pouco acima da grade branca; os dois selos e a faixa no terço de baixo, com margem; janelas de cima cortadas | 928 × 1160 | 146.014 bytes (≈143 KB) |
-| `docs/assets/fachada-rua-313.webp` | `fachada-rua-inteira.jpg` | 3:4, do número 313 na parede até a calçada | 555 × 740 | 71.878 bytes (≈70 KB) |
+| `docs/assets/fachada-rua-313.webp` | `fachada-rua-inteira.jpg` | 3:4, do número 313 na parede até a calçada | 555 × 740 | 71.878 bytes (≈70 KB) · **atualizado na Fatia 22 (A2, D231): 450 × 740, 59.132 bytes, para tirar os canos da parede** |
 
 **Desvio de largura aceito (04/12/2026):** a foto do herói tem **928 px** de largura, não os ~1080 px da spec, porque o recorte 4:5 com os dois logos inteiros só tem 928 px no original, e ampliar até 1080 borraria a foto (A1 pede “sem desfoque”).
 
@@ -48,7 +48,7 @@ Os arquivos antigos ficam no repositório (README e galeria), mas saem da home. 
 |---|---|---|---|
 | A1 | Home (herói) | No celular, o herói usa a fachada de perto em 4:5, começando um pouco acima da grade branca, com os logos no terço de baixo e as janelas de cima cortadas. WebP sem ampliar, até 200 KB, sem desfoque e sem metadado. | `fotos-novas-fachada.test.tsx` · `fotos-novas-fachada.spec.ts` (360 e 1280) |
 | A2 | Home (herói no computador) | A foto nova substitui fachada-sem-tv / salao-vitrine-sem-tv (D230). Um comportamento só: uma imagem no herói, sem o selo, e nenhuma das fotos antigas na home. | `fotos-novas-fachada.test.tsx` |
-| A3 | Onde estamos | O prédio visto da rua entra como a foto de “Onde estamos”, em 3:4, do número 313 até a calçada. WebP até 200 KB, sem desfoque. | `fotos-novas-fachada.test.tsx` · `fotos-novas-fachada.spec.ts` (360 e 1280) |
+| A3 | Onde estamos | O prédio visto da rua entra como a foto de “Onde estamos”, em 3:4, do número 313 até a calçada. WebP até 200 KB, sem desfoque. | `fotos-novas-fachada.test.tsx` · `fotos-novas-fachada.spec.ts` (360 e 1280) · substituído pela Fatia 22 (A2): o recorte deixa de ser 3:4 para tirar os canos; o 313 e o logo da porta continuam inteiros |
 | A4 | Herói e Onde estamos | Os `alt` são exatamente os da seção 5. | `fotos-novas-fachada.test.tsx` |
 | A5 | Herói | Na foto 1 os dois selos redondos e a faixa ficam inteiros, sem corte no anel. Sem desfoque nem pixelação da fachada ou dos logos; o CSS não recorta nem filtra a imagem. | `fotos-novas-fachada.test.tsx` · `fotos-novas-fachada.spec.ts` |
 | A6 | Herói e Onde estamos (celular) | A barra fixa “Agendar horário” não cobre a base das fotos novas (bounding box a 360 e 1280). Axe WCAG 2.2 AA sem violação. | `fotos-novas-fachada.spec.ts` (360 e 1280) |
