@@ -23,6 +23,8 @@ import { Botao } from "@/componentes/Botao";
 import { AbrirWhatsapp, ContatoWhatsapp, linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { Campo } from "@/componentes/Campo";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
+import { Icone } from "@/componentes/Icone";
+import { IconeDeServico } from "@/componentes/IconeDeServico";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { buscarServicos } from "@/componentes/ListaDeServicos";
 import { useSessao } from "@/componentes/Sessao";
@@ -327,7 +329,10 @@ export function Agendar() {
   return (
     <>
       {!modoWhatsapp && <IndicadorDePassos passoAtual={1} />}
-      <p className="sobretitulo">Agenda · Eduardo Candido</p>
+      <p className="sobretitulo com-desenho">
+        <Icone nome="tesoura" />
+        Agenda · Eduardo Candido
+      </p>
       <h1>{modoWhatsapp ? `Horários livres${nomeNoTitulo ? ` do ${nomeNoTitulo}` : ""}` : "Agende seu horário"}</h1>
       {modoWhatsapp && (
         <>
@@ -377,6 +382,7 @@ export function Agendar() {
                         <span className="hora">{s.duracaoMin} min</span> ·{" "}
                         <span className="preco">{formatarPreco(s)}</span>
                       </span>
+                      <IconeDeServico nome={s.nome} />
                     </label>
                   ))}
                 </div>
