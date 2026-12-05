@@ -126,10 +126,17 @@ const CAMINHOS: Record<string, ReactNode> = {
 
 export type NomeDeIcone = keyof typeof CAMINHOS;
 
-export function Icone({ nome, tamanho = "pequeno" }: { nome: NomeDeIcone; tamanho?: "pequeno" | "medio" | "grande" | "desenho" }) {
+export function Icone({
+  nome,
+  tamanho = "pequeno",
+}: {
+  nome: NomeDeIcone;
+  tamanho?: "pequeno" | "medio" | "grande" | "desenho";
+}) {
   return (
     <svg
       className={`icone icone-${tamanho}`}
+      data-icone={nome}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
