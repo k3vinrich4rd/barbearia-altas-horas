@@ -209,6 +209,27 @@ class WhatsappDoPerfilIT {
     }
 
     @Test
+    @DisplayName("D226: pelo contrato o whatsapp é string: número, booleano, objeto ou lista JSON dão 400 JSON_MALFORMADO e nada muda")
+    void soTextoJson() throws Exception {
+        Conta conta = ContaDeTeste.cadastrar(mvc);
+        Sessao sessao = nova(conta);
+        String antes = jdbc.queryForObject("SELECT whatsapp FROM usuario WHERE id = ?::uuid", String.class, conta.id());
+        for (String corpo : List.of("{ \"whatsapp\": 21987654321 }", "{ \"whatsapp\": 2198765432.1 }",
+                "{ \"whatsapp\": true }", "{ \"whatsapp\": { \"numero\": \"21987654321\" } }",
+                "{ \"whatsapp\": [\"21987654321\"] }")) {
+            trocar(sessao, corpo).andExpect(status().isBadRequest())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.code").value("JSON_MALFORMADO"))
+                    .andExpect(jsonPath("$.traceId").isNotEmpty());
+        }
+        assertThat(jdbc.queryForObject("SELECT whatsapp FROM usuario WHERE id = ?::uuid", String.class, conta.id()))
+                .isEqualTo(antes);
+        // O mesmo número como texto continua valendo.
+        trocar(sessao, "{ \"whatsapp\": \"21987654321\" }").andExpect(status().isOk())
+                .andExpect(jsonPath("$.whatsapp").value("21987654321"));
+    }
+
+    @Test
     @DisplayName("D226 (b): o corpo é um record só com whatsapp: id, email, papeis e nome dão 400 CAMPO_DESCONHECIDO e nada muda no banco")
     void campoDesconhecido() throws Exception {
         Conta conta = ContaDeTeste.cadastrar(mvc);

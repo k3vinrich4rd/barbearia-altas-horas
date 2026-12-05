@@ -10,7 +10,7 @@ import { Menu, SECOES_DA_HOME } from "./Menu";
 import { PainelDeAcessibilidade } from "./PainelDeAcessibilidade";
 import NaoEncontrada from "@/app/not-found";
 import Home from "@/app/page";
-import { FOTO_DO_SALAO } from "@/conteudo/historia";
+import { FOTO_DA_RUA } from "@/conteudo/historia";
 import { OndeEstamos } from "./OndeEstamos";
 import { formatarWhatsapp, Rodape } from "./Rodape";
 
@@ -28,12 +28,7 @@ describe("menu do site", () => {
     const principal = screen.getByRole("navigation", { name: "Principal" });
     const links = within(principal).getAllByRole("link");
     // A2 (Fatia 17): sem número nos itens do menu
-    expect(links.map((l) => l.textContent)).toEqual([
-      "Quem somos",
-      "O que fazemos",
-      "Como marcar",
-      "Onde estamos",
-    ]);
+    expect(links.map((l) => l.textContent)).toEqual(["Quem somos", "O que fazemos", "Como marcar", "Onde estamos"]);
     expect(within(principal).getByRole("link", { name: "Quem somos" })).toHaveAttribute("href", "/#quem-somos");
     expect(within(principal).getByRole("link", { name: "Como marcar" })).toHaveAttribute("href", "/#como-marcar");
     expect(links.map((l) => l.getAttribute("href"))).toEqual(SECOES_DA_HOME.map((s) => s.href));
@@ -229,14 +224,15 @@ describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
     expect(whats.getAttribute("href") ?? "").toMatch(/^https:\/\/wa\.me\/5511900000000\?text=/);
   });
 
-  test("A7: a foto do salão fica em Onde estamos, com as medidas reais", () => {
+  // Fatia 21 (A3, D230): a foto de "Onde estamos" passou a ser o prédio visto da rua
+  test("A7: a foto da porta fica em Onde estamos, com as medidas reais", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     render(<OndeEstamos />);
     const foto = within(screen.getByRole("region", { name: "A porta da barbearia." })).getByRole("img", {
-      name: FOTO_DO_SALAO.alt,
+      name: FOTO_DA_RUA.alt,
     });
-    expect(foto).toHaveAttribute("width", String(FOTO_DO_SALAO.largura));
-    expect(foto).toHaveAttribute("height", String(FOTO_DO_SALAO.altura));
+    expect(foto).toHaveAttribute("width", String(FOTO_DA_RUA.largura));
+    expect(foto).toHaveAttribute("height", String(FOTO_DA_RUA.altura));
   });
 
   test("sem número na API, a linha do WhatsApp some e o título do contato não muda", async () => {
@@ -276,7 +272,7 @@ describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
 
   test("formata o número público para exibição", () => {
     expect(formatarWhatsapp("11906941689")).toBe("(11) 90694-1689");
-    expect(formatarWhatsapp("5511906941689")).toBe("(11) 90694-1689");
+    expect(formatarWhatsapp("5511906941689")).toBe("+55 (11) 90694-1689");
     expect(formatarWhatsapp("1133334444")).toBe("(11) 3333-4444");
   });
 });

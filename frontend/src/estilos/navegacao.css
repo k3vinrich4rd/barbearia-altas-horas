@@ -249,9 +249,6 @@
   html:has(.barra-agendar) :is(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])) {
     scroll-margin-bottom: var(--barra-agendar-reserva);
   }
-  html:has(.barra-agendar) main {
-    padding-bottom: var(--barra-agendar-reserva);
-  }
   html:has(.barra-agendar) .rodape {
     padding-bottom: var(--barra-agendar-reserva);
   }
@@ -281,7 +278,7 @@
 @media (max-width: 47.999rem) {
   html:has(.resumo-fixo) .rodape,
   html:has(.resumo-fixo) .rodape-enxuto {
-    padding-bottom: var(--resumo-fixo-reserva);
+    padding-bottom: var(--resumo-fixo-ocupa);
   }
 }
 

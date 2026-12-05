@@ -17,6 +17,8 @@
   --medida-leitura: 40rem;
   --medida-coluna-minima: 16rem;
   --medida-lista-alta: 32rem;
+  --medida-foto-heroi: 26rem;
+  --medida-foto-retrato: 24rem;
   --medida-icone-p: 1.1em;
   --medida-icone-m: 1.6em;
   --medida-icone-g: 2.2em;
@@ -27,6 +29,8 @@
   /* Fatia 20: espaço abaixo do conteúdo (maior que a barra, inclui área segura). */
   --resumo-fixo-reserva: calc(var(--resumo-fixo-altura-ampliada) + var(--space-8) + env(safe-area-inset-bottom));
   --barra-agendar-reserva: calc(var(--space-16) + var(--space-4) + env(safe-area-inset-bottom));
+  /* Reserva única no fim da página, do tamanho do resumo compacto que fica fixo (128px) + área segura. */
+  --resumo-fixo-ocupa: calc(var(--resumo-fixo-altura) + env(safe-area-inset-bottom));
   /* 44px: alvo de toque do desenho (space-12 48px menos space-1). */
   --alvo-toque: calc(var(--space-12) - var(--space-1));
 }
@@ -871,9 +875,16 @@ dd {
   align-items: center;
 }
 
-/* Herói enxuto (Fatia 16, F3): sem foto e sem fatos. No computador, o selo do logo ocupa a segunda coluna. */
-.selo-heroi {
-  display: none;
+/* Herói (Fatia 21, A1 e A2): a foto da fachada em 4:5, em todas as larguras, no lugar do selo do logo. */
+.foto-heroi {
+  margin: 0;
+}
+
+.foto-heroi img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
 }
 
 /* "Como marcar" (Fatia 16, F3): os Três jeitos empilhados no celular e lado a lado no computador */
@@ -1082,10 +1093,6 @@ section[aria-labelledby="passo-dia"] {
   min-height: calc(var(--space-16) * 7);
 }
 
-.resumo-fixo-espaco {
-  height: var(--resumo-fixo-reserva);
-}
-
 .resumo-fixo {
   position: fixed;
   inset-inline: 0;
@@ -1138,6 +1145,13 @@ section[aria-labelledby="passo-dia"] {
 .foto-inteira img {
   object-fit: contain;
   max-height: var(--medida-lista-alta);
+}
+
+/* Fatia 21 (A3): o prédio visto da rua em 3:4; a largura máxima mantém a foto inteira sem faixa vazia ao lado */
+.foto-da-rua img {
+  max-width: var(--medida-foto-retrato);
+  max-height: none;
+  margin-inline: auto;
 }
 
 .foto-inteira figcaption {
@@ -1502,10 +1516,6 @@ caption {
     scroll-margin-bottom: var(--resumo-fixo-reserva);
   }
 
-  html:has(.resumo-fixo) main {
-    padding-bottom: var(--resumo-fixo-reserva);
-  }
-
   .resumo-fixo {
     /* padding space-1 + botão 44px + dl de 2 linhas ≈ 117 px, para no A+ 150% ficar ≤ 176 (RF-2). */
     padding: var(--space-1) var(--space-4);
@@ -1600,10 +1610,6 @@ caption {
     min-height: 0;
   }
 
-  .resumo-fixo-espaco {
-    display: none;
-  }
-
   .resumo-fixo {
     position: sticky;
     inset-inline: auto;
@@ -1643,22 +1649,11 @@ caption {
     grid-template-columns: 1.2fr 1fr;
   }
 
-  .selo-heroi {
-    display: block;
+  .foto-heroi {
     justify-self: end;
-    width: min(calc(var(--space-16) * 5), 100%);
-    aspect-ratio: 1;
-    padding: var(--space-6);
-    border: var(--traco-1) solid var(--borda-forte);
-    border-radius: 50%;
+    width: min(var(--medida-foto-heroi), 100%);
   }
 
-  .selo-heroi img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-  }
 
   .antes-de-pagar {
     display: grid;
@@ -1780,6 +1775,8 @@ caption {
 
 .painel-conteudo {
   display: grid;
+  /* Sem trilha explícita, a coluna implícita crescia até o min-content da tabela (768px a 360px). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   min-width: 0;
 }

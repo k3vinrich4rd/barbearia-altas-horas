@@ -12,14 +12,8 @@ export const ENDERECO_NO_MAPA =
   "https://www.google.com/maps/search/?api=1&query=" +
   encodeURIComponent("R. São Judas Tadeu, 313, Jardim Bonança, Osasco - SP");
 
-/** "11906941689" vira "(11) 90694-1689"; com DDI 55, ele é tirado da exibição. */
-export function formatarWhatsapp(numero: string): string {
-  let d = numero.replace(/\D/g, "");
-  if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
-  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-  return d;
-}
+/** O rodapé e "Onde estamos" usam o formatador único do WhatsApp (api/formato-painel.ts). */
+export { formatarWhatsapp } from "@/api/formato-painel";
 
 /** Número e primeiro nome públicos do barbeiro (GET /barbeiros). Sem número, os dois vêm indefinidos. */
 export function useContatoPublico(ativo: boolean) {
