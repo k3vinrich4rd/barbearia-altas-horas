@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { CAMINHOS, type NomeDeIcone } from "./Icone";
 
-function Desenho({ viewBox, classe, children }: { viewBox: string; classe: string; children: ReactNode }) {
+export function Desenho({ viewBox, classe, children }: { viewBox: string; classe: string; children: ReactNode }) {
   return (
     <svg
       className={`ornamento ${classe}`}
@@ -21,7 +21,7 @@ function Desenho({ viewBox, classe, children }: { viewBox: string; classe: strin
   );
 }
 
-const ESTRELA = "M0-4.5l1.1 2.9 3.2.1-2.5 2 .9 3.1L0 1.8l-2.7 1.8.9-3.1-2.5-2 3.2-.1z";
+export const ESTRELA = "M0-4.5l1.1 2.9 3.2.1-2.5 2 .9 3.1L0 1.8l-2.7 1.8.9-3.1-2.5-2 3.2-.1z";
 
 /** Divisor entre o herói e "Quem somos": dois filetes, duas estrelas e a tesoura no meio, em vermelho. */
 export function Divisor() {
@@ -84,16 +84,23 @@ export function PosteDeBarbeiro() {
   );
 }
 
+/** Os traços da cadeira de barbeiro, de frente (a cadeira da home e a cadeira vazia dos dias fechados). */
+export const TRACOS_DA_CADEIRA = (
+  <>
+    <rect x="62" y="10" width="36" height="16" rx="6" />
+    <path d="M72 26v8M88 26v8M52 34h56a6 6 0 0 1 6 6v46H46V40a6 6 0 0 1 6-6z" />
+    <path className="tinta-destaque" d="M70 48v26M80 48v26M90 48v26" />
+    <path d="M40 86h80a6 6 0 0 1 6 6v10H34V92a6 6 0 0 1 6-6zM26 66h20M114 66h20M30 66v20M130 66v20M74 102v24M86 102v24" />
+    <rect x="50" y="126" width="60" height="8" rx="3" />
+    <path d="M60 134l-6 16M100 134l6 16M40 150h80" />
+  </>
+);
+
 /** Cadeira de barbeiro, de frente, no traço suave. */
 export function CadeiraDeBarbeiro() {
   return (
     <Desenho viewBox="0 0 160 160" classe="cadeira">
-      <rect x="62" y="10" width="36" height="16" rx="6" />
-      <path d="M72 26v8M88 26v8M52 34h56a6 6 0 0 1 6 6v46H46V40a6 6 0 0 1 6-6z" />
-      <path className="tinta-destaque" d="M70 48v26M80 48v26M90 48v26" />
-      <path d="M40 86h80a6 6 0 0 1 6 6v10H34V92a6 6 0 0 1 6-6zM26 66h20M114 66h20M30 66v20M130 66v20M74 102v24M86 102v24" />
-      <rect x="50" y="126" width="60" height="8" rx="3" />
-      <path d="M60 134l-6 16M100 134l6 16M40 150h80" />
+      {TRACOS_DA_CADEIRA}
     </Desenho>
   );
 }
