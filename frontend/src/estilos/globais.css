@@ -24,6 +24,13 @@
   --medida-icone-g: 2.2em;
   /* Fatia 23 (D232): desenho de barbearia ao lado do texto (serviços, jeitos de marcar, endereço): 32 px no tamanho padrão. */
   --medida-icone-desenho: 2rem;
+  /* Fatia 23B (D232): ornamentos da home (divisor, kit, poste e cadeira). */
+  --medida-divisor: 15rem;
+  --medida-kit: 21.75rem;
+  --medida-poste: 4.5rem;
+  --medida-cadeira: 9rem;
+  /* Altura da lista dos 6 serviços em 2 linhas de cartões (/agendar a partir de 48rem), reservada antes da API. */
+  --medida-reserva-servicos-largo: 14.5rem;
   --medida-menu-painel: 12rem;
   /* 128px: teto da barra compacta no celular, sem A+. 176px: teto com A+ (zoom até 150%). */
   --resumo-fixo-altura: calc(var(--space-16) * 2);
@@ -263,6 +270,158 @@ hr {
 
 .opcao > .icone-desenho {
   margin-inline-start: auto;
+}
+
+/*
+ * Fatia 23B (D232): ornamentos de barbearia da home. Decoração estática, sem clique, só com tokens; textura só na
+ * faixa do poste, nunca atrás de texto (decisão 6). Abaixo da dobra, content-visibility adia o desenho.
+ */
+.ornamento {
+  display: block;
+  pointer-events: none;
+  color: var(--texto-suave);
+}
+
+.tinta-destaque {
+  color: var(--desenho-destaque);
+}
+
+.ornamento-divisor {
+  width: min(100%, var(--medida-divisor));
+  height: auto;
+  margin: var(--space-12) auto 0;
+  color: var(--borda-forte);
+}
+
+.moldura {
+  position: relative;
+}
+
+.ornamento.canto {
+  position: absolute;
+  width: var(--space-8);
+  height: var(--space-8);
+  color: var(--borda-forte);
+}
+
+.canto-a {
+  inset-block-start: calc(var(--space-2) * -1);
+  inset-inline-start: calc(var(--space-2) * -1);
+}
+
+.canto-b {
+  inset-block-end: calc(var(--space-2) * -1);
+  inset-inline-end: calc(var(--space-2) * -1);
+  transform: rotate(180deg);
+}
+
+.coluna-retrato {
+  display: grid;
+  gap: var(--space-8);
+  align-content: start;
+}
+
+.ornamento-lateral {
+  display: none;
+}
+
+.ornamento.poste {
+  width: var(--medida-poste);
+  height: auto;
+  color: var(--texto);
+}
+
+.faixa-vermelha {
+  fill: var(--desenho-destaque);
+}
+
+.faixa-azul {
+  fill: var(--desenho-agenda);
+}
+
+.ornamento.cadeira {
+  width: var(--medida-cadeira);
+  height: auto;
+}
+
+.encerramento-home {
+  margin-top: var(--space-16);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto calc(var(--space-16) + var(--space-8));
+}
+
+/* No celular o fecho da home fica mais perto de "Onde estamos" e do rodapé (menos respiro vazio). */
+@media (max-width: 47.999rem) {
+  .encerramento-home {
+    margin-top: var(--space-8);
+  }
+
+  main:has(> .encerramento-home) {
+    padding-bottom: var(--space-4);
+  }
+}
+
+.ornamento-kit {
+  width: min(100%, var(--medida-kit));
+  height: auto;
+  margin: 0 auto;
+}
+
+.faixa-poste {
+  height: var(--space-2);
+  margin-top: var(--space-6);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--desenho-destaque) 0 var(--space-2),
+    var(--texto) var(--space-2) var(--space-3),
+    var(--desenho-agenda) var(--space-3) calc(var(--space-4) + var(--space-1)),
+    var(--texto) calc(var(--space-4) + var(--space-1)) var(--space-6)
+  );
+}
+
+/* Fatia 23B (acréscimo das 9h22): a fachada desenhada ocupa a coluna inteira, em 4:3 (sem CLS). */
+.ilustracao-fachada {
+  margin: 0;
+}
+
+.fachada-ilustrada {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  color: var(--texto);
+}
+
+.fachada-ilustrada .traco-suave {
+  stroke: var(--texto-suave);
+}
+
+.fachada-ilustrada .traco-azul {
+  stroke: var(--desenho-agenda);
+}
+
+.fachada-ilustrada .tinta-vermelha {
+  fill: var(--desenho-destaque);
+  stroke: none;
+}
+
+.fachada-ilustrada .fachada-letra {
+  font-family: var(--font-display);
+  fill: currentColor;
+  stroke: none;
+  text-anchor: middle;
+}
+
+/* Poste e cadeira só a partir do tablet (decisão 5) */
+@media (min-width: 48rem) {
+  .ornamento-lateral {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--space-8);
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto calc(var(--medida-poste) * 3);
+  }
 }
 
 /* Painel de acessibilidade, sempre visível no topo */
@@ -1126,7 +1285,7 @@ section[aria-labelledby="passo-dia"] {
 }
 
 /* Reserva de espaço no celular: o resumo é fixo na base da tela e a lista de serviços ocupa o lugar antes de chegar,
- * para nada pular quando a API responde (CLS). A partir de 48rem o resumo volta a ser sticky e a reserva some. */
+ * para nada pular quando a API responde (CLS). A partir de 48rem o resumo volta a ser sticky e a reserva fica na altura de 2 linhas de cartões. */
 .reserva-servicos {
   min-height: calc(var(--space-16) * 7);
 }
@@ -1638,8 +1797,9 @@ caption {
 
 /* Telas largas: duas colunas onde o desenho pede */
 @media (min-width: 48rem) {
+  /* Fatia 23B: no computador a lista também reserva o lugar, para o "Dia" não descer quando os serviços chegam (CLS). */
   .reserva-servicos {
-    min-height: 0;
+    min-height: var(--medida-reserva-servicos-largo);
   }
 
   .resumo-fixo {
@@ -1717,6 +1877,52 @@ caption {
   --texto-apagado: var(--preto);
   --borda: var(--preto);
   --borda-forte: var(--preto);
+}
+
+/*
+ * Fatia 23 (A14): no alto contraste do sistema (forced-colors), todos os desenhos usam a cor do texto que o sistema
+ * impôs: o poste, a cadeira, o kit, o divisor, os cantos e a fachada desenhada ficam em CanvasText e herdam a cor
+ * (currentColor) nas linhas e nos preenchimentos. O Chromium não impõe a `color` que um <svg> define sozinha (ficava
+ * branco sobre branco no esquema claro do sistema); por isso a `color` dos desenhos é fixada aqui, com mais
+ * especificidade que as regras de cada desenho. O gradiente da faixa do poste também sai das cores da marca.
+ */
+@media (forced-colors: active) {
+  :root {
+    --desenho-destaque: currentColor;
+    --desenho-agenda: currentColor;
+  }
+
+  :root svg.ornamento,
+  :root svg.fachada-ilustrada,
+  :root svg.ornamento .tinta-destaque {
+    color: CanvasText;
+  }
+
+  :root svg.ornamento .traco-suave,
+  :root svg.fachada-ilustrada .traco-suave,
+  :root svg.fachada-ilustrada .traco-azul {
+    stroke: currentColor;
+  }
+
+  :root svg.ornamento .faixa-vermelha,
+  :root svg.ornamento .faixa-azul,
+  :root svg.fachada-ilustrada .tinta-vermelha,
+  :root svg.fachada-ilustrada .fachada-letra {
+    fill: currentColor;
+  }
+
+  .faixa-poste {
+    background: repeating-linear-gradient(
+      135deg,
+      CanvasText 0 var(--space-2),
+      Canvas var(--space-2) var(--space-4)
+    );
+  }
+}
+
+/* Fatia 23B: no alto contraste a faixa do poste vira texto e fundo, como o xadrez */
+:root[data-contraste="alto"] .faixa-poste {
+  background: repeating-linear-gradient(135deg, var(--texto) 0 var(--space-2), var(--fundo) var(--space-2) var(--space-4));
 }
 
 /* Sem animação: pelo botão do painel ou pela preferência do sistema */

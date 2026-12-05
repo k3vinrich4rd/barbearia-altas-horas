@@ -6,6 +6,9 @@ import { FOTO_SEM_DATA } from "../src/conteudo/historia";
 const CELULAR = { width: 360, height: 800 };
 const DESKTOP = { width: 1280, height: 800 };
 const ALT_RUA = "Prédio da barbearia visto da rua, com o número 313 na parede.";
+// Fatia 23 (A12): em "Onde estamos" a foto da rua virou a fachada desenhada, que preenche a caixa.
+const ALT_DESENHO =
+  "Ilustração da fachada da Barbearia Altas Horas: a porta de vidro com os dois selos do logo de 1997, o número 313 na parede, a grade branca acima da porta e a calçada.";
 
 type Caixa = { x: number; y: number; width: number; height: number };
 const cruza = (a: Caixa, b: Caixa) =>
@@ -68,27 +71,29 @@ for (const tamanho of [CELULAR, DESKTOP]) {
       await preencheACaixa(foto, "eduardo na moto");
     });
 
-    test(`A2: a fachada da rua preenche a caixa, com 450×740, sem faixa (${tamanho.width}px)`, async ({ page }) => {
-      const foto = page.locator("#onde-estamos").getByRole("img", { name: ALT_RUA });
-      await foto.scrollIntoViewIfNeeded();
-      await expect(foto).toBeVisible();
-      await carregada(foto);
-      expect(await foto.getAttribute("width")).toBe("450");
-      expect(await foto.getAttribute("height")).toBe("740");
-      expect(await foto.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight)).toBeCloseTo(
-        450 / 740,
-        2,
-      );
-      await preencheACaixa(foto, "fachada da rua");
+    test(`A2: a fachada desenhada preenche a caixa de Onde estamos, no lugar da foto da rua (Fatia 23, A12; ${tamanho.width}px)`, async ({
+      page,
+    }) => {
+      const desenho = page.locator("#onde-estamos").getByRole("img", { name: ALT_DESENHO });
+      await desenho.scrollIntoViewIfNeeded();
+      await expect(desenho).toBeVisible();
+      await expect(page.locator("#onde-estamos").getByRole("img", { name: ALT_RUA })).toHaveCount(0);
+      const medido = await desenho.evaluate((el) => {
+        const d = el.getBoundingClientRect();
+        const caixa = el.closest("figure")!.getBoundingClientRect();
+        return { d: { w: d.width, h: d.height }, caixa: { w: caixa.width, h: caixa.height } };
+      });
+      expect(Math.abs(medido.d.w - medido.caixa.w), "faixa na largura").toBeLessThan(1.5);
+      expect(Math.abs(medido.d.w / medido.d.h - 4 / 3), "proporção").toBeLessThan(0.02);
     });
 
     test(`A3: a barra Agendar horário não cobre as duas fotos e o axe fica em 0 (${tamanho.width}px)`, async ({
       page,
     }) => {
       const eduardo = page.locator("#quem-somos").getByRole("img", { name: FOTO_SEM_DATA.alt });
-      const rua = page.locator("#onde-estamos").getByRole("img", { name: ALT_RUA });
+      const rua = page.locator("#onde-estamos").getByRole("img", { name: ALT_DESENHO });
       await barraNaoCobre(page, eduardo, "eduardo na moto");
-      await barraNaoCobre(page, rua, "fachada da rua");
+      await barraNaoCobre(page, rua, "fachada desenhada");
       const r = await new AxeBuilder({ page }).withTags(["wcag22aa"]).analyze();
       expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
     });

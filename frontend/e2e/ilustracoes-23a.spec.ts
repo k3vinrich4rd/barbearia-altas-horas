@@ -66,7 +66,8 @@ test("A3: os <svg> da home, somados e comprimidos (gzip), cabem em 1,5 KB, e cad
 }) => {
   await page.setViewportSize(CELULAR);
   await homePronta(page);
-  const svgs = await page.$$eval("main svg", (lista) => lista.map((s) => s.outerHTML));
+  // só os ícones da 23A; a fachada e os ornamentos da 23B têm orçamento próprio (Fatia 23, A13)
+  const svgs = await page.$$eval("main svg.icone", (lista) => lista.map((s) => s.outerHTML));
   expect(svgs.length).toBeGreaterThanOrEqual(11); // 6 serviços, 3 jeitos, pino e relógio
   for (const s of svgs) expect(Buffer.byteLength(s)).toBeLessThanOrEqual(3 * 1024);
   expect(gzipSync(svgs.join(""), { level: 9 }).length).toBeLessThanOrEqual(1536);

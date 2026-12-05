@@ -123,7 +123,8 @@ test("A7: na home a 360 px a base da foto da porta fica acima da barra Agendar h
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await page.locator("#onde-estamos").scrollIntoViewIfNeeded();
-  const foto = page.locator("#onde-estamos img");
+  // Fatia 23 (A12): a porta em "Onde estamos" agora é a fachada desenhada, no lugar da foto
+  const foto = page.locator("#onde-estamos svg.fachada-ilustrada");
   await expect(foto).toBeVisible();
   const barra = page.locator(".barra-agendar");
   await expect(barra).toBeVisible();

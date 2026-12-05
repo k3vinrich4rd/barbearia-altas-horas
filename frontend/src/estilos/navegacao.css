@@ -252,8 +252,9 @@
   html:has(.barra-agendar) .rodape {
     padding-bottom: var(--barra-agendar-reserva);
   }
-  /* Fatia 22: as fotos retrato também reservam a barra quando rolam até a base. */
-  html:has(.barra-agendar) .foto-inteira {
+  /* Fatia 22: as fotos retrato também reservam a barra quando rolam até a base (Fatia 23: e a fachada desenhada). */
+  html:has(.barra-agendar) .foto-inteira,
+  html:has(.barra-agendar) .ilustracao-fachada {
     scroll-margin-bottom: var(--barra-agendar-reserva);
   }
 }
