@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import { render } from "@testing-library/react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { SessaoProvider } from "@/componentes/Sessao";
 import { BARBEIRO, CINCO_SERVICOS } from "@/testes/dados";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
@@ -10,6 +10,7 @@ import { ReservaDados } from "./ReservaDados";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
 ligarServidor();
+afterEach(() => vi.useRealTimers());
 
 const INICIO = "2026-11-24T10:00:00-03:00";
 

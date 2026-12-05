@@ -2,7 +2,7 @@
 // Decorativos: sempre aria-hidden. O sentido vem do texto escrito ao lado (nunca só do ícone).
 import type { ReactNode } from "react";
 
-const CAMINHOS: Record<string, ReactNode> = {
+export const CAMINHOS: Record<string, ReactNode> = {
   alerta: (
     <>
       <path d="M12 3 2 21h20L12 3z" />

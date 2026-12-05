@@ -1,6 +1,6 @@
 "use client";
 // Estado da sessão para o menu e as telas: vem de /api/sessao (o BFF lê o cookie; o token não chega aqui).
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lerSessao, sair, type EstadoDaSessao } from "@/api/bff";
 
 interface ContextoDaSessao extends EstadoDaSessao {
@@ -19,14 +19,27 @@ const Contexto = createContext<ContextoDaSessao>({
 export function SessaoProvider({ children, inicial }: { children: ReactNode; inicial?: EstadoDaSessao }) {
   const [estado, setEstado] = useState<EstadoDaSessao>(inicial ?? { autenticado: false });
   const [carregando, setCarregando] = useState(!inicial);
+  // Se a tela desmontar no meio de /api/sessao (Vitest com cobertura, navegação), o setState não pode rodar
+  // depois: o React acessa `window` e o ambiente já foi embora ("window is not defined" no teardown).
+  const montado = useRef(true);
+  useEffect(() => {
+    montado.current = true;
+    return () => {
+      montado.current = false;
+    };
+  }, []);
+  const aindaMontado = () => montado.current && typeof window !== "undefined";
 
   const atualizar = useCallback(async () => {
     try {
-      setEstado(await lerSessao());
+      const proximo = await lerSessao();
+      if (!aindaMontado()) return;
+      setEstado(proximo);
     } catch {
+      if (!aindaMontado()) return;
       setEstado({ autenticado: false });
     } finally {
-      setCarregando(false);
+      if (aindaMontado()) setCarregando(false);
     }
   }, []);
 
@@ -34,7 +47,7 @@ export function SessaoProvider({ children, inicial }: { children: ReactNode; ini
     try {
       await sair();
     } finally {
-      setEstado({ autenticado: false });
+      if (aindaMontado()) setEstado({ autenticado: false });
     }
   }, []);
 
@@ -45,6 +58,7 @@ export function SessaoProvider({ children, inicial }: { children: ReactNode; ini
   // Volta pelo bfcache (Fatia 16, A29): a página reaparece com o estado de antes (talvez de antes do logout).
   // Pergunta de novo ao BFF, sem cache; até a resposta, o que já estava na tela fica, e um erro vira "sem sessão".
   useEffect(() => {
+    if (typeof window === "undefined") return;
     function aoMostrar(e: PageTransitionEvent) {
       if (e.persisted) void atualizar();
     }
