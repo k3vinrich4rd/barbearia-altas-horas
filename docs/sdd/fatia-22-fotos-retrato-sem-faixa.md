@@ -27,9 +27,9 @@ A foto do Eduardo (`eduardo-no-salao-antigo.jpg`, 600 × 750) **não muda**.
 | # | Onde | Critério | Teste |
 |---|---|---|---|
 | A1 | Quem somos | A foto do Eduardo na moto preenche a caixa: a caixa tem a mesma proporção do arquivo (4:5), sem faixa dos lados, a 360 e a 1280. O arquivo não é recortado de novo. | `fotos-retrato-sem-faixa.test.tsx` · `fotos-retrato-sem-faixa.spec.ts` (360 e 1280) |
-| A2 | Onde estamos | A fachada da rua usa o recorte novo, sem os canos, com o 313 e o logo da porta inteiros, e preenche a caixa do mesmo jeito. WebP de até 200 KB, sem metadado, sem ampliar. O alt é o da Fatia 21 (A4). | `fotos-retrato-sem-faixa.test.tsx` · `fotos-retrato-sem-faixa.spec.ts` (360 e 1280) |
+| A2 | Onde estamos | A fachada da rua usa o recorte novo, sem os canos, com o 313 e o logo da porta inteiros, e preenche a caixa do mesmo jeito. WebP de até 200 KB, sem metadado, sem ampliar. O alt é o da Fatia 21 (A4). | `fotos-retrato-sem-faixa.test.tsx` · `fotos-retrato-sem-faixa.spec.ts` (360 e 1280) · substituído pela Fatia 23 (A12): em “Onde estamos” a foto da rua virou a fachada desenhada; o arquivo continua conferido |
 | A3 | Quem somos e Onde estamos | A barra fixa “Agendar horário” não cobre a base das duas fotos (bounding box a 360 e 1280). Axe WCAG 2.2 AA sem violação. | `fotos-retrato-sem-faixa.spec.ts` (360 e 1280) |
-| A4 | As duas fotos | `next/image` com largura e altura reais (sem CLS) e `sizes`. Sem estilo inline novo. | `fotos-retrato-sem-faixa.test.tsx` |
+| A4 | As duas fotos | `next/image` com largura e altura reais (sem CLS) e `sizes`. Sem estilo inline novo. | `fotos-retrato-sem-faixa.test.tsx` · substituído pela Fatia 23 (A12): a fachada desenhada tem viewBox fixo e aspect-ratio no CSS; a foto do Eduardo segue com largura e altura reais |
 
 ## 5. Acessibilidade e desempenho
 - Foto de pessoa aparece inteira (sem `object-fit: cover`).

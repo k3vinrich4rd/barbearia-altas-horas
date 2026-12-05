@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | aprovada pelo Kevin em 05/12/2026 (9h20 BRT), com a decisão 1 mudada às 9h23 e o acréscimo das 9h22 · **23A** implementada na branch `feature/ux-ilustracoes-icones-23a` · 23B e 23C planejadas |
+| **Status** | aprovada pelo Kevin em 05/12/2026 (9h20 BRT), com a decisão 1 mudada às 9h23 e o acréscimo das 9h22 · **23A** implementada na branch `feature/ux-ilustracoes-icones-23a` · **23B** implementada na branch `feature/ux-ilustracoes-23b` (empilhada na 23A) · 23C planejada |
 | **Base** | `develop` (da1b7c0, depois do merge da Fatia 22, PR #199) |
 | **Origem** | proposta “fatia 23 ilustrações de barbearia” (Drive, 05/12/2026): o Kevin achou o site vazio e pediu mais cara de barbearia e de agenda, com desenhos |
 | **Decisão** | D232: desenhos próprios em SVG no código; cor só em dois tons novos de desenho (vermelho e azul do poste); poste estático; ícone pelo nome do serviço; 3 PRs; poste e cadeira a partir do tablet; textura só em faixas |
@@ -41,9 +41,9 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 | **23A** | /agendar, sobretítulo | tesoura antes de “Agenda · Eduardo Candido” | 1,1em |
 | **23A** | Home, “Como marcar” | agenda com visto, bilhete e conversa, um por cartão, em `desenho-agenda` | 2rem |
 | **23A** | Home, “Onde estamos” | pino ao lado do endereço e relógio ao lado de “Horário de funcionamento” | 2rem |
-| 23B | Home, “Quem somos” (≥ 48rem) | poste de barbeiro em destaque (faixas vermelha, branca e azul) e cadeira | poste 3,5rem; cadeira 10rem |
-| 23B | Home, entre seções e antes do rodapé | divisor com tesoura, kit de bancada e faixa de listras do poste | divisor até 15rem; faixa 8 px |
-| 23B | Home, “Onde estamos” | **ilustração da fachada** (porta de vidro, logo de 1997, 313, parede e calçada), no lugar da foto, ocupando a caixa | caixa da foto atual |
+| 23B | Home, “Quem somos” (≥ 48rem) | poste de barbeiro em destaque (faixas vermelha, branca e azul) e cadeira | poste 4,5rem (em destaque); cadeira 9rem |
+| 23B | Home, entre seções e antes do rodapé | divisor com tesoura, kit de bancada e faixa de listras do poste | divisor até 15rem; kit até 21,75rem; faixa 8 px; cantos de moldura fora da foto do herói |
+| 23B | Home, “Onde estamos” | **ilustração da fachada** (porta de vidro, logo de 1997, 313, parede e calçada), no lugar da foto, ocupando a caixa | a coluna inteira de “Onde estamos”, em 4:3 (no computador, a coluna larga) |
 | 23C | /agendar e Meus agendamentos | dia cheio (relógio), dia fechado (cadeira vazia), sem agendamentos (agenda aberta), calendário e horário marcado | 7,5rem |
 | 23C | Confirmação | selo “horário garantido” | 7rem |
 | 23C | Serviços e galeria | estilos de corte e barba (silhuetas ou cabeças estilizadas, sem rosto identificável) | a definir na 23C |
@@ -65,18 +65,18 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 | A9 | Home a 360 | O LCP continua sendo o título do herói (`h1`), e nenhum desenho fica acima dele. | `ilustracoes-23a.spec.ts` |
 | A10 | Código | Sem atributo `style`, sem animação ou transição nos desenhos, sem `<img>`, `<image>` ou `next/image` nos componentes desta parte. | `ilustracoes-23a.test.tsx` |
 
-### 23B (planejada; os testes entram no PR da 23B)
+### 23B (implementada)
 
 | # | Onde | Critério | Teste |
 |---|---|---|---|
-| A11 | Quem somos | Poste (faixas em `vermelho-poste`, branco e `azul-poste`, estático) e cadeira aparecem só a partir de 48rem; no celular não existem na tela. | `ilustracoes-23b.spec.ts` |
+| A11 | Quem somos | Poste (faixas em `vermelho-poste`, branco e `azul-poste`, estático) e cadeira aparecem só a partir de 48rem; no celular não existem na tela. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
 | A12 | Onde estamos | A foto da fachada dá lugar à ilustração SVG da barbearia (porta de vidro, logo de 1997, 313, parede e calçada), sem canos e sem pessoas, com `role="img"` e o alt descritivo da Fatia 21 adaptado; ocupa a caixa sem faixa vazia. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
-| A13 | Peso | Cada desenho até 3 KB (a fachada até 6 KB); todos os `<svg>` da home, com gzip, cabem em 6 KB; nenhuma requisição de imagem nova. | `ilustracoes-23b.spec.ts` |
-| A14 | Contraste e tokens | Faixas e destaques passam de 3:1 nos três temas; só tokens. | `ilustracoes-23b.spec.ts` |
-| A15 | Layout | Divisor, kit, faixa e cantos não cobrem texto; sem rolagem horizontal a 360 e 1280; textura só em faixa. | `ilustracoes-23b.spec.ts` |
-| A16 | Desempenho | LCP a 360 continua o título; CLS 0; desenhos abaixo da dobra em seção com `content-visibility: auto` e tamanho reservado. | `ilustracoes-23b.spec.ts` |
+| A13 | Peso | Cada desenho até 3 KB (a fachada até 6 KB); todos os `<svg>` da home, com gzip, cabem em 6 KB; nenhuma requisição de imagem nova. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
+| A14 | Contraste e tokens | Faixas e destaques passam de 3:1 nos três temas; só tokens. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
+| A15 | Layout | Divisor, kit, faixa e cantos não cobrem texto; sem rolagem horizontal a 360 e 1280; textura só em faixa. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
+| A16 | Desempenho | LCP a 360 continua o título; CLS 0; desenhos abaixo da dobra em seção com `content-visibility: auto` e tamanho reservado. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
 | A17 | Acessibilidade | Axe `wcag22aa` 0 na home a 360 e 1280. | `ilustracoes-23b.spec.ts` |
-| A18 | Sem fotos de clientes | A home não carrega nenhuma foto além das já aprovadas (fachada do herói e retrato do Eduardo); nenhuma foto nova entra em `docs/assets`. | `ilustracoes-23b.test.tsx` |
+| A18 | Sem fotos de clientes | A home não carrega nenhuma foto além das já aprovadas (a fachada do herói e as fotos do Eduardo sozinho: retrato e trajetória); nenhuma imagem nova entra em `docs/assets` nem em `frontend/public/assets`. | `ilustracoes-23b.test.tsx` |
 
 ### 23C (planejada)
 
@@ -99,5 +99,6 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 
 ## 6. Testes e CI
 - 23A: Vitest `frontend/src/telas/ilustracoes-23a.test.tsx`; E2E `frontend/e2e/ilustracoes-23a.spec.ts` (360 e 1280, três temas, axe).
-- CI: `sh scripts/conferir-spec.sh 23 --exigir --ate 10` (23A). A 23B sobe para `--ate 18` e a 23C tira o `--ate`.
-- Ordem: 23B e 23C saem da `develop` depois do merge da 23A (usam o `Icone`, os tokens e o CSS desta parte).
+- CI: `sh scripts/conferir-spec.sh 23 --exigir --ate 18` (23A e 23B). A 23C tira o `--ate`.
+- Com a fachada desenhada, os critérios da foto da rua em “Onde estamos” (Fatia 22, A2 e A4) passam a valer pelo A12 desta fatia; o arquivo `fachada-rua-313.webp` continua no repositório e conferido.
+- Ordem: a 23B saiu empilhada na 23A (usa o `Icone`, os tokens e o CSS dela) e o PR dela só abre depois do merge da 23A; a 23C sai da `develop` depois.
