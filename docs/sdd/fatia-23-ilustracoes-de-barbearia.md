@@ -1,0 +1,103 @@
+# Fatia 23 · Desenhos de barbearia e de agenda (23A, 23B e 23C)
+
+| | |
+|---|---|
+| **Status** | aprovada pelo Kevin em 05/12/2026 (9h20 BRT), com a decisão 1 mudada às 9h23 e o acréscimo das 9h22 · **23A** implementada na branch `feature/ux-ilustracoes-icones-23a` · 23B e 23C planejadas |
+| **Base** | `develop` (da1b7c0, depois do merge da Fatia 22, PR #199) |
+| **Origem** | proposta “fatia 23 ilustrações de barbearia” (Drive, 05/12/2026): o Kevin achou o site vazio e pediu mais cara de barbearia e de agenda, com desenhos |
+| **Decisão** | D232: desenhos próprios em SVG no código; cor só em dois tons novos de desenho (vermelho e azul do poste); poste estático; ícone pelo nome do serviço; 3 PRs; poste e cadeira a partir do tablet; textura só em faixas |
+| **Não cobre** | fotos de clientes (nunca entram); fotos ou pessoas geradas; animação; novas fontes; mudança no logo |
+
+## 1. Objetivo · Usuários · Fora do escopo
+- **Objetivo:** a home e a agenda deixam de ser só texto e filete: cada serviço, cada jeito de marcar, o endereço e, nas próximas partes, o poste, a cadeira, a fachada, os vazios da agenda e os estilos de corte ganham um desenho de barbearia, leve e acessível.
+- **Usuários:** visitante no celular (principal, 360 px) e no computador (1280 px); cliente que agenda; quem usa leitor de tela, alto contraste ou “sem animação”.
+- **Fora do escopo:** foto de cliente (sem autorização; há rostos e crianças); pessoa gerada ou rosto identificável; ativo pago; animação.
+
+## 2. Decisões (D232)
+1. **Cor (mudada às 9h23):** traço branco no preto **mais** dois tons novos, só para desenho e nunca para texto: `vermelho-poste` (#d13a3a) e `azul-poste` (#3f74c9), em `design/tokens.json`, com os semânticos `desenho-destaque` (serviços, tesoura, poste) e `desenho-agenda` (calendário, bilhete, conversa, pino, relógio). No alto contraste os dois viram a cor do texto ao lado (`currentColor`).
+2. **Poste estático.**
+3. **Ícone pelo nome do serviço, no front** (`IconeDeServico.tsx`), sem campo novo na API. Regras, na ordem, comparando sem acento e em minúsculas: `acabamento|sobrancelha|pezinho` → máquina · `barba` → barba · `classico|social` → pente · `degrade|fade|navalh` → navalha · `descolor|platin|quimica` → frasco · qualquer outro → tesoura.
+4. **3 PRs:** 23A, 23B e 23C (seção 6).
+5. **Poste e cadeira só a partir do tablet** (48rem).
+6. **Textura só em faixas** (listras do poste), nunca atrás de texto.
+
+**Acréscimo das 9h22:** em “Onde estamos” a foto da fachada é trocada por uma **ilustração SVG da própria barbearia** (23B), e entram **ilustrações dos estilos de corte e barba** (23C). Sem foto de cliente.
+
+### Contraste dos tons novos (WCAG 2.2, 1.4.11: 3:1 para gráfico)
+
+| Tom | preto #0a0a0a | superfície escura #141414 | branco #ffffff | superfície clara #e6e6e6 |
+|---|---|---|---|---|
+| `vermelho-poste` #d13a3a | 4,13:1 | 3,84:1 | 4,80:1 | 3,84:1 |
+| `azul-poste` #3f74c9 | 4,29:1 | 3,99:1 | 4,61:1 | 3,70:1 |
+
+O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema claro): os dois tons continuam acima de 3:1. Nenhum texto usa esses tons.
+
+## 3. O que entra em cada parte
+
+| Parte | Onde | Desenho | Tamanho |
+|---|---|---|---|
+| **23A** | Home, “O que fazemos” | um ícone por serviço, à esquerda do nome, em `desenho-destaque` | 2rem (32 px) |
+| **23A** | /agendar, passo 1 | o mesmo ícone, na ponta direita de cada cartão de serviço | 2rem |
+| **23A** | /agendar, sobretítulo | tesoura antes de “Agenda · Eduardo Candido” | 1,1em |
+| **23A** | Home, “Como marcar” | agenda com visto, bilhete e conversa, um por cartão, em `desenho-agenda` | 2rem |
+| **23A** | Home, “Onde estamos” | pino ao lado do endereço e relógio ao lado de “Horário de funcionamento” | 2rem |
+| 23B | Home, “Quem somos” (≥ 48rem) | poste de barbeiro em destaque (faixas vermelha, branca e azul) e cadeira | poste 3,5rem; cadeira 10rem |
+| 23B | Home, entre seções e antes do rodapé | divisor com tesoura, kit de bancada e faixa de listras do poste | divisor até 15rem; faixa 8 px |
+| 23B | Home, “Onde estamos” | **ilustração da fachada** (porta de vidro, logo de 1997, 313, parede e calçada), no lugar da foto, ocupando a caixa | caixa da foto atual |
+| 23C | /agendar e Meus agendamentos | dia cheio (relógio), dia fechado (cadeira vazia), sem agendamentos (agenda aberta), calendário e horário marcado | 7,5rem |
+| 23C | Confirmação | selo “horário garantido” | 7rem |
+| 23C | Serviços e galeria | estilos de corte e barba (silhuetas ou cabeças estilizadas, sem rosto identificável) | a definir na 23C |
+
+## 4. Critérios de aceite
+
+### 23A (este PR)
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A1 | Home e /agendar | Cada serviço tem 1 desenho, escolhido pelo nome (mapa da seção 2, item 3); um serviço desconhecido fica com a tesoura. No /agendar o sobretítulo ganha a tesoura. | `ilustracoes-23a.test.tsx` |
+| A2 | Todos os desenhos | Decorativos: `aria-hidden="true"`, `focusable="false"`, sem `title`, `desc`, `role` ou `alt`. Os nomes acessíveis dos rádios, links e títulos não mudam. | `ilustracoes-23a.test.tsx` · `ilustracoes-23a.spec.ts` |
+| A3 | Peso | Cada desenho tem até 3 KB; todos os `<svg>` da home, juntos e com gzip, cabem em 1,5 KB (1.536 bytes). | `ilustracoes-23a.test.tsx` · `ilustracoes-23a.spec.ts` |
+| A4 | Tokens | A cor dos desenhos vem só de `var(--desenho-destaque)` e `var(--desenho-agenda)`; os primitivos `vermelho-poste` e `azul-poste` estão em `design/tokens.json` com a D232 no uso; nenhum hex solto no CSS; no alto contraste os dois viram `currentColor`. | `ilustracoes-23a.test.tsx` |
+| A5 | Contraste | Os dois tons passam de 3:1 contra o fundo e a superfície dos dois temas e contra o cartão marcado; na página real, todo desenho da home e do /agendar passa de 3:1 contra o fundo atrás dele, nos temas escuro, claro e alto contraste. | `ilustracoes-23a.test.tsx` · `ilustracoes-23a.spec.ts` |
+| A6 | /agendar, cartão marcado | O desenho do serviço marcado continua visível, a 3:1 ou mais contra o fundo invertido do cartão, nos três temas. | `ilustracoes-23a.spec.ts` |
+| A7 | Home e /agendar, 360 e 1280 | Sem rolagem horizontal; cada desenho tem 32 × 32 px fixos (sem CLS), não recebe clique e não cobre nenhum texto do seu bloco. | `ilustracoes-23a.spec.ts` |
+| A8 | Home e /agendar, 360 e 1280 | Axe WCAG 2.2 AA (`wcag22aa`) com 0 violações. | `ilustracoes-23a.spec.ts` |
+| A9 | Home a 360 | O LCP continua sendo o título do herói (`h1`), e nenhum desenho fica acima dele. | `ilustracoes-23a.spec.ts` |
+| A10 | Código | Sem atributo `style`, sem animação ou transição nos desenhos, sem `<img>`, `<image>` ou `next/image` nos componentes desta parte. | `ilustracoes-23a.test.tsx` |
+
+### 23B (planejada; os testes entram no PR da 23B)
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A11 | Quem somos | Poste (faixas em `vermelho-poste`, branco e `azul-poste`, estático) e cadeira aparecem só a partir de 48rem; no celular não existem na tela. | `ilustracoes-23b.spec.ts` |
+| A12 | Onde estamos | A foto da fachada dá lugar à ilustração SVG da barbearia (porta de vidro, logo de 1997, 313, parede e calçada), sem canos e sem pessoas, com `role="img"` e o alt descritivo da Fatia 21 adaptado; ocupa a caixa sem faixa vazia. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
+| A13 | Peso | Cada desenho até 3 KB (a fachada até 6 KB); todos os `<svg>` da home, com gzip, cabem em 6 KB; nenhuma requisição de imagem nova. | `ilustracoes-23b.spec.ts` |
+| A14 | Contraste e tokens | Faixas e destaques passam de 3:1 nos três temas; só tokens. | `ilustracoes-23b.spec.ts` |
+| A15 | Layout | Divisor, kit, faixa e cantos não cobrem texto; sem rolagem horizontal a 360 e 1280; textura só em faixa. | `ilustracoes-23b.spec.ts` |
+| A16 | Desempenho | LCP a 360 continua o título; CLS 0; desenhos abaixo da dobra em seção com `content-visibility: auto` e tamanho reservado. | `ilustracoes-23b.spec.ts` |
+| A17 | Acessibilidade | Axe `wcag22aa` 0 na home a 360 e 1280. | `ilustracoes-23b.spec.ts` |
+| A18 | Sem fotos de clientes | A home não carrega nenhuma foto além das já aprovadas (fachada do herói e retrato do Eduardo); nenhuma foto nova entra em `docs/assets`. | `ilustracoes-23b.test.tsx` |
+
+### 23C (planejada)
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A19 | /agendar | Dia cheio e dia fechado ganham relógio e cadeira vazia antes do texto; o texto e os botões ficam exatamente como hoje. | `ilustracoes-23c.test.tsx` |
+| A20 | Meus agendamentos | Sem agendamentos: agenda aberta antes do texto, que não muda. | `ilustracoes-23c.test.tsx` |
+| A21 | Confirmação | Selo “horário garantido” acima do título, decorativo. | `ilustracoes-23c.test.tsx` |
+| A22 | Serviços e galeria | Estilos de corte e barba ilustrados (silhueta ou cabeça estilizada, sem rosto identificável, sem pessoa real). | `ilustracoes-23c.test.tsx` |
+| A23 | Peso | Cada desenho até 3 KB; nada de imagem raster nova. | `ilustracoes-23c.test.tsx` |
+| A24 | Sem fotos de clientes | Nenhuma foto de cliente em tela nenhuma; a galeria só mostra desenhos ou fotos já aprovadas sem pessoas. | `ilustracoes-23c.test.tsx` · `ilustracoes-23c.spec.ts` |
+| A25 | Contraste e acessibilidade | 3:1 nos três temas; axe `wcag22aa` 0 em /agendar, Meus agendamentos e confirmação. | `ilustracoes-23c.spec.ts` |
+
+## 5. Acessibilidade e desempenho
+- Desenho é decoração: o sentido está sempre no texto ao lado. A ilustração da fachada (23B) é a exceção: substitui uma foto e leva alt descritivo.
+- SVG desenhado no código (componente `Icone`), sem requisição, sem `<img>`; herda a cor por `currentColor`, então funciona nos temas e no cartão marcado.
+- Tamanho fixo por token (`--medida-icone-desenho`, 2rem): sem CLS. Nada no topo da home: o LCP a 360 continua o título.
+- Sem movimento; o botão “Sem animação” e o `prefers-reduced-motion` continuam valendo para o resto do site.
+- Medido na 23A (build de produção local): os `<svg>` da home somam 4.442 bytes, **839 bytes com gzip**.
+
+## 6. Testes e CI
+- 23A: Vitest `frontend/src/telas/ilustracoes-23a.test.tsx`; E2E `frontend/e2e/ilustracoes-23a.spec.ts` (360 e 1280, três temas, axe).
+- CI: `sh scripts/conferir-spec.sh 23 --exigir --ate 10` (23A). A 23B sobe para `--ate 18` e a 23C tira o `--ate`.
+- Ordem: 23B e 23C saem da `develop` depois do merge da 23A (usam o `Icone`, os tokens e o CSS desta parte).
