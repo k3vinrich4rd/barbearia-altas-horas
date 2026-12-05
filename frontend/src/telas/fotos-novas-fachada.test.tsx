@@ -8,6 +8,7 @@ import { FOTO_DA_FACHADA, FOTO_DA_RUA } from "@/conteudo/historia";
 import { BARBEIRO, SEIS_SERVICOS } from "@/testes/dados";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { renderizar } from "@/testes/render";
+import { ALT_DA_FACHADA_ILUSTRADA } from "@/componentes/FachadaIlustrada";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
 ligarServidor();
@@ -25,7 +26,7 @@ function lerWebp(src: string) {
   expect(bytes.subarray(0, 4).toString("latin1")).toBe("RIFF");
   expect(bytes.subarray(8, 12).toString("latin1")).toBe("WEBP");
   const blocos: string[] = [];
-  for (let i = 12; i + 8 <= bytes.length; ) {
+  for (let i = 12; i + 8 <= bytes.length;) {
     const tamanho = bytes.readUInt32LE(i + 4);
     blocos.push(bytes.subarray(i, i + 4).toString("latin1"));
     i += 8 + tamanho + (tamanho % 2);
@@ -86,16 +87,12 @@ describe("fotos novas da fachada (Fatia 21)", () => {
     expect(fontes.filter((s) => s.includes("fachada-frente.webp"))).toHaveLength(1);
   });
 
-  test("A3: Onde estamos mostra o prédio visto da rua (recorte da Fatia 22, 450×740), WebP de até 200 KB, com as medidas reais", () => {
+  test("A3: o prédio visto da rua segue no repositório (450×740, WebP de até 200 KB), mas em Onde estamos virou a fachada desenhada (substituído pela Fatia 23, A12)", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     renderizar(<OndeEstamos />);
-    const foto = within(screen.getByRole("region", { name: "A porta da barbearia." })).getByRole("img", {
-      name: ALT_RUA,
-    });
-    expect(foto.getAttribute("src")).toContain("fachada-rua-313.webp");
-    expect(foto).toHaveAttribute("width", "450");
-    expect(foto).toHaveAttribute("height", "740");
-    expect(foto.getAttribute("sizes")).toBe("(min-width: 60rem) 24rem, 100vw");
+    const regiao = within(screen.getByRole("region", { name: "A porta da barbearia." }));
+    expect(regiao.queryByRole("img", { name: ALT_RUA })).toBeNull();
+    expect(regiao.getByRole("img", { name: ALT_DA_FACHADA_ILUSTRADA })).toBeInTheDocument();
     const webp = lerWebp(FOTO_DA_RUA.src);
     expect(webp.largura / webp.altura).toBe(450 / 740);
     expect([webp.largura, webp.altura]).toEqual([FOTO_DA_RUA.largura, FOTO_DA_RUA.altura]);

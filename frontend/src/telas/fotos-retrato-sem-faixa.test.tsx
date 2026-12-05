@@ -7,6 +7,7 @@ import { FOTO_DA_RUA, FOTO_SEM_DATA } from "@/conteudo/historia";
 import { BARBEIRO, SEIS_SERVICOS } from "@/testes/dados";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { renderizar } from "@/testes/render";
+import { ALT_DA_FACHADA_ILUSTRADA } from "@/componentes/FachadaIlustrada";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
 ligarServidor();
@@ -21,7 +22,7 @@ function lerWebp(src: string) {
   expect(bytes.subarray(0, 4).toString("latin1")).toBe("RIFF");
   expect(bytes.subarray(8, 12).toString("latin1")).toBe("WEBP");
   const blocos: string[] = [];
-  for (let i = 12; i + 8 <= bytes.length; ) {
+  for (let i = 12; i + 8 <= bytes.length;) {
     const tamanho = bytes.readUInt32LE(i + 4);
     blocos.push(bytes.subarray(i, i + 4).toString("latin1"));
     i += 8 + tamanho + (tamanho % 2);
@@ -64,7 +65,7 @@ describe("fotos retrato preenchem a caixa (Fatia 22)", () => {
     expect(regras).not.toMatch(/filter|blur/);
   });
 
-  test("A2: a fachada da rua tem 450×740, até 200 KB, só o bloco VP8, o alt da Fatia 21 e o CSS não recorta", () => {
+  test("A2: a fachada da rua tem 450×740, até 200 KB, só o bloco VP8 e o alt da Fatia 21; na home ela virou desenho (Fatia 23, A12)", () => {
     expect(FOTO_DA_RUA.alt).toBe(ALT_RUA);
     expect([FOTO_DA_RUA.largura, FOTO_DA_RUA.altura]).toEqual([450, 740]);
     const webp = lerWebp(FOTO_DA_RUA.src);
@@ -73,24 +74,26 @@ describe("fotos retrato preenchem a caixa (Fatia 22)", () => {
     expect(webp.bytes).toBeLessThanOrEqual(LIMITE_BYTES);
     usarApi();
     const { container } = renderizar(<Home />);
-    const foto = within(container.querySelector("#onde-estamos") as HTMLElement).getByRole("img", { name: ALT_RUA });
-    expect(foto).toHaveAttribute("width", "450");
-    expect(foto).toHaveAttribute("height", "740");
-    expect(foto.getAttribute("sizes")).toBe("(min-width: 60rem) 24rem, 100vw");
+    // Fatia 23 (A12): em Onde estamos a foto virou a fachada desenhada; o arquivo continua conferido acima.
+    const onde = within(container.querySelector("#onde-estamos") as HTMLElement);
+    expect(onde.queryByRole("img", { name: ALT_RUA })).toBeNull();
+    expect(onde.getByRole("img", { name: ALT_DA_FACHADA_ILUSTRADA })).toHaveAttribute("viewBox", "0 0 480 360");
   });
 
-  test("A4: as duas fotos têm largura e altura reais no markup e o CSS não usa estilo com object-fit cover", async () => {
+  test("A4: a foto do Eduardo e a fachada desenhada têm medida fixa no markup e o CSS não usa estilo com object-fit cover", async () => {
     usarApi();
     const { container } = renderizar(<Home />);
     await screen.findByText("Descoloração / Platinado (química)");
     const eduardo = within(container.querySelector("#quem-somos") as HTMLElement).getByRole("img", {
       name: FOTO_SEM_DATA.alt,
     });
-    const rua = within(container.querySelector("#onde-estamos") as HTMLElement).getByRole("img", { name: ALT_RUA });
+    // Fatia 23 (A12): a fachada desenhada tem viewBox fixo e aspect-ratio no CSS, então também não gera CLS.
+    const rua = within(container.querySelector("#onde-estamos") as HTMLElement).getByRole("img", {
+      name: ALT_DA_FACHADA_ILUSTRADA,
+    });
     expect(eduardo).toHaveAttribute("width", String(FOTO_SEM_DATA.largura));
     expect(eduardo).toHaveAttribute("height", String(FOTO_SEM_DATA.altura));
-    expect(rua).toHaveAttribute("width", String(FOTO_DA_RUA.largura));
-    expect(rua).toHaveAttribute("height", String(FOTO_DA_RUA.altura));
+    expect(rua).toHaveAttribute("viewBox", "0 0 480 360");
     expect(container.innerHTML).not.toMatch(/style="[^"]*object-fit:\s*cover/);
   });
 });

@@ -10,9 +10,9 @@ import { Menu, SECOES_DA_HOME } from "./Menu";
 import { PainelDeAcessibilidade } from "./PainelDeAcessibilidade";
 import NaoEncontrada from "@/app/not-found";
 import Home from "@/app/page";
-import { FOTO_DA_RUA } from "@/conteudo/historia";
 import { OndeEstamos } from "./OndeEstamos";
 import { formatarWhatsapp, Rodape } from "./Rodape";
+import { ALT_DA_FACHADA_ILUSTRADA } from "@/componentes/FachadaIlustrada";
 
 // Navegação (feature/ux-navegacao): menu com as âncoras do PDF, Disclosure no celular, rodapé do PDF.
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
@@ -225,14 +225,14 @@ describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
   });
 
   // Fatia 21 (A3, D230): a foto de "Onde estamos" passou a ser o prédio visto da rua
-  test("A7: a foto da porta fica em Onde estamos, com as medidas reais", () => {
+  test("A7: a porta fica em Onde estamos, desenhada no lugar da foto da rua (Fatia 23, A12)", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     render(<OndeEstamos />);
-    const foto = within(screen.getByRole("region", { name: "A porta da barbearia." })).getByRole("img", {
-      name: FOTO_DA_RUA.alt,
+    const desenho = within(screen.getByRole("region", { name: "A porta da barbearia." })).getByRole("img", {
+      name: ALT_DA_FACHADA_ILUSTRADA,
     });
-    expect(foto).toHaveAttribute("width", String(FOTO_DA_RUA.largura));
-    expect(foto).toHaveAttribute("height", String(FOTO_DA_RUA.altura));
+    expect(desenho.tagName.toLowerCase()).toBe("svg");
+    expect(desenho).toHaveAttribute("viewBox", "0 0 480 360");
   });
 
   test("sem número na API, a linha do WhatsApp some e o título do contato não muda", async () => {
