@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | aprovada pelo Kevin em 05/12/2026 (9h20 BRT), com a decisão 1 mudada às 9h23 e o acréscimo das 9h22 · **23A** implementada na branch `feature/ux-ilustracoes-icones-23a` · **23B** implementada na branch `feature/ux-ilustracoes-23b` (empilhada na 23A) · 23C planejada |
-| **Base** | `develop` (da1b7c0, depois do merge da Fatia 22, PR #199) |
+| **Base** | 23A: `develop` em cce48d3 (com a Fatia 22, PR #199, e o PR #176) · 23B: empilhada na 23A e atualizada com a `develop` em 071c089, depois do merge do PR #201 |
 | **Origem** | proposta “fatia 23 ilustrações de barbearia” (Drive, 05/12/2026): o Kevin achou o site vazio e pediu mais cara de barbearia e de agenda, com desenhos |
 | **Decisão** | D232: desenhos próprios em SVG no código; cor só em dois tons novos de desenho (vermelho e azul do poste); poste estático; ícone pelo nome do serviço; 3 PRs; poste e cadeira a partir do tablet; textura só em faixas |
 | **Não cobre** | fotos de clientes (nunca entram); fotos ou pessoas geradas; animação; novas fontes; mudança no logo |
@@ -62,7 +62,7 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 | A6 | /agendar, cartão marcado | O desenho do serviço marcado continua visível, a 3:1 ou mais contra o fundo invertido do cartão, nos três temas. | `ilustracoes-23a.spec.ts` |
 | A7 | Home e /agendar, 360 e 1280 | Sem rolagem horizontal; cada desenho tem 32 × 32 px fixos (sem CLS), não recebe clique e não cobre nenhum texto do seu bloco. | `ilustracoes-23a.spec.ts` |
 | A8 | Home e /agendar, 360 e 1280 | Axe WCAG 2.2 AA (`wcag22aa`) com 0 violações. | `ilustracoes-23a.spec.ts` |
-| A9 | Home a 360 | O LCP continua sendo o título do herói (`h1`), e nenhum desenho fica acima dele. | `ilustracoes-23a.spec.ts` |
+| A9 | Home a 360 | O LCP continua sendo o título do herói (`h1`), e nenhum desenho fica acima dele. Medição real no navegador do E2E (`PerformanceObserver` de `largest-contentful-paint`), não pelo Lighthouse. | `ilustracoes-23a.spec.ts` |
 | A10 | Código | Sem atributo `style`, sem animação ou transição nos desenhos, sem `<img>`, `<image>` ou `next/image` nos componentes desta parte. | `ilustracoes-23a.test.tsx` |
 
 ### 23B (implementada)
@@ -72,9 +72,9 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 | A11 | Quem somos | Poste (faixas em `vermelho-poste`, branco e `azul-poste`, estático) e cadeira aparecem só a partir de 48rem; no celular não existem na tela. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
 | A12 | Onde estamos | A foto da fachada dá lugar à ilustração SVG da barbearia (porta de vidro, logo de 1997, 313, parede e calçada), sem canos e sem pessoas, com `role="img"` e o alt descritivo da Fatia 21 adaptado; ocupa a caixa sem faixa vazia. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
 | A13 | Peso | Cada desenho até 3 KB (a fachada até 6 KB); todos os `<svg>` da home, com gzip, cabem em 6 KB; nenhuma requisição de imagem nova. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
-| A14 | Contraste e tokens | Faixas e destaques passam de 3:1 nos três temas; só tokens. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
+| A14 | Contraste e tokens | Faixas e destaques passam de 3:1 nos três temas; só tokens. No alto contraste do sistema (`@media (forced-colors: active)`), todos os desenhos usam `currentColor`. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
 | A15 | Layout | Divisor, kit, faixa e cantos não cobrem texto; sem rolagem horizontal a 360 e 1280; textura só em faixa. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
-| A16 | Desempenho | LCP a 360 continua o título; CLS 0; desenhos abaixo da dobra em seção com `content-visibility: auto` e tamanho reservado. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
+| A16 | Desempenho | LCP a 360 continua o título e CLS 0, medidos no navegador do E2E (`PerformanceObserver` de `largest-contentful-paint` e `layout-shift`), não pelo Lighthouse; desenhos abaixo da dobra em seção com `content-visibility: auto` e tamanho reservado. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
 | A17 | Acessibilidade | Axe `wcag22aa` 0 na home a 360 e 1280. | `ilustracoes-23b.spec.ts` |
 | A18 | Sem fotos de clientes | A home não carrega nenhuma foto além das já aprovadas (a fachada do herói e as fotos do Eduardo sozinho: retrato e trajetória); nenhuma imagem nova entra em `docs/assets` nem em `frontend/public/assets`. | `ilustracoes-23b.test.tsx` |
 
@@ -93,7 +93,8 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 ## 5. Acessibilidade e desempenho
 - Desenho é decoração: o sentido está sempre no texto ao lado. A ilustração da fachada (23B) é a exceção: substitui uma foto e leva alt descritivo.
 - SVG desenhado no código (componente `Icone`), sem requisição, sem `<img>`; herda a cor por `currentColor`, então funciona nos temas e no cartão marcado.
-- Tamanho fixo por token (`--medida-icone-desenho`, 2rem): sem CLS. Nada no topo da home: o LCP a 360 continua o título.
+- Tamanho fixo por token (`--medida-icone-desenho`, 2rem): sem CLS. Nada no topo da home: o LCP a 360 continua o título (medido no E2E com `PerformanceObserver`, não pelo Lighthouse).
+- Alto contraste do sistema (Windows, `forced-colors: active`): os tokens `--desenho-destaque` e `--desenho-agenda` viram `currentColor`, e as faixas, traços e letras da fachada também; nenhum desenho fica com cor própria.
 - Sem movimento; o botão “Sem animação” e o `prefers-reduced-motion` continuam valendo para o resto do site.
 - Medido na 23A (build de produção local): os `<svg>` da home somam 4.442 bytes, **839 bytes com gzip**.
 
