@@ -350,6 +350,17 @@ hr {
   contain-intrinsic-block-size: auto calc(var(--space-16) + var(--space-8));
 }
 
+/* No celular o fecho da home fica mais perto de "Onde estamos" e do rodapé (menos respiro vazio). */
+@media (max-width: 47.999rem) {
+  .encerramento-home {
+    margin-top: var(--space-8);
+  }
+
+  main:has(> .encerramento-home) {
+    padding-bottom: var(--space-4);
+  }
+}
+
 .ornamento-kit {
   width: min(100%, var(--medida-kit));
   height: auto;

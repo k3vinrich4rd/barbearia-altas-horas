@@ -372,3 +372,22 @@ test("A16: no /agendar a 1280 px a lista de serviços não empurra o Dia (CLS ab
   const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
   expect(cls).toBeLessThan(0.01);
 });
+
+test("A15: a 360 o fecho da home fica perto do rodapé (até 24 px de respiro), sem mexer no computador", async ({
+  page,
+}) => {
+  const respiro = async () =>
+    page.evaluate(() => {
+      const faixa = document.querySelector(".faixa-poste")!.getBoundingClientRect();
+      const rodape = document.querySelector("footer")!.getBoundingClientRect();
+      return Math.round(rodape.top - faixa.bottom);
+    });
+  await page.setViewportSize(CELULAR);
+  await homePronta(page);
+  await rolarTudo(page);
+  expect(await respiro()).toBeLessThanOrEqual(24);
+  await page.setViewportSize(DESKTOP);
+  await homePronta(page);
+  await rolarTudo(page);
+  expect(await respiro()).toBeGreaterThanOrEqual(48);
+});
