@@ -107,6 +107,25 @@ describe("Fatia 23B: fachada desenhada e ornamentos (D232)", () => {
     expect(alto).toMatch(/var\(--fundo\)/);
   });
 
+  test("A14: no alto contraste do sistema (forced-colors: active) todos os desenhos usam currentColor", () => {
+    const inicio = css.indexOf("@media (forced-colors: active) {");
+    expect(inicio).toBeGreaterThan(-1);
+    // o bloco vai até a primeira chave que fecha sozinha numa linha
+    const bloco = css.slice(inicio, css.indexOf("\n}\n", inicio));
+    expect(bloco).toMatch(/:root \{[^}]*--desenho-destaque: currentColor;[^}]*--desenho-agenda: currentColor;/);
+    for (const seletor of [
+      ".faixa-vermelha",
+      ".faixa-azul",
+      ".fachada-ilustrada .tinta-vermelha",
+      ".fachada-ilustrada .fachada-letra",
+    ])
+      expect(bloco, seletor).toMatch(new RegExp(`${seletor.replace(/\./g, "\\.")}[^{]*\\{\\s*fill: currentColor;`));
+    for (const seletor of [".fachada-ilustrada .traco-suave", ".fachada-ilustrada .traco-azul"])
+      expect(bloco, seletor).toMatch(new RegExp(`${seletor.replace(/\./g, "\\.")}[^{]*\\{\\s*stroke: currentColor;`));
+    // nenhum outro valor de cor no bloco
+    expect(bloco).not.toMatch(/var\(--(texto|fundo|borda)|#[0-9a-f]{3,8}\b/i);
+  });
+
   test("A15: textura só na faixa do poste: o único gradiente dos desenhos novos fica num bloco vazio, sem texto; ornamentos não recebem clique", async () => {
     // o único gradiente dos desenhos novos é a faixa (e a versão dela no alto contraste)
     const comGradiente = regras23b().filter((r) => /gradient/.test(r));

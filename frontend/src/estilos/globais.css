@@ -1865,6 +1865,29 @@ caption {
   --borda-forte: var(--preto);
 }
 
+/*
+ * Fatia 23 (A14): no alto contraste do sistema (forced-colors), todos os desenhos usam a cor do texto que o sistema
+ * impôs (currentColor): os ícones, o poste, a cadeira, o kit, o divisor, os cantos e a fachada desenhada.
+ */
+@media (forced-colors: active) {
+  :root {
+    --desenho-destaque: currentColor;
+    --desenho-agenda: currentColor;
+  }
+
+  .faixa-vermelha,
+  .faixa-azul,
+  .fachada-ilustrada .tinta-vermelha,
+  .fachada-ilustrada .fachada-letra {
+    fill: currentColor;
+  }
+
+  .fachada-ilustrada .traco-suave,
+  .fachada-ilustrada .traco-azul {
+    stroke: currentColor;
+  }
+}
+
 /* Fatia 23B: no alto contraste a faixa do poste vira texto e fundo, como o xadrez */
 :root[data-contraste="alto"] .faixa-poste {
   background: repeating-linear-gradient(135deg, var(--texto) 0 var(--space-2), var(--fundo) var(--space-2) var(--space-4));

@@ -177,6 +177,32 @@ for (const t of TEMAS) {
   });
 }
 
+test("A14: no alto contraste do sistema (forced-colors), todo desenho pinta com currentColor", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.setViewportSize(DESKTOP);
+  await homePronta(page);
+  await rolarTudo(page);
+  const diferentes = await page.evaluate(() => {
+    const ruins: string[] = [];
+    const conferir = (sel: string, prop: "fill" | "stroke") => {
+      for (const el of Array.from(document.querySelectorAll<SVGElement>(sel))) {
+        const cor = getComputedStyle(el).color;
+        const pintura = getComputedStyle(el)[prop];
+        if (pintura !== cor && pintura !== "none") ruins.push(`${sel} ${prop}=${pintura} cor=${cor}`);
+      }
+    };
+    conferir("svg.poste .faixa-vermelha", "fill");
+    conferir("svg.poste .faixa-azul", "fill");
+    conferir(".fachada-ilustrada .tinta-vermelha", "fill");
+    conferir(".fachada-ilustrada .traco-azul", "stroke");
+    conferir(".fachada-ilustrada .traco-suave", "stroke");
+    conferir("svg.icone-desenho", "stroke");
+    conferir("svg.ornamento .tinta-destaque", "stroke");
+    return ruins;
+  });
+  expect(diferentes).toEqual([]);
+});
+
 for (const tamanho of [CELULAR, DESKTOP]) {
   test(`A15: divisor, kit, faixa e cantos não cobrem texto; sem rolagem horizontal; textura só na faixa (${tamanho.width}px)`, async ({
     page,
