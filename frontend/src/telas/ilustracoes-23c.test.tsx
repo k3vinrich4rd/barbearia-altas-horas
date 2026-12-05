@@ -237,11 +237,12 @@ describe("Fatia 23C: vazios, selo e estilos (D232)", () => {
     for (const r of regras) {
       expect(r).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(|animation|transition/i);
       for (const m of r.matchAll(/(?:^|[\s;{])(color|fill|stroke):\s*([^;]+);/g))
-        expect(m[2].trim(), r).toMatch(/^(var\(--(desenho-agenda|borda-forte)\)|currentColor)$/);
+        expect(m[2].trim(), r).toMatch(/^(var\(--(desenho-agenda|borda-forte)\)|currentColor|CanvasText)$/);
     }
     const inicio = css.indexOf("@media (forced-colors: active) {");
     const bloco = css.slice(inicio, css.indexOf("\n}\n", inicio));
     expect(bloco).toMatch(/\.ornamento \.traco-borda[^{]*\{\s*stroke: currentColor;/);
+    expect(bloco).toMatch(/:root svg\.ornamento \.tinta-agenda[^{]*\{\s*color: CanvasText;/);
     // só desenho no código: nenhum efeito, timer ou observador nos componentes novos
     for (const arquivo of ["componentes/Vazios.tsx", "componentes/EstilosDeCorte.tsx"])
       expect(fonte(arquivo), arquivo).not.toMatch(

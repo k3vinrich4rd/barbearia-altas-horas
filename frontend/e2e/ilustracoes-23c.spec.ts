@@ -299,27 +299,86 @@ for (const t of TEMAS) {
   });
 }
 
-test("A25: no alto contraste do sistema (forced-colors), os desenhos da 23C pintam com currentColor", async ({
-  page,
-}) => {
-  await page.emulateMedia({ forcedColors: "active" });
-  await page.setViewportSize(DESKTOP);
-  await page.goto("/");
-  await page.getByRole("group", { name: "Estilos da casa" }).scrollIntoViewIfNeeded();
-  const diferentes = await page.evaluate(() => {
+/** Em forced-colors, todo svg.ornamento da página pinta com CanvasText e nenhuma linha ou preenchimento é igual ao fundo (Canvas). */
+async function pinturaForcada(page: Page, nome: string, minimo: number) {
+  const r = await page.evaluate(() => {
+    const sonda = (prop: string, valor: string) => {
+      const d = document.createElement("div");
+      d.style.setProperty(prop, valor);
+      document.body.append(d);
+      const cor = getComputedStyle(d).getPropertyValue(prop);
+      d.remove();
+      return cor;
+    };
+    const canvasText = sonda("color", "CanvasText");
+    const canvas = sonda("background-color", "Canvas");
     const ruins: string[] = [];
-    for (const svg of Array.from(document.querySelectorAll("svg.estilo-desenho"))) {
-      for (const el of Array.from(svg.querySelectorAll<SVGElement>(".tinta-destaque"))) {
-        const cor = getComputedStyle(el).color;
-        const traco = getComputedStyle(el).stroke;
-        if (traco !== cor && traco !== "none")
-          ruins.push(`${svg.getAttribute("data-desenho")} stroke=${traco} cor=${cor}`);
+    const svgs = Array.from(document.querySelectorAll<SVGSVGElement>("svg.ornamento")).filter(
+      (el) => el.getBoundingClientRect().width > 0,
+    );
+    for (const svg of svgs) {
+      const grupo = svg.getAttribute("data-desenho") ?? "?";
+      if (getComputedStyle(svg).color !== canvasText) ruins.push(`${grupo}: color=${getComputedStyle(svg).color}`);
+      for (const el of [svg, ...Array.from(svg.querySelectorAll<SVGElement>("path,rect,circle,ellipse,line,g"))]) {
+        const estilo = getComputedStyle(el);
+        for (const prop of ["fill", "stroke"] as const) {
+          const pintura = estilo[prop];
+          if (pintura === "none" || pintura === "rgba(0, 0, 0, 0)") continue;
+          if (pintura !== canvasText) ruins.push(`${grupo} ${el.tagName} ${prop}=${pintura}`);
+          if (pintura === canvas) ruins.push(`${grupo} ${el.tagName} ${prop}=${pintura} igual ao fundo`);
+        }
       }
     }
-    return ruins;
+    return { total: svgs.length, ruins: Array.from(new Set(ruins)), canvasText, canvas };
   });
-  expect(diferentes).toEqual([]);
-});
+  expect(r.canvasText).not.toBe(r.canvas);
+  expect(r.total, `${nome}: desenhos na tela`).toBeGreaterThanOrEqual(minimo);
+  expect(r.ruins, nome).toEqual([]);
+}
+
+for (const esquema of ["light", "dark"] as const) {
+  test(`A25: no alto contraste do sistema (${esquema}), os desenhos da 23C usam CanvasText e contrastam com o fundo Canvas`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active", colorScheme: esquema });
+    await page.setViewportSize(DESKTOP);
+    await page.goto("/");
+    await page.getByRole("group", { name: "Estilos da casa" }).scrollIntoViewIfNeeded();
+    await pinturaForcada(page, "estilos da casa", 6);
+    const servicoId = await primeiroServico(page);
+    await page.goto(`/agendar?servicoId=${servicoId}&data=${proximoDomingo()}`);
+    await expect(page.getByText("Fechado nesse dia.")).toBeVisible({ timeout: 90_000 });
+    await pinturaForcada(page, "cadeira vazia", 1);
+    await diaSempreCheio(page);
+    await page.goto(`/agendar?servicoId=${servicoId}&data=${proximoDomingo()}`);
+    await expect(page.getByText("Esse dia já está cheio.")).toBeVisible({ timeout: 90_000 });
+    await pinturaForcada(page, "relógio", 1);
+    await cadastrarCliente(page);
+    await expect(page.getByText(/Você ainda não tem agendamentos/)).toBeVisible({ timeout: 90_000 });
+    await pinturaForcada(page, "agenda aberta", 1);
+    await page.route(`**/api/agendamentos/${ID_FALSO}`, (rota) =>
+      rota.fulfill({
+        json: {
+          id: ID_FALSO,
+          status: "CONFIRMADO",
+          origem: "CLIENTE",
+          servico: { id: "6f1c2a8e-0000-4000-8000-000000000002", nome: "Corte Degradê", duracaoMin: 60 },
+          barbeiro: { id: "b0000000-0000-4000-8000-0000000000b1", nomeExibicao: "Eduardo Candido" },
+          inicio: "2026-12-22T10:00:00-03:00",
+          fim: "2026-12-22T11:00:00-03:00",
+          precoCentavos: 5500,
+          precoFormatado: "R$ 55,00",
+          expiraEm: null,
+          motivoCancelamento: null,
+          version: 0,
+        },
+      }),
+    );
+    await page.goto(`/agendar/confirmacao/${ID_FALSO}`);
+    await expect(page.getByText(/Valor pago: R\$ 55,00/)).toBeVisible({ timeout: 90_000 });
+    await pinturaForcada(page, "selo e calendário", 2);
+  });
+}
 
 test("A25: a 360 px o LCP da home continua o título do herói com os estilos da casa", async ({ page }) => {
   await page.setViewportSize(CELULAR);

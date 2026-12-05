@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | aprovada pelo Kevin em 05/12/2026 (9h20 BRT), com a decisão 1 mudada às 9h23 e o acréscimo das 9h22 · **23A** implementada na branch `feature/ux-ilustracoes-icones-23a` · **23B** implementada na branch `feature/ux-ilustracoes-23b` (empilhada na 23A) · **23C** implementada na branch `feature/ux-ilustracoes-23c` (empilhada na 23B) |
-| **Base** | 23A: `develop` em cce48d3 (com a Fatia 22, PR #199, e o PR #176) · 23B: empilhada na 23A e atualizada com a `develop` em 071c089, depois do merge do PR #201 |
+| **Status** | aprovada pelo Kevin em 05/12/2026 (9h20 BRT), com a decisão 1 mudada às 9h23 e o acréscimo das 9h22 · **23A** implementada na branch `feature/ux-ilustracoes-icones-23a` · **23B** implementada na branch `feature/ux-ilustracoes-23b` (sai da `develop`, que já tem a 23A) · **23C** implementada na branch `feature/ux-ilustracoes-23c` (empilhada na 23B) |
+| **Base** | 23A: `develop` em cce48d3 (com a Fatia 22, PR #199, e o PR #176) · 23B: sai da `develop` em 071c089, que já tem a 23A (merge do PR #201) · 23C: empilhada na 23B |
 | **Origem** | proposta “fatia 23 ilustrações de barbearia” (Drive, 05/12/2026): o Kevin achou o site vazio e pediu mais cara de barbearia e de agenda, com desenhos |
 | **Decisão** | D232: desenhos próprios em SVG no código; cor só em dois tons novos de desenho (vermelho e azul do poste); poste estático; ícone pelo nome do serviço; 3 PRs; poste e cadeira a partir do tablet; textura só em faixas |
 | **Não cobre** | fotos de clientes (nunca entram); fotos ou pessoas geradas; animação; novas fontes; mudança no logo |
@@ -103,4 +103,4 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 - 23C: Vitest `frontend/src/telas/ilustracoes-23c.test.tsx`; E2E `frontend/e2e/ilustracoes-23c.spec.ts` (360 e 1280, três temas, forced-colors, axe). O dia cheio e a reserva da confirmação são simulados no navegador (`page.route`), porque a API real não oferece um dia cheio nem uma reserva pronta sem fluxo longo.
 - CI: `sh scripts/conferir-spec.sh 23 --exigir` (23A, 23B e 23C, sem `--ate`).
 - Com a fachada desenhada, os critérios da foto da rua em “Onde estamos” (Fatia 22, A2 e A4) passam a valer pelo A12 desta fatia; o arquivo `fachada-rua-313.webp` continua no repositório e conferido.
-- Ordem: a 23B saiu empilhada na 23A (usa o `Icone`, os tokens e o CSS dela) e o PR dela só abre depois do merge da 23A; a 23C sai da `develop` depois.
+- Ordem: a 23A já está na `develop` (PR #201); a 23B sai da `develop` (usa o `Icone`, os tokens e o CSS da 23A); a 23C sai da `develop` depois.
