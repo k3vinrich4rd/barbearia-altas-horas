@@ -1129,29 +1129,23 @@ section[aria-labelledby="passo-dia"] {
   gap: var(--space-8);
 }
 
-.retrato img,
-.foto-inteira img {
+.retrato img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-/* Foto de pessoa aparece inteira: nunca recortada (README, "Foto de pessoa aparece inteira") */
+/* Foto de pessoa aparece inteira: nunca recortada (README). Fatia 22 (D231): a caixa tem a
+   largura da coluna (até 24 rem) e a altura segue a proporção do arquivo, sem faixa dos lados. */
 .foto-inteira {
-  margin: 0;
-  background: var(--superficie);
+  margin: 0 auto;
+  width: min(100%, var(--medida-foto-retrato));
 }
 
 .foto-inteira img {
-  object-fit: contain;
-  max-height: var(--medida-lista-alta);
-}
-
-/* Fatia 21 (A3): o prédio visto da rua em 3:4; a largura máxima mantém a foto inteira sem faixa vazia ao lado */
-.foto-da-rua img {
-  max-width: var(--medida-foto-retrato);
-  max-height: none;
-  margin-inline: auto;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .foto-inteira figcaption {

@@ -86,18 +86,18 @@ describe("fotos novas da fachada (Fatia 21)", () => {
     expect(fontes.filter((s) => s.includes("fachada-frente.webp"))).toHaveLength(1);
   });
 
-  test("A3: Onde estamos mostra o prédio visto da rua em 3:4, WebP de até 200 KB, com as medidas reais", () => {
+  test("A3: Onde estamos mostra o prédio visto da rua (recorte da Fatia 22, 450×740), WebP de até 200 KB, com as medidas reais", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     renderizar(<OndeEstamos />);
     const foto = within(screen.getByRole("region", { name: "A porta da barbearia." })).getByRole("img", {
       name: ALT_RUA,
     });
     expect(foto.getAttribute("src")).toContain("fachada-rua-313.webp");
-    expect(foto).toHaveAttribute("width", "555");
+    expect(foto).toHaveAttribute("width", "450");
     expect(foto).toHaveAttribute("height", "740");
     expect(foto.getAttribute("sizes")).toBe("(min-width: 60rem) 24rem, 100vw");
     const webp = lerWebp(FOTO_DA_RUA.src);
-    expect(webp.largura / webp.altura).toBe(3 / 4);
+    expect(webp.largura / webp.altura).toBe(450 / 740);
     expect([webp.largura, webp.altura]).toEqual([FOTO_DA_RUA.largura, FOTO_DA_RUA.altura]);
     expect(webp.bytes).toBeLessThanOrEqual(LIMITE_BYTES);
   });

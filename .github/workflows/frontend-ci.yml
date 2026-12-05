@@ -158,6 +158,10 @@ jobs:
       - name: Conferir spec × testes (fatia 21)
         run: sh scripts/conferir-spec.sh 21 --exigir
 
+      # Fatia 22: fotos retrato preenchem a caixa (D231), A1 a A4.
+      - name: Conferir spec × testes (fatia 22)
+        run: sh scripts/conferir-spec.sh 22 --exigir
+
       - name: Publicar relatórios (Playwright e cobertura)
         if: always()
         uses: actions/upload-artifact@v7
