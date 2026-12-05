@@ -58,12 +58,12 @@ for (const tamanho of [CELULAR, DESKTOP]) {
       await semRecorte(foto, "fachada");
     });
 
-    test(`A3: Onde estamos mostra o prédio visto da rua inteiro, em 3:4 (${tamanho.width}px)`, async ({ page }) => {
+    test(`A3: Onde estamos mostra o prédio visto da rua inteiro (${tamanho.width}px)`, async ({ page }) => {
       const foto = page.locator("#onde-estamos").getByRole("img", { name: ALT_RUA });
       await foto.scrollIntoViewIfNeeded();
       await expect(foto).toBeVisible();
       await carregada(foto);
-      expect(await foto.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight)).toBeCloseTo(0.75, 2);
+      expect(await foto.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight)).toBeCloseTo(450 / 740, 2);
       await semRecorte(foto, "rua");
     });
 
