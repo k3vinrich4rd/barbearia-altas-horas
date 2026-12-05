@@ -7,6 +7,7 @@ import type { components } from "@/api/schema";
 import { formatarPreco } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
 import { EstadoDaConsulta, EsqueletoDaListaDeServicos } from "./EstadoDaConsulta";
+import { IconeDeServico } from "./IconeDeServico";
 
 export type Servico = components["schemas"]["Servico"];
 export type AlcancePublico = components["schemas"]["AlcancePublico"];
@@ -55,6 +56,7 @@ function ListaDosServicos({ servicos }: { servicos: Servico[] }) {
         {servicos.map((s) => (
           <li key={s.id}>
             <Link href={`/agendar?servicoId=${s.id}`} className="linha-servico">
+              <IconeDeServico nome={s.nome} />
               <span className="linha-servico-nome">{s.nome}</span>
               {duracaoUnica === null && <span className="hora">{s.duracaoMin} min</span>}
               <span className="preco">{formatarPreco(s)}</span>
