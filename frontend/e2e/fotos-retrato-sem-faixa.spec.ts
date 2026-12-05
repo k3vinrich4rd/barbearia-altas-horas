@@ -72,6 +72,7 @@ for (const tamanho of [CELULAR, DESKTOP]) {
       const foto = page.locator("#onde-estamos").getByRole("img", { name: ALT_RUA });
       await foto.scrollIntoViewIfNeeded();
       await expect(foto).toBeVisible();
+      await carregada(foto);
       expect(await foto.getAttribute("width")).toBe("450");
       expect(await foto.getAttribute("height")).toBe("740");
       expect(await foto.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight)).toBeCloseTo(
