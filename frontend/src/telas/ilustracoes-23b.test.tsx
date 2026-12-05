@@ -150,7 +150,7 @@ describe("Fatia 23B: fachada desenhada e ornamentos (D232)", () => {
       expect(renderToStaticMarkup(el), nome).toMatch(/viewBox="[\d. ]+"/);
   });
 
-  test("A18: sem foto de cliente: a home só carrega fotos já aprovadas e nenhuma imagem nova entra em docs/assets nem em public/assets", async () => {
+  test("A18: sem foto de cliente: a home só carrega fotos já aprovadas e nenhuma imagem nova entra em docs/assets (de onde sai a cópia de public/assets)", async () => {
     const pagina = await home();
     const fotos = [...pagina.querySelectorAll("img")].map((img) =>
       decodeURIComponent(img.getAttribute("src")!)
@@ -170,7 +170,8 @@ describe("Fatia 23B: fachada desenhada e ornamentos (D232)", () => {
         if (statSync(caminho).isDirectory()) return listar(caminho);
         return IMAGEM.test(nome) ? [caminho] : [];
       });
-    for (const pasta of [resolve(raiz, "../docs/assets"), resolve(raiz, "public/assets")]) {
+    // public/assets é cópia gerada de docs/assets (fora do git); a fonte conferida é docs/assets
+    for (const pasta of [resolve(raiz, "../docs/assets")]) {
       const arquivos = listar(pasta).map((a) => relative(pasta, a).split("\\").join("/"));
       expect(arquivos.length, pasta).toBe(25);
       for (const a of arquivos) expect(aprovadas, a).toContain(`"${a}"`);
