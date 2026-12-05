@@ -1870,7 +1870,10 @@ caption {
 
 /*
  * Fatia 23 (A14): no alto contraste do sistema (forced-colors), todos os desenhos usam a cor do texto que o sistema
- * impôs (currentColor): os ícones, o poste, a cadeira, o kit, o divisor, os cantos e a fachada desenhada.
+ * impôs: o poste, a cadeira, o kit, o divisor, os cantos e a fachada desenhada ficam em CanvasText e herdam a cor
+ * (currentColor) nas linhas e nos preenchimentos. O Chromium não impõe a `color` que um <svg> define sozinha (ficava
+ * branco sobre branco no esquema claro do sistema); por isso a `color` dos desenhos é fixada aqui, com mais
+ * especificidade que as regras de cada desenho. O gradiente da faixa do poste também sai das cores da marca.
  */
 @media (forced-colors: active) {
   :root {
@@ -1878,16 +1881,31 @@ caption {
     --desenho-agenda: currentColor;
   }
 
-  .faixa-vermelha,
-  .faixa-azul,
-  .fachada-ilustrada .tinta-vermelha,
-  .fachada-ilustrada .fachada-letra {
+  :root svg.ornamento,
+  :root svg.fachada-ilustrada,
+  :root svg.ornamento .tinta-destaque {
+    color: CanvasText;
+  }
+
+  :root svg.ornamento .traco-suave,
+  :root svg.fachada-ilustrada .traco-suave,
+  :root svg.fachada-ilustrada .traco-azul {
+    stroke: currentColor;
+  }
+
+  :root svg.ornamento .faixa-vermelha,
+  :root svg.ornamento .faixa-azul,
+  :root svg.fachada-ilustrada .tinta-vermelha,
+  :root svg.fachada-ilustrada .fachada-letra {
     fill: currentColor;
   }
 
-  .fachada-ilustrada .traco-suave,
-  .fachada-ilustrada .traco-azul {
-    stroke: currentColor;
+  .faixa-poste {
+    background: repeating-linear-gradient(
+      135deg,
+      CanvasText 0 var(--space-2),
+      Canvas var(--space-2) var(--space-4)
+    );
   }
 }
 
