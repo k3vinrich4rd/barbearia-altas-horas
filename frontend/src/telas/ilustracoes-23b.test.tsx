@@ -99,7 +99,7 @@ describe("Fatia 23B: fachada desenhada e ornamentos (D232)", () => {
       expect(r).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
       for (const m of r.matchAll(/(?:^|[\s;{])(color|fill|stroke):\s*([^;]+);/g))
         expect(m[2].trim(), r).toMatch(
-          /^(var\(--(desenho-destaque|desenho-agenda|texto|texto-suave|borda-forte)\)|currentColor|none)$/,
+          /^(var\(--(desenho-destaque|desenho-agenda|texto|texto-suave|borda-forte)\)|currentColor|CanvasText|none)$/,
         );
     }
     const alto = css.match(/:root\[data-contraste="alto"\] \.faixa-poste \{[^}]*\}/)?.[0] ?? "";
@@ -122,14 +122,19 @@ describe("Fatia 23B: fachada desenhada e ornamentos (D232)", () => {
       expect(bloco, seletor).toMatch(new RegExp(`${seletor.replace(/\./g, "\\.")}[^{]*\\{\\s*fill: currentColor;`));
     for (const seletor of [".fachada-ilustrada .traco-suave", ".fachada-ilustrada .traco-azul"])
       expect(bloco, seletor).toMatch(new RegExp(`${seletor.replace(/\./g, "\\.")}[^{]*\\{\\s*stroke: currentColor;`));
+    // o <svg> não herda a cor do sistema sozinho (Chromium): a cor dos desenhos é fixada em CanvasText, com mais
+    // especificidade que as regras de cada desenho (ver o E2E, que compara a cor computada com CanvasText e Canvas)
+    expect(bloco).toMatch(/:root svg\.ornamento,\s*:root svg\.fachada-ilustrada[^{]*\{\s*color: CanvasText;/);
+    expect(bloco).toMatch(/:root svg\.ornamento \.tinta-destaque[^{]*\{\s*color: CanvasText;/);
+    expect(bloco).toMatch(/\.faixa-poste \{[^}]*CanvasText[^}]*Canvas /);
     // nenhum outro valor de cor no bloco
     expect(bloco).not.toMatch(/var\(--(texto|fundo|borda)|#[0-9a-f]{3,8}\b/i);
   });
 
   test("A15: textura só na faixa do poste: o único gradiente dos desenhos novos fica num bloco vazio, sem texto; ornamentos não recebem clique", async () => {
-    // o único gradiente dos desenhos novos é a faixa (e a versão dela no alto contraste)
+    // o único gradiente dos desenhos novos é a faixa (e as versões dela no alto contraste e no forced-colors)
     const comGradiente = regras23b().filter((r) => /gradient/.test(r));
-    expect(comGradiente).toHaveLength(2);
+    expect(comGradiente).toHaveLength(3);
     for (const r of comGradiente) expect(r).toMatch(/^\.faixa-poste \{/);
     const pagina = await home();
     const faixa = pagina.querySelector(".faixa-poste")!;

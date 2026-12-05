@@ -177,31 +177,80 @@ for (const t of TEMAS) {
   });
 }
 
-test("A14: no alto contraste do sistema (forced-colors), todo desenho pinta com currentColor", async ({ page }) => {
-  await page.emulateMedia({ forcedColors: "active" });
-  await page.setViewportSize(DESKTOP);
-  await homePronta(page);
-  await rolarTudo(page);
-  const diferentes = await page.evaluate(() => {
-    const ruins: string[] = [];
-    const conferir = (sel: string, prop: "fill" | "stroke") => {
-      for (const el of Array.from(document.querySelectorAll<SVGElement>(sel))) {
-        const cor = getComputedStyle(el).color;
-        const pintura = getComputedStyle(el)[prop];
-        if (pintura !== cor && pintura !== "none") ruins.push(`${sel} ${prop}=${pintura} cor=${cor}`);
+// A14: com o sistema em alto contraste (forced-colors), a cor do desenho tem de ser a do texto imposto pelo sistema
+// (CanvasText) e diferente do fundo imposto (Canvas), nos dois esquemas do sistema. Não basta comparar com a `color`
+// do próprio svg: o Chromium não impõe a `color` de um <svg> que a define sozinha (ficava branco sobre branco).
+for (const esquema of ["light", "dark"] as const) {
+  test(`A14: no alto contraste do sistema (${esquema}), todo desenho usa CanvasText e contrasta com o fundo Canvas`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active", colorScheme: esquema });
+    await page.setViewportSize(DESKTOP);
+    await homePronta(page);
+    await rolarTudo(page);
+    const r = await page.evaluate(() => {
+      const sonda = (prop: string, valor: string) => {
+        const d = document.createElement("div");
+        d.style.setProperty(prop, valor);
+        document.body.append(d);
+        const cor = getComputedStyle(d).getPropertyValue(prop);
+        d.remove();
+        return cor;
+      };
+      const canvasText = sonda("color", "CanvasText");
+      const canvas = sonda("background-color", "Canvas");
+      const ruins: string[] = [];
+      const vistos: Record<string, number> = {};
+      for (const svg of Array.from(
+        document.querySelectorAll<SVGSVGElement>("svg.ornamento, svg.fachada-ilustrada, svg.icone-desenho"),
+      )) {
+        const grupo = svg.classList.contains("icone-desenho")
+          ? "icone-desenho"
+          : (Array.from(svg.classList).find((c) => c !== "ornamento") ?? "outro");
+        vistos[grupo] = (vistos[grupo] ?? 0) + 1;
+        // os ícones de 32 px seguem o texto onde estão (CanvasText, ou LinkText dentro de um link): cor do pai
+        const esperada = svg.classList.contains("icone-desenho")
+          ? getComputedStyle(svg.parentElement!).color
+          : canvasText;
+        if (getComputedStyle(svg).color !== esperada) ruins.push(`${grupo}: color=${getComputedStyle(svg).color}`);
+        for (const el of [
+          svg,
+          ...Array.from(svg.querySelectorAll<SVGElement>("path,rect,circle,ellipse,line,polyline,polygon,text,g")),
+        ]) {
+          const estilo = getComputedStyle(el);
+          for (const prop of ["fill", "stroke"] as const) {
+            const pintura = estilo[prop];
+            if (pintura === "none" || pintura === "rgba(0, 0, 0, 0)") continue;
+            if (pintura !== esperada) ruins.push(`${grupo} ${el.tagName} ${prop}=${pintura}`);
+            if (pintura === canvas) ruins.push(`${grupo} ${el.tagName} ${prop}=${pintura} igual ao fundo`);
+          }
+        }
       }
-    };
-    conferir("svg.poste .faixa-vermelha", "fill");
-    conferir("svg.poste .faixa-azul", "fill");
-    conferir(".fachada-ilustrada .tinta-vermelha", "fill");
-    conferir(".fachada-ilustrada .traco-azul", "stroke");
-    conferir(".fachada-ilustrada .traco-suave", "stroke");
-    conferir("svg.icone-desenho", "stroke");
-    conferir("svg.ornamento .tinta-destaque", "stroke");
-    return ruins;
+      const faixa = document.querySelector<HTMLElement>(".faixa-poste");
+      const fundo = faixa ? getComputedStyle(faixa).backgroundImage : "";
+      return { canvasText, canvas, ruins: Array.from(new Set(ruins)), vistos, fundo };
+    });
+    expect(r.canvasText).not.toBe(r.canvas);
+    for (const g of [
+      "poste",
+      "cadeira",
+      "ornamento-kit",
+      "ornamento-divisor",
+      "canto",
+      "fachada-ilustrada",
+      "icone-desenho",
+    ])
+      expect(r.vistos[g] ?? 0, `${g} presente em ${JSON.stringify(r.vistos)}`).toBeGreaterThan(0);
+    expect(r.ruins).toEqual([]);
+    // a faixa do poste é um gradiente: sem o vermelho e o azul do poste
+    expect(r.fundo).not.toMatch(/209,\s*58,\s*58|63,\s*116,\s*201/);
+    // o Chromium já tira o gradiente em forced-colors ("none"); se um navegador o mantiver, só com as cores do sistema
+    if (r.fundo !== "none") {
+      expect(r.fundo).toContain(r.canvasText);
+      expect(r.fundo).toContain(r.canvas);
+    }
   });
-  expect(diferentes).toEqual([]);
-});
+}
 
 for (const tamanho of [CELULAR, DESKTOP]) {
   test(`A15: divisor, kit, faixa e cantos não cobrem texto; sem rolagem horizontal; textura só na faixa (${tamanho.width}px)`, async ({
