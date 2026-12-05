@@ -6,7 +6,7 @@ import { Desenho, ESTRELA, TRACOS_DA_CADEIRA } from "./Ornamentos";
 /** Dia cheio: um relógio de parede, sem horário livre. */
 export function RelogioDeParede() {
   return (
-    <Desenho viewBox="0 0 120 120" classe="vazio">
+    <Desenho nome="relogio-de-parede" viewBox="0 0 120 120" classe="vazio">
       <circle cx="60" cy="62" r="46" />
       <circle className="traco-borda" cx="60" cy="62" r="40" strokeDasharray="1 7" />
       <path d="M60 28v8M94 62h-8M60 96v-8M26 62h8" />
@@ -20,7 +20,7 @@ export function RelogioDeParede() {
 /** Dia fechado: a cadeira de barbeiro vazia. */
 export function CadeiraVazia() {
   return (
-    <Desenho viewBox="0 0 160 160" classe="vazio">
+    <Desenho nome="cadeira-vazia" viewBox="0 0 160 160" classe="vazio">
       {TRACOS_DA_CADEIRA}
     </Desenho>
   );
@@ -29,7 +29,7 @@ export function CadeiraVazia() {
 /** Sem agendamentos: a agenda aberta, com os horários ainda em branco (tracejados). */
 export function AgendaAberta() {
   return (
-    <Desenho viewBox="0 0 160 120" classe="vazio">
+    <Desenho nome="agenda-aberta" viewBox="0 0 160 120" classe="vazio">
       <path d="M80 22c-12-8-34-10-60-6v82c26-4 48-2 60 6 12-8 34-10 60-6V16c-26-4-48-2-60 6z" />
       <path d="M80 22v82" />
       <path className="traco-borda" d="M32 38h36M32 52h36M32 66h24" />
@@ -44,7 +44,7 @@ export function AgendaAberta() {
 /** Calendário com um horário marcado (visto no quadradinho do dia). */
 export function CalendarioMarcado() {
   return (
-    <Desenho viewBox="0 0 120 120" classe="vazio">
+    <Desenho nome="calendario-marcado" viewBox="0 0 120 120" classe="vazio">
       <rect x="16" y="24" width="88" height="80" rx="6" />
       <path d="M16 44h88M38 14v16M82 14v16" />
       <path
@@ -60,7 +60,7 @@ export function CalendarioMarcado() {
 /** Selo "horário garantido" acima do título da confirmação: dois anéis, o visto e quatro estrelas. */
 export function SeloGarantido() {
   return (
-    <Desenho viewBox="0 0 128 128" classe="selo">
+    <Desenho nome="selo-garantido" viewBox="0 0 128 128" classe="selo">
       <circle cx="64" cy="64" r="58" />
       <circle className="traco-borda" cx="64" cy="64" r="50" strokeDasharray="1 7" />
       <circle cx="64" cy="64" r="38" />

@@ -3,11 +3,23 @@
 import type { ReactNode } from "react";
 import { CAMINHOS, type NomeDeIcone } from "./Icone";
 
-export function Desenho({ viewBox, classe, children }: { viewBox: string; classe: string; children: ReactNode }) {
+/** `nome` vira o data-desenho, só para os testes saberem qual desenho é. */
+export function Desenho({
+  viewBox,
+  classe,
+  nome,
+  children,
+}: {
+  viewBox: string;
+  classe: string;
+  nome?: string;
+  children: ReactNode;
+}) {
   return (
     <svg
       className={`ornamento ${classe}`}
       viewBox={viewBox}
+      data-desenho={nome}
       fill="none"
       stroke="currentColor"
       strokeWidth="2"

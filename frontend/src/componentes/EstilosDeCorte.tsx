@@ -86,7 +86,7 @@ export const ESTILOS: readonly EstiloDeCorte[] = [
 
 export function EstiloDesenhado({ estilo }: { estilo: EstiloDeCorte }) {
   return (
-    <Desenho viewBox="0 0 80 96" classe="estilo-desenho">
+    <Desenho nome={`estilo-${estilo.id}`} viewBox="0 0 80 96" classe="estilo-desenho">
       {CABECA}
       {estilo.desenho}
     </Desenho>
