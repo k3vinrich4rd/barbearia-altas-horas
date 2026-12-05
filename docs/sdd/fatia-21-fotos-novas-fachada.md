@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | aprovada pelo Kevin em 04/12/2026 (19:04) · implementada na branch `feature/ux-fotos-novas-fachada` |
-| **Base** | `develop` (fb79db8) |
+| **Status** | aprovada pelo Kevin em 04/12/2026 (19:04) · implementada e mesclada na `develop` (3159c59, PR #194) |
+| **Base** | `develop` (3159c59, após o merge da fatia 21) |
 | **Origem** | spec “fatia fotos novas” (Drive, 04/12/2026), critérios A1 a A7 |
 | **Decisão** | D230 (A2): no desktop, a foto nova SUBSTITUI a atual (fachada-sem-tv / salao-vitrine-sem-tv) |
 | **Não cobre** | fotos da trajetória; apresentação do beta |
@@ -52,7 +52,7 @@ Os arquivos antigos ficam no repositório (README e galeria), mas saem da home. 
 | A4 | Herói e Onde estamos | Os `alt` são exatamente os da seção 5. | `fotos-novas-fachada.test.tsx` |
 | A5 | Herói | Na foto 1 os dois selos redondos e a faixa ficam inteiros, sem corte no anel. Sem desfoque nem pixelação da fachada ou dos logos; o CSS não recorta nem filtra a imagem. | `fotos-novas-fachada.test.tsx` · `fotos-novas-fachada.spec.ts` |
 | A6 | Herói e Onde estamos (celular) | A barra fixa “Agendar horário” não cobre a base das fotos novas (bounding box a 360 e 1280). Axe WCAG 2.2 AA sem violação. | `fotos-novas-fachada.spec.ts` (360 e 1280) |
-| A7 | Lighthouse mobile (herói e Onde estamos) | A imagem do LCP é a fachada, com até 200 KB, e os dois `alt` vêm no HTML. | `fotos-novas-fachada.test.tsx` · `fotos-novas-fachada.spec.ts` |
+| A7 | Lighthouse mobile (herói e Onde estamos) | A 360 px o LCP é o título, não a foto; a foto do herói não tem preload. A foto tem até 200 KB, e os dois `alt` vêm no HTML. | `fotos-novas-fachada.test.tsx` · `fotos-novas-fachada.spec.ts` |
 
 ## 7. Acessibilidade e desempenho
 - `next/image` com `width` e `height` reais (sem CLS) e `sizes`. A foto do herói fica sem preload (sem `priority`): no celular o LCP é o título, e o preload dos 146 KB piorava o LCP em ~280 ms no Lighthouse mobile.

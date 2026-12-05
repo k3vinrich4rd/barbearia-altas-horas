@@ -92,29 +92,23 @@ for (const tamanho of [CELULAR, DESKTOP]) {
   });
 }
 
-// A7: a 360 px a primeira dobra mostra o título e o topo da foto; o LCP pode ser o <h1> (texto) ou a fachada.
-// Se for imagem, tem de ser a fachada. A foto do herói, a imagem que o celular baixa primeiro, pesa até 200 KB.
-test("A7: no celular a foto do herói pesa até 200 KB, o LCP de imagem é a fachada e os dois alts vêm no HTML do servidor", async ({
+// A7: a 360 px o LCP é o título; a foto do herói não tem preload (nem link rel=preload, nem fetchpriority=high).
+// A foto pesa até 200 KB e os dois alts vêm no HTML.
+test("A7: no celular a foto do herói não tem preload, pesa até 200 KB e os dois alts vêm no HTML do servidor", async ({
   page,
   request,
 }) => {
   const html = await (await request.get("/")).text();
   expect(html).toContain(`alt="${ALT_FACHADA}"`);
   expect(html).toContain(`alt="${ALT_RUA}"`);
+  expect(html).not.toMatch(/rel=["']preload["'][^>]*fachada-frente/);
+  expect(html).not.toMatch(/fachada-frente[^>]*rel=["']preload["']/);
   await page.setViewportSize(CELULAR);
-  await page.addInitScript(() => {
-    const w = window as unknown as { __lcp: string };
-    new PerformanceObserver((lista) => {
-      const ultimo = lista.getEntries().at(-1) as unknown as { url?: string; element?: Element };
-      w.__lcp = ultimo.url || "";
-    }).observe({ type: "largest-contentful-paint", buffered: true });
-  });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const lcp = await page.evaluate(() => (window as unknown as { __lcp: string }).__lcp);
-  if (lcp) expect(lcp).toContain("fachada-frente.webp");
   const foto = page.locator("#inicio").getByRole("img", { name: ALT_FACHADA });
   await carregada(foto);
+  await expect(foto).not.toHaveAttribute("fetchpriority", "high");
   const bytes = await foto.evaluate((el: HTMLImageElement) => {
     const r = performance.getEntriesByName(el.currentSrc)[0] as PerformanceResourceTiming | undefined;
     return r ? r.encodedBodySize || r.decodedBodySize : -1;

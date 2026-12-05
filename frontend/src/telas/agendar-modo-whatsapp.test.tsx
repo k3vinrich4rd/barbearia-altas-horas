@@ -56,7 +56,8 @@ afterEach(() => vi.useRealTimers());
 
 async function escolherHorario(user: ReturnType<typeof renderizar>["user"]) {
   await user.click(await screen.findByRole("radio", { name: new RegExp(SERVICO.nome) }));
-  await user.click(await screen.findByRole("button", { name: /sex 27/ }));
+  // Âncora no começo: o botão "Próximo livre: sex 27/11 às 07:00" também contém "sex 27".
+  await user.click(await screen.findByRole("button", { name: /^sex 27/ }));
   await user.click(await screen.findByRole("button", { name: "07:00" }));
 }
 
