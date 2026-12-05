@@ -67,13 +67,14 @@ describe("home: fluxo sem repetição (Fatia 16)", () => {
   });
 
   // A7 substituído pela Fatia 21 (A2, D230): o herói ganhou a foto da fachada; cada foto continua aparecendo 1× só.
-  test("A7: cada foto da porta aparece 1×: o prédio visto da rua em onde-estamos e a fachada de perto só no herói", async () => {
+  test("A7: a fachada de perto aparece 1×, só no herói; em onde-estamos a porta é desenhada (Fatia 23, A12)", async () => {
     usarApi();
     const { container } = await renderizarHome();
     const com = (nome: string) =>
       [...container.querySelectorAll("img")].filter((img) => img.getAttribute("src")?.includes(nome));
-    expect(com("fachada-rua-313")).toHaveLength(1);
-    expect(container.querySelector("#onde-estamos")!.contains(com("fachada-rua-313")[0])).toBe(true);
+    // Fatia 23 (A12): o prédio visto da rua virou desenho em onde-estamos; nenhuma img da rua na home
+    expect(com("fachada-rua-313")).toEqual([]);
+    expect(container.querySelector("#onde-estamos svg.fachada-ilustrada")).not.toBeNull();
     expect(com("fachada-frente")).toHaveLength(1);
     expect(container.querySelector("#inicio")!.contains(com("fachada-frente")[0])).toBe(true);
     expect(com("salao-vitrine")).toEqual([]);

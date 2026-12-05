@@ -1,8 +1,8 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { POLITICA_PRIVACIDADE } from "@/testes/dados";
 import { BFF, delay, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
-import { definirBusca, zerarNavegacao } from "@/testes/navegacao";
+import { definirBusca, roteador, zerarNavegacao } from "@/testes/navegacao";
 import { renderizar } from "@/testes/render";
 import { EsqueletoDeFormulario } from "@/componentes/EstadoDaConsulta";
 import { Cadastro } from "./Cadastro";
@@ -11,10 +11,22 @@ import { Entrar } from "./Entrar";
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
 ligarServidor();
 
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
 beforeEach(() => {
   zerarNavegacao();
   definirBusca("");
-  servidor.use(http.get(`${BFF}/politica-privacidade`, () => HttpResponse.json(POLITICA_PRIVACIDADE)));
+  servidor.use(
+    http.get(`${BFF}/politica-privacidade`, () => HttpResponse.json(POLITICA_PRIVACIDADE)),
+    // o aoEnviar chama sessao.atualizar() depois do POST; sem este handler o pedido fica pendente e o setState
+    // explode no teardown do Vitest com cobertura ("window is not defined")
+    http.get(`${BFF}/sessao`, () =>
+      HttpResponse.json({ autenticado: true, usuario: { id: "u", nome: "F" }, papeis: ["CLIENTE"] }),
+    ),
+  );
 });
 
 describe("envio de cadastro e entrar (Fatia 20)", () => {
@@ -24,7 +36,10 @@ describe("envio de cadastro e entrar (Fatia 20)", () => {
       http.post(`${BFF}/auth/cadastro`, async () => {
         posts++;
         await delay(80);
-        return HttpResponse.json({ usuario: { id: "u", nome: "F" }, deveTrocarSenha: false, sessao: true }, { status: 201 });
+        return HttpResponse.json(
+          { usuario: { id: "u", nome: "F" }, deveTrocarSenha: false, sessao: true },
+          { status: 201 },
+        );
       }),
     );
     const { user } = renderizar(<Cadastro />);
@@ -42,6 +57,7 @@ describe("envio de cadastro e entrar (Fatia 20)", () => {
     expect(screen.getByText("Pode levar um instante.")).toBeInTheDocument();
     fireEvent.submit(ocupado.closest("form")!);
     await waitFor(() => expect(posts).toBe(1));
+    await waitFor(() => expect(roteador.push).toHaveBeenCalled());
   });
 
   test("A2: ao enviar o entrar, o botão vira 'Entrando…', com aria-busy, região viva, foco no controle e um só pedido", async () => {
@@ -64,6 +80,7 @@ describe("envio de cadastro e entrar (Fatia 20)", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Entrando…");
     fireEvent.submit(ocupado.closest("form")!);
     await waitFor(() => expect(posts).toBe(1));
+    await waitFor(() => expect(roteador.push).toHaveBeenCalled());
   });
 
   test("A12: o esqueleto do formulário reserva a altura dos campos, com status e aria-busy, e não é só o texto de espera", () => {
