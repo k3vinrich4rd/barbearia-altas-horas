@@ -304,3 +304,22 @@ for (const tamanho of [CELULAR, DESKTOP]) {
     await semViolacao(page);
   });
 }
+
+// Registro da QA do PR #201: no /agendar a 1280 a lista de serviços empurrava o "Dia" (CLS 0,023, anterior à Fatia 23).
+// A lista agora reserva a altura de 2 linhas de cartões também no computador.
+test("A16: no /agendar a 1280 px a lista de serviços não empurra o Dia (CLS abaixo de 0,01)", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __cls: number };
+    w.__cls = 0;
+    new PerformanceObserver((lista) => {
+      for (const e of lista.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[])
+        if (!e.hadRecentInput) w.__cls += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/agendar");
+  await page.locator("label.opcao svg.icone-desenho").first().waitFor({ timeout: 90_000 });
+  await page.waitForTimeout(1500);
+  const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+  expect(cls).toBeLessThan(0.01);
+});

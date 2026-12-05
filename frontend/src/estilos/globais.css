@@ -29,6 +29,8 @@
   --medida-kit: 21.75rem;
   --medida-poste: 4.5rem;
   --medida-cadeira: 9rem;
+  /* Altura da lista dos 6 serviços em 2 linhas de cartões (/agendar a partir de 48rem), reservada antes da API. */
+  --medida-reserva-servicos-largo: 14.5rem;
   --medida-menu-painel: 12rem;
   /* 128px: teto da barra compacta no celular, sem A+. 176px: teto com A+ (zoom até 150%). */
   --resumo-fixo-altura: calc(var(--space-16) * 2);
@@ -1272,7 +1274,7 @@ section[aria-labelledby="passo-dia"] {
 }
 
 /* Reserva de espaço no celular: o resumo é fixo na base da tela e a lista de serviços ocupa o lugar antes de chegar,
- * para nada pular quando a API responde (CLS). A partir de 48rem o resumo volta a ser sticky e a reserva some. */
+ * para nada pular quando a API responde (CLS). A partir de 48rem o resumo volta a ser sticky e a reserva fica na altura de 2 linhas de cartões. */
 .reserva-servicos {
   min-height: calc(var(--space-16) * 7);
 }
@@ -1784,8 +1786,9 @@ caption {
 
 /* Telas largas: duas colunas onde o desenho pede */
 @media (min-width: 48rem) {
+  /* Fatia 23B: no computador a lista também reserva o lugar, para o "Dia" não descer quando os serviços chegam (CLS). */
   .reserva-servicos {
-    min-height: 0;
+    min-height: var(--medida-reserva-servicos-largo);
   }
 
   .resumo-fixo {
