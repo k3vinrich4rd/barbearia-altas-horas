@@ -59,8 +59,7 @@ describe("fotos retrato preenchem a caixa (Fatia 22)", () => {
     expect([FOTO_SEM_DATA.largura, FOTO_SEM_DATA.altura]).toEqual([600, 750]);
     const css = readFileSync(join(__dirname, "..", "estilos", "globais.css"), "utf8");
     const regras = [...css.matchAll(/\.foto-inteira[^{]*\{([^}]*)\}/g)].map((m) => m[1]).join("\n");
-    expect(regras).toMatch(/width:\s*fit-content/);
-    expect(regras).toMatch(/max-width:\s*100%/);
+    expect(regras).toMatch(/width:\s*min\(100%, var\(--medida-foto-retrato\)\)/);
     expect(regras).not.toMatch(/object-fit:\s*cover/);
     expect(regras).not.toMatch(/filter|blur/);
   });

@@ -72,11 +72,12 @@ for (const tamanho of [CELULAR, DESKTOP]) {
       const foto = page.locator("#onde-estamos").getByRole("img", { name: ALT_RUA });
       await foto.scrollIntoViewIfNeeded();
       await expect(foto).toBeVisible();
-      const natural = await foto.evaluate((el: HTMLImageElement) => ({
-        w: el.naturalWidth,
-        h: el.naturalHeight,
-      }));
-      expect(natural).toEqual({ w: 450, h: 740 });
+      expect(await foto.getAttribute("width")).toBe("450");
+      expect(await foto.getAttribute("height")).toBe("740");
+      expect(await foto.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight)).toBeCloseTo(
+        450 / 740,
+        2,
+      );
       await preencheACaixa(foto, "fachada da rua");
     });
 

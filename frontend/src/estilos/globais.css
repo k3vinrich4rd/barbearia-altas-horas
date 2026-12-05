@@ -1135,20 +1135,17 @@ section[aria-labelledby="passo-dia"] {
   height: auto;
 }
 
-/* Foto de pessoa aparece inteira: nunca recortada (README). Fatia 22 (D231): a caixa segue a
-   proporção do arquivo — width/height automáticos com teto, sem faixa dos lados. */
+/* Foto de pessoa aparece inteira: nunca recortada (README). Fatia 22 (D231): a caixa tem a
+   largura da coluna (até 24 rem) e a altura segue a proporção do arquivo, sem faixa dos lados. */
 .foto-inteira {
   margin: 0 auto;
-  width: fit-content;
-  max-width: 100%;
+  width: min(100%, var(--medida-foto-retrato));
 }
 
 .foto-inteira img {
   display: block;
-  width: auto;
+  width: 100%;
   height: auto;
-  max-width: 100%;
-  max-height: var(--medida-lista-alta);
 }
 
 .foto-inteira figcaption {
