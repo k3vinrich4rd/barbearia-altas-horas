@@ -116,9 +116,12 @@ describe("fotos novas da fachada (Fatia 21)", () => {
     expect(regras).toMatch(/height:\s*auto/);
   });
 
-  test("A7: a imagem do herói (a do LCP) tem até 200 KB e o alt vai no HTML", async () => {
+  test("A7: a foto do herói tem até 200 KB, não tem preload (a 360 px o LCP é o título) e o alt vai no HTML", async () => {
     const { container } = await renderizarHome();
+    const foto = within(container.querySelector("#inicio") as HTMLElement).getByRole("img", { name: ALT_FACHADA });
     expect(container.innerHTML).toContain(`alt="${ALT_FACHADA}"`);
+    expect(foto.getAttribute("loading")).toBe("lazy");
+    expect(foto.getAttribute("fetchpriority")).not.toBe("high");
     expect(lerWebp(FOTO_DA_FACHADA.src).bytes).toBeLessThanOrEqual(LIMITE_BYTES);
   });
 });
