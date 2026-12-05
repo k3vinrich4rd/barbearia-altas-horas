@@ -86,18 +86,18 @@ describe("fotos novas da fachada (Fatia 21)", () => {
     expect(fontes.filter((s) => s.includes("fachada-frente.webp"))).toHaveLength(1);
   });
 
-  test("A3: Onde estamos mostra o prédio visto da rua em 3:4, WebP de até 200 KB, com as medidas reais", () => {
+  test("A3: Onde estamos mostra o prédio visto da rua (recorte da Fatia 22, 450×740), WebP de até 200 KB, com as medidas reais", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     renderizar(<OndeEstamos />);
     const foto = within(screen.getByRole("region", { name: "A porta da barbearia." })).getByRole("img", {
       name: ALT_RUA,
     });
     expect(foto.getAttribute("src")).toContain("fachada-rua-313.webp");
-    expect(foto).toHaveAttribute("width", "555");
+    expect(foto).toHaveAttribute("width", "450");
     expect(foto).toHaveAttribute("height", "740");
     expect(foto.getAttribute("sizes")).toBe("(min-width: 60rem) 24rem, 100vw");
     const webp = lerWebp(FOTO_DA_RUA.src);
-    expect(webp.largura / webp.altura).toBe(3 / 4);
+    expect(webp.largura / webp.altura).toBe(450 / 740);
     expect([webp.largura, webp.altura]).toEqual([FOTO_DA_RUA.largura, FOTO_DA_RUA.altura]);
     expect(webp.bytes).toBeLessThanOrEqual(LIMITE_BYTES);
   });
@@ -116,9 +116,12 @@ describe("fotos novas da fachada (Fatia 21)", () => {
     expect(regras).toMatch(/height:\s*auto/);
   });
 
-  test("A7: a imagem do herói (a do LCP) tem até 200 KB e o alt vai no HTML", async () => {
+  test("A7: a foto do herói tem até 200 KB, não tem preload (a 360 px o LCP é o título) e o alt vai no HTML", async () => {
     const { container } = await renderizarHome();
+    const foto = within(container.querySelector("#inicio") as HTMLElement).getByRole("img", { name: ALT_FACHADA });
     expect(container.innerHTML).toContain(`alt="${ALT_FACHADA}"`);
+    expect(foto.getAttribute("loading")).toBe("lazy");
+    expect(foto.getAttribute("fetchpriority")).not.toBe("high");
     expect(lerWebp(FOTO_DA_FACHADA.src).bytes).toBeLessThanOrEqual(LIMITE_BYTES);
   });
 });

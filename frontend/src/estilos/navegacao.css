@@ -252,6 +252,10 @@
   html:has(.barra-agendar) .rodape {
     padding-bottom: var(--barra-agendar-reserva);
   }
+  /* Fatia 22: as fotos retrato também reservam a barra quando rolam até a base. */
+  html:has(.barra-agendar) .foto-inteira {
+    scroll-margin-bottom: var(--barra-agendar-reserva);
+  }
 }
 
 .rodape {

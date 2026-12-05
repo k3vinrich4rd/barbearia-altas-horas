@@ -206,6 +206,7 @@ export const FOTO_DA_FACHADA = {
 export const FOTO_DA_RUA = {
   src: "/assets/fachada-rua-313.webp",
   alt: "Prédio da barbearia visto da rua, com o número 313 na parede.",
-  largura: 555,
+  // Fatia 22 (D231): recorte 450×740, sem os canos; o alt da Fatia 21 (A4) permanece.
+  largura: 450,
   altura: 740,
 } as const;
