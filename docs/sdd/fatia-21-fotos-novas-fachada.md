@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | aprovada pelo Kevin em 04/12/2026 (19:04) · implementada na branch `feature/ux-fotos-novas-fachada` |
-| **Base** | `develop` (fb79db8) |
+| **Status** | aprovada pelo Kevin em 04/12/2026 (19:04) · implementada e mesclada na `develop` (3159c59, PR #194) |
+| **Base** | `develop` (3159c59, após o merge da fatia 21) |
 | **Origem** | spec “fatia fotos novas” (Drive, 04/12/2026), critérios A1 a A7 |
 | **Decisão** | D230 (A2): no desktop, a foto nova SUBSTITUI a atual (fachada-sem-tv / salao-vitrine-sem-tv) |
 | **Não cobre** | fotos da trajetória; apresentação do beta |
