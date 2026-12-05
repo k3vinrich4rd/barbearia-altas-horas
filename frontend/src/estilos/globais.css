@@ -22,6 +22,8 @@
   --medida-icone-p: 1.1em;
   --medida-icone-m: 1.6em;
   --medida-icone-g: 2.2em;
+  /* Fatia 23 (D232): desenho de barbearia ao lado do texto (serviços, jeitos de marcar, endereço): 32 px no tamanho padrão. */
+  --medida-icone-desenho: 2rem;
   --medida-menu-painel: 12rem;
   /* 128px: teto da barra compacta no celular, sem A+. 176px: teto com A+ (zoom até 150%). */
   --resumo-fixo-altura: calc(var(--space-16) * 2);
@@ -225,6 +227,42 @@ hr {
 .icone-grande {
   width: var(--medida-icone-g);
   height: var(--medida-icone-g);
+}
+
+/*
+ * Fatia 23 (D232): desenhos de barbearia e de agenda. Traço fino, tamanho fixo por token (sem CLS), nunca clicáveis.
+ * Cor (decisão 1, 05/12/2026 9h23): vermelho do poste nos serviços, azul do poste na agenda e no endereço; os dois passam
+ * de 3:1 (WCAG 1.4.11) no fundo e na superfície dos dois temas. No alto contraste viram a cor do texto ao lado.
+ */
+.icone-desenho {
+  width: var(--medida-icone-desenho);
+  height: var(--medida-icone-desenho);
+  stroke-width: 1.5;
+  color: var(--desenho-destaque);
+  pointer-events: none;
+}
+
+.jeito > .icone-desenho,
+.com-desenho > .icone-desenho {
+  color: var(--desenho-agenda);
+}
+
+.com-desenho {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sobretitulo.com-desenho {
+  gap: var(--space-2);
+}
+
+.sobretitulo.com-desenho > .icone {
+  color: var(--desenho-destaque);
+}
+
+.opcao > .icone-desenho {
+  margin-inline-start: auto;
 }
 
 /* Painel de acessibilidade, sempre visível no topo */
@@ -1662,6 +1700,8 @@ caption {
 
 /* Alto contraste (README): textos e bordas viram branco sobre preto (ou o inverso), passando de 7:1 */
 :root[data-contraste="alto"][data-theme="escuro"] {
+  --desenho-destaque: currentColor;
+  --desenho-agenda: currentColor;
   --superficie: var(--preto);
   --texto-suave: var(--branco);
   --texto-apagado: var(--branco);
@@ -1670,6 +1710,8 @@ caption {
 }
 
 :root[data-contraste="alto"][data-theme="claro"] {
+  --desenho-destaque: currentColor;
+  --desenho-agenda: currentColor;
   --superficie: var(--branco);
   --texto-suave: var(--preto);
   --texto-apagado: var(--preto);

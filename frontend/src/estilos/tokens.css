@@ -11,6 +11,8 @@
   --cinza-500: #7a7a7a;
   --cinza-200: #d9d9d9;
   --cinza-100: #e6e6e6;
+  --vermelho-poste: #d13a3a;
+  --azul-poste: #3f74c9;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -128,6 +130,8 @@
   --aviso: var(--branco);
   --sucesso-fundo: var(--branco);
   --sucesso-texto: var(--preto);
+  --desenho-destaque: var(--vermelho-poste);
+  --desenho-agenda: var(--azul-poste);
 }
 
 [data-theme="claro"] {
@@ -158,6 +162,8 @@
   --aviso: var(--preto);
   --sucesso-fundo: var(--preto);
   --sucesso-texto: var(--branco);
+  --desenho-destaque: var(--vermelho-poste);
+  --desenho-agenda: var(--azul-poste);
 }
 
 .tipo-titulo-hero {
