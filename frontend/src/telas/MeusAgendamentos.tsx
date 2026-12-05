@@ -11,6 +11,7 @@ import { Paginacao } from "@/componentes/Paginacao";
 import { AvisoDeErro } from "@/componentes/Aviso";
 import { EtiquetaDeStatus } from "@/componentes/EtiquetaDeStatus";
 import { useSessao } from "@/componentes/Sessao";
+import { AgendaAberta } from "@/componentes/Vazios";
 
 const TAMANHO = 10;
 
@@ -42,9 +43,13 @@ export function MeusAgendamentos() {
         <EstadoDaConsulta consulta={consulta}>
           {(p) =>
             p.itens.length === 0 ? (
-              <p>
-                Você ainda não tem agendamentos. <Link href="/agendar">Agendar horário</Link>
-              </p>
+              <div className="vazio-agenda">
+                {/* Fatia 23C (A20): a agenda aberta vem antes do texto, que não muda */}
+                <AgendaAberta />
+                <p>
+                  Você ainda não tem agendamentos. <Link href="/agendar">Agendar horário</Link>
+                </p>
+              </div>
             ) : (
               <>
                 {[

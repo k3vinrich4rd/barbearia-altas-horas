@@ -8,6 +8,7 @@ import { formatarPreco } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
 import { EstadoDaConsulta, EsqueletoDaListaDeServicos } from "./EstadoDaConsulta";
 import { IconeDeServico } from "./IconeDeServico";
+import { EstilosDeCorte } from "./EstilosDeCorte";
 
 export type Servico = components["schemas"]["Servico"];
 export type AlcancePublico = components["schemas"]["AlcancePublico"];
@@ -93,6 +94,8 @@ export function ServicosDaHome() {
       {lista ? (
         <>
           <ListaDosServicos servicos={lista} />
+          {/* Fatia 23C (A22): estilos de corte e barba, em desenho */}
+          <EstilosDeCorte />
           {confirmando && (
             <p role="status" className="nota">
               Confirmando os preços…

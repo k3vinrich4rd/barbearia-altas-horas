@@ -29,6 +29,10 @@
   --medida-kit: 21.75rem;
   --medida-poste: 4.5rem;
   --medida-cadeira: 9rem;
+  /* Fatia 23C (D232): vazios da agenda, selo da confirmação e estilos de corte. */
+  --medida-vazio: 7.5rem;
+  --medida-selo: 7rem;
+  --medida-estilo: 5rem;
   /* Altura da lista dos 6 serviços em 2 linhas de cartões (/agendar a partir de 48rem), reservada antes da API. */
   --medida-reserva-servicos-largo: 14.5rem;
   --medida-menu-painel: 12rem;
@@ -366,6 +370,60 @@ hr {
     var(--desenho-agenda) var(--space-3) calc(var(--space-4) + var(--space-1)),
     var(--texto) calc(var(--space-4) + var(--space-1)) var(--space-6)
   );
+}
+
+/*
+ * Fatia 23C (D232): vazios da agenda, selo da confirmação e estilos de corte. Tamanho fixo por token (sem CLS), só
+ * tokens de cor, nenhum efeito. O desenho vem antes do texto, que não muda.
+ */
+.tinta-agenda {
+  color: var(--desenho-agenda);
+}
+
+.ornamento .traco-borda {
+  stroke: var(--borda-forte);
+}
+
+.ornamento.vazio {
+  width: var(--medida-vazio);
+  height: auto;
+  margin: 0 0 var(--space-4);
+}
+
+.ornamento.selo {
+  width: var(--medida-selo);
+  height: auto;
+  margin: 0 0 var(--space-4);
+}
+
+.estilos-da-casa {
+  margin-top: var(--space-12);
+}
+
+.estilos-lista {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+.estilo-item {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.ornamento.estilo-desenho {
+  width: var(--medida-estilo);
+  height: auto;
+}
+
+@media (min-width: 48rem) {
+  .estilos-lista {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 /* Fatia 23B (acréscimo das 9h22): a fachada desenhada ocupa a coluna inteira, em 4:3 (sem CLS). */
@@ -1886,7 +1944,8 @@ caption {
   }
 
   .fachada-ilustrada .traco-suave,
-  .fachada-ilustrada .traco-azul {
+  .fachada-ilustrada .traco-azul,
+  .ornamento .traco-borda {
     stroke: currentColor;
   }
 }

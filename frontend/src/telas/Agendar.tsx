@@ -29,6 +29,7 @@ import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { buscarServicos } from "@/componentes/ListaDeServicos";
 import { useSessao } from "@/componentes/Sessao";
 import { TEXTOS } from "@/conteudo/textos";
+import { CadeiraVazia, RelogioDeParede } from "@/componentes/Vazios";
 
 const DIAS_DA_TIRA = 7;
 /** Quantos dias "Ver o próximo dia com horário" olha por vez. É o limite da BUSCA, não regra da agenda (D197): sem horário nesse trecho, a pessoa procura mais. */
@@ -137,7 +138,6 @@ const rotuloDoDia = (dia: string) => {
   const meio = `${dia}T12:00:00Z`;
   return `${formatarDiaDaSemana(meio, "UTC").slice(0, 3)} ${Number(dia.slice(8, 10))}`;
 };
-
 
 /** Fatia 20, A18: nome no pedido pelo WhatsApp. Depois do trim, 2 a 60, só letras, espaços, hífen e apóstrofo. */
 export function erroDoNomeNoPedido(nome: string): string | undefined {
@@ -477,7 +477,9 @@ export function Agendar() {
             value={data}
             onChange={(e) => escolherDia(e.target.value)}
             onInput={(e) => escolherDia((e.target as HTMLInputElement).value)}
-            aria-describedby={`${dataValida ? "data-escolhida " : ""}${antesDeHoje ? "data-erro" : ""}`.trim() || undefined}
+            aria-describedby={
+              `${dataValida ? "data-escolhida " : ""}${antesDeHoje ? "data-erro" : ""}`.trim() || undefined
+            }
             aria-invalid={antesDeHoje ? true : undefined}
           />
           {dataValida && !antesDeHoje && (
@@ -514,7 +516,9 @@ export function Agendar() {
               // "Fechado"; só o dia com o expediente fechado diz "Fechado", e sem o motivo
               if (grupos.length === 0)
                 return (
-                  <div>
+                  <div className="vazio-agenda">
+                    {/* Fatia 23C (A19): o desenho vem antes do texto; o texto e os botões não mudam */}
+                    {diaFechado(d) ? <CadeiraVazia /> : <RelogioDeParede />}
                     <p role="status">{diaFechado(d) ? TEXTOS.diaFechado : TEXTOS.diaCheio}</p>
                     <Botao
                       onClick={() => void procurarProximoDiaComHorario(dataValida ? data : hoje)}

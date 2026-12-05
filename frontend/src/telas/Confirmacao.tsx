@@ -18,6 +18,7 @@ import { linkDoWhatsapp as linkDoWhatsappDoBarbeiro } from "@/componentes/Contat
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { EtiquetaDeStatus } from "@/componentes/EtiquetaDeStatus";
 import { TEXTOS } from "@/conteudo/textos";
+import { CalendarioMarcado, SeloGarantido } from "@/componentes/Vazios";
 
 export function Confirmacao({ reservaId }: { reservaId: string }) {
   const sessao = useSessao();
@@ -62,6 +63,8 @@ export function Confirmacao({ reservaId }: { reservaId: string }) {
   return (
     <>
       <IndicadorDePassos passoAtual={3} />
+      {/* Fatia 23C (A21): o selo "horário garantido" fica acima do título, decorativo */}
+      <SeloGarantido />
       <h1 className="titulo-confirmacao">{TEXTOS.confirmado}</h1>
       <EstadoDaConsulta consulta={reserva}>
         {(r) => {
@@ -72,6 +75,7 @@ export function Confirmacao({ reservaId }: { reservaId: string }) {
             <>
               <section aria-labelledby="resumo-confirmacao">
                 <h2 id="resumo-confirmacao">Resumo</h2>
+                <CalendarioMarcado />
                 <p>
                   {r.servico?.nome}
                   {r.barbeiro ? ` com ${r.barbeiro.nomeExibicao}` : ""}
