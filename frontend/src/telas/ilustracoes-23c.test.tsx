@@ -28,7 +28,7 @@ const raiz = resolve(__dirname, "../..");
 const css = readFileSync(resolve(raiz, "src/estilos/globais.css"), "utf8");
 const fonte = (arquivo: string) => readFileSync(resolve(raiz, "src", arquivo), "utf8");
 const CLASSES_23C =
-  /\.(tinta-agenda|ornamento \.traco-borda|ornamento\.vazio|ornamento\.selo|estilos-da-casa|estilos-lista|estilo-item|ornamento\.estilo-desenho)[^{]*\{[^}]*\}/g;
+  /\.(tinta-agenda|ornamento \.traco-borda|ornamento\.vazio|ornamento\.selo-horario|estilos-da-casa|estilos-lista|estilo-item|ornamento\.estilo-desenho)[^{]*\{[^}]*\}/g;
 
 const hora = (data: string, hhmm: string) => `${data}T${hhmm}:00-03:00`;
 /** Dia sem horário livre: aberto (cheio) ou com o expediente fechado. */

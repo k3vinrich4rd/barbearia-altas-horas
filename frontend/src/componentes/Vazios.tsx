@@ -60,7 +60,7 @@ export function CalendarioMarcado() {
 /** Selo "horário garantido" acima do título da confirmação: dois anéis, o visto e quatro estrelas. */
 export function SeloGarantido() {
   return (
-    <Desenho nome="selo-garantido" viewBox="0 0 128 128" classe="selo">
+    <Desenho nome="selo-garantido" viewBox="0 0 128 128" classe="selo-horario">
       <circle cx="64" cy="64" r="58" />
       <circle className="traco-borda" cx="64" cy="64" r="50" strokeDasharray="1 7" />
       <circle cx="64" cy="64" r="38" />
