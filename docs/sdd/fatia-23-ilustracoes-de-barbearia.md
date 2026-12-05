@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | aprovada pelo Kevin em 05/12/2026 (9h20 BRT), com a decisão 1 mudada às 9h23 e o acréscimo das 9h22 · **23A** implementada na branch `feature/ux-ilustracoes-icones-23a` · **23B** implementada na branch `feature/ux-ilustracoes-23b` (empilhada na 23A) · 23C planejada |
+| **Status** | aprovada pelo Kevin em 05/12/2026 (9h20 BRT), com a decisão 1 mudada às 9h23 e o acréscimo das 9h22 · **23A** implementada na branch `feature/ux-ilustracoes-icones-23a` · **23B** implementada na branch `feature/ux-ilustracoes-23b` (empilhada na 23A) · **23C** implementada na branch `feature/ux-ilustracoes-23c` (empilhada na 23B) |
 | **Base** | 23A: `develop` em cce48d3 (com a Fatia 22, PR #199, e o PR #176) · 23B: empilhada na 23A e atualizada com a `develop` em 071c089, depois do merge do PR #201 |
 | **Origem** | proposta “fatia 23 ilustrações de barbearia” (Drive, 05/12/2026): o Kevin achou o site vazio e pediu mais cara de barbearia e de agenda, com desenhos |
 | **Decisão** | D232: desenhos próprios em SVG no código; cor só em dois tons novos de desenho (vermelho e azul do poste); poste estático; ícone pelo nome do serviço; 3 PRs; poste e cadeira a partir do tablet; textura só em faixas |
@@ -44,9 +44,9 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 | 23B | Home, “Quem somos” (≥ 48rem) | poste de barbeiro em destaque (faixas vermelha, branca e azul) e cadeira | poste 4,5rem (em destaque); cadeira 9rem |
 | 23B | Home, entre seções e antes do rodapé | divisor com tesoura, kit de bancada e faixa de listras do poste | divisor até 15rem; kit até 21,75rem; faixa 8 px; cantos de moldura fora da foto do herói |
 | 23B | Home, “Onde estamos” | **ilustração da fachada** (porta de vidro, logo de 1997, 313, parede e calçada), no lugar da foto, ocupando a caixa | a coluna inteira de “Onde estamos”, em 4:3 (no computador, a coluna larga) |
-| 23C | /agendar e Meus agendamentos | dia cheio (relógio), dia fechado (cadeira vazia), sem agendamentos (agenda aberta), calendário e horário marcado | 7,5rem |
-| 23C | Confirmação | selo “horário garantido” | 7rem |
-| 23C | Serviços e galeria | estilos de corte e barba (silhuetas ou cabeças estilizadas, sem rosto identificável) | a definir na 23C |
+| 23C | /agendar e Meus agendamentos | dia cheio (relógio), dia fechado (cadeira vazia), sem agendamentos (agenda aberta) | 7,5rem |
+| 23C | Confirmação | selo “horário garantido” acima do título e calendário com o horário marcado no resumo | selo 7rem; calendário 7,5rem |
+| 23C | Home, “O que fazemos” | “Estilos da casa”: seis cabeças estilizadas de frente, sem rosto (social, degradê, navalhado, moderno, barba completa, platinado), com o nome escrito embaixo | 5rem cada; 3 colunas no celular e 6 a partir de 48rem |
 
 ## 4. Critérios de aceite
 
@@ -78,17 +78,17 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 | A17 | Acessibilidade | Axe `wcag22aa` 0 na home a 360 e 1280. | `ilustracoes-23b.spec.ts` |
 | A18 | Sem fotos de clientes | A home não carrega nenhuma foto além das já aprovadas (a fachada do herói e as fotos do Eduardo sozinho: retrato e trajetória); nenhuma imagem nova entra em `docs/assets` (de onde o build copia `frontend/public/assets`). | `ilustracoes-23b.test.tsx` |
 
-### 23C (planejada)
+### 23C (implementada)
 
 | # | Onde | Critério | Teste |
 |---|---|---|---|
-| A19 | /agendar | Dia cheio e dia fechado ganham relógio e cadeira vazia antes do texto; o texto e os botões ficam exatamente como hoje. | `ilustracoes-23c.test.tsx` |
-| A20 | Meus agendamentos | Sem agendamentos: agenda aberta antes do texto, que não muda. | `ilustracoes-23c.test.tsx` |
-| A21 | Confirmação | Selo “horário garantido” acima do título, decorativo. | `ilustracoes-23c.test.tsx` |
-| A22 | Serviços e galeria | Estilos de corte e barba ilustrados (silhueta ou cabeça estilizada, sem rosto identificável, sem pessoa real). | `ilustracoes-23c.test.tsx` |
-| A23 | Peso | Cada desenho até 3 KB; nada de imagem raster nova. | `ilustracoes-23c.test.tsx` |
+| A19 | /agendar | Dia cheio e dia fechado ganham relógio e cadeira vazia antes do texto; o texto e os botões ficam exatamente como hoje. | `ilustracoes-23c.test.tsx` · `ilustracoes-23c.spec.ts` |
+| A20 | Meus agendamentos | Sem agendamentos: agenda aberta antes do texto, que não muda. | `ilustracoes-23c.test.tsx` · `ilustracoes-23c.spec.ts` |
+| A21 | Confirmação | Selo “horário garantido” acima do título, decorativo; o calendário com o horário marcado enfeita o resumo, e o texto do resumo não muda. | `ilustracoes-23c.test.tsx` · `ilustracoes-23c.spec.ts` |
+| A22 | Serviços e galeria | Estilos de corte e barba ilustrados (cabeça estilizada de frente, sem rosto identificável, sem pessoa real: sem olhos, nariz nem boca no desenho), com o nome escrito. Ficam em “O que fazemos”; a galeria de fotos (`GALERIA`) hoje está vazia e fora da home, então não recebe desenho. | `ilustracoes-23c.test.tsx` · `ilustracoes-23c.spec.ts` |
+| A23 | Peso | Cada desenho até 3 KB; nada de imagem raster nova. Os `<svg>` da home, com gzip, continuam em até 6 KB (A13). | `ilustracoes-23c.test.tsx` · `ilustracoes-23b.spec.ts` |
 | A24 | Sem fotos de clientes | Nenhuma foto de cliente em tela nenhuma; a galeria só mostra desenhos ou fotos já aprovadas sem pessoas. | `ilustracoes-23c.test.tsx` · `ilustracoes-23c.spec.ts` |
-| A25 | Contraste e acessibilidade | 3:1 nos três temas; axe `wcag22aa` 0 em /agendar, Meus agendamentos e confirmação. | `ilustracoes-23c.spec.ts` |
+| A25 | Contraste, acessibilidade e leveza | 3:1 nos três temas; no alto contraste do sistema (`forced-colors: active`) tudo usa `currentColor`; axe `wcag22aa` 0 em /agendar, Meus agendamentos, confirmação e na home; o LCP a 360 continua o título; componentes novos sem `useEffect`, timer nem observador (nada sobrevive ao unmount). | `ilustracoes-23c.test.tsx` · `ilustracoes-23c.spec.ts` |
 
 ## 5. Acessibilidade e desempenho
 - Desenho é decoração: o sentido está sempre no texto ao lado. A ilustração da fachada (23B) é a exceção: substitui uma foto e leva alt descritivo.
@@ -100,6 +100,7 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 
 ## 6. Testes e CI
 - 23A: Vitest `frontend/src/telas/ilustracoes-23a.test.tsx`; E2E `frontend/e2e/ilustracoes-23a.spec.ts` (360 e 1280, três temas, axe).
-- CI: `sh scripts/conferir-spec.sh 23 --exigir --ate 18` (23A e 23B). A 23C tira o `--ate`.
+- 23C: Vitest `frontend/src/telas/ilustracoes-23c.test.tsx`; E2E `frontend/e2e/ilustracoes-23c.spec.ts` (360 e 1280, três temas, forced-colors, axe). O dia cheio e a reserva da confirmação são simulados no navegador (`page.route`), porque a API real não oferece um dia cheio nem uma reserva pronta sem fluxo longo.
+- CI: `sh scripts/conferir-spec.sh 23 --exigir` (23A, 23B e 23C, sem `--ate`).
 - Com a fachada desenhada, os critérios da foto da rua em “Onde estamos” (Fatia 22, A2 e A4) passam a valer pelo A12 desta fatia; o arquivo `fachada-rua-313.webp` continua no repositório e conferido.
 - Ordem: a 23B saiu empilhada na 23A (usa o `Icone`, os tokens e o CSS dela) e o PR dela só abre depois do merge da 23A; a 23C sai da `develop` depois.
