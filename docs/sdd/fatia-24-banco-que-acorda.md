@@ -5,7 +5,7 @@
 | **Status** | proposta em 07/12/2026 · aguardando o OK do Kevin para a troca (a parte de código não muda nada no ar) |
 | **Base** | `develop` |
 | **Decisão** | D232: o banco grátis não precisa ficar ligado; ele dorme quando ninguém usa e acorda sozinho no próximo acesso |
-| **Não cobre** | a falha do teste A29 de push na `develop` (fatia própria); o banco do RKF Bank (outro repositório) |
+| **Não cobre** | o banco do RKF Bank (outro repositório). **Junto, para o CI voltar a passar:** o A29 de push (Fatia 21) usava o `now()` do banco com o relógio fixo da aplicação e o A10 do E2E (Fatia 20) usava o dia fixo 05/12/2026; os dois venceram com a data real e agora usam a mesma fonte de tempo |
 
 ## 1. Problema
 - O PostgreSQL grátis do Aiven (`altas-horas-db`, 1 CPU, 1 GB de RAM) mandou **13 avisos "running low on memory"** entre 21/11 e 06/12/2026. O processo do banco foi interrompido pelo OOM, ou seja, quedas curtas em produção.
