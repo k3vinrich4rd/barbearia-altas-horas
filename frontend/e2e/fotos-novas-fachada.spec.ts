@@ -7,6 +7,9 @@ const DESKTOP = { width: 1280, height: 800 };
 const ALT_FACHADA =
   "Fachada da Barbearia Altas Horas, no número 313 da Rua São Judas Tadeu, com o logo nas portas de vidro.";
 const ALT_RUA = "Prédio da barbearia visto da rua, com o número 313 na parede.";
+// Fatia 23 (A12): em "Onde estamos" a foto da rua virou a fachada desenhada.
+const ALT_DESENHO =
+  "Ilustração da fachada da Barbearia Altas Horas: a porta de vidro com os dois selos do logo de 1997, o número 313 na parede, a grade branca acima da porta e a calçada.";
 
 type Caixa = { x: number; y: number; width: number; height: number };
 const cruza = (a: Caixa, b: Caixa) =>
@@ -58,13 +61,15 @@ for (const tamanho of [CELULAR, DESKTOP]) {
       await semRecorte(foto, "fachada");
     });
 
-    test(`A3: Onde estamos mostra o prédio visto da rua inteiro (${tamanho.width}px)`, async ({ page }) => {
-      const foto = page.locator("#onde-estamos").getByRole("img", { name: ALT_RUA });
-      await foto.scrollIntoViewIfNeeded();
-      await expect(foto).toBeVisible();
-      await carregada(foto);
-      expect(await foto.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight)).toBeCloseTo(450 / 740, 2);
-      await semRecorte(foto, "rua");
+    test(`A3: Onde estamos mostra a fachada desenhada inteira, no lugar da foto da rua (Fatia 23, A12; ${tamanho.width}px)`, async ({
+      page,
+    }) => {
+      const desenho = page.locator("#onde-estamos").getByRole("img", { name: ALT_DESENHO });
+      await desenho.scrollIntoViewIfNeeded();
+      await expect(desenho).toBeVisible();
+      await expect(page.locator("#onde-estamos").getByRole("img", { name: ALT_RUA })).toHaveCount(0);
+      const caixa = (await desenho.boundingBox())!;
+      expect(caixa.width / caixa.height).toBeCloseTo(4 / 3, 1);
     });
 
     test(`A5: a fachada aparece sem filtro nem desfoque (${tamanho.width}px)`, async ({ page }) => {
@@ -76,7 +81,11 @@ for (const tamanho of [CELULAR, DESKTOP]) {
       page,
     }) => {
       await barraNaoCobre(page, page.locator("#inicio").getByRole("img", { name: ALT_FACHADA }), "fachada");
-      await barraNaoCobre(page, page.locator("#onde-estamos").getByRole("img", { name: ALT_RUA }), "rua");
+      await barraNaoCobre(
+        page,
+        page.locator("#onde-estamos").getByRole("img", { name: ALT_DESENHO }),
+        "fachada desenhada",
+      );
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(400);
       const barra = page.locator(".barra-agendar");
@@ -93,14 +102,15 @@ for (const tamanho of [CELULAR, DESKTOP]) {
 }
 
 // A7: a 360 px o LCP é o título; a foto do herói não tem preload (nem link rel=preload, nem fetchpriority=high).
-// A foto pesa até 200 KB e os dois alts vêm no HTML.
+// A foto pesa até 200 KB e os dois textos alternativos (o alt da foto e o da fachada desenhada, Fatia 23) vêm no HTML.
 test("A7: no celular a foto do herói não tem preload, pesa até 200 KB e os dois alts vêm no HTML do servidor", async ({
   page,
   request,
 }) => {
   const html = await (await request.get("/")).text();
   expect(html).toContain(`alt="${ALT_FACHADA}"`);
-  expect(html).toContain(`alt="${ALT_RUA}"`);
+  expect(html).toContain(`aria-label="${ALT_DESENHO}"`);
+  expect(html).not.toContain(`alt="${ALT_RUA}"`);
   expect(html).not.toMatch(/rel=["']preload["'][^>]*fachada-frente/);
   expect(html).not.toMatch(/fachada-frente[^>]*rel=["']preload["']/);
   await page.setViewportSize(CELULAR);

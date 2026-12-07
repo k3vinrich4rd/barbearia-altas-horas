@@ -170,7 +170,9 @@ class InscricaoDePushIT extends NotificacaoBase {
         Conta barbeiro = conta("BARBEIRO");
         for (int i = 0; i < 10; i++) {
             inscrever(barbeiro, corpo("https://fcm.googleapis.com/fcm/send/aparelho-" + i)).andExpect(status().isNoContent());
-            jdbc.update("UPDATE inscricao_push SET criada_em = now() - (? || ' hours')::interval WHERE endpoint = ?", 100 - i,
+            // Mesma fonte de tempo da aplicação (o relógio de teste), nunca o now() do banco: com now() o teste vencia com a data real.
+            jdbc.update("UPDATE inscricao_push SET criada_em = ? WHERE endpoint = ?",
+                    java.sql.Timestamp.from(relogio.instant().minus(java.time.Duration.ofHours(100 - i))),
                     "https://fcm.googleapis.com/fcm/send/aparelho-" + i);
         }
 

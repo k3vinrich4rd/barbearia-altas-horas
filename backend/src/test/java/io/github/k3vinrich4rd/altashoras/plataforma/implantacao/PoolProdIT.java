@@ -40,11 +40,11 @@ class PoolProdIT {
     @DisplayName("A17: perfil prod tem pool de 3 conexões, timeouts curtos, timeouts do driver e shutdown graceful")
     void propriedadesDoPerfilProd() {
         assertThat(ambiente.getProperty("spring.datasource.hikari.maximum-pool-size", Integer.class)).isEqualTo(3);
-        assertThat(ambiente.getProperty("spring.datasource.hikari.minimum-idle", Integer.class)).isEqualTo(1);
+        assertThat(ambiente.getProperty("spring.datasource.hikari.minimum-idle", Integer.class)).isEqualTo(0);
         assertThat(ambiente.getProperty("spring.datasource.hikari.connection-timeout", Long.class)).isEqualTo(10000L);
         assertThat(ambiente.getProperty("spring.datasource.hikari.validation-timeout", Long.class)).isEqualTo(3000L);
         assertThat(ambiente.getProperty("spring.datasource.hikari.max-lifetime", Long.class)).isEqualTo(600000L);
-        assertThat(ambiente.getProperty("spring.datasource.hikari.keepalive-time", Long.class)).isEqualTo(120000L);
+        assertThat(ambiente.getProperty("spring.datasource.hikari.keepalive-time", Long.class)).isEqualTo(0L);
         assertThat(ambiente.getProperty("spring.datasource.hikari.data-source-properties.connectTimeout")).isEqualTo("10");
         assertThat(ambiente.getProperty("spring.datasource.hikari.data-source-properties.socketTimeout")).isEqualTo("10");
         assertThat(ambiente.getProperty("server.shutdown")).isEqualTo("graceful");

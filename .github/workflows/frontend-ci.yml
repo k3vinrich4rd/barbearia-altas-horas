@@ -163,8 +163,8 @@ jobs:
         run: sh scripts/conferir-spec.sh 22 --exigir
 
       # Fatia 23A: desenhos de barbearia e de agenda (D232), A1 a A10. A 23B sobe o --ate; a 23C tira.
-      - name: Conferir spec × testes (fatia 23A)
-        run: sh scripts/conferir-spec.sh 23 --exigir --ate 10
+      - name: Conferir spec × testes (fatia 23A e 23B)
+        run: sh scripts/conferir-spec.sh 23 --exigir --ate 18
 
       - name: Publicar relatórios (Playwright e cobertura)
         if: always()

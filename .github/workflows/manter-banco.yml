@@ -21,7 +21,9 @@ jobs:
   select-1:
     name: select 1 direto no banco
     # Só no repositório original: um fork não tem o segredo nem deve tentar.
-    if: github.repository == 'k3vinrich4rd/barbearia-altas-horas'
+    # Fatia 24 (A2): depois da troca para o Neon (variável do repositório BANCO_PROVEDOR=neon) o banco dorme e acorda
+    # sozinho no próximo acesso; manter ligado só gastaria horas de computação do plano grátis.
+    if: github.repository == 'k3vinrich4rd/barbearia-altas-horas' && vars.BANCO_PROVEDOR != 'neon'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
