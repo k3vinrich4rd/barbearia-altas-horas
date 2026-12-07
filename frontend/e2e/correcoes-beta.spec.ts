@@ -173,9 +173,21 @@ test("A9: nas telas de tarefa a 360 px não há a barra Agendar horário; /agend
   }
 });
 
-test("A10: em /agendar a 360 e 1280, o dia 05/12/2026 aparece em pt-BR na tela, com lang e valor ISO", async ({
+// Dia 5 de um mês futuro (nunca maio, para dd/mm e mm/dd não coincidirem): data fixa vencia com o calendário real.
+function dia5Futuro() {
+  const d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + 2);
+  if (d.getMonth() === 4) d.setMonth(5);
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const aaaa = d.getFullYear();
+  return { iso: `${aaaa}-${mm}-05`, br: `05/${mm}/${aaaa}`, us: `${mm}/05/${aaaa}` };
+}
+
+test("A10: em /agendar a 360 e 1280, o dia 5 de um mês futuro aparece em pt-BR na tela, com lang e valor ISO", async ({
   page,
 }) => {
+  const dia = dia5Futuro();
   for (const tamanho of [CELULAR, DESKTOP]) {
     await page.setViewportSize(tamanho);
     await page.goto("/agendar");
@@ -183,10 +195,10 @@ test("A10: em /agendar a 360 e 1280, o dia 05/12/2026 aparece em pt-BR na tela, 
     await page.getByRole("radio").first().check();
     const campo = page.getByLabel("Outro dia");
     await expect(campo).toHaveAttribute("lang", "pt-BR");
-    await campo.fill("2026-12-05");
-    await expect(campo).toHaveValue("2026-12-05");
-    await expect(page.getByText(/Data escolhida: 05\/12\/2026/)).toBeVisible();
-    await expect(page.getByText(/12\/05\/2026/)).toHaveCount(0);
+    await campo.fill(dia.iso);
+    await expect(campo).toHaveValue(dia.iso);
+    await expect(page.getByText(`Data escolhida: ${dia.br}`, { exact: false })).toBeVisible();
+    await expect(page.getByText(dia.us, { exact: false })).toHaveCount(0);
   }
 });
 
