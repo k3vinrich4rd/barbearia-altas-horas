@@ -221,10 +221,10 @@ flowchart LR
 
 | 👤 Com cadastro | 🙋 Sem cadastro | 💬 WhatsApp |
 |:-:|:-:|:-:|
-| <img src="docs/midia/prints/fluxo-agendar-horarios.png" width="260" alt="Tela de agendar com o serviço escolhido, o dia e os horários livres"/> | <img src="docs/midia/prints/fluxo-agendar-dados.png" width="260" alt="Tela de dados do visitante: nome, e-mail e WhatsApp"/> | o cliente vê os horários livres e pede o horário com a mensagem pronta; o Eduardo trava no painel, e a vaga some da agenda |
+| <img src="frontend/design/telas-versao-final/C02-horario-com-servico-adicional.jpg" width="200" alt="Tela final de agendar: serviço, dias e horários de hora em hora"/> | <img src="frontend/design/telas-versao-final/C05-dados-e-forma-de-pagamento.jpg" width="200" alt="Tela final de dados e forma de pagamento: nome, e-mail, WhatsApp, CPF, Pix ou cartão"/> | o cliente vê os horários livres e pede o horário com a mensagem pronta; o Eduardo trava no painel, e a vaga some da agenda |
 | login e **Meus agendamentos** | nome, e-mail, WhatsApp e o código da reserva | **reserva manual**: confirmada, sem cobrança |
 
-<sub>Os prints do fluxo (horário e dados) foram tirados do front na máquina, contra a API no perfil `dev`, com dados fictícios e pagamento simulado (20/11/2026).</sub>
+<sub>As telas do fluxo (horário e dados) são do [design final de 07/12/2026](frontend/design/telas-versao-final/README.md), com dados de exemplo.</sub>
 
 <details>
 <summary><b>💬 O terceiro jeito, por dentro</b> (Ver horários livres, mensagem pronta e Abrir o WhatsApp)</summary>
@@ -314,7 +314,23 @@ Quando quiser: para hoje mesmo, desde que o horário ainda não tenha passado, o
 </div>
 
 
+## 🖼 Como o site vai ficar
+
+Estas são as **telas finais de 07/12/2026**, a referência oficial do site e do painel (o front é entregue igual a elas). São imagens de design, com dados de exemplo; os prints reais do beta estão mais abaixo. Índice completo, com os textos de cada uma das 55 telas e o critério de pronto: **[frontend/design/telas-versao-final](frontend/design/telas-versao-final/README.md)** · [PDF original](frontend/design/telas-versao-final/barbearia-telas-versao-final-2026-12-07.pdf).
+
+| Site no computador | Site no celular |
+|:-:|:-:|
+| <img src="frontend/design/telas-versao-final/A01-topo-computador.jpg" width="420" alt="Topo do site no computador: faixa tracejada, menu, título Seu horário com o Eduardo, garantido, botões Agendar sem cadastro e Combinar pelo WhatsApp, foto da porta com o logo e o selo EST. 1997"/> | <img src="frontend/design/telas-versao-final/B01-topo-celular.jpg" width="200" alt="Topo do site no celular: logo, botão Entrar, título Seu horário com o Eduardo, garantido, botões empilhados e a foto da porta com o selo 1997"/> |
+| **A01** · topo da página inicial (1440 px) | **B01** · a mesma página no celular (390 px) |
+
+| Agendamento (celular) | Painel do Eduardo (computador) |
+|:-:|:-:|
+| <img src="frontend/design/telas-versao-final/C02-horario-com-servico-adicional.jpg" width="260" alt="Tela de agendar no celular: serviço Corte clássico, botão para adicionar outro serviço, dias e horários de hora em hora, total R$ 45 e botão Continuar"/> | <img src="frontend/design/telas-versao-final/F01-agenda-do-dia-com-a-equipe-computador.jpg" width="420" alt="Painel do Eduardo no computador: agenda de terça, 15 de dezembro, com as colunas Eduardo, Rafael e Bianca, números do dia e o botão Fechar horário do WhatsApp"/> |
+| **C02** · horário com serviço adicional | **F01** · agenda do dia com a equipe |
+
 ## 🎬 O site no ar (beta)
+
+> **Beta atual.** Os prints abaixo são do site publicado hoje, antes do redesenho; ele será trocado para ficar igual às telas finais acima. Em caso de diferença, vale o [design final](frontend/design/telas-versao-final/README.md).
 
 Prints reais de [barbearia-altas-horas.vercel.app](https://barbearia-altas-horas.vercel.app), tirados com Playwright em 20/11/2026. O tema segue o do seu GitHub: escuro por padrão, claro com a marca invertida. **O pagamento, no beta, continua simulado.**
 
