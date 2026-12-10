@@ -31,6 +31,18 @@ public interface BarbeiroRepository extends JpaRepository<Barbeiro, UUID> {
             """)
     List<Barbeiro> listarAtivosComJornadas();
 
+    /**
+     * Um barbeiro ATIVO já com as jornadas, em UMA consulta (D233). Para quem já sabe qual barbeiro quer: evita carregar
+     * todos os ativos só para filtrar um em memória. Inativo ou inexistente volta vazio.
+     */
+    @Query("""
+            SELECT b
+            FROM Barbeiro b
+            LEFT JOIN FETCH b.jornadas
+            WHERE b.id = :id AND b.ativo = true
+            """)
+    java.util.Optional<Barbeiro> buscarAtivoComJornadas(UUID id);
+
     /** Todos os barbeiros (inclusive inativos) com as jornadas, em UMA consulta, para o painel. */
     @Query("""
             SELECT b

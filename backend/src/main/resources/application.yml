@@ -20,6 +20,9 @@ spring:
     open-in-view: false
     properties:
       hibernate:
+        # Coleções e associações LAZY passam a ser buscadas em lotes de até 50 ids (um "IN"), não uma consulta por linha:
+        # evita o N+1 (D233), por exemplo nos papéis dos usuários de findAllById.
+        default_batch_fetch_size: 50
         jdbc:
           time_zone: UTC
         # LocalTime, Instant etc. vão direto para o driver. Sem isto, o fuso UTC acima também é aplicado às
