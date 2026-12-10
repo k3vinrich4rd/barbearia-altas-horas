@@ -301,9 +301,8 @@ public class ReservarHorario {
      */
     private Previa validar(Pedidos.Reserva pedido, Servico servico, ConfiguracaoAgenda config, Instant agora,
             boolean manual) {
-        Barbeiro barbeiro = barbeiros.listarAtivosComJornadas().stream()
-                .filter(b -> b.getId().equals(pedido.barbeiroId()))
-                .findFirst()
+        // D233: busca só o barbeiro do pedido (com as jornadas), não todos os ativos.
+        Barbeiro barbeiro = barbeiros.buscarAtivoComJornadas(pedido.barbeiroId())
                 .orElseThrow(() -> new ExcecaoDeNegocio(CodigoErro.RECURSO_NAO_ENCONTRADO, "Barbeiro não encontrado."));
 
         ZoneId fuso = ZoneId.of(config.getFuso());

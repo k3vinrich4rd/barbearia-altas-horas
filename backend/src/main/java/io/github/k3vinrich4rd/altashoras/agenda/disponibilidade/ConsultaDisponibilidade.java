@@ -73,13 +73,11 @@ public class ConsultaDisponibilidade {
         LocalDate ultimaData = config.ultimaDataAgendavel(agora);
         boolean alemDoLimite = data.isAfter(ultimaData);
 
-        List<Barbeiro> ativos = barbeiros.listarAtivosComJornadas();
-        if (barbeiroId != null) {
-            ativos = ativos.stream().filter(b -> b.getId().equals(barbeiroId)).toList();
-            if (ativos.isEmpty()) {
-                throw new ExcecaoDeNegocio(CodigoErro.RECURSO_NAO_ENCONTRADO, "Barbeiro não encontrado.");
-            }
-        }
+        // D233: com um barbeiro específico busca só ele (e as jornadas), em vez de carregar todos para filtrar na memória.
+        List<Barbeiro> ativos = barbeiroId == null
+                ? barbeiros.listarAtivosComJornadas()
+                : List.of(barbeiros.buscarAtivoComJornadas(barbeiroId).orElseThrow(
+                        () -> new ExcecaoDeNegocio(CodigoErro.RECURSO_NAO_ENCONTRADO, "Barbeiro não encontrado.")));
 
         Instant inicioDoDia = data.atStartOfDay(fuso).toInstant();
         Instant fimDoDia = data.plusDays(1).atStartOfDay(fuso).toInstant();
