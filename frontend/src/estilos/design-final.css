@@ -852,7 +852,6 @@ main:has(> .heroi) {
     gap: var(--space-8) var(--space-12);
   }
 
-  .acoes-heroi,
   .acoes-centro {
     flex-direction: row;
     flex-wrap: wrap;
@@ -860,7 +859,6 @@ main:has(> .heroi) {
     min-height: 0;
   }
 
-  .acoes-heroi .botao,
   .acoes-centro .botao,
   .local-texto .acoes .botao {
     width: auto;
@@ -992,6 +990,22 @@ main:has(> .heroi) {
 
   .rodape-copyright {
     margin: 0;
+  }
+}
+
+/* Botões do herói lado a lado só a partir de 64 rem. Entre 60 e 64 rem a coluna do texto tem 480 a 515 px e os dois botões juntos
+ * pedem uns 482 px: o "Combinar pelo WhatsApp" chega depois, com o número vindo da API, e caía para uma 2ª linha, empurrando
+ * os fatos e o xadrez (CLS 0,0186 a 960 px). Nessa faixa eles ficam empilhados, com a altura dos dois já reservada (como no celular). */
+@media (min-width: 64rem) {
+  .acoes-heroi {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 0;
+  }
+
+  .acoes-heroi .botao {
+    width: auto;
   }
 }
 
