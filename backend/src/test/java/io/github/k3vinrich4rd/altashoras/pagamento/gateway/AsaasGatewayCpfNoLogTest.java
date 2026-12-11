@@ -40,7 +40,9 @@ import io.github.k3vinrich4rd.altashoras.comum.valor.CpfDeTeste;
  * Fatia 26, A4 (CPF fora do log) no adaptador REAL do Asaas, sem rede (MockRestServiceServer): o corpo do
  * {@code POST /customers} leva os 11 dígitos ao provedor, mas nenhuma linha de log (saída do processo e eventos do
  * logback, com a pilha das exceções) tem o CPF, nem quando o provedor responde erro 4xx ecoando o CPF. O CPF é
- * sintético ({@link CpfDeTeste}) e as asserções nunca imprimem o número.
+ * sintético ({@link CpfDeTeste}) e as asserções nunca imprimem o número. Vale para o nível INFO, o de produção: o
+ * DefaultRestClient do Spring escreve o corpo da requisição em DEBUG (inclui o cpfCnpj), então esse logger não pode ser
+ * posto em DEBUG em produção.
  */
 @ExtendWith(OutputCaptureExtension.class)
 class AsaasGatewayCpfNoLogTest {
@@ -61,7 +63,8 @@ class AsaasGatewayCpfNoLogTest {
         gateway = new AsaasGateway(construtor, BASE, "token-do-asaas-so-de-teste", "America/Sao_Paulo");
         raiz = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
         nivelAnterior = raiz.getLevel();
-        raiz.setLevel(Level.ALL);
+        // O nível de produção (Spring Boot sem logging.level: INFO). Fora de um app, o logback puro começaria em DEBUG.
+        raiz.setLevel(Level.INFO);
         eventos = new ListAppender<>();
         eventos.start();
         raiz.addAppender(eventos);
