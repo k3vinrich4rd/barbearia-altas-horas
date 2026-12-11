@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) em implementação na branch `feature/ux-design-final-25a` · 25B a 25G planejadas |
+| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · 25C a 25G planejadas |
 | **Base** | `develop` em 13fc778 (merge do PR #208, que trouxe `frontend/design/telas-versao-final/`) |
 | **Origem** | pedido do Kevin de 10/12/2026: site e painel **exatamente** iguais às telas A a F do PDF de 07/12/2026 (`frontend/design/telas-versao-final/`), inclusive E13 e F7 |
 | **Decisão** | D234: o design final de 07/12/2026 prevalece; as cores e os desenhos da Fatia 23 que não estão no PDF saem |
@@ -57,8 +57,31 @@ Larguras de teste: 390 e 1440 px. Temas: escuro, claro e alto contraste do app.
 | A9 | Desempenho | CLS abaixo de 0,01 na home (390 e 1440) e no /agendar a 1440, medido com `PerformanceObserver` de `layout-shift` (não Lighthouse). | `design-final-25a.spec.ts` |
 | A10 | Acessibilidade | Axe `wcag22aa` com 0 violações na home e no /agendar, a 390 e 1440, nos três temas. | `design-final-25a.spec.ts` |
 
-### 25B a 25G
-Os critérios de cada fatia entram nesta spec antes do código da fatia (A11 em diante).
+### 25B (home como A01 a A08 e B01 a B08)
+Só front. Larguras de teste: 390 e 1440 px. A imagem manda no layout e a transcrição do `telas-versao-final/README.md` manda no conteúdo; toda diferença vai no PR.
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A11 | Home, ordem | As seções aparecem nesta ordem: herói `#inicio`, números `#numeros`, Como marcar `#como-marcar` (01), Serviços `#servicos` (02), O salão `#o-salao` (03), Quem somos `#quem-somos` (04), faixa de pagamento `#pagamento`, Onde estamos `#onde-estamos` (05) e chamada final `#sua-vez`. O bloco "Antes de pagar" (`#duvidas`), o alcance (`#alcance`) e a linha do tempo clicável não existem mais na home. A numeração 01 a 05 é decorativa (`aria-hidden`) e não entra no nome dos títulos. **Substitui, no que muda a ordem, os critérios A4 e A5 da Fatia 16 (home enxuta).** | `design-final-25b.test.tsx` |
+| A12 | Herói | Rótulo "Barbearia em Osasco · desde 1997"; h1 "Seu horário com o Eduardo, *garantido.*"; o texto da transcrição; botão principal "Agendar sem cadastro" (`/agendar`) e secundário "Combinar pelo WhatsApp" (link do WhatsApp do Eduardo, que só existe com o número vindo da API); três fatos (Ter a sáb · 7h às 20h, 60 min · por atendimento, Pix ou cartão · confirmação na hora); foto da porta com o selo "EST. 1997 OSASCO" (decorativo) e o xadrez no fim. Sem o selo "★ 19 ✂ 97 ★" no topo e sem "Próximo horário livre" (depende do back, ver seção 6). | `design-final-25b.test.tsx` |
+| A13 | Cabeçalho | Marca "Altas Horas" com "Barbearia · Osasco"; menu Como marcar, Serviços, O salão, Trajetória e Onde estamos, cada um para uma âncora que existe; sem sessão, os botões "Entrar" (contorno) e "Agendar" (branco); com sessão, no lugar de "Entrar", os links da conta (Painel para a equipe, Meus agendamentos, Meus dados e Sair). "Consultar reserva" sai do cabeçalho. Nas telas de tarefa não há "Agendar". A 390 px o cabeçalho mostra a marca, "Entrar" e o botão "Menu" (que guarda o menu das seções e a conta). | `design-final-25b.test.tsx` · `design-final-25b.spec.ts` |
+| A14 | Números | Quatro números, na ordem: 1997 "atendendo em Osasco", 30+ "anos de ofício", 2 "prêmios em 2017", 1 "cliente por vez"; frase em itálico "Um cliente por vez. Hora marcada. Do jeito que é desde 1997." e o rótulo "Barbearia Altas Horas · Jardim Bonança". Nenhum total de clientes nem contador de atendimentos; os números são fixos, tirados da transcrição. | `design-final-25b.test.tsx` |
+| A15 | Como marcar | Rótulo 01; título "Três jeitos de garantir *o seu horário*" e o texto ao lado; três cartões *i.*, *ii.* e *iii.* com "Com conta", "Sem cadastro" e "Pelo WhatsApp", os títulos e botões da transcrição; o do meio é invertido (fundo `acao-fundo`, texto `acao-texto`) e leva a etiqueta "Mais rápido"; o cartão iii não tem o botão "Abrir o WhatsApp"; quatro passos (Primeiro escolha o serviço, Depois veja os horários livres, Em seguida pague por Pix ou cartão, Pronto receba a confirmação). | `design-final-25b.test.tsx` · `design-final-25b.spec.ts` |
+| A16 | Serviços | Rótulo 02; título "Tabela de *preços*"; o texto "Todos os atendimentos têm 60 minutos, com um cliente por vez."; os serviços vindos da API em duas colunas, na ordem clássico, degradê, moderno, barba, acabamento e descoloração (a ordem do PDF), cada um com ícone em círculo, nome, duração (a "tesoura" e a "química" do PDF viram detalhe depois de "60 min" só quando o nome da API já traz o termo), preço em serifa sem centavos quando redondo ("R$ 45") e o link "Agendar" para `/agendar?servicoId=`; no carregamento, a faixa "Abrindo a agenda do Eduardo… os horários aparecem em instantes." com a altura reservada (CLS 0). | `design-final-25b.test.tsx` |
+| A17 | O salão | Rótulo 03; título "Onde o Eduardo *atende*"; o texto ao lado; cinco fotos com a legenda do PDF (O Eduardo e o logo de 1997, O salão reformado, A fachada, No dia a dia, Os prêmios de 2017), todas de arquivos já aprovados em `docs/assets` (só o Eduardo e o salão, nenhum cliente nem criança), com `alt` descritivo, largura e altura; o divisor com tesoura fecha a seção. A escolha das fotos fica pendente com o Kevin. | `design-final-25b.test.tsx` |
+| A18 | Quem somos | Rótulo 04; título "Mais de 30 anos de *tesoura e navalha*"; o texto da transcrição; foto do Eduardo com a legenda "Eduardo Candido · Barbeiro desde 1994"; linha do tempo de 4 pontos (1994, 1997, 2017, Hoje) com o texto de cada um; dois cartões de prêmio com miniatura; botão de play "Ouvir a trajetória" que continua tocando a narração (áudio só carregado ao apertar, com o plano B do MP3 e da voz do aparelho). | `design-final-25b.test.tsx` |
+| A19 | Pagamento | Faixa de quatro itens: Pix em 3 minutos · e mais tempo, se precisar; Pagou, é seu · horário reservado na hora; Na sua agenda · arquivo para o calendário; Dúvida? · fale direto com o Eduardo. | `design-final-25b.test.tsx` |
+| A20 | Onde estamos | Rótulo 05; título "Jardim Bonança, *Osasco*"; cartão em duas metades: à esquerda a fachada desenhada só em traço, simplificada como no A07 (duas portas com o logo, número 313, grade ao fundo, sem prédio vizinho nem calçada colorida); à direita ENDEREÇO, HORÁRIO (Terça a sábado 7h às 20h, Almoço 12h às 13h, Domingo e segunda fechado) e CONTATO "WhatsApp do Eduardo"; botões "Abrir no mapa" (branco) e "Chamar no WhatsApp". Os dados estruturados (JSON-LD) continuam. | `design-final-25b.test.tsx` · `design-final-25b.spec.ts` |
+| A21 | Chamada final | Rótulo "Sua vez"; título "Marque agora. *Leva menos de um minuto.*"; botões "Agendar sem cadastro" (branco), "Criar conta ou entrar" e "Combinar pelo WhatsApp". | `design-final-25b.test.tsx` |
+| A22 | Rodapé | "© Barbearia Altas Horas · Rua São Judas Tadeu, 313 · Osasco · desde 1997" e os links Privacidade, Meus agendamentos e Entrar (sem sessão; com sessão, sem "Entrar"); "Consultar reserva" fica no rodapé como diferença listada. Saem o selo BETA, o crédito "Agenda online feita por…", o "★ 19 ✂ 97 ★" e o "Voltar ao topo". A faixa tracejada continua ao fim. | `design-final-25b.test.tsx` |
+| A23 | 25A, diferença 1 | O xadrez do herói vai de ponta a ponta da tela (1440 e 390 px), sem criar rolagem lateral. | `design-final-25b.spec.ts` |
+| A24 | 25A, diferenças 2 e 4 | O ícone de cada serviço fica dentro de um círculo de contorno fino; o cartão "Sem cadastro" é invertido (ver A15). | `design-final-25b.test.tsx` · `design-final-25b.spec.ts` |
+| A25 | Sem número do back | A home não mostra total de clientes, contador de atendimentos nem "próximo horário livre"; os únicos números são os fixos do A14, as durações e os preços da API. | `design-final-25b.test.tsx` |
+| A26 | Alto contraste do sistema | Com `forced-colors: active` (esquemas claro e escuro), o círculo dos ícones, o selo do herói e a fachada desenhada pintam com `CanvasText` e nunca com `Canvas`; o cartão invertido continua legível. | `design-final-25b.spec.ts` |
+| A27 | Desempenho e código | CLS abaixo de 0,01 na home a 390 e 1440 px; o LCP real a 390 continua o h1; nenhum elemento da home com atributo `style`; o axe `wcag22aa` dá 0 violações na home nos três temas a 390 e 1440 px; sem rolagem horizontal. | `design-final-25b.spec.ts` |
+
+### 25C a 25G
+Os critérios de cada fatia entram nesta spec antes do código da fatia (A28 em diante).
 
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.
@@ -74,9 +97,21 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia (A11 em 
 - "Consultar reserva" no cabeçalho e no rodapé (padrão 4; o cabeçalho novo é da 25B).
 - Ordem das seções, textos, cabeçalho, rodapé, numeração 01 a 05 e os blocos que faltam na home: 25B.
 
+## 6b. Diferenças e pendências da 25B (vão no PR da 25B)
+- **Barra de acessibilidade, Helvetica, temas claro e alto contraste, "Consultar reserva" no rodapé:** como na 25A.
+- **Menu do celular:** a 390 px o PDF não tem "Menu"; ele fica para guardar as seções, o Painel e o Sair, que sem ele ficariam sem caminho.
+- **Barra fixa "Agendar horário" do celular:** continua (o PDF não a tem); só some enquanto o herói ou "Como marcar" aparecem.
+- **"Próximo horário livre" (A01 e B01):** fica de fora. A API só responde por dia (`/disponibilidade`); calcular o próximo horário exigiria várias chamadas a cada visita, então depende de um campo novo no back (25G).
+- **Nomes dos serviços:** a tabela mostra o nome que vem da API ("Corte Moderno / Visagismo (Tesoura)"); a correção por migração é da 25G. A ordem dos seis segue o PDF.
+- **Ícones dos serviços:** os desenhos de barbearia da Fatia 23, dentro do círculo; os glifos do PDF (por exemplo, a sobrancelha) são outros.
+- **FAQ "Antes de pagar" e alcance saem da home** (o PDF não os tem). Os textos continuam em `conteudo/historia.ts`; o destino deles (página própria?) é decisão do Kevin.
+- **Linha do tempo interativa com fotos por marco e o texto longo da história saem da home.** A narração em áudio continua a mesma, e por isso lê mais do que o texto da tela.
+- **Instagram e telefone** de "Onde estamos" saem (o PDF só tem o WhatsApp do Eduardo).
+- **Fotos de "O salão":** as atuais do salão e do Eduardo (sem cliente nem criança). **A escolha final é do Kevin e está pendente.**
+
 ## 7. Testes e CI
-- Vitest `frontend/src/telas/design-final-25a.test.tsx`; E2E `frontend/e2e/design-final-25a.spec.ts` (390 e 1440, três temas, forced-colors claro e escuro, axe, LCP e CLS reais).
-- CI: `sh scripts/conferir-spec.sh 25 --exigir --ate 10` (só a 25A); cada fatia seguinte sobe o `--ate`.
+- Vitest `frontend/src/telas/design-final-25a.test.tsx` e E2E `frontend/e2e/design-final-25a.spec.ts` (390 e 1440, três temas, forced-colors claro e escuro, axe, LCP e CLS reais); a 25B tem `design-final-25b.test.tsx` e `design-final-25b.spec.ts`.
+- CI: `sh scripts/conferir-spec.sh 25 --exigir --ate 27` (25A e 25B); cada fatia seguinte sobe o `--ate`.
 
 ## 8. Prints da 25A (design × implementação)
 Lado a lado, o design final à esquerda e a 25A à direita, a 1440 e 390 px, em [`fatia-25-prints/`](fatia-25-prints/):
