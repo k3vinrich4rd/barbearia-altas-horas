@@ -198,6 +198,7 @@ export function ReservaDados() {
             setErroCartao(true);
             return;
           }
+          guardarCobranca(reservaId, cobranca); // para a volta mostrar o mesmo link, sem pedir o CPF de novo
           irParaForaDoSite(url);
           return;
         }
