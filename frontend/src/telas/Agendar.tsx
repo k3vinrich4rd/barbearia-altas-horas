@@ -124,7 +124,11 @@ function useSemana(servicoId: string, barbeiroId: string, dias: string[], aoLerL
         pedido = buscarDisponibilidade(servicoId, d, barbeiroId).then(
           (r): ResumoDoDia => {
             if (r.ultimaDataAgendavel) aoLerLimite(r.ultimaDataAgendavel);
-            return { livres: totalDeHorarios(r), fechado: diaFechado(r), motivo: r.barbeiros[0]?.expediente?.motivoFechado };
+            return {
+              livres: totalDeHorarios(r),
+              fechado: diaFechado(r),
+              motivo: r.barbeiros[0]?.expediente?.motivoFechado,
+            };
           },
           () => null,
         );
@@ -263,7 +267,12 @@ export function Agendar() {
     [servicoId, data, barbeiroEfetivo],
     Boolean(servicoId) && dataValida,
   );
-  const { porDia: semana, completo: semanaCompleta, falhou: semanaFalhou, tentarDeNovo } = useSemana(servicoId, barbeiroEfetivo, dias, setLimiteLido);
+  const {
+    porDia: semana,
+    completo: semanaCompleta,
+    falhou: semanaFalhou,
+    tentarDeNovo,
+  } = useSemana(servicoId, barbeiroEfetivo, dias, setLimiteLido);
   useEffect(() => {
     const lido = disponibilidade.dados?.ultimaDataAgendavel;
     if (lido) setLimiteLido(lido);
@@ -425,7 +434,8 @@ export function Agendar() {
     fila = (fila.length < tamanhoDaFila ? [...fila, data] : [...fila.slice(0, tamanhoDaFila - 1), data]).sort();
   const proximaJanelaCabe =
     janelas < JANELAS_NO_MAXIMO && (!limite || somarDias(hoje, DIAS_DA_JANELA * janelas) <= limite);
-  const verMaisDias = Boolean(servicoId) && semanaCompleta && !semanaFalhou && diasLivres.length < tamanhoDaFila && proximaJanelaCabe;
+  const verMaisDias =
+    Boolean(servicoId) && semanaCompleta && !semanaFalhou && diasLivres.length < tamanhoDaFila && proximaJanelaCabe;
   const lendoDias = Boolean(servicoId) && !semanaCompleta;
 
   // ---- Cartão "Seu agendamento" (A43): um só elemento, lateral no computador e rodapé fixo no celular ----
@@ -467,6 +477,27 @@ export function Agendar() {
       : lista;
   const faltaVerTodos = computador && !modoWhatsapp && !todosOsServicos && lista.length > SERVICOS_NO_COMPUTADOR;
 
+  // CLS: o corpo da página (serviços, barbeiros, dias, horários e notas) só é mostrado quando o que o define já chegou: serviços,
+  // barbeiros, a primeira janela de dias e os horários do dia escolhido sozinho. Antes disso ele ocupa o lugar, invisível
+  // (visibility: hidden não conta como deslocamento). Uma vez mostrado, não esconde de novo; se a API demorar, aparece em 3 s.
+  const aguardaDia = Boolean(servicoId) && semanaCompleta && !data && Boolean(primeiroDiaLivre);
+  const chegou =
+    !servicos.carregando &&
+    !barbeiros.carregando &&
+    (!servicoId || semanaCompleta) &&
+    !aguardaDia &&
+    !(Boolean(servicoId) && dataValida && disponibilidade.carregando);
+  const [revelado, setRevelado] = useState(false);
+  useEffect(() => {
+    if (revelado) return;
+    if (chegou) {
+      setRevelado(true);
+      return;
+    }
+    const prazo = setTimeout(() => setRevelado(true), 3000);
+    return () => clearTimeout(prazo);
+  }, [chegou, revelado]);
+
   const conteudo = (
     <>
       {!modoWhatsapp && <IndicadorDePassos passoAtual={1} />}
@@ -489,386 +520,382 @@ export function Agendar() {
           )}
         </>
       )}
-      {/* CLS: com serviço escolhido o lugar do botão fica reservado (min-height no CSS) até o "próximo livre" chegar */}
-      {(proximoLivre || servicoId) && (
-        <p className="proximo-livre">
-          {proximoLivre && (
-            <Botao onClick={marcarProximo}>
-              Próximo livre: {formatarDiaDaSemana(proximoLivre.inicio, fusoDoDia).slice(0, 3)}{" "}
-              {formatarDataCurta(proximoLivre.inicio, fusoDoDia).slice(0, 5)} às{" "}
-              {formatarHora(proximoLivre.inicio, fusoDoDia)}
-            </Botao>
-          )}
-        </p>
-      )}
-      {ocupado && <Aviso tipo="aviso">{mensagemDoErro({ code: "HORARIO_INDISPONIVEL", status: 409 })}</Aviso>}
+      <div className="agendar-corpo" data-pronto={revelado}>
+        {/* CLS: com serviço escolhido o lugar do botão fica reservado (min-height no CSS) até o "próximo livre" chegar */}
+        {(proximoLivre || servicoId) && (
+          <p className="proximo-livre">
+            {proximoLivre && (
+              <Botao onClick={marcarProximo}>
+                Próximo livre: {formatarDiaDaSemana(proximoLivre.inicio, fusoDoDia).slice(0, 3)}{" "}
+                {formatarDataCurta(proximoLivre.inicio, fusoDoDia).slice(0, 5)} às{" "}
+                {formatarHora(proximoLivre.inicio, fusoDoDia)}
+              </Botao>
+            )}
+          </p>
+        )}
+        {ocupado && <Aviso tipo="aviso">{mensagemDoErro({ code: "HORARIO_INDISPONIVEL", status: 409 })}</Aviso>}
 
-      <section aria-labelledby="passo-servico">
-        <h2 id="passo-servico" className="rotulo-secao">
-          {modoCartao ? "Serviço" : "Serviços"}
-        </h2>
-        <div className="reserva-servicos" data-modo={modoDaReserva} ref={listaDeServicos}>
-          <EstadoDaConsulta
-            consulta={servicos}
-            esqueleto={
-              modoDaReserva === "cartao" ? (
-                <div className="esqueleto esqueleto-cartao" role="status" aria-busy="true">
-                  <span className="so-leitor">{TEXTOS.carregando}</span>
-                  <span className="esqueleto-bloco" aria-hidden="true" />
-                </div>
-              ) : (
-                <EsqueletoDeOpcoes />
-              )
-            }
-          >
-            {(todos) =>
-              todos.length === 0 ? (
-                <p>Sem serviços no momento.</p>
-              ) : modoCartao && servico ? (
-                <div className="cartao-servico">
-                  <p className="cartao-servico-nome">{servico.nome}</p>
-                  <p className="cartao-servico-detalhe">
-                    {servico.duracaoMin} min · {precoSemCentavos(formatarPreco(servico))}
-                  </p>
-                  <button type="button" className="link-botao" ref={botaoTrocar} onClick={() => setTrocando(true)}>
-                    Trocar
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <div role="radiogroup" aria-labelledby="passo-servico" className="lista opcoes">
-                    {servicosDaLista.map((s) => (
-                      <label key={s.id} className="opcao">
-                        <input
-                          type="radio"
-                          name="servico"
-                          value={s.id}
-                          checked={servicoId === s.id}
-                          onChange={() => escolherServico(s.id)}
-                          // o rádio já marcado não dispara onChange: clicar nele fecha a lista (quem quis manter o serviço)
-                          onClick={() => servicoId === s.id && escolherServico(s.id)}
-                        />
-                        <span>
-                          <strong>{s.nome}</strong>
-                          <br />
-                          <span className="hora">{s.duracaoMin} min</span> ·{" "}
-                          <span className="preco">{formatarPreco(s)}</span>
-                        </span>
-                      </label>
-                    ))}
+        <section aria-labelledby="passo-servico">
+          <h2 id="passo-servico" className="rotulo-secao">
+            {modoCartao ? "Serviço" : "Serviços"}
+          </h2>
+          <div className="reserva-servicos" data-modo={modoDaReserva} ref={listaDeServicos}>
+            <EstadoDaConsulta
+              consulta={servicos}
+              esqueleto={
+                modoDaReserva === "cartao" ? (
+                  <div className="esqueleto esqueleto-cartao" role="status" aria-busy="true">
+                    <span className="so-leitor">{TEXTOS.carregando}</span>
+                    <span className="esqueleto-bloco" aria-hidden="true" />
                   </div>
-                  {trocando && servico && (
-                    <button type="button" className="link-botao" onClick={manterServico}>
-                      Manter {servico.nome}
-                    </button>
-                  )}
-                  {faltaVerTodos && (
-                    <button type="button" className="botao-tracejado" onClick={() => setTodosOsServicos(true)}>
-                      + Ver todos os serviços
-                    </button>
-                  )}
-                </>
-              )
-            }
-          </EstadoDaConsulta>
-        </div>
-        {/* CLS: a linha ocupa o lugar enquanto os barbeiros chegam (o texto de reserva vem do CSS e é invisível) */}
-        {!modoWhatsapp && !hrefDoEduardo && barbeiros.carregando && (
-          <p className="linha-whatsapp linha-whatsapp-espera" aria-hidden="true" />
-        )}
-        {!modoWhatsapp && hrefDoEduardo && (
-          <p className="linha-whatsapp">
-            Não achou o corte que quer?{" "}
-            <a
-              href={hrefDoEduardo}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Pergunte ao ${primeiroNomeDoEduardo} no WhatsApp (abre o WhatsApp)`}
+                ) : (
+                  <EsqueletoDeOpcoes />
+                )
+              }
             >
-              Pergunte ao {primeiroNomeDoEduardo} no WhatsApp
-            </a>
-          </p>
-        )}
-      </section>
-
-      {/* CLS: enquanto a lista de barbeiros não chega, a seção ocupa o lugar que terá (some só se houver um barbeiro) */}
-      {barbeiros.carregando && !modoWhatsapp && <section className="secao-barbeiro" aria-hidden="true" />}
-      {barbeiros.dados && barbeiros.dados.length > 1 && (
-        <section aria-labelledby="passo-barbeiro" className="secao-barbeiro">
-          <h2 id="passo-barbeiro" className="rotulo-secao">
-            Barbeiro
-          </h2>
-          <div role="radiogroup" aria-labelledby="passo-barbeiro" className="lista opcoes barbeiros-cartoes">
-            {[{ id: "", nomeExibicao: "Qualquer barbeiro" }, ...barbeiros.dados].map((b) => (
-              <label key={b.id || "qualquer"} className="opcao">
-                <input
-                  type="radio"
-                  name="barbeiro"
-                  value={b.id}
-                  checked={barbeiroId === b.id}
-                  onChange={() => setBarbeiroId(b.id)}
-                />
-                <span>
-                  <strong>{b.nomeExibicao}</strong>
-                </span>
-              </label>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section aria-labelledby="passo-dia">
-        <h2 id="passo-dia" className="rotulo-secao">
-          Próximo dia livre
-        </h2>
-        <div className="fila-dias-caixa">
-          <div
-            role={servicoId ? "radiogroup" : undefined}
-            aria-labelledby={servicoId ? "passo-dia" : undefined}
-            className="fila-dias"
-            data-lendo={lendoDias}
-          >
-            {fila.map((dia) => {
-              const p = partesDoDia(dia);
-              return (
-                <label key={dia} className="dia-chip" data-livre={(semana?.[dia]?.livres ?? 0) > 0 ? "sim" : "nao"}>
-                  <input
-                    type="radio"
-                    name="dia"
-                    value={dia}
-                    className="radio-do-chip"
-                    checked={data === dia}
-                    onChange={() => escolherDia(dia)}
-                  />
-                  <span className="dia-chip-semana">{p.semana}</span>{" "}
-                  <span className="dia-chip-numero">{p.numero}</span> <span className="dia-chip-mes">{p.mes}</span>
-                </label>
-              );
-            })}
-            {lendoDias &&
-              Array.from({ length: Math.max(0, tamanhoDaFila - fila.length) }, (_, i) => (
-                <span key={`espera-${i}`} className="dia-chip dia-chip-espera" aria-hidden="true" />
-              ))}
-          </div>
-          {/* um só aviso de carregamento, na primeira leitura: "Ver mais dias" não o repete */}
-          <p role="status" className="so-leitor">
-            {lendoDias && janelas === 1 ? TEXTOS.carregando : ""}
-          </p>
-        </div>
-        {/* CLS: a linha dos avisos e do "Ver mais dias" sempre existe, com a altura de um alvo de toque (min-height no CSS) */}
-        <div className="fila-rodape">
-          {!servicoId && <p className="nota">Escolha o serviço para ver os dias livres.</p>}
-          {servicoId && semanaFalhou && (
-            <>
-              <p role="alert" className="nota">
-                Não foi possível carregar os dias.
-              </p>
-              <button type="button" className="link-botao" onClick={tentarDeNovo}>
-                Tentar de novo
-              </button>
-            </>
-          )}
-          {servicoId && semanaCompleta && !semanaFalhou && fila.length === 0 && (
-            <p role="status" className="nota">
-              Sem horário livre nos próximos dias.
-            </p>
-          )}
-          <button
-            type="button"
-            className="link-botao"
-            hidden={!verMaisDias}
-            onClick={() => setJanelas((j) => j + 1)}
-          >
-            Ver mais dias
-          </button>
-        </div>
-        <div className="campo">
-          <label htmlFor="data">Outro dia</label>
-          <input
-            id="data"
-            type="date"
-            lang="pt-BR"
-            min={hoje}
-            max={limite}
-            value={data}
-            onChange={(e) => escolherDia(e.target.value)}
-            onInput={(e) => escolherDia((e.target as HTMLInputElement).value)}
-            aria-describedby={
-              `${dataValida ? "data-escolhida " : ""}${antesDeHoje ? "data-erro" : ""}`.trim() || undefined
-            }
-            aria-invalid={antesDeHoje ? true : undefined}
-          />
-          {/* CLS: até a data valer, a nota "Data escolhida" já ocupa o lugar (o texto de reserva vem do CSS e é invisível) */}
-          {!dataValida && !antesDeHoje && !avisoLimite && (
-            <p className="nota nota-espera" aria-hidden="true" />
-          )}
-          {dataValida && !antesDeHoje && (
-            <p id="data-escolhida" className="nota">
-              Data escolhida: {formatarDataLonga(`${data}T12:00:00-03:00`)}
-            </p>
-          )}
-          {antesDeHoje && (
-            <p id="data-erro" className="campo-erro">
-              Escolha um dia de hoje em diante.
-            </p>
-          )}
-          {avisoLimite && (
-            <p role="status" id="data-limite" className="nota">
-              {TEXTOS.limiteDeDatas(dataBr(avisoLimite))}
-            </p>
-          )}
-          {disponibilidade.erro && !disponibilidade.erro.acordando && (
-            <AvisoDeErro erro={disponibilidade.erro} id="data-erro-api" />
-          )}
-        </div>
-      </section>
-
-      {servicoId && !disponibilidade.erro && (
-        <section aria-labelledby="passo-horario">
-          <h2 id="passo-horario" className="rotulo-secao">
-            {diaDosHorarios ? `Horários de ${diaDosHorarios}` : "Horários"}
-          </h2>
-          <div className="grade-horarios">
-            {dataValida && (
-              <EstadoDaConsulta consulta={disponibilidade}>
-                {(d) => {
-                  const dia = `${d.data}T12:00:00Z`;
-                  const grupos = d.barbeiros
-                    .map((b) => ({ ...b, horarios: b.horarios.filter((h) => h !== ocupado) }))
-                    .filter((b) => b.horarios.length > 0);
-                  // E18: dia aberto sem nenhum horário (cheio, ou uma folga de parte do dia tirou todos) fica "cheio", nunca
-                  // "Fechado"; só o dia com o expediente fechado diz "Fechado", e sem o motivo
-                  if (grupos.length === 0)
-                    return (
-                      <div>
-                        <p role="status">{diaFechado(d) ? textoDoDiaFechado(d.data, d.barbeiros[0]?.expediente?.motivoFechado) : TEXTOS.diaCheio}</p>
-                        <Botao
-                          onClick={() => void procurarProximoDiaComHorario(dataValida ? data : hoje)}
-                          disabled={procurando}
-                        >
-                          {procurando ? "Procurando…" : "Ver o próximo dia com horário"}
-                        </Botao>
-                        {buscadoAte && (
-                          <>
-                            <Aviso tipo="aviso">{TEXTOS.buscaSemHorario}</Aviso>
-                            <Botao onClick={() => void procurarProximoDiaComHorario(buscadoAte)} disabled={procurando}>
-                              Procurar mais {DIAS_DA_BUSCA} dias
-                            </Botao>{" "}
-                            <Botao onClick={() => document.getElementById("data")?.focus()}>
-                              Escolher em Outro dia
-                            </Botao>
-                          </>
-                        )}
-                      </div>
-                    );
-                  const livres = grupos.reduce((n, g) => n + g.horarios.length, 0);
-                  return (
-                    <div role="radiogroup" aria-labelledby="passo-horario">
-                      <p className="etiqueta">
-                        {livres} {livres === 1 ? "horário livre" : "horários livres"}
-                      </p>
-                      {grupos.map((b) => (
-                        <div
-                          key={b.barbeiroId}
-                          role="group"
-                          aria-label={`Horários de ${b.nomeExibicao}, ${formatarDiaDaSemana(dia, d.fuso)} ${formatarDataCurta(dia, d.fuso)}`}
-                        >
-                          <h3>{b.nomeExibicao}</h3>
-                          {b.expediente?.aberto && b.expediente.inicio && b.expediente.fim && (
-                            <p className="nota">
-                              Atende das {horaCurta(b.expediente.inicio, fusoDoDia)} às{" "}
-                              {horaCurta(b.expediente.fim, fusoDoDia)}
-                            </p>
-                          )}
-                          {PERIODOS.map((periodo) => {
-                            const almoco = b.expediente?.almoco;
-                            const noAlmoco = (iso: string) =>
-                              !!almoco &&
-                              new Date(iso).getTime() >= new Date(almoco.inicio).getTime() &&
-                              new Date(iso).getTime() < new Date(almoco.fim).getTime();
-                            const todos = comIndisponiveis(b.horarios).filter((h) => !noAlmoco(h.inicio));
-                            const chips = todos.filter((h) => periodoDe(formatarHora(h.inicio, fusoDoDia)) === periodo);
-                            if (!chips.some((h) => h.livre)) return null;
-                            // AF-11: a faixa "Fechado · 12h às 13h" entra antes do primeiro período que começa depois do almoço
-                            const primeiroDepois = PERIODOS.find((p) =>
-                              todos.some(
-                                (h) =>
-                                  h.livre &&
-                                  periodoDe(formatarHora(h.inicio, fusoDoDia)) === p &&
-                                  !!almoco &&
-                                  new Date(h.inicio).getTime() >= new Date(almoco.fim).getTime(),
-                              ),
-                            );
-                            const faixa = almoco && primeiroDepois === periodo && (
-                              <p className="faixa-fechado">
-                                Fechado · {horaCurta(almoco.inicio, fusoDoDia)} às {horaCurta(almoco.fim, fusoDoDia)}
-                              </p>
-                            );
-                            return (
-                              <Fragment key={periodo}>
-                                {faixa}
-                                <div role="group" aria-label={periodo} className="periodo-horarios">
-                                  <h4>{periodo}</h4>
-                                  <div className="horarios horarios-chips">
-                                    {chips.map((h) =>
-                                      h.livre ? (
-                                        <label key={h.inicio} className="botao botao-secundario horario chip-horario">
-                                          <input
-                                            type="radio"
-                                            name="horario"
-                                            value={`${b.barbeiroId}|${h.inicio}`}
-                                            className="radio-do-chip"
-                                            checked={sel?.inicio === h.inicio && sel.barbeiroId === b.barbeiroId}
-                                            onChange={() =>
-                                              setEscolhido({ chave, barbeiroId: b.barbeiroId, inicio: h.inicio })
-                                            }
-                                          />
-                                          {formatarHora(h.inicio, fusoDoDia)}
-                                        </label>
-                                      ) : (
-                                        <label
-                                          key={h.inicio}
-                                          className="botao botao-secundario horario chip-horario chip-indisponivel"
-                                        >
-                                          <input
-                                            type="radio"
-                                            name="horario"
-                                            value={`${b.barbeiroId}|${h.inicio}`}
-                                            className="radio-do-chip"
-                                            disabled
-                                            checked={false}
-                                            onChange={() => undefined}
-                                          />
-                                          {formatarHora(h.inicio, fusoDoDia)}
-                                          <span className="so-leitor"> indisponível</span>
-                                        </label>
-                                      ),
-                                    )}
-                                  </div>
-                                </div>
-                              </Fragment>
-                            );
-                          })}
-                        </div>
+              {(todos) =>
+                todos.length === 0 ? (
+                  <p>Sem serviços no momento.</p>
+                ) : modoCartao && servico ? (
+                  <div className="cartao-servico">
+                    <p className="cartao-servico-nome">{servico.nome}</p>
+                    <p className="cartao-servico-detalhe">
+                      {servico.duracaoMin} min · {precoSemCentavos(formatarPreco(servico))}
+                    </p>
+                    <button type="button" className="link-botao" ref={botaoTrocar} onClick={() => setTrocando(true)}>
+                      Trocar
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div role="radiogroup" aria-labelledby="passo-servico" className="lista opcoes">
+                      {servicosDaLista.map((s) => (
+                        <label key={s.id} className="opcao">
+                          <input
+                            type="radio"
+                            name="servico"
+                            value={s.id}
+                            checked={servicoId === s.id}
+                            onChange={() => escolherServico(s.id)}
+                            // o rádio já marcado não dispara onChange: clicar nele fecha a lista (quem quis manter o serviço)
+                            onClick={() => servicoId === s.id && escolherServico(s.id)}
+                          />
+                          <span>
+                            <strong>{s.nome}</strong>
+                            <br />
+                            <span className="hora">{s.duracaoMin} min</span> ·{" "}
+                            <span className="preco">{formatarPreco(s)}</span>
+                          </span>
+                        </label>
                       ))}
                     </div>
-                  );
-                }}
-              </EstadoDaConsulta>
+                    {trocando && servico && (
+                      <button type="button" className="link-botao" onClick={manterServico}>
+                        Manter {servico.nome}
+                      </button>
+                    )}
+                    {faltaVerTodos && (
+                      <button type="button" className="botao-tracejado" onClick={() => setTodosOsServicos(true)}>
+                        + Ver todos os serviços
+                      </button>
+                    )}
+                  </>
+                )
+              }
+            </EstadoDaConsulta>
+          </div>
+          {!modoWhatsapp && hrefDoEduardo && (
+            <p className="linha-whatsapp">
+              Não achou o corte que quer?{" "}
+              <a
+                href={hrefDoEduardo}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Pergunte ao ${primeiroNomeDoEduardo} no WhatsApp (abre o WhatsApp)`}
+              >
+                Pergunte ao {primeiroNomeDoEduardo} no WhatsApp
+              </a>
+            </p>
+          )}
+        </section>
+
+        {barbeiros.dados && barbeiros.dados.length > 1 && (
+          <section aria-labelledby="passo-barbeiro">
+            <h2 id="passo-barbeiro" className="rotulo-secao">
+              Barbeiro
+            </h2>
+            <div role="radiogroup" aria-labelledby="passo-barbeiro" className="lista opcoes barbeiros-cartoes">
+              {[{ id: "", nomeExibicao: "Qualquer barbeiro" }, ...barbeiros.dados].map((b) => (
+                <label key={b.id || "qualquer"} className="opcao">
+                  <input
+                    type="radio"
+                    name="barbeiro"
+                    value={b.id}
+                    checked={barbeiroId === b.id}
+                    onChange={() => setBarbeiroId(b.id)}
+                  />
+                  <span>
+                    <strong>{b.nomeExibicao}</strong>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="passo-dia">
+          <h2 id="passo-dia" className="rotulo-secao">
+            Próximo dia livre
+          </h2>
+          <div className="fila-dias-caixa">
+            <div
+              role={servicoId ? "radiogroup" : undefined}
+              aria-labelledby={servicoId ? "passo-dia" : undefined}
+              className="fila-dias"
+              data-lendo={lendoDias}
+            >
+              {fila.map((dia) => {
+                const p = partesDoDia(dia);
+                return (
+                  <label key={dia} className="dia-chip" data-livre={(semana?.[dia]?.livres ?? 0) > 0 ? "sim" : "nao"}>
+                    <input
+                      type="radio"
+                      name="dia"
+                      value={dia}
+                      className="radio-do-chip"
+                      checked={data === dia}
+                      onChange={() => escolherDia(dia)}
+                    />
+                    <span className="dia-chip-semana">{p.semana}</span>{" "}
+                    <span className="dia-chip-numero">{p.numero}</span> <span className="dia-chip-mes">{p.mes}</span>
+                  </label>
+                );
+              })}
+              {lendoDias &&
+                Array.from({ length: Math.max(0, tamanhoDaFila - fila.length) }, (_, i) => (
+                  <span key={`espera-${i}`} className="dia-chip dia-chip-espera" aria-hidden="true" />
+                ))}
+            </div>
+            {/* um só aviso de carregamento, na primeira leitura: "Ver mais dias" não o repete */}
+            <p role="status" className="so-leitor">
+              {lendoDias && janelas === 1 ? TEXTOS.carregando : ""}
+            </p>
+          </div>
+          {/* CLS: a linha dos avisos e do "Ver mais dias" sempre existe, com a altura de um alvo de toque (min-height no CSS) */}
+          <div className="fila-rodape">
+            {!servicoId && <p className="nota">Escolha o serviço para ver os dias livres.</p>}
+            {servicoId && semanaFalhou && (
+              <>
+                <p role="alert" className="nota">
+                  Não foi possível carregar os dias.
+                </p>
+                <button type="button" className="link-botao" onClick={tentarDeNovo}>
+                  Tentar de novo
+                </button>
+              </>
+            )}
+            {servicoId && semanaCompleta && !semanaFalhou && fila.length === 0 && (
+              <p role="status" className="nota">
+                Sem horário livre nos próximos dias.
+              </p>
+            )}
+            <button type="button" className="link-botao" hidden={!verMaisDias} onClick={() => setJanelas((j) => j + 1)}>
+              Ver mais dias
+            </button>
+          </div>
+          <div className="campo">
+            <label htmlFor="data">Outro dia</label>
+            <input
+              id="data"
+              type="date"
+              lang="pt-BR"
+              min={hoje}
+              max={limite}
+              value={data}
+              onChange={(e) => escolherDia(e.target.value)}
+              onInput={(e) => escolherDia((e.target as HTMLInputElement).value)}
+              aria-describedby={
+                `${dataValida ? "data-escolhida " : ""}${antesDeHoje ? "data-erro" : ""}`.trim() || undefined
+              }
+              aria-invalid={antesDeHoje ? true : undefined}
+            />
+            {dataValida && !antesDeHoje && (
+              <p id="data-escolhida" className="nota">
+                Data escolhida: {formatarDataLonga(`${data}T12:00:00-03:00`)}
+              </p>
+            )}
+            {antesDeHoje && (
+              <p id="data-erro" className="campo-erro">
+                Escolha um dia de hoje em diante.
+              </p>
+            )}
+            {avisoLimite && (
+              <p role="status" id="data-limite" className="nota">
+                {TEXTOS.limiteDeDatas(dataBr(avisoLimite))}
+              </p>
+            )}
+            {disponibilidade.erro && !disponibilidade.erro.acordando && (
+              <AvisoDeErro erro={disponibilidade.erro} id="data-erro-api" />
             )}
           </div>
         </section>
-      )}
 
-      <p className="nota">{TEXTOS.notaAgendar}</p>
-      {!modoWhatsapp && (
-        <>
-          <p className="nota">
-            Pagamento antecipado por Pix ou cartão. Você terá um prazo curto para pagar, que aparece na próxima etapa;
-            sem pagamento nesse prazo, o horário volta para a agenda.
-          </p>
-        </>
-      )}
+        {servicoId && !disponibilidade.erro && (
+          <section aria-labelledby="passo-horario">
+            <h2 id="passo-horario" className="rotulo-secao">
+              {diaDosHorarios ? `Horários de ${diaDosHorarios}` : "Horários"}
+            </h2>
+            <div className="grade-horarios">
+              {dataValida && (
+                <EstadoDaConsulta consulta={disponibilidade}>
+                  {(d) => {
+                    const dia = `${d.data}T12:00:00Z`;
+                    const grupos = d.barbeiros
+                      .map((b) => ({ ...b, horarios: b.horarios.filter((h) => h !== ocupado) }))
+                      .filter((b) => b.horarios.length > 0);
+                    // E18: dia aberto sem nenhum horário (cheio, ou uma folga de parte do dia tirou todos) fica "cheio", nunca
+                    // "Fechado"; só o dia com o expediente fechado diz "Fechado", e sem o motivo
+                    if (grupos.length === 0)
+                      return (
+                        <div>
+                          <p role="status">
+                            {diaFechado(d)
+                              ? textoDoDiaFechado(d.data, d.barbeiros[0]?.expediente?.motivoFechado)
+                              : TEXTOS.diaCheio}
+                          </p>
+                          <Botao
+                            onClick={() => void procurarProximoDiaComHorario(dataValida ? data : hoje)}
+                            disabled={procurando}
+                          >
+                            {procurando ? "Procurando…" : "Ver o próximo dia com horário"}
+                          </Botao>
+                          {buscadoAte && (
+                            <>
+                              <Aviso tipo="aviso">{TEXTOS.buscaSemHorario}</Aviso>
+                              <Botao
+                                onClick={() => void procurarProximoDiaComHorario(buscadoAte)}
+                                disabled={procurando}
+                              >
+                                Procurar mais {DIAS_DA_BUSCA} dias
+                              </Botao>{" "}
+                              <Botao onClick={() => document.getElementById("data")?.focus()}>
+                                Escolher em Outro dia
+                              </Botao>
+                            </>
+                          )}
+                        </div>
+                      );
+                    const livres = grupos.reduce((n, g) => n + g.horarios.length, 0);
+                    return (
+                      <div role="radiogroup" aria-labelledby="passo-horario">
+                        <p className="etiqueta">
+                          {livres} {livres === 1 ? "horário livre" : "horários livres"}
+                        </p>
+                        {grupos.map((b) => (
+                          <div
+                            key={b.barbeiroId}
+                            role="group"
+                            aria-label={`Horários de ${b.nomeExibicao}, ${formatarDiaDaSemana(dia, d.fuso)} ${formatarDataCurta(dia, d.fuso)}`}
+                          >
+                            <h3>{b.nomeExibicao}</h3>
+                            {b.expediente?.aberto && b.expediente.inicio && b.expediente.fim && (
+                              <p className="nota">
+                                Atende das {horaCurta(b.expediente.inicio, fusoDoDia)} às{" "}
+                                {horaCurta(b.expediente.fim, fusoDoDia)}
+                              </p>
+                            )}
+                            {PERIODOS.map((periodo) => {
+                              const almoco = b.expediente?.almoco;
+                              const noAlmoco = (iso: string) =>
+                                !!almoco &&
+                                new Date(iso).getTime() >= new Date(almoco.inicio).getTime() &&
+                                new Date(iso).getTime() < new Date(almoco.fim).getTime();
+                              const todos = comIndisponiveis(b.horarios).filter((h) => !noAlmoco(h.inicio));
+                              const chips = todos.filter(
+                                (h) => periodoDe(formatarHora(h.inicio, fusoDoDia)) === periodo,
+                              );
+                              if (!chips.some((h) => h.livre)) return null;
+                              // AF-11: a faixa "Fechado · 12h às 13h" entra antes do primeiro período que começa depois do almoço
+                              const primeiroDepois = PERIODOS.find((p) =>
+                                todos.some(
+                                  (h) =>
+                                    h.livre &&
+                                    periodoDe(formatarHora(h.inicio, fusoDoDia)) === p &&
+                                    !!almoco &&
+                                    new Date(h.inicio).getTime() >= new Date(almoco.fim).getTime(),
+                                ),
+                              );
+                              const faixa = almoco && primeiroDepois === periodo && (
+                                <p className="faixa-fechado">
+                                  Fechado · {horaCurta(almoco.inicio, fusoDoDia)} às {horaCurta(almoco.fim, fusoDoDia)}
+                                </p>
+                              );
+                              return (
+                                <Fragment key={periodo}>
+                                  {faixa}
+                                  <div role="group" aria-label={periodo} className="periodo-horarios">
+                                    <h4>{periodo}</h4>
+                                    <div className="horarios horarios-chips">
+                                      {chips.map((h) =>
+                                        h.livre ? (
+                                          <label key={h.inicio} className="botao botao-secundario horario chip-horario">
+                                            <input
+                                              type="radio"
+                                              name="horario"
+                                              value={`${b.barbeiroId}|${h.inicio}`}
+                                              className="radio-do-chip"
+                                              checked={sel?.inicio === h.inicio && sel.barbeiroId === b.barbeiroId}
+                                              onChange={() =>
+                                                setEscolhido({ chave, barbeiroId: b.barbeiroId, inicio: h.inicio })
+                                              }
+                                            />
+                                            {formatarHora(h.inicio, fusoDoDia)}
+                                          </label>
+                                        ) : (
+                                          <label
+                                            key={h.inicio}
+                                            className="botao botao-secundario horario chip-horario chip-indisponivel"
+                                          >
+                                            <input
+                                              type="radio"
+                                              name="horario"
+                                              value={`${b.barbeiroId}|${h.inicio}`}
+                                              className="radio-do-chip"
+                                              disabled
+                                              checked={false}
+                                              onChange={() => undefined}
+                                            />
+                                            {formatarHora(h.inicio, fusoDoDia)}
+                                            <span className="so-leitor"> indisponível</span>
+                                          </label>
+                                        ),
+                                      )}
+                                    </div>
+                                  </div>
+                                </Fragment>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  }}
+                </EstadoDaConsulta>
+              )}
+            </div>
+          </section>
+        )}
+
+        <p className="nota">{TEXTOS.notaAgendar}</p>
+        {!modoWhatsapp && (
+          <>
+            <p className="nota">
+              Pagamento antecipado por Pix ou cartão. Você terá um prazo curto para pagar, que aparece na próxima etapa;
+              sem pagamento nesse prazo, o horário volta para a agenda.
+            </p>
+          </>
+        )}
+      </div>
     </>
   );
 
@@ -877,7 +904,7 @@ export function Agendar() {
       <div className="agendar-grade">
         <div className="agendar-principal">{conteudo}</div>
         {/* A43: UM só elemento, o cartão lateral (60rem em diante) e o rodapé fixo (abaixo disso), pelo CSS. */}
-        <aside aria-labelledby="t-seu-agendamento" className="resumo-fixo seu-agendamento">
+        <aside aria-labelledby="t-seu-agendamento" className="resumo-fixo seu-agendamento" data-pronto={revelado}>
           <h2 id="t-seu-agendamento" className="seu-agendamento-titulo">
             Seu agendamento
           </h2>
