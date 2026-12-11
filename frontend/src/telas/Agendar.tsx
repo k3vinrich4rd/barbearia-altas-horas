@@ -392,6 +392,14 @@ export function Agendar() {
   const escolhidos = idsEscolhidos
     .map((id) => catalogo.find((s) => s.id === id))
     .filter((s): s is Servico => Boolean(s));
+  // D-25E-3: id da URL que não existe no catálogo sai da lista; assim o que se pede à API e o que se soma na tela são o mesmo
+  useEffect(() => {
+    const noCatalogo = servicos.dados;
+    if (!noCatalogo) return;
+    const validos = idsEscolhidos.filter((id) => noCatalogo.some((s) => s.id === id));
+    if (validos.length > 0 && validos.length < idsEscolhidos.length) setIdsEscolhidos(validos);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [servicos.dados]);
   const adicionais = escolhidos.slice(1);
   const somaVarios = escolhidos.length > 1;
   const somaDuracao = escolhidos.reduce((n, s) => n + s.duracaoMin, 0);
@@ -507,9 +515,9 @@ export function Agendar() {
           TEXTOS.pedidoWhatsappMensagem({
             primeiroNome: primeiroNomeDoPedido,
             nomeCliente: nomeEfetivo,
-            servico: servico.nome,
-            preco: formatarPreco(servico),
-            duracaoMin: servico.duracaoMin,
+            servico: somaVarios ? escolhidos.map((s) => s.nome).join(" + ") : servico.nome,
+            preco: somaVarios ? formatarPreco({ precoCentavos: somaCentavos }) : formatarPreco(servico),
+            duracaoMin: somaVarios ? somaDuracao : servico.duracaoMin,
             dia: formatarDiaDaSemana(sel.inicio, fusoDoDia),
             data: formatarDataCurta(sel.inicio, fusoDoDia),
             hora: formatarHora(sel.inicio, fusoDoDia),
@@ -1217,7 +1225,7 @@ export function Agendar() {
         </h2>
         <dl>
           <dt>Serviço</dt>
-          <dd>{servico?.nome ?? "Escolha o serviço"}</dd>
+          <dd>{nomeDosServicos ?? "Escolha o serviço"}</dd>
           <dt>Quando</dt>
           <dd>
             {sel
@@ -1225,7 +1233,9 @@ export function Agendar() {
               : "Escolha o horário"}
           </dd>
           <dt>Total</dt>
-          <dd>{servico ? formatarPreco(servico) : "-"}</dd>
+          <dd>
+            {servico ? (somaVarios ? formatarPreco({ precoCentavos: somaCentavos }) : formatarPreco(servico)) : "-"}
+          </dd>
         </dl>
         {sel && !nomeDaSessao && (
           <Campo

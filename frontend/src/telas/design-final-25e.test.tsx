@@ -327,6 +327,29 @@ describe("Fatia 25E: somar serviços (C02, C03, D01)", () => {
   });
 });
 
+describe("Fatia 25E: lista da URL e modo WhatsApp", () => {
+  test("A65: id da URL que não está no catálogo sai da lista: o pedido e a soma mostrada são os mesmos", async () => {
+    const pedidos: URL[] = [];
+    usarApi({ pedidos });
+    definirBusca(`servicoId=${CORTE.id}&servicoIds=${CORTE.id},00000000-0000-4000-8000-0000000000ff,${BARBA.id}`);
+    renderizar(<Agendar />);
+    const resumo = await screen.findByRole("complementary", { name: "Seu agendamento" });
+    await waitFor(() => expect(texto(resumo)).toContain("2 horas"));
+    await waitFor(() => expect(pedidos.at(-1) && servicosDoPedido(pedidos.at(-1)!)).toBe(`${CORTE.id},${BARBA.id}`));
+  });
+
+  test("A66: no modo WhatsApp com 2 serviços a mensagem lista os dois, com a duração e o preço somados", async () => {
+    definirBusca(`via=whatsapp&servicoId=${CORTE.id}&servicoIds=${CORTE.id},${BARBA.id}`);
+    const { user } = renderizar(<Agendar />);
+    await user.click(await screen.findByRole("radio", { name: "10:00" }));
+    await user.type(await screen.findByLabelText("Seu nome"), "Lúcia");
+    const link = await screen.findByRole("link", { name: /Pedir este horário no WhatsApp/ });
+    const mensagem = decodeURIComponent(new URL(link.getAttribute("href")!).searchParams.get("text")!);
+    expect(mensagem).toContain(`${CORTE.nome} + ${BARBA.nome}`);
+    expect(mensagem).toContain("R$ 75,00 · 120 min");
+  });
+});
+
 describe("Fatia 25E: equipe só com o dia do Eduardo completo (C04, D02)", () => {
   const equipe = (data: string): Barbeiro[] => [
     { ...DONO, dono: true, horarios: [] },
