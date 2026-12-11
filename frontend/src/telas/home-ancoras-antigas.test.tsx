@@ -82,7 +82,7 @@ describe("âncoras antigas no clique do mesmo documento", () => {
       });
       expect(window.location.hash).toBe("#quem-somos");
       expect(rolar).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
-      expect(screen.getByRole("heading", { level: 2, name: "Quase três décadas na mesma cadeira" })).toHaveFocus();
+      expect(screen.getByRole("heading", { level: 2, name: "Mais de 30 anos de tesoura e navalha" })).toHaveFocus();
       a.remove();
     },
   );

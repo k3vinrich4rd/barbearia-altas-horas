@@ -101,7 +101,9 @@ describe("Fatia 25A: base visual do design final (D234)", () => {
   test("A5: Como marcar numera os jeitos com i., ii. e iii., decorativos, sem entrar no nome dos títulos", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     renderizar(<ComoMarcar />);
-    const lista = within(screen.getByRole("region", { name: "Três jeitos de marcar" })).getAllByRole("listitem");
+    const lista = within(screen.getByRole("region", { name: "Três jeitos de garantir o seu horário" }))
+      .getAllByRole("listitem")
+      .filter((li) => li.closest("ul.tres-jeitos"));
     expect(lista).toHaveLength(3);
     ["i.", "ii.", "iii."].forEach((n, i) => {
       const numeral = lista[i].querySelector(".numeral-romano")!;

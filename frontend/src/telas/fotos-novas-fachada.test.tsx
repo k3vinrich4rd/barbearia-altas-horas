@@ -90,7 +90,7 @@ describe("fotos novas da fachada (Fatia 21)", () => {
   test("A3: o prédio visto da rua segue no repositório (450×740, WebP de até 200 KB), mas em Onde estamos virou a fachada desenhada (substituído pela Fatia 23, A12)", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     renderizar(<OndeEstamos />);
-    const regiao = within(screen.getByRole("region", { name: "A porta da barbearia." }));
+    const regiao = within(screen.getByRole("region", { name: "Jardim Bonança, Osasco" }));
     expect(regiao.queryByRole("img", { name: ALT_RUA })).toBeNull();
     expect(regiao.getByRole("img", { name: ALT_DA_FACHADA_ILUSTRADA })).toBeInTheDocument();
     const webp = lerWebp(FOTO_DA_RUA.src);

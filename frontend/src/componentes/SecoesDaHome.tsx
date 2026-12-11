@@ -274,8 +274,13 @@ export function Trajetoria() {
                   <Icone nome="voz" />
                 </span>
                 <span>
-                  {falando || carregando ? "Pausar" : "Ouvir a trajetória"}
-                  <span className="so-leitor"> · {DURACAO_DA_NARRACAO}</span>
+                  {falando || carregando ? (
+                    "Pausar"
+                  ) : (
+                    <>
+                      Ouvir a trajetória<span className="so-leitor"> · {DURACAO_DA_NARRACAO}</span>
+                    </>
+                  )}
                 </span>
               </button>
             </p>

@@ -8,14 +8,16 @@ import { Icone } from "./Icone";
 import { useContatoPublico } from "./Rodape";
 
 type Contato = { numero?: string; primeiroNome?: string };
-const Contexto = createContext<Contato>({});
+const Contexto = createContext<Contato | null>(null);
 
+/** Uma consulta só para a home inteira; fora dela (um componente sozinho), cada um que precisa abre a sua. */
 export function ContatoDoEduardo({ children }: { children: ReactNode }) {
-  const contato = useContatoPublico(true);
-  return <Contexto.Provider value={contato}>{children}</Contexto.Provider>;
+  const doPai = useContext(Contexto);
+  const proprio = useContatoPublico(doPai === null);
+  return <Contexto.Provider value={doPai ?? proprio}>{children}</Contexto.Provider>;
 }
 
-export const useContatoDaHome = () => useContext(Contexto);
+export const useContatoDaHome = (): Contato => useContext(Contexto) ?? {};
 
 /** "Combinar pelo WhatsApp" / "Chamar no WhatsApp": botão de contorno que só existe com o número da API. */
 export function BotaoWhatsapp({ texto = "Combinar pelo WhatsApp" }: { texto?: string }) {

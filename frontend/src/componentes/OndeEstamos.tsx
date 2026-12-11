@@ -3,19 +3,14 @@
 // O WhatsApp é o número PÚBLICO do barbeiro, vindo de GET /barbeiros (Fatia 6D); sem número, o botão some.
 // O mapa é só um link (sem mapa embutido, sem script de terceiros).
 import { NOME_DO_APP, URL_DO_SITE } from "@/conteudo/app";
-import { BotaoWhatsapp, useContatoDaHome } from "./ContatoDoEduardo";
+import { BotaoWhatsapp, ContatoDoEduardo, useContatoDaHome } from "./ContatoDoEduardo";
 import { CabecalhoDeSecao } from "./SecoesDoDesignFinal";
 import { FachadaIlustrada } from "./FachadaIlustrada";
 import { ENDERECO_NO_MAPA } from "./Rodape";
 
-const INSTAGRAMS = [
-  "https://www.instagram.com/altashorascabeleireiros/",
-  "https://www.instagram.com/eduardo_candido_barber/",
-];
-
 /**
- * Dados estruturados (Fatia 19, A6): o JSON-LD `HairSalon` usa SÓ o que esta seção já mostra (endereço, horário,
- * Instagram e o WhatsApp público); nenhum dado novo. O telefone entra quando a API responde, como na tela.
+ * Dados estruturados (Fatia 19, A6): o JSON-LD `HairSalon` usa SÓ o que esta seção já mostra (endereço, horário
+ * e o WhatsApp público; o Instagram saiu da tela e dos dados, Fatia 25B); nenhum dado novo. O telefone entra quando a API responde, como na tela.
  */
 export function dadosEstruturados(numero: string | undefined) {
   const digitos = numero?.replace(/\D/g, "");
@@ -41,11 +36,18 @@ export function dadosEstruturados(numero: string | undefined) {
         closes: "20:00",
       },
     ],
-    sameAs: INSTAGRAMS,
   };
 }
 
 export function OndeEstamos() {
+  return (
+    <ContatoDoEduardo>
+      <OndeEstamosComContato />
+    </ContatoDoEduardo>
+  );
+}
+
+function OndeEstamosComContato() {
   const { numero } = useContatoDaHome();
   return (
     <section id="onde-estamos" aria-labelledby="t-onde-estamos" className="secao">
@@ -64,7 +66,7 @@ export function OndeEstamos() {
           </>
         }
       />
-      {/* Fatia 25B (D235, tela A07): cartão em duas metades, a fachada em traço e os dados. O Instagram e o telefone saíram
+      {/* Fatia 25B (D235, tela A07): cartão em duas metades, a fachada em traço e os dados. O Instagram e o número escrito saíram
           (o PDF só tem o WhatsApp do Eduardo); o JSON-LD segue com o que já tinha. */}
       <div className="cartao-local">
         <figure className="ilustracao-fachada">

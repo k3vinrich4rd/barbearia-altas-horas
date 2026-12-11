@@ -62,17 +62,17 @@ Sem rosto (nem olho, nem perfil nítido), sem criança, sem TV ligada, sem espel
 |---|---|---|---|---|
 | A1 | a home a 360 e a 1280 | rola de cima a baixo | no máximo **1** "Agendar horário" visível e clicável ao mesmo tempo | `home-fluxo-topo.spec.ts` |
 | A2 | a home a 360 | herói ou "Como marcar" na tela | a barra fixa fica escondida e `inert`; fora deles, aparece | `home-fluxo-topo.spec.ts` |
-| A3 | a home a 1280 | herói na tela | o "Agendar horário" do topo fica escondido e `inert`; nas outras páginas (fora do agendamento e da conta) ele aparece | `home-fluxo-topo.spec.ts` |
-| A4 | a home | lê a ordem | `inicio`, `quem-somos`, `servicos`, `como-marcar`, (`alcance`, só com dado), `onde-estamos` | `home-ordem.test.tsx` |
-| A5 | o texto da home | conta | "R. São Judas Tadeu, 313", "Terça a sábado" e o WhatsApp formatado 1× cada, em `onde-estamos`; "Amor na ponta da tesoura" 1×; "Prêmio Barbeiros do Brasil" no máximo 2×, em `quem-somos` | `home-fluxo.test.tsx` |
+| A3 | a home a 1280 | herói na tela | o "Agendar horário" do topo fica escondido e `inert`; nas outras páginas (fora do agendamento e da conta) ele aparece | `home-fluxo-topo.spec.ts` · substituído pela Fatia 25 (A13): a home do design final |
+| A4 | a home | lê a ordem | `inicio`, `quem-somos`, `servicos`, `como-marcar`, (`alcance`, só com dado), `onde-estamos` | `home-ordem.test.tsx` · substituído pela Fatia 25 (A11): a home do design final |
+| A5 | o texto da home | conta | "R. São Judas Tadeu, 313", "Terça a sábado" e o WhatsApp formatado 1× cada, em `onde-estamos`; "Amor na ponta da tesoura" 1×; "Prêmio Barbeiros do Brasil" no máximo 2×, em `quem-somos` | `home-fluxo.test.tsx` · substituído pela Fatia 25 (A20): a home do design final |
 | A6 | a home | procura o retrato do Eduardo e a seção Barbeiro | 1 retrato, em `quem-somos`; `#barbeiro` não existe | `home-fluxo.test.tsx` |
 | A7 | a home | procura a foto do salão | 1×, em `onde-estamos`; o herói não tem foto | `home-fluxo.test.tsx` · substituído pela Fatia 21 (A2): o herói mostra a fachada (D230); cada foto aparece 1× |
 | A8 | a home | procura "Como funciona", "Quem corta o seu cabelo", "Reconhecido duas vezes", o alcance sem dado e "Ver todos os serviços" | nada disso existe | `home-fluxo.test.tsx` |
 | A9 | "O que fazemos" | toca uma linha | abre `/agendar?servicoId=<id>` com o serviço marcado; não há "Agendar este serviço" | `home-fluxo.spec.ts` |
-| A10 | a lista de serviços | todos com a mesma duração | a duração aparece 1× no apoio; com durações diferentes, em cada linha; nome e preço em cada linha | `servicos-home.test.tsx` |
-| A11 | "Como marcar" | lê | 3 cartões; só "Agendar sem cadastro" é principal; "Antes de pagar" com 3 perguntas; sem WhatsApp na API, some "Ou abrir o WhatsApp direto" | `como-marcar.test.tsx` |
-| A12 | a home | conta links `wa.me` | no máximo 2: "Ou abrir o WhatsApp direto" e o contato em `onde-estamos` | `home-fluxo.test.tsx` |
-| A13 | o menu | lê | Quem somos, O que fazemos, Como marcar, Onde estamos (nessa ordem) e a conta | `navegacao.test.tsx` |
+| A10 | a lista de serviços | todos com a mesma duração | a duração aparece 1× no apoio; com durações diferentes, em cada linha ("N min"); nome e preço em cada linha da tabela de preços | `servicos-home.test.tsx` |
+| A11 | "Como marcar" | lê | 3 cartões; só "Agendar sem cadastro" é principal; sem o bloco "Antes de pagar" nem o "Ou abrir o WhatsApp direto" (Fatia 25B, A15) | `como-marcar.test.tsx` |
+| A12 | a home | conta links `wa.me` | no máximo 2: "Ou abrir o WhatsApp direto" e o contato em `onde-estamos` | `home-fluxo.test.tsx` · substituído pela Fatia 25 (A12): a home do design final |
+| A13 | o menu | lê | Quem somos, O que fazemos, Como marcar, Onde estamos (nessa ordem) e a conta | `navegacao.test.tsx` · substituído pela Fatia 25 (A13): a home do design final |
 | A14 | um link de seção | toca | o título da seção aparece inteiro na tela | `home-fluxo.spec.ts` |
 | A15 | `/agendar`, `/agendar/dados`, pagamento, `/entrar`, `/cadastro` | carrega | o topo não tem "Agendar horário"; o rodapé é enxuto, com "Onde estamos" | `navegacao.test.tsx` |
 | A16 | `/entrar` | lê | "Criar conta" só nas abas; há "Só quer marcar? Agende sem cadastro" | `entrar-fluxo.test.tsx` |
@@ -81,7 +81,7 @@ Sem rosto (nem olho, nem perfil nítido), sem criança, sem TV ligada, sem espel
 | A19 | qualquer foto nova | revisão do PR | só corte, sem rosto, sem criança, com ok jurídico | revisão manual |
 | A20 | o repositório | lista as imagens | nenhuma imagem de cliente: a pasta da galeria não tem arquivo fora da lista aprovada; o CI falha se um PR acrescentar imagem em `docs/assets/galeria` | `fotos-no-repositorio.test.ts` |
 | A21 | qualquer tela pública | procura total de clientes | não existe | `home-fluxo.test.tsx` |
-| A22 | a Trajetória | carrega | texto v3 idêntico e o player logo abaixo do título | `home-historia.test.tsx` |
+| A22 | a Trajetória | carrega | texto v3 idêntico e o player logo abaixo do título | `home-historia.test.tsx` · substituído pela Fatia 25 (A18): a home do design final |
 | A23 | home e caminho até a reserva, a 360 e 1280 | axe `wcag22aa` | 0 violações; sem rolagem lateral; alvos ≥ 44 px | `site-fluido-axe.spec.ts` |
 | A24 | `prefers-reduced-motion: reduce` | rola a home | barra e botão do topo mudam sem transição | `movimento-reduzido.spec.ts` |
 | A25 | o código do front | procura `style={` | nenhum estilo inline em componente | `sem-estilo-inline.test.ts` |

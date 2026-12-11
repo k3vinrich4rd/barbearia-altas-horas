@@ -276,10 +276,10 @@ export const FOTOS_DO_SALAO: readonly { legenda: string; src: string; alt: strin
     },
     {
       legenda: "A fachada",
-      src: FOTO_DA_FACHADA.src,
-      alt: FOTO_DA_FACHADA.alt,
-      largura: FOTO_DA_FACHADA.largura,
-      altura: FOTO_DA_FACHADA.altura,
+      src: FOTO_DA_RUA.src,
+      alt: FOTO_DA_RUA.alt,
+      largura: FOTO_DA_RUA.largura,
+      altura: FOTO_DA_RUA.altura,
     },
     {
       legenda: "No dia a dia",
