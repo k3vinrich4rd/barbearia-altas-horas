@@ -21,8 +21,11 @@ import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
@@ -48,6 +51,7 @@ import io.github.k3vinrich4rd.altashoras.plataforma.EmissorDeToken;
 @SpringBootTest(properties = "app.teste.contexto=equipe")
 @AutoConfigureMockMvc
 @Import({PostgresTestcontainers.class, RelogioFixoDeTeste.class})
+@ExtendWith(OutputCaptureExtension.class)
 class EquipeSoComAgendaCheiaIT {
 
     private static final String DONO_LIVRE = "EQUIPE_SO_COM_AGENDA_CHEIA";
@@ -277,6 +281,40 @@ class EquipeSoComAgendaCheiaIT {
                 .andExpect(jsonPath("$.code").value("HORARIO_INDISPONIVEL"));
     }
 
+    @Test
+    @DisplayName("A32: com o dono livre, a equipe de folga no dia inteiro ou sem jornada no dia da semana dá 422 EQUIPE_SO_COM_AGENDA_CHEIA (nunca FORA_DO_EXPEDIENTE), no cliente e no visitante")
+    void equipeSemAgendaNoDiaNaoViraOraculo() throws Exception {
+        jdbc.update("INSERT INTO folga (barbeiro_id, inicio, fim, motivo, tipo) VALUES (?, ?, ?, 'teste', 'FOLGA')", equipe,
+                em(Reservas.TERCA, 0), em(Reservas.TERCA.plusDays(1), 0));
+        negadaPelaRegra(reservarCliente(equipe, as(10, 0)));
+        negadaPelaRegra(reservarComoVisitante(mvc, ContaDeTeste.ipNovo(), corpoGuest(corte, equipe, as(10, 0))));
+
+        // Quarta: a equipe perde a jornada do dia (só ela; o dono continua das 07h às 20h).
+        LocalDate quarta = Reservas.TERCA.plusDays(1);
+        jdbc.update("DELETE FROM jornada WHERE barbeiro_id = ? AND dia_semana = 3", equipe);
+        negadaPelaRegra(reservarCliente(equipe, DadosDeTeste.em(quarta, 10, 0)));
+        negadaPelaRegra(reservarComoVisitante(mvc, ContaDeTeste.ipNovo(),
+                corpoGuest(corte, equipe, DadosDeTeste.em(quarta, 10, 0))));
+        assertThat(reservasDaEquipe()).isZero();
+
+        // Com o dia do dono cheio, os mesmos pedidos voltam a dar FORA_DO_EXPEDIENTE (a agenda da equipe só conta depois).
+        diaCheioDoDono(Reservas.TERCA);
+        diaCheioDoDono(quarta);
+        reservarCliente(equipe, as(10, 0)).andExpect(jsonPath("$.code").value("FORA_DO_EXPEDIENTE"));
+        reservarComoVisitante(mvc, ContaDeTeste.ipNovo(), corpoGuest(corte, equipe, DadosDeTeste.em(quarta, 10, 0)))
+                .andExpect(jsonPath("$.code").value("FORA_DO_EXPEDIENTE"));
+    }
+
+    @Test
+    @DisplayName("A32: barbeiroId ausente na reserva pública é 400 VALIDACAO_INVALIDA: não há reserva sem barbeiro que escape da regra")
+    void semBarbeiroNaoEscapa() throws Exception {
+        reservar(mvc, Reservas.clienteLogado(mvc), """
+                { "servicoId": "%s", "inicio": "%s" }
+                """.formatted(corte, as(10, 0)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDACAO_INVALIDA"));
+    }
+
     // ---- A32: a reserva manual fica fora da regra (escolha 5) -------------------------------------------------------
 
     @Test
@@ -322,8 +360,8 @@ class EquipeSoComAgendaCheiaIT {
     }
 
     @Test
-    @DisplayName("A32: sem dono ativo (a conta ADMIN desativada ou o barbeiro dele desligado), a equipe está liberada")
-    void semDonoAtivoAEquipeEstaLiberada() throws Exception {
+    @DisplayName("A32: sem dono ativo (a conta ADMIN desativada ou o barbeiro dele desligado), a equipe está liberada e o log avisa, sem dado pessoal")
+    void semDonoAtivoAEquipeEstaLiberada(CapturedOutput saida) throws Exception {
         jdbc.update("UPDATE barbeiro SET ativo = false WHERE id = ?", dono);
         disponibilidade(Reservas.TERCA, null, corte)
                 .andExpect(jsonPath("$.equipeLiberada").value(true))
@@ -334,5 +372,8 @@ class EquipeSoComAgendaCheiaIT {
         jdbc.update("UPDATE barbeiro SET ativo = true WHERE id = ?", dono);
         jdbc.update("UPDATE usuario SET ativo = false WHERE id = ?", contaDoDono);
         disponibilidade(Reservas.TERCA, null, corte).andExpect(jsonPath("$.equipeLiberada").value(true));
+
+        String aviso = "Regra da equipe ligada sem dono ativo";
+        assertThat(saida.getAll()).contains(aviso).doesNotContain(contaDoDono.toString()).doesNotContain(dono.toString());
     }
 }
