@@ -314,7 +314,7 @@ class ReservaManualIT extends PainelBase {
                     .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("CAMPO_DESCONHECIDO"));
         }
         criar(m.contaA(), "{ \"barbeiroId\": \"" + m.barbeiroA() + "\", \"inicio\": \"" + as(15, 0) + "\" }")
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[0].field").value("servicoId"));
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors[0].field").value("servicoIds"));
         criar(null, corpo(m.servico(), m.barbeiroA(), as(15, 0), null, null)).andExpect(status().isUnauthorized());
         criar(conta("CLIENTE"), corpo(m.servico(), m.barbeiroA(), as(15, 0), null, null)).andExpect(status().isForbidden());
         criar(conta(true, "ADMIN"), corpo(m.servico(), m.barbeiroA(), as(15, 0), null, null)).andExpect(status().isForbidden())
