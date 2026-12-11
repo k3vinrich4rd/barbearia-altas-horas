@@ -15,10 +15,14 @@ test("A28: /#trajetoria, /#historia e /#barbeiro vão para quem-somos; /#duvidas
 
   // dentro da home, um link para /#trajetoria (o menu de antes) também leva a quem-somos
   await page.goto("/");
-  await page.evaluate(() => {
-    window.location.hash = "trajetoria";
-  });
-  await expect(page).toHaveURL(/\/#quem-somos$/);
+  // O goto resolve no "load", às vezes antes da hidratação: aí o Next regrava a URL sem o hash e o ouvinte de
+  // hashchange ainda não existe. Repete a troca até a página hidratada responder (corrida do teste, não do site).
+  await expect(async () => {
+    await page.evaluate(() => {
+      window.location.hash = "trajetoria";
+    });
+    await expect(page).toHaveURL(/\/#quem-somos$/, { timeout: 1000 });
+  }).toPass({ timeout: 15000 });
   await expect(page.locator("#quem-somos").getByRole("heading", { level: 2 })).toBeInViewport();
 
   await page.goto("/#duvidas");
