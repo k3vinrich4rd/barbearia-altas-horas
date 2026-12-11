@@ -66,8 +66,6 @@ test("A43: visitante e cliente com cadastro marcam com o Eduardo e pagam; o selo
   const paginaDoCliente = await cliente.newPage();
   await cadastrarCliente(paginaDoCliente, emailUnico("cliente-aviso"));
   await escolherHorario(paginaDoCliente, horarioDoCliente);
-  await paginaDoCliente.getByRole("button", { name: "Reservar" }).click();
-  await expect(paginaDoCliente).toHaveURL(/\/agendar\/pagamento\//);
   await pagarComPixESimular(paginaDoCliente);
   await cliente.close();
 

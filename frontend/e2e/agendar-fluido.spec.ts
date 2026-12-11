@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { emailUnico } from "./apoio";
+import { emailUnico, enviarPagamento, preencherVisitante } from "./apoio";
 
 // Fluxo de agendar em poucos toques (Fatia 12C). A reserva até a confirmação, com Pix e consulta, continua provada no
 // A57 de e2e-visitante.spec.ts e nos de cliente e cartão: aqui o que a 12C mudou.
@@ -51,11 +51,8 @@ test("A22: da home ao pagamento, as formas de reservar e o prazo vindo do expira
   await expect(page).toHaveURL(/\/agendar\/dados\?/);
 
   await expect(page.getByRole("link", { name: "Entrar" }).last()).toBeVisible();
-  await page.getByRole("button", { name: "Continuar sem conta" }).click();
-  await page.getByLabel("Nome").fill("Visitante Fluido");
-  await page.getByLabel("E-mail").fill(emailUnico("fluido"));
-  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000007");
-  await page.getByRole("button", { name: "Reservar" }).click();
+  await preencherVisitante(page, { nome: "Visitante Fluido", email: emailUnico("fluido"), whatsapp: "11900000007" });
+  await enviarPagamento(page, "Pix");
 
   await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   // o prazo é um cronômetro (expiraEm), com tempo restante até 60 min (D121), e não um número escrito na tela de agendar

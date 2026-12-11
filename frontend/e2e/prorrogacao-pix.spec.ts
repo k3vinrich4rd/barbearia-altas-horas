@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { CPF_DE_TESTE, emailUnico, escolherHorario, horarioLivre, statusDaReservaGuest } from "./apoio";
+import { emailUnico, enviarPagamento, escolherHorario, horarioLivre, preencherVisitante, statusDaReservaGuest } from "./apoio";
 
 // A27 (Fatia 14A; regra da Fatia 15, ADR 0015: 2 minutos por pedido): o fluxo inteiro com a API real. O prazo é de 3 minutos
 // (o piso do contrato), então o teste espera o último minuto de verdade (cerca de 2 minutos) antes de tocar em
@@ -17,19 +17,12 @@ test("A27: o visitante reserva, gera o Pix, espera o último minuto, acrescenta 
 }) => {
   const horario = await horarioLivre(request);
   await escolherHorario(page, horario);
-  await page.getByRole("button", { name: "Continuar sem conta" }).click();
-  await page.getByLabel("Nome").fill("Visitante de Teste");
-  await page.getByLabel("E-mail").fill(emailUnico("prorrogacao"));
-  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000005");
-  await page.getByRole("button", { name: "Reservar" }).click();
+  await preencherVisitante(page, { nome: "Visitante de Teste", email: emailUnico("prorrogacao"), whatsapp: "11900000005" });
+
+  // Pix gerado (reserva e cobrança num clique), mas ainda não pago
+  await enviarPagamento(page, "Pix");
   await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   const reservaId = page.url().split("/").pop()!.split("?")[0];
-
-  // Pix gerado, mas ainda não pago
-  await page.getByLabel(/Li e aceito/).check();
-  await page.getByLabel("CPF").fill(CPF_DE_TESTE);
-  await page.getByLabel("Pix").check();
-  await page.getByRole("button", { name: "Pagar" }).click();
   const copiaECola = page.getByLabel("Pix copia e cola");
   await expect(copiaECola).toBeVisible();
   const pixAntes = await copiaECola.inputValue();

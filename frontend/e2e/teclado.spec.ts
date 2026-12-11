@@ -74,29 +74,22 @@ test("A55: o fluxo do visitante se faz só com o teclado, com foco visível, lin
   await expect(page).toHaveURL(/\/agendar\/dados\?/);
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 
-  // dados do visitante
-  await tabAte(page, page.getByRole("button", { name: "Continuar sem conta" }));
-  await page.keyboard.press("Space");
+  // dados e pagamento no mesmo passo (25C-2): campos, CPF, aceite com Espaço e Gerar Pix com Enter
   for (const [rotulo, valor] of [
-    ["Nome", "Visitante Teclado"],
-    ["E-mail", emailUnico("teclado")],
-    ["WhatsApp", "11900000005"],
+    [/^Nome$/, "Visitante Teclado"],
+    [/^E-mail$/, emailUnico("teclado")],
+    [/^WhatsApp$/, "11900000005"],
+    [/^CPF/, CPF_DE_TESTE],
   ] as const) {
-    await tabAte(page, page.getByLabel(rotulo, { exact: true }));
+    await tabAte(page, page.getByLabel(rotulo));
     await page.keyboard.type(valor);
   }
-  await tabAte(page, page.getByRole("button", { name: "Reservar" }));
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/agendar\/pagamento\//);
-
-  // pagamento: caixa com Espaço, CPF, método com setas, Pagar com Enter
   await tabAte(page, page.getByLabel(/Li e aceito/));
   await page.keyboard.press("Space");
   await expect(page.getByLabel(/Li e aceito/)).toBeChecked();
-  await tabAte(page, page.getByLabel("CPF"));
-  await page.keyboard.type(CPF_DE_TESTE);
-  await tabAte(page, page.getByRole("button", { name: "Pagar" }));
+  await tabAte(page, page.getByRole("button", { name: "Gerar Pix" }));
   await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   await expect(page.getByLabel("Pix copia e cola")).toBeVisible();
   await tabAte(page, page.getByRole("button", { name: "Copiar" }));
   await tabAte(page, page.getByRole("button", { name: "Simular pagamento" }));
@@ -202,16 +195,16 @@ test.describe("resumo fixo não cobre o foco", () => {
     await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await expect(page).toHaveURL(/\/agendar\/dados\?/);
-    await page.getByRole("button", { name: "Continuar sem conta" }).click();
 
-    // Desde a Fatia 19 (D223, decisão 7) o Reservar fica desabilitado até nome, e-mail e WhatsApp estarem preenchidos;
-    // quem usa o teclado preenche os campos antes de chegar nele. O que este teste prova continua o mesmo: o resumo fixo
-    // não esconde o foco em nenhum campo até o Reservar.
+    // O Gerar Pix fica desabilitado até tudo estar preenchido e o aceite marcado; quem usa o teclado preenche os campos
+    // antes de chegar nele. O que este teste prova continua o mesmo: o resumo fixo não esconde o foco em nenhum campo.
     await page.getByLabel("Nome", { exact: true }).fill("Lúcia Teste");
     await page.getByLabel("E-mail", { exact: true }).fill("lucia.teste@example.com");
     await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000000");
+    await page.getByLabel(/^CPF/).fill(CPF_DE_TESTE);
+    await page.getByLabel(/Li e aceito/).check();
     await page.getByLabel("Nome", { exact: true }).focus();
-    const reservar = page.getByRole("button", { name: "Reservar" });
+    const reservar = page.getByRole("button", { name: "Gerar Pix" });
     const handle = await reservar.elementHandle();
     for (let i = 0; i < 40; i++) {
       const escondido = await caixaDoFocoEscondidaPeloResumo(page);
@@ -219,7 +212,7 @@ test.describe("resumo fixo não cobre o foco", () => {
       if (await handle!.evaluate((el) => el === document.activeElement)) return;
       await page.keyboard.press("Tab");
     }
-    throw new Error("o foco não chegou em Reservar");
+    throw new Error("o foco não chegou em Gerar Pix");
   });
 
   test("RF-5: axe (WCAG 2.2 AA) em /agendar e /agendar/dados, em 360×800 e em 1280×800", async ({ page, request }) => {
