@@ -148,4 +148,13 @@ class AsaasGatewayCpfNoLogTest {
         semCpf("saída do processo (erro 4xx)", saida.getAll());
         semCpf("eventos do logback (erro 4xx)", linhasDoLogback());
     }
+
+    @Test
+    @DisplayName("sanidade: o detector reprova texto com o CPF formatado, só os dígitos ou os 9 primeiros, e aprova a máscara")
+    void detectorReprovaTextoComCpf() {
+        assertThat(CPF.apareceEm("log " + CPF.formatado())).as("formatado").isTrue();
+        assertThat(CPF.apareceEm("log " + CPF.digitos())).as("só dígitos").isTrue();
+        assertThat(CPF.apareceEm("log " + CPF.digitos().substring(0, 9))).as("9 primeiros").isTrue();
+        assertThat(CPF.apareceEm("log ***.***.***-" + CPF.digitos().substring(9))).as("a máscara não é o CPF").isFalse();
+    }
 }

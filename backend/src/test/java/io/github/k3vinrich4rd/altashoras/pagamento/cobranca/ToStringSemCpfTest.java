@@ -37,4 +37,13 @@ class ToStringSemCpfTest {
         semCpf("CobrancaRequest sem máscara", new CobrancaRequest(UUID.randomUUID(), MetodoPagamento.CARTAO_CREDITO,
                 CPF.digitos(), true, 4).toString());
     }
+
+    @Test
+    @DisplayName("sanidade: o detector reprova texto com o CPF formatado, só os dígitos ou os 9 primeiros, e aprova a máscara")
+    void detectorReprovaTextoComCpf() {
+        assertThat(CPF.apareceEm("x " + CPF.formatado() + " y")).as("formatado").isTrue();
+        assertThat(CPF.apareceEm("x " + CPF.digitos() + " y")).as("só dígitos").isTrue();
+        assertThat(CPF.apareceEm("x " + CPF.digitos().substring(0, 9) + " y")).as("9 primeiros").isTrue();
+        assertThat(CPF.apareceEm("***.***.***-" + CPF.digitos().substring(9))).as("a máscara não é o CPF").isFalse();
+    }
 }
