@@ -135,7 +135,7 @@ public abstract class AlcanceBase extends PainelBase {
         if (onde != null) {
             jdbc.update("""
                     UPDATE reserva SET regiao_bairro = ?, regiao_municipio_ibge = ?, regiao_cidade = ?, regiao_uf = ?,
-                                       regiao_consentimento_versao = '1.3' WHERE id = ?
+                                       regiao_consentimento_versao = '1.4' WHERE id = ?
                     """, onde.bairro(), onde.ibge(), onde.cidade(), onde.uf(), id);
         }
         return id;
@@ -158,7 +158,7 @@ public abstract class AlcanceBase extends PainelBase {
         jdbc.update("""
                 UPDATE usuario SET bairro = ?, regiao_municipio_ibge = ?, cidade = ?, uf = ? WHERE id = ?
                 """, onde.bairro(), onde.ibge(), onde.cidade(), onde.uf(), id);
-        jdbc.update("INSERT INTO consentimento (usuario_id, finalidade, versao_texto, aceito, registrado_em) VALUES (?, 'REGIAO_ALCANCE', '1.3', true, timestamptz '2026-11-01 00:00+00')", id);
+        jdbc.update("INSERT INTO consentimento (usuario_id, finalidade, versao_texto, aceito, registrado_em) VALUES (?, 'REGIAO_ALCANCE', '1.4', true, timestamptz '2026-11-01 00:00+00')", id);
         return id;
     }
 
@@ -168,7 +168,7 @@ public abstract class AlcanceBase extends PainelBase {
         UUID id = reserva(barbeiro, servico, inicio, status, null, clienteId, null);
         jdbc.update("""
                 UPDATE reserva r SET regiao_bairro = u.bairro, regiao_municipio_ibge = u.regiao_municipio_ibge,
-                       regiao_cidade = u.cidade, regiao_uf = u.uf, regiao_consentimento_versao = '1.3'
+                       regiao_cidade = u.cidade, regiao_uf = u.uf, regiao_consentimento_versao = '1.4'
                 FROM usuario u WHERE u.id = ? AND r.id = ? AND u.cidade IS NOT NULL
                 """, clienteId, id);
         return id;
@@ -178,7 +178,7 @@ public abstract class AlcanceBase extends PainelBase {
 
     protected static String corpoGuest(Catalogo c, String hora, String cep, boolean autoriza) {
         String campoCep = cep == null ? "" : ", \"cep\": \"%s\"".formatted(cep);
-        String consentimento = autoriza ? ", \"autorizaRegiao\": true, \"versaoTextoRegiao\": \"1.3\"" : "";
+        String consentimento = autoriza ? ", \"autorizaRegiao\": true, \"versaoTextoRegiao\": \"1.4\"" : "";
         return """
                 { "servicoId": "%s", "barbeiroId": "%s", "inicio": "%s",
                   "nome": "Visitante Teste", "email": "visitante@exemplo.test", "whatsapp": "(11) 90000-0002"%s%s }
@@ -192,7 +192,7 @@ public abstract class AlcanceBase extends PainelBase {
                 .content(corpoGuest(c, hora, cep, false)).with(ip(ipNovo())));
     }
 
-    /** Reserva do visitante marcando a caixinha de região com a versão vigente (1.3). */
+    /** Reserva do visitante marcando a caixinha de região com a versão vigente (1.4). */
     protected ResultActions reservarAutorizando(Catalogo c, String hora, String cep) throws Exception {
         return mvc.perform(MockMvcRequestBuilders.post("/agendamentos/guest").contentType(MediaType.APPLICATION_JSON)
                 .content(corpoGuest(c, hora, cep, true)).with(ip(ipNovo())));
@@ -222,7 +222,7 @@ public abstract class AlcanceBase extends PainelBase {
                         """.formatted(email, campos)).with(ip(ipNovo())));
     }
 
-    protected static final String REGIAO_OSASCO = ", \"cep\": \"06010-000\", \"autorizaRegiao\": true, \"versaoTextoRegiao\": \"1.3\"";
+    protected static final String REGIAO_OSASCO = ", \"cep\": \"06010-000\", \"autorizaRegiao\": true, \"versaoTextoRegiao\": \"1.4\"";
 
     protected ResultActions comoCliente(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder pedido,
             UUID clienteId, String corpo) throws Exception {

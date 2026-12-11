@@ -96,7 +96,7 @@ class SemDadoPessoalNoLogIT {
         String corpo = """
                 { "servicoId": "%s", "barbeiroId": "%s", "inicio": "%s", "nome": "Visitante Alcance",
                   "email": "visitante.alcance@exemplo.test", "whatsapp": "(11) 90000-0075", "cep": "%s",
-                  "autorizaRegiao": true, "versaoTextoRegiao": "1.3" }
+                  "autorizaRegiao": true, "versaoTextoRegiao": "1.4" }
                 """;
         // Os provedores de CEP aqui apontam para uma porta fechada (nenhuma rede real): a região não é resolvida.
         mvc.perform(post("/agendamentos/guest").contentType(MediaType.APPLICATION_JSON).with(ContaDeTeste.ip(ip))
@@ -123,7 +123,7 @@ class SemDadoPessoalNoLogIT {
         String email = ContaDeTeste.emailNovo();
         mvc.perform(json(post("/auth/cadastro"), """
                 { "nome": "Cliente Teste", "email": "%s", "whatsapp": "(11) 90000-0001", "senha": "%s",
-                  "cep": "01001-000", "aceitaMarketing": true, "autorizaRegiao": true, "versaoTextoRegiao": "1.3" }
+                  "cep": "01001-000", "aceitaMarketing": true, "autorizaRegiao": true, "versaoTextoRegiao": "1.4" }
                 """.formatted(email, ContaDeTeste.SENHA)).with(ContaDeTeste.ip(ip))).andExpect(status().isCreated());
         // O CPF nunca é aceito no cadastro: a recusa (400) também não pode devolver o valor ao log.
         mvc.perform(json(post("/auth/cadastro"), """
@@ -135,7 +135,7 @@ class SemDadoPessoalNoLogIT {
 
         mvc.perform(get("/cep/01001000").with(ContaDeTeste.ip(ip)));
         mvc.perform(put("/me/consentimentos/marketing").header("Authorization", acesso)
-                .contentType(MediaType.APPLICATION_JSON).content("{ \"aceito\": false, \"versaoTexto\": \"1.3\" }"));
+                .contentType(MediaType.APPLICATION_JSON).content("{ \"aceito\": false, \"versaoTexto\": \"1.4\" }"));
         mvc.perform(get("/me/dados").header("Authorization", acesso).with(ContaDeTeste.ip(ip))).andExpect(status().isOk());
 
         // Um visitante vencido e uma auditoria de mais de 1 ano, para o job ter o que limpar (e logar só a contagem).
@@ -176,16 +176,16 @@ class SemDadoPessoalNoLogIT {
         String email = ContaDeTeste.emailNovo();
         String corpoDoCadastro = """
                 { "nome": "Cliente Região", "email": "%s", "whatsapp": "(11) 90000-0088", "senha": "%s",
-                  "cep": "06010-000", "autorizaRegiao": true, "versaoTextoRegiao": "1.3" }
+                  "cep": "06010-000", "autorizaRegiao": true, "versaoTextoRegiao": "1.4" }
                 """.formatted(email, ContaDeTeste.SENHA);
         mvc.perform(json(post("/auth/cadastro"), corpoDoCadastro).with(ContaDeTeste.ip(ip))).andExpect(status().isCreated());
         Sessao sessao = ContaDeTeste.entrar(mvc, email, ContaDeTeste.SENHA);
         String acesso = "Bearer " + sessao.acesso();
         mvc.perform(put("/me").header("Authorization", acesso).contentType(MediaType.APPLICATION_JSON).with(ContaDeTeste.ip(ip))
-                .content("{ \"cep\": \"06010-000\", \"autorizaRegiao\": true, \"versaoTextoRegiao\": \"1.3\" }"))
+                .content("{ \"cep\": \"06010-000\", \"autorizaRegiao\": true, \"versaoTextoRegiao\": \"1.4\" }"))
                 .andExpect(status().isOk());
         mvc.perform(put("/me/consentimentos/regiao").header("Authorization", acesso).contentType(MediaType.APPLICATION_JSON)
-                .content("{ \"aceito\": false, \"versaoTexto\": \"1.3\" }")).andExpect(status().isOk());
+                .content("{ \"aceito\": false, \"versaoTexto\": \"1.4\" }")).andExpect(status().isOk());
 
         UUID barbeiro = DadosDeTeste.barbeiro(jdbc, true);
         UUID servico = DadosDeTeste.servico(jdbc, 30);
@@ -193,7 +193,7 @@ class SemDadoPessoalNoLogIT {
                 .content("""
                         { "servicoId": "%s", "barbeiroId": "%s", "inicio": "%s", "nome": "Visitante Região",
                           "email": "visitante.regiao@exemplo.test", "whatsapp": "(11) 90000-0089", "cep": "06010-000",
-                          "autorizaRegiao": true, "versaoTextoRegiao": "1.3" }
+                          "autorizaRegiao": true, "versaoTextoRegiao": "1.4" }
                         """.formatted(servico, barbeiro, DadosDeTeste.em(java.time.LocalDate.of(2026, 12, 1), 11, 0))))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         String id = JsonPath.read(reserva, "$.id");

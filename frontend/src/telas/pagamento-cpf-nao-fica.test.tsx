@@ -1,0 +1,74 @@
+import { screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
+import { zerarNavegacao } from "@/testes/navegacao";
+import { fixarRelogio } from "@/testes/render";
+import { api, cobrancaPix, espiarConsole, montar, preencher } from "@/testes/pagamento";
+
+vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
+vi.mock("qrcode", () => ({ default: { toDataURL: vi.fn(async () => "data:image/png;base64,QR") } }));
+ligarServidor();
+
+/** CPF sintético (Fatia 25, D-6): base de sequência óbvia de teste e os dois dígitos verificadores calculados aqui. */
+function cpfDeTeste(base: string): string {
+  const d = base.split("").map(Number);
+  for (const peso of [10, 11]) {
+    const soma = d.reduce((total, n, i) => total + n * (peso - i), 0);
+    const resto = (soma * 10) % 11;
+    d.push(resto === 10 ? 0 : resto);
+  }
+  const s = d.join("");
+  return `${s.slice(0, 3)}.${s.slice(3, 6)}.${s.slice(6, 9)}-${s.slice(9)}`;
+}
+
+const CPF = cpfDeTeste("111222333");
+const DIGITOS = CPF.replace(/\D/g, "");
+const formas = [DIGITOS, CPF, DIGITOS.slice(0, 9)];
+const temCpf = (texto: string) => formas.some((f) => texto.includes(f) || texto.replace(/\D/g, "").includes(DIGITOS));
+
+beforeEach(() => {
+  zerarNavegacao();
+  fixarRelogio();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("o CPF não fica no navegador depois do Pix (Fatia 25)", () => {
+  test("A7: depois de gerar o Pix, o CPF some do campo e não fica no texto da tela, em link de WhatsApp, no armazenamento nem no console", async () => {
+    const consoles = espiarConsole();
+    api();
+    let enviado: Record<string, unknown> | undefined;
+    servidor.use(
+      http.post(`${BFF}/pagamentos/cobrancas`, async ({ request }) => {
+        enviado = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(cobrancaPix({ cpfMascarado: `***.***.***-${DIGITOS.slice(9)}` }), { status: 201 });
+      }),
+    );
+    const { user } = montar();
+    await preencher(user, CPF);
+    await user.click(screen.getByRole("button", { name: "Pagar" }));
+    expect(await screen.findByLabelText("Pix copia e cola")).toHaveValue("SIMULADO-0001-ABCDEF");
+
+    // O CPF foi para a API (que repassa ao provedor de pagamento) e saiu do navegador.
+    await waitFor(() => expect(enviado).toBeDefined());
+    expect(enviado?.cpf === CPF).toBe(true);
+    const campo = screen.queryByLabelText("CPF") as HTMLInputElement | null;
+    expect(campo === null || campo.value === "").toBe(true);
+    expect(temCpf(document.body.textContent ?? "")).toBe(false);
+    expect(temCpf(document.body.innerHTML)).toBe(false);
+    const links = Array.from(document.querySelectorAll("a[href]")).map((a) => a.getAttribute("href") ?? "");
+    expect(links.some((href) => temCpf(decodeURIComponent(href)))).toBe(false);
+    expect(links.filter((href) => href.includes("wa.me")).some((href) => temCpf(decodeURIComponent(href)))).toBe(false);
+    expect(temCpf(window.location.href)).toBe(false);
+    const guardado = [
+      ...Object.keys(localStorage).map((k) => k + (localStorage.getItem(k) ?? "")),
+      ...Object.keys(sessionStorage).map((k) => k + (sessionStorage.getItem(k) ?? "")),
+    ].join(" ");
+    expect(temCpf(guardado)).toBe(false);
+    expect(temCpf(document.cookie)).toBe(false);
+    const escrito = consoles.flatMap((espiao) => espiao.mock.calls.flat().map(String)).join(" ");
+    expect(temCpf(escrito)).toBe(false);
+  });
+});

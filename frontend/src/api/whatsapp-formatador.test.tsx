@@ -30,6 +30,14 @@ describe("formatador único do WhatsApp salvo (contrato: de 10 a 13 dígitos)", 
     expect(formatarWhatsapp("12345678901234")).toBe("12345678901234");
   });
 
+  test("A10: sem número (null ou undefined) devolve texto vazio, sem TypeError", () => {
+    expect(() => formatarWhatsapp(null)).not.toThrow();
+    expect(() => formatarWhatsapp(undefined)).not.toThrow();
+    expect(formatarWhatsapp(null)).toBe("");
+    expect(formatarWhatsapp(undefined)).toBe("");
+    expect(formatarWhatsapp("")).toBe("");
+  });
+
   test("D226: Meus dados mostra +55 (DD) para 55 e só + e os dígitos para outro DDI, como o painel", async () => {
     for (const [numero, esperado] of [
       ["351912345678", "+351912345678"],
