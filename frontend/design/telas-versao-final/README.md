@@ -319,6 +319,7 @@ Do início à confirmação, com serviço a mais, Pix, a equipe e o WhatsApp. Ca
 - Legenda: C5 Dados e forma de pagamento.
 - Cabeçalho **Agendar** · Sem cadastro; passo **2 · Pagamento** ativo.
 - `SEUS DADOS`, com os campos `NOME` Lúcia Teste · `E-MAIL` lucia@exemplo.com · `WHATSAPP` (11) 90000-0000 · `CPF (O BANCO PEDE PARA O PIX)` ●●●.●●●.●●●-●● (mascarado).
+  - **Atualização de 11/12/2026 (vale mais que a imagem):** o CPF é pedido no Pix e no cartão, porque o provedor de pagamento exige o CPF para cadastrar o cliente. O rótulo passa a ser `CPF`, com a ajuda "Pedimos o CPF só para gerar a cobrança. Não guardamos o número." (política de privacidade, item 1.4). A imagem acima continua como saiu no PDF de 07/12 e ainda mostra `CPF (O BANCO PEDE PARA O PIX)`.
 - Caixa marcada: Li e aceito a política de agendamento.
 - `FORMA DE PAGAMENTO`: **Pix** (selecionado) · Cartão.
 - Ao gerar o Pix, o horário fica guardado por **3 minutos**.
@@ -434,6 +435,7 @@ O mesmo caminho, com o resumo sempre ao lado. Cada tela fica numa moldura de nav
 - Legenda: D3 Seus dados e a forma de pagamento. Passo 2 · Pagamento ativo.
 - **Seus dados** · Usados só para o seu agendamento.
 - Campos em duas colunas: `NOME` Lúcia Teste · `WHATSAPP` (11) 90000-0000 · `E-MAIL` lucia@exemplo.com · `CPF (O BANCO PEDE PARA O PIX)` ●●●.●●●.●●●-●●.
+  - **Atualização de 11/12/2026 (vale mais que a imagem):** o CPF é pedido no Pix e no cartão, porque o provedor de pagamento exige o CPF para cadastrar o cliente. O rótulo passa a ser `CPF`, com a ajuda "Pedimos o CPF só para gerar a cobrança. Não guardamos o número." (política de privacidade, item 1.4). A imagem acima continua como saiu no PDF de 07/12 e ainda mostra `CPF (O BANCO PEDE PARA O PIX)`.
 - Caixa marcada: Li e aceito a política de agendamento.
 - `FORMA DE PAGAMENTO`: **Pix** (selecionado) · Cartão. Ao gerar o Pix, o horário fica guardado para você por **3 minutos**, e dá para pedir mais tempo.
 - `SEU AGENDAMENTO`: Serviços Corte + barba · 2 horas · Eduardo Candido · Ter, 15/12 · 10:00 · Total **R$ 75** · botão **Gerar Pix**.
