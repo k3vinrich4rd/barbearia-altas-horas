@@ -445,7 +445,7 @@ Sem e-mail, CPF, WhatsApp nem observação; `Cache-Control: no-store`; nunca em 
 
 **2. A equipe só aparece quando o dia do dono está completo.**
 - `BarbeiroPublico.dono` (e `barbeiros[].dono` da disponibilidade): rótulo do produto, sem `usuarioId` nem papel.
-- `Disponibilidade.equipeLiberada`: `true` quando **nenhum dono ativo tem horário livre** no dia para a duração pedida (agenda completa, folga, férias, fora do expediente ou dia que já passou) ou quando não há dono ativo; `false` enquanto o dono tem horário livre. Com `false`, `barbeiros` traz **só o dono**; a equipe não aparece, nem com `barbeiroId` da equipe (lista vazia, sem erro e sem `422`).
+- `Disponibilidade.equipeLiberada`: `true` quando **nenhum dono ativo tem horário livre** no dia para a duração pedida (agenda completa, folga, férias ou fora do expediente; dia que já passou nunca chega aqui, porque o `GET` responde antes `422 ANTECEDENCIA_INSUFICIENTE`) ou quando não há dono ativo; `false` enquanto o dono tem horário livre. Com `false`, `barbeiros` traz **só o dono**; a equipe não aparece, nem com `barbeiroId` da equipe (lista vazia, sem erro e sem `422`).
 - `POST /agendamentos` e `POST /agendamentos/guest` com barbeiro da equipe enquanto o dono tem horário livre: `422 EQUIPE_SO_COM_AGENDA_CHEIA`. A **reserva manual não tem esta regra**: o profissional marca os próprios clientes (tela E13: "só aparecem os seus horários livres").
 
 **3. Horas cheias e o próximo horário do dono.**

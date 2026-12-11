@@ -2122,7 +2122,7 @@ components:
           type: boolean
           description: |
             1.15.0 (D235; telas C04 e D02). `true` quando **nenhum barbeiro `dono` ativo tem horário livre** neste dia para a
-            duração pedida (agenda completa, ou dia fechado por folga, férias ou fora do expediente, ou o dia já passou) e
+            duração pedida (agenda completa, ou dia fechado por folga, férias ou fora do expediente) e
             quando não há dono ativo. `false` enquanto o dono tem horário livre. Sai só do `horarios` do dono, que já é público:
             não mostra agenda de terceiros nem o motivo de uma folga. Com `false`, `barbeiros` traz **só o dono**; a equipe não
             aparece, nem com `barbeiroId` da equipe (a lista fica vazia, sem erro). Sempre enviado desde a 1.15.0; ausente = `true`
