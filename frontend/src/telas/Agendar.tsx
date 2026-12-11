@@ -735,7 +735,7 @@ export function Agendar() {
                 className="botao-tracejado"
                 ref={botaoSomar}
                 aria-expanded={somando}
-                aria-controls="painel-somar"
+                aria-controls={somando ? "painel-somar" : undefined}
                 aria-describedby={principalSoma ? undefined : "motivo-principal-nao-soma"}
                 disabled={!principalSoma}
                 onClick={() => setSomando((aberto) => !aberto)}
