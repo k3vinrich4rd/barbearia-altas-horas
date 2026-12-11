@@ -11,9 +11,7 @@ ligarServidor();
 
 // Fatia 18 (D222): hoje é ter 01/12/2026.
 function abrir(inicio: string) {
-  definirBusca(
-    new URLSearchParams({ servicoId: CINCO_SERVICOS[1].id, barbeiroId: BARBEIRO.id, inicio }).toString(),
-  );
+  definirBusca(new URLSearchParams({ servicoId: CINCO_SERVICOS[1].id, barbeiroId: BARBEIRO.id, inicio }).toString());
 }
 
 beforeEach(() => {

@@ -56,11 +56,10 @@ describe("resumo fixo em /agendar/dados (Fatia 14D, M3)", () => {
     // de volta em /agendar: serviço, dia e horário já marcados, e Continuar habilitado
     definirBusca(destino.searchParams.toString());
     renderizar(<Agendar />);
-    expect(await screen.findByRole("radio", { name: /Corte Degradê/ })).toBeChecked();
+    // Fatia 25C-1: com o serviço escolhido o cartão (nome, duração e preço) toma o lugar da lista
+    expect(await screen.findByText(/Corte Degradê/, { selector: ".cartao-servico-nome" })).toBeInTheDocument();
     expect(screen.getByLabelText("Outro dia")).toHaveValue("2026-11-24");
-    await vi.waitFor(() =>
-      expect(screen.getByRole("button", { name: "10:00" })).toHaveAttribute("aria-pressed", "true"),
-    );
+    await vi.waitFor(() => expect(screen.getByRole("radio", { name: "10:00" })).toBeChecked());
     expect(screen.getByRole("button", { name: "Continuar" })).toBeEnabled();
   });
 });

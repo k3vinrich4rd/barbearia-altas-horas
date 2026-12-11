@@ -91,7 +91,7 @@ test("A5: em /agendar a 360 px o último serviço, a faixa de expediente e o úl
   await expect(servicos.first()).toBeVisible();
   await acimaDaBarra(servicos.last(), barra, "último serviço");
 
-  await servicos.first().check();
+  await servicos.first().click();
   const dataAberta = proximoDiaAberto();
   await page.getByLabel("Outro dia").fill(dataAberta);
   const expediente = page.getByText(/^Atende das /).first();
@@ -100,7 +100,7 @@ test("A5: em /agendar a 360 px o último serviço, a faixa de expediente e o úl
 
   const tarde = page.getByRole("group", { name: "Tarde" });
   await expect(tarde).toBeVisible();
-  const ultimoTarde = tarde.getByRole("button").last();
+  const ultimoTarde = tarde.getByRole("radio").last();
   await acimaDaBarra(ultimoTarde, barra, "último horário da tarde");
 });
 
@@ -192,7 +192,7 @@ test("A10: em /agendar a 360 e 1280, o dia 5 de um mês futuro aparece em pt-BR 
     await page.setViewportSize(tamanho);
     await page.goto("/agendar");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("radio").first().check();
+    await page.getByRole("radio").first().click();
     const campo = page.getByLabel("Outro dia");
     await expect(campo).toHaveAttribute("lang", "pt-BR");
     await campo.fill(dia.iso);
@@ -329,7 +329,7 @@ test("A15: home, cadastro, entrar, agendar e dados (com sessão) a 360 e 1280 se
 async function escolherPrimeiroHorarioNoModoWhatsapp(page: Page) {
   await page.goto("/agendar?via=whatsapp");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("radio").first().check();
+  await page.getByRole("radio").first().click();
   const chip = page.locator(".chip-horario:not(.chip-indisponivel)").first();
   await expect(chip).toBeVisible();
   await chip.click();

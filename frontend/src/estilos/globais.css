@@ -31,6 +31,12 @@
   /* Altura de um cartão de serviço do /agendar (a partir de 48rem), usada no esqueleto da lista. */
   --medida-opcao-esqueleto: 5.25rem;
   --medida-menu-painel: 12rem;
+  /* Fatia 25C-1: alturas reservadas do /agendar (CLS): chip de dia, cartão do serviço e grade de horários. */
+  --medida-dia-chip: 5.5rem;
+  --medida-cartao-servico: 6.375rem;
+  --medida-grade-horarios: 16rem;
+  --medida-cartao-lateral: 28rem;
+  --medida-coluna-lateral: 22rem;
   /* 128px: teto da barra compacta no celular, sem A+. 176px: teto com A+ (zoom até 150%). */
   --resumo-fixo-altura: calc(var(--space-16) * 2);
   --resumo-fixo-altura-ampliada: calc((var(--space-16) * 2) + var(--space-12));
@@ -1088,6 +1094,11 @@ dd {
   min-width: 0;
 }
 
+.proximo-livre {
+  display: flex;
+  min-height: var(--space-12);
+}
+
 .proximo-livre .botao {
   white-space: normal;
   flex-wrap: wrap;
@@ -1096,76 +1107,218 @@ dd {
   text-align: start;
 }
 
-/* Agendar (Fatia 12C): tira de 7 dias, chips de horário e resumo fixo com Continuar */
-/* A seção e a caixa recortam; os 7 chips rolam só dentro da tira, sem entrar no scrollWidth da página (RF-7). */
+/* Agendar (Fatia 25C-1): fila de "Próximo dia livre" (4 dias no celular, 8 a partir de 60rem), dias e horários como grupos de
+ * rádio. O rádio fica sobre o cartão, transparente: o alvo de toque é o cartão inteiro e o foco aparece no cartão. */
 section[aria-labelledby="passo-dia"] {
   min-width: 0;
   max-width: 100%;
   overflow-x: clip;
 }
 
-.dias-tira-caixa {
+.fila-dias-caixa {
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  overflow-x: clip;
-  contain: inline-size paint;
 }
 
-.dias-tira {
-  display: flex;
+.fila-dias {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2);
-  overflow-x: auto;
-  padding-bottom: var(--space-2);
-  /* Sem min-width:0 a tira (7 chips) estica a página; o overflow-x fica inútil (RF-7). */
-  min-width: 0;
-  width: 100%;
-  max-width: 100%;
+  /* altura reservada antes dos dados chegarem (CLS) */
+  min-height: var(--medida-dia-chip);
+}
+
+/* A linha dos avisos e do "Ver mais dias": sempre ocupa a altura de um alvo de toque, para a página não pular (CLS). */
+/* CLS: o corpo do /agendar (e o cartão "Seu agendamento") ocupa o lugar invisível até os dados chegarem; visibility: hidden
+ * não conta como deslocamento e some do teclado e do leitor de tela. */
+.agendar-corpo {
+  position: relative;
+}
+
+.agendar-espera {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  margin: 0;
+  visibility: visible;
+}
+
+.agendar-corpo[data-pronto="false"],
+.seu-agendamento[data-pronto="false"] {
+  visibility: hidden;
+}
+
+.fila-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: var(--alvo-toque);
+}
+
+.fila-rodape .nota {
+  margin: 0;
 }
 
 .dia-chip {
-  flex: none;
+  position: relative;
   display: grid;
   justify-items: center;
-  /* Largura travada: "livre", "Fechado" e "sem horário" não alargam o chip (RF-7). 64 px ≥ alvo de 44 px. */
-  width: var(--space-16);
-  max-width: var(--space-16);
-  min-width: var(--alvo-toque);
-  min-height: var(--space-12);
-  padding: var(--space-2) var(--space-3);
+  align-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--medida-dia-chip);
+  padding: var(--space-2) var(--space-1);
   border: var(--traco-1) solid var(--borda-forte);
   border-radius: var(--radius-md);
   background: var(--superficie);
   color: var(--texto);
   font-family: var(--tipo-corpo-familia);
+  font-size: var(--tipo-legenda-tamanho);
   cursor: pointer;
 }
 
-.dia-chip[aria-pressed="true"] {
+.dia-chip-numero {
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+  font-weight: var(--tipo-titulo-secao-peso);
+  line-height: 1;
+}
+
+.dia-chip-semana,
+.dia-chip-mes {
+  line-height: var(--tipo-legenda-altura);
+}
+
+.dia-chip-espera {
+  border-style: dashed;
+  border-color: var(--borda);
+  cursor: default;
+}
+
+.radio-do-chip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.dia-chip:has(input:checked) {
   background: var(--acao-fundo);
   color: var(--acao-texto);
   border-color: var(--acao-fundo);
 }
 
-.dia-chip[data-livre="nao"] {
-  border-style: dashed;
-  /* --texto-suave: o --texto-apagado não passa no contraste AA do tema escuro (axe A54) */
+.dia-chip:has(input:focus-visible),
+.chip-horario:has(input:focus-visible) {
+  outline: var(--traco-3) solid var(--foco);
+  outline-offset: var(--traco-3);
+}
+
+.rotulo-secao {
+  margin: var(--space-6) 0 var(--space-2);
+  font-family: var(--tipo-rotulo-familia);
+  font-size: var(--tipo-nota-tamanho);
+  line-height: var(--tipo-rotulo-altura);
+  font-weight: var(--tipo-rotulo-peso);
+  letter-spacing: var(--traco-2);
+  text-transform: uppercase;
   color: var(--texto-suave);
 }
 
-.dia-chip-nota {
-  font-size: var(--tipo-legenda-tamanho);
-  max-width: 100%;
+/* Cartão do serviço escolhido (C02): nome, "60 min · R$ 45" e o link Trocar. */
+.cartao-servico {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "nome trocar"
+    "detalhe trocar";
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--medida-cartao-servico);
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-md);
+  background: var(--superficie);
+}
+
+.cartao-servico p {
+  margin: 0;
   overflow-wrap: anywhere;
-  text-align: center;
 }
 
-/* C8 (Fatia 15): dia "Fechado" (sem expediente, ou folga ou férias no dia todo). Diferente de "sem horário" pela palavra e
- * pelo traço, não só pela cor (WCAG 1.4.1); não se escolhe (aria-disabled). */
-.dia-chip-fechado {
-  border-style: dashed;
+.cartao-servico-nome {
+  grid-area: nome;
+  font-weight: var(--tipo-rotulo-peso);
+}
+
+.cartao-servico-detalhe {
+  grid-area: detalhe;
   color: var(--texto-suave);
-  cursor: not-allowed;
+}
+
+.cartao-servico .link-botao {
+  grid-area: trocar;
+}
+
+.esqueleto-cartao .esqueleto-bloco {
+  display: block;
+  height: var(--medida-cartao-servico);
+}
+
+/* "Trocar" e "Ver mais dias": parecem link, mas são botões (não saem da página). Alvo de toque de 44 px. */
+.link-botao {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--traco-3);
+  cursor: pointer;
+}
+
+.link-botao:hover {
+  color: var(--texto-suave);
+}
+
+/* "+ Ver todos os serviços" (D01): botão tracejado. */
+.botao-tracejado {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  margin-top: var(--space-3);
+  padding: 0 var(--space-4);
+  border: var(--traco-1) dashed var(--borda-forte);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.linha-whatsapp {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: var(--traco-1) dashed var(--borda-forte);
+  color: var(--texto-suave);
+}
+
+.linha-whatsapp a {
+  color: var(--texto);
+  text-decoration: underline;
+}
+
+/* Horários: altura reservada para a grade (CLS); a lista de 6 serviços do computador já tem a sua. */
+.grade-horarios {
+  min-height: var(--medida-grade-horarios);
 }
 
 /* C8: o vão do almoço entre os períodos, "Fechado · 12h às 13h", sem a palavra almoço. Listrado, sem ser botão. */
@@ -1188,15 +1341,20 @@ section[aria-labelledby="passo-dia"] {
   color: var(--texto-suave);
 }
 
-.chip-horario[aria-pressed="true"] {
+.chip-horario:has(input:checked) {
   background: var(--acao-fundo);
   color: var(--acao-texto);
   border-color: var(--acao-fundo);
 }
 
+.chip-horario {
+  position: relative;
+}
+
 .chip-indisponivel {
   border-style: dashed;
-  color: var(--texto-apagado);
+  /* --texto-suave: o --texto-apagado não passa no contraste AA do tema escuro (axe); o traço e o riscado dizem "indisponível" */
+  color: var(--texto-suave);
   text-decoration: line-through;
   cursor: not-allowed;
 }
@@ -1205,6 +1363,21 @@ section[aria-labelledby="passo-dia"] {
  * para nada pular quando a API responde (CLS). A partir de 48rem o resumo volta a ser sticky e a reserva fica na altura de 2 linhas de cartões. */
 .reserva-servicos {
   min-height: calc(var(--space-16) * 7);
+}
+
+.reserva-servicos[data-modo="cartao"] {
+  min-height: var(--medida-cartao-servico);
+}
+
+/* Grade de horários (C02: 3 por linha; D01: 6 por linha). */
+.horarios-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.horarios-chips .chip-horario {
+  min-width: 0;
 }
 
 .resumo-fixo {
@@ -1763,7 +1936,6 @@ caption {
     width: min(var(--medida-foto-heroi), 100%);
   }
 
-
   .antes-de-pagar {
     display: grid;
     grid-template-columns: 1fr 2fr;
@@ -2202,8 +2374,8 @@ select[aria-invalid="true"] {
     opacity var(--mov-rapido) var(--mov-curva);
 }
 
-.chip-horario[aria-pressed="true"],
-.dia-chip[aria-pressed="true"] {
+.chip-horario:has(input:checked),
+.dia-chip:has(input:checked) {
   animation: chip-escolhido var(--mov-rapido) var(--mov-curva);
 }
 
@@ -2301,7 +2473,6 @@ select[aria-invalid="true"] {
   }
 }
 
-
 /* Fatia 20: esqueleto do formulário (A12) e da lista de serviços (A11). */
 .esqueleto-formulario .esqueleto-titulo {
   height: var(--space-8);
@@ -2336,4 +2507,193 @@ select[aria-invalid="true"] {
 }
 .dados-da-sessao dl {
   margin: 0 0 var(--space-3);
+}
+
+/* ---- Fatia 25C-1: "Seu agendamento" (A43). UM só elemento: rodapé fixo abaixo de 60rem, cartão lateral sticky a partir dele. ---- */
+.agendar-principal {
+  min-width: 0;
+}
+
+@media (max-width: 59.999rem) {
+  html:has(.seu-agendamento) {
+    scroll-padding-bottom: var(--resumo-fixo-reserva);
+  }
+
+  html:has(.seu-agendamento) :is(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])) {
+    scroll-margin-bottom: var(--resumo-fixo-reserva);
+  }
+
+  html:has(.seu-agendamento) .rodape,
+  html:has(.seu-agendamento) .rodape-enxuto {
+    padding-bottom: var(--resumo-fixo-ocupa);
+  }
+
+  .resumo-fixo.seu-agendamento {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: var(--resumo-fixo-altura-ampliada);
+    padding: var(--space-1) var(--space-4);
+    padding-bottom: calc(var(--space-1) + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+
+  .seu-agendamento .botao {
+    width: 100%;
+    min-height: var(--alvo-toque);
+    white-space: normal;
+  }
+
+  /* O título, a lista e a nota seguem para o leitor de tela; na tela só a linha do resumo e o botão. */
+  .seu-agendamento-titulo,
+  .seu-agendamento-dados {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .seu-agendamento-nota {
+    display: none;
+  }
+
+  .resumo-fixo.seu-agendamento .seu-agendamento-dados dd::after {
+    content: none;
+  }
+}
+
+.seu-agendamento-linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--tipo-legenda-tamanho);
+  line-height: var(--tipo-legenda-altura);
+}
+
+.seu-agendamento-texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seu-agendamento-preco {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+  font-weight: var(--tipo-titulo-secao-peso);
+}
+
+@media (min-width: 60rem) {
+  .agendar-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--medida-coluna-lateral);
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .resumo-fixo.seu-agendamento {
+    position: sticky;
+    inset-inline: auto;
+    top: var(--space-6);
+    bottom: auto;
+    z-index: auto;
+    margin-top: 0;
+    min-height: var(--medida-cartao-lateral);
+    padding: var(--space-6);
+    border: var(--traco-1) solid var(--borda-forte);
+    border-radius: var(--radius-md);
+    background: var(--superficie);
+    align-content: start;
+    gap: var(--space-3);
+    overflow: visible;
+  }
+
+  .seu-agendamento-titulo {
+    margin: 0;
+    font-family: var(--tipo-rotulo-familia);
+    font-size: var(--tipo-nota-tamanho);
+    line-height: var(--tipo-rotulo-altura);
+    letter-spacing: var(--traco-2);
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+
+  /* Com horário escolhido o cartão já mostra tudo na lista; a linha fica só para o leitor de tela (é a região aria-live). */
+  .seu-agendamento-linha[data-vazio="false"] {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* CLS: a linha vazia reserva as duas linhas que o texto pode ocupar entre "Escolha o serviço" e "Escolha um horário ao lado" */
+  .seu-agendamento-linha[data-vazio="true"] {
+    min-height: calc(2 * var(--tipo-legenda-altura));
+  }
+
+  .seu-agendamento-linha[data-vazio="true"] .seu-agendamento-texto {
+    white-space: normal;
+  }
+
+  .seu-agendamento-dados {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--space-4);
+    margin: 0;
+  }
+
+  .seu-agendamento-dados dt,
+  .seu-agendamento-dados dd {
+    padding: var(--space-2) 0;
+    border-bottom: var(--traco-1) solid var(--borda);
+    margin: 0;
+  }
+
+  /* CLS: o nome do serviço pode quebrar em 2 linhas; a linha já reserva as duas */
+  .seu-agendamento-dados dd:first-of-type {
+    min-height: calc(2lh + 2 * var(--space-2));
+  }
+
+  .seu-agendamento-dados dt {
+    color: var(--texto-suave);
+  }
+
+  .seu-agendamento-dados dd {
+    text-align: end;
+    font-weight: var(--tipo-rotulo-peso);
+    overflow-wrap: anywhere;
+  }
+
+  .seu-agendamento-dados .seu-agendamento-total {
+    font-family: var(--font-display);
+    font-size: var(--tipo-titulo-banner-tamanho);
+    line-height: var(--tipo-titulo-banner-altura);
+    border-bottom: 0;
+  }
+
+  .reserva-servicos,
+  .reserva-servicos[data-modo="cartao"] {
+    min-height: var(--medida-reserva-servicos-largo);
+  }
+
+  .fila-dias {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .horarios-chips {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .grade-horarios {
+    min-height: calc(var(--medida-grade-horarios) / 2);
+  }
 }

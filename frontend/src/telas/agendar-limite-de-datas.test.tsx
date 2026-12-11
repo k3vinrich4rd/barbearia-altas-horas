@@ -54,7 +54,7 @@ describe("limite de datas no calendário de /agendar", () => {
     await waitFor(() => expect(dia).toHaveValue(LIMITE));
     expect(await screen.findByText("Dá para marcar até 01/12/2027.")).toBeInTheDocument();
     // o último dia permitido continua escolhível
-    await screen.findByRole("button", { name: "10:00" });
+    await screen.findByRole("radio", { name: "10:00" });
     expect(consultadas).toContain(LIMITE);
   });
 
@@ -63,7 +63,7 @@ describe("limite de datas no calendário de /agendar", () => {
     renderizar(<Agendar />);
     expect(await screen.findByText("Dá para marcar até 01/12/2027.")).toBeInTheDocument();
     expect(screen.getByLabelText("Outro dia")).toHaveValue(LIMITE);
-    await screen.findByRole("button", { name: "10:00" });
+    await screen.findByRole("radio", { name: "10:00" });
   });
 
   test("A9: o mesmo limite vale no modo WhatsApp (?via=whatsapp usa o mesmo calendário)", async () => {

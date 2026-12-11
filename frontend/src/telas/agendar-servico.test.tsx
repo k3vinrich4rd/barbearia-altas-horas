@@ -35,7 +35,7 @@ describe("escolha de serviço", () => {
     );
     const { user } = renderizar(<Agendar />);
 
-    const grupo = await screen.findByRole("radiogroup");
+    const grupo = await screen.findByRole("radiogroup", { name: "Serviços" });
     const opcoes = within(grupo).getAllByRole("radio");
     expect(opcoes).toHaveLength(5);
     expect(within(grupo).getByText("R$ 60,00")).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe("escolha de serviço", () => {
     fireEvent.change(screen.getByLabelText(/Outro dia/), { target: { value: "2026-11-24" } });
     await waitFor(() => expect(consulta?.get("servicoId")).toBe(CINCO_SERVICOS[2].id));
 
-    await user.click(await screen.findByRole("button", { name: "10:00" }));
+    await user.click(await screen.findByRole("radio", { name: "10:00" }));
     await user.click(screen.getByRole("button", { name: "Continuar" })); // o chip só escolhe; o resumo fixo continua
     const destino = new URL(roteador.push.mock.calls[0][0], "http://x");
     expect(destino.pathname).toBe("/agendar/dados");

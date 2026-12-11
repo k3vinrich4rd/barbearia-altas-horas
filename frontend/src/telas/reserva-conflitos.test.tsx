@@ -73,8 +73,8 @@ describe("conflitos de reserva", () => {
     );
     definirBusca(volta.searchParams.toString());
     renderizar(<Agendar />);
-    expect(await screen.findByRole("button", { name: "11:00" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "10:00" })).toBeNull();
+    expect(await screen.findByRole("radio", { name: "11:00" })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "10:00" })).toBeNull();
     expect(screen.getByText(/Alguém pegou esse horário agorinha. Escolha outro logo abaixo./)).toBeInTheDocument();
     expect(leituras).toBeGreaterThanOrEqual(1); // o dia escolhido e a tira de 7 dias (Fatia 12C) consultam a disponibilidade
     (await import("@testing-library/react")).cleanup();
