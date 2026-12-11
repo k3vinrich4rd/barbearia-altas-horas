@@ -12,10 +12,14 @@ import org.jspecify.annotations.Nullable;
 public record BarbeiroNoCatalogo(UUID id, String nomeExibicao, @Nullable String whatsapp, boolean dono) {
 
     /**
-     * Construtor da projeção JPQL. {@code dono} (1.15.0, D235) é da regra da equipe.
-     * TODO(25F): marcar o barbeiro da conta ADMIN (ADR 0013); até lá, false, o valor de "sem a regra".
+     * Construtor da projeção JPQL, ainda sem o rótulo: {@code dono} (1.15.0, D235) vem de {@link #comDono}, que o
+     * controller aplica com os ids de {@link DonosDaBarbearia#idsAtivos()} (o barbeiro da conta ADMIN, ADR 0013).
      */
     public BarbeiroNoCatalogo(UUID id, String nomeExibicao, @Nullable String whatsapp) {
         this(id, nomeExibicao, whatsapp, false);
+    }
+
+    BarbeiroNoCatalogo comDono(boolean dono) {
+        return new BarbeiroNoCatalogo(id, nomeExibicao, whatsapp, dono);
     }
 }

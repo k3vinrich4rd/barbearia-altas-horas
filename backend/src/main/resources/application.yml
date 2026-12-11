@@ -54,6 +54,11 @@ app:
     # código. A validade do Pix no gateway sai delas (E23): início do prazo + expiracaoPagamentoMin + maximo x segundos.
     prorrogacao-pagamento: PT2M
     prorrogacao-maximo: 10
+    # Fatia 25F (D235, ADR 0016, escolha 4): a equipe só aparece em GET /disponibilidade, e só aceita reserva pública,
+    # quando nenhum dono (o barbeiro da conta ADMIN) tem horário livre no dia. Fora do contrato, nenhuma tela a mostra.
+    # false = desliga a regra sem deploy de código: equipeLiberada sempre true, proximoHorarioDoDono null e nenhum
+    # 422 EQUIPE_SO_COM_AGENDA_CHEIA. A reserva manual do painel nunca sofre a regra.
+    equipe-so-com-agenda-cheia: ${APP_AGENDA_EQUIPE_SO_COM_AGENDA_CHEIA:true}
   seguranca:
     jwt:
       # Sem valor padrão de propósito: sem JWT_SEGREDO (32 bytes ou mais) a API não sobe.

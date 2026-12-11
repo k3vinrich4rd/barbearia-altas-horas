@@ -73,6 +73,13 @@ public abstract class PainelBase {
         jdbc.update("DELETE FROM evento_webhook");
         jdbc.update("DELETE FROM reserva");
         jdbc.update("DELETE FROM event_publication");
+        // Fatia 25F (D235, ADR 0016): o barbeiro ligado a uma conta ADMIN é o dono, e com o dono livre a equipe some da
+        // disponibilidade e a reserva pública com ela dá 422. O dono que um teste anterior deixou ativo (AgendaNovaBase,
+        // BarbeiroAdminIT) não pode fechar a equipe do próximo: quem precisa de dono cria o seu no próprio teste.
+        jdbc.update("""
+                UPDATE barbeiro SET ativo = false
+                WHERE ativo AND usuario_id IN (SELECT usuario_id FROM usuario_papel WHERE papel = 'ADMIN')
+                """);
         // Grade de 30 min dos testes antigos (a barbearia real usa 60 desde a V17, D222; a HoraCheiaELimiteIT troca para 60).
         jdbc.update("UPDATE configuracao_agenda SET granularidade_min = 30, horizonte_dias = 365 WHERE id = 1");
         irPara(TERCA, 9, 30);
