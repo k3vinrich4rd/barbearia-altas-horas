@@ -39,6 +39,7 @@ import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.CalculadoraDeHor
 import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.ConfiguracaoAgenda;
 import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.ConfiguracaoAgendaRepository;
 import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.FonteDeBloqueios;
+import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.RegraDaEquipe;
 import io.github.k3vinrich4rd.altashoras.cep.CepApi;
 import io.github.k3vinrich4rd.altashoras.comum.erro.CodigoErro;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeLimite;
@@ -86,18 +87,21 @@ public class ReservarHorario {
     private final CepApi cepApi;
     private final Contas contas;
     private final ServicosReservados servicosReservados;
+    private final RegraDaEquipe regraDaEquipe;
     private final int limiteCep;
     private final Duration janelaCep;
 
     ReservarHorario(ConfiguracaoAgendaRepository configuracoes, ServicoRepository servicos, BarbeiroRepository barbeiros,
             FonteDeBloqueios bloqueios, ExpiracaoDeReservas expiracao, EntityManager em,
             PlatformTransactionManager gerenciador, LimitadorDeTentativas limitador, Clock clock, CepApi cepApi,
-            Contas contas, ServicosReservados servicosReservados, @Value("${app.limites.guest-max:3}") int limiteGuest,
+            Contas contas, ServicosReservados servicosReservados, RegraDaEquipe regraDaEquipe,
+            @Value("${app.limites.guest-max:3}") int limiteGuest,
             @Value("${app.limites.guest-janela:1h}") Duration janelaGuest,
             @Value("${app.limites.cep-max:30}") int limiteCep, @Value("${app.limites.cep-janela:1m}") Duration janelaCep) {
         this.cepApi = cepApi;
         this.contas = contas;
         this.servicosReservados = servicosReservados;
+        this.regraDaEquipe = regraDaEquipe;
         this.limiteCep = limiteCep;
         this.janelaCep = janelaCep;
         this.configuracoes = configuracoes;
@@ -253,6 +257,12 @@ public class ReservarHorario {
                     ConfiguracaoAgenda configAtual = configuracoes.findById(ConfiguracaoAgenda.ID_UNICO).orElseThrow();
                     Previa previa = validar(pedido, configAtual, agora);
                     ServicosDoPedido servicosAtuais = previa.servicos();
+                    // D235 (decisões 4 e 5): a regra da equipe vem ANTES de tudo o que depende da agenda do barbeiro da
+                    // equipe (expediente, folga, ocupação), para o 422 não virar oráculo. Só na reserva pública.
+                    if (manual == null) {
+                        regraDaEquipe.conferirReservaPublica(previa.barbeiro(), previa.data(), previa.fuso(),
+                                servicosAtuais.duracaoMin(), previa.regras(), agora);
+                    }
                     conferirNaGrade(previa, agora);
                     Horario horario = previa.horario();
                     Instant expiraEm = agora.plus(Duration.ofMinutes(configAtual.getExpiracaoPagamentoMin()));
@@ -300,14 +310,15 @@ public class ReservarHorario {
     }
 
     /** O que {@link #validar} já conferiu e a transação ainda precisa (a folga, que só se confere com a trava). */
-    private record Previa(Horario horario, ServicosDoPedido servicos, ZoneId fuso, LocalDate data, List<Turno> turnos,
-            Regras regras) {
+    private record Previa(Horario horario, Barbeiro barbeiro, ServicosDoPedido servicos, ZoneId fuso, LocalDate data,
+            List<Turno> turnos, Regras regras) {
     }
 
     /**
      * E1 e E2: a ordem das checagens decide o código de erro que o front recebe. Aqui vai tudo o que não depende da
      * folga; a grade (jornada, folga, granularidade) se confere depois, dentro da transação e com a trava do barbeiro.
-     * Ordem do contrato 1.15.0 (4.15): 404 (serviço ou barbeiro) → SERVICO_INATIVO → SERVICO_NAO_SOMA → ANTECEDENCIA.
+     * Ordem do contrato 1.15.0 (4.15): 404 (serviço ou barbeiro) → SERVICO_INATIVO → SERVICO_NAO_SOMA → ANTECEDENCIA;
+     * depois, já na transação, EQUIPE_SO_COM_AGENDA_CHEIA (só a pública) → FORA_DO_EXPEDIENTE → 409 do banco.
      */
     private Previa validar(Pedido pedido, ConfiguracaoAgenda config, Instant agora) {
         ServicosDoPedido servicosDoPedido = ServicosDoPedido.carregar(servicos, pedido.servicoIds());
@@ -344,7 +355,7 @@ public class ReservarHorario {
         Instant fim = inicio.plus(Duration.ofMinutes(servicosDoPedido.duracaoMin()));
         Instant fimOcupacao = fim.plus(Duration.ofMinutes(config.getIntervaloEntreAtendimentosMin()));
         return new Previa(new Horario(barbeiro.getId(), servicosDoPedido.primeiro().getId(), inicio, fim, fimOcupacao),
-                servicosDoPedido, fuso, data, turnos, regras);
+                barbeiro, servicosDoPedido, fuso, data, turnos, regras);
     }
 
     /**

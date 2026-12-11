@@ -7,6 +7,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.Barbeiro;
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.BarbeiroRepository;
+import io.github.k3vinrich4rd.altashoras.agenda.catalogo.DonosDaBarbearia;
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.ServicoRepository;
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.ServicoResumo;
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.ServicosDoPedido;
@@ -26,9 +28,9 @@ import io.github.k3vinrich4rd.altashoras.comum.erro.CodigoErro;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeNegocio;
 
 /**
- * Caso de uso "quais horários estão livres neste dia?". Só orquestra: valida, busca os dados em 4 consultas
- * (configuração, serviço, barbeiros com jornada, bloqueios), nunca uma por barbeiro, e entrega para a
- * CalculadoraDeHorarios. O expediente do dia (1.12.0) sai dos mesmos dados, sem consulta nova.
+ * Caso de uso "quais horários estão livres neste dia?". Só orquestra: valida, busca os dados num número fixo de
+ * consultas (configuração, serviço, barbeiros com jornada, contas do dono, bloqueios), nunca uma por barbeiro, e entrega
+ * para a CalculadoraDeHorarios. Desde a 1.15.0 aplica a regra da equipe ({@link RegraDaEquipe}). O expediente do dia (1.12.0) sai dos mesmos dados, sem consulta nova.
  * É uma foto: quem garante que dois clientes não pegam o mesmo horário é a constraint
  * do banco, na reserva (E11).
  */
@@ -42,14 +44,19 @@ public class ConsultaDisponibilidade {
     private final ServicoRepository servicos;
     private final BarbeiroRepository barbeiros;
     private final FonteDeBloqueios bloqueios;
+    private final DonosDaBarbearia donos;
+    private final RegraDaEquipe regraDaEquipe;
     private final Clock clock;
 
     ConsultaDisponibilidade(ConfiguracaoAgendaRepository configuracoes, ServicoRepository servicos,
-            BarbeiroRepository barbeiros, FonteDeBloqueios bloqueios, Clock clock) {
+            BarbeiroRepository barbeiros, FonteDeBloqueios bloqueios, DonosDaBarbearia donos,
+            RegraDaEquipe regraDaEquipe, Clock clock) {
         this.configuracoes = configuracoes;
         this.servicos = servicos;
         this.barbeiros = barbeiros;
         this.bloqueios = bloqueios;
+        this.donos = donos;
+        this.regraDaEquipe = regraDaEquipe;
         this.clock = clock;
     }
 
@@ -82,31 +89,43 @@ public class ConsultaDisponibilidade {
                 : List.of(barbeiros.buscarAtivoComJornadas(barbeiroId).orElseThrow(
                         () -> new ExcecaoDeNegocio(CodigoErro.RECURSO_NAO_ENCONTRADO, "Barbeiro não encontrado.")));
 
+        // D235: quem é dono (a conta ADMIN, ADR 0013). Sem filtro, os donos já estão entre os ativos; com o barbeiroId,
+        // os donos vêm numa consulta própria, para a regra olhar a agenda deles mesmo quando o pedido é de outro.
+        Set<UUID> contasDosDonos = donos.contasDosDonos();
+        List<Barbeiro> donosAtivos = barbeiroId == null
+                ? ativos.stream().filter(b -> DonosDaBarbearia.ehDono(b, contasDosDonos)).toList()
+                : regraDaEquipe.ligada() ? donos.ativosComJornadas(contasDosDonos) : List.of();
+
         Instant inicioDoDia = data.atStartOfDay(fuso).toInstant();
         Instant fimDoDia = data.plusDays(1).atStartOfDay(fuso).toInstant();
         Map<UUID, List<Bloqueio>> bloqueiosDoDia = bloqueios.noPeriodo(inicioDoDia, fimDoDia, agora);
 
         Regras regras = new Regras(config.getIntervaloEntreAtendimentosMin(), config.getGranularidadeMin());
-        int diaDaSemana = data.getDayOfWeek().getValue();
 
-        List<HorariosDoBarbeiro> resposta = ativos.stream().map(barbeiro -> {
-            List<Turno> turnos = barbeiro.getJornadas().stream()
-                    .filter(j -> j.getDiaSemana() == diaDaSemana)
-                    .map(j -> new Turno(j.getHoraInicio(), j.getHoraFim()))
-                    .toList();
-            List<Bloqueio> doBarbeiro = bloqueiosDoDia.getOrDefault(barbeiro.getId(), List.of());
-            List<String> horarios = alemDoLimite ? List.<String>of() : CalculadoraDeHorarios.calcular(data, fuso, turnos,
-                            doBarbeiro, duracaoMin, regras, agora)
-                    .stream().map(FORMATO_DO_CONTRATO::format).toList();
-            ExpedienteDoDia expediente = ExpedienteDoDia.calcular(data, fuso, turnos, doBarbeiro, FORMATO_DO_CONTRATO);
-            // TODO(25F): dono = o barbeiro da conta ADMIN (ADR 0013); até a regra da equipe entrar, false para todos.
-            return new HorariosDoBarbeiro(barbeiro.getId(), barbeiro.getNomeExibicao(), false, horarios, expediente);
-        }).toList();
+        // ADR 0016: a equipe está liberada quando nenhum dono tem início livre no dia (além do limite ninguém tem).
+        // Com a regra desligada, sempre liberada e sem próximo horário (não há "dia do dono completo" para mostrar).
+        boolean equipeLiberada = !regraDaEquipe.ligada() || alemDoLimite
+                || RegraDaEquipe.equipeLiberada(donosAtivos, bloqueiosDoDia, data, fuso, duracaoMin, regras, agora);
+        String proximoHorarioDoDono = !regraDaEquipe.ligada() || !equipeLiberada ? null
+                : regraDaEquipe.proximoHorarioDoDono(donosAtivos, data, ultimaData, fuso, duracaoMin, regras, agora)
+                        .map(FORMATO_DO_CONTRATO::format).orElse(null);
 
-        // TODO(25F): equipeLiberada e proximoHorarioDoDono saem da agenda do dono (ADR 0016). Até lá, o valor neutro do
-        // contrato: a equipe liberada (sem a regra) e nenhum próximo horário calculado.
+        List<HorariosDoBarbeiro> resposta = ativos.stream()
+                // Com a equipe fechada só o dono aparece; com o barbeiroId da equipe, lista vazia (sem erro, decisão 4).
+                .filter(barbeiro -> equipeLiberada || DonosDaBarbearia.ehDono(barbeiro, contasDosDonos))
+                .map(barbeiro -> {
+                    List<Turno> turnos = RegraDaEquipe.turnos(barbeiro, data);
+                    List<Bloqueio> doBarbeiro = bloqueiosDoDia.getOrDefault(barbeiro.getId(), List.of());
+                    List<String> horarios = alemDoLimite ? List.<String>of() : CalculadoraDeHorarios.calcular(data, fuso,
+                                    turnos, doBarbeiro, duracaoMin, regras, agora)
+                            .stream().map(FORMATO_DO_CONTRATO::format).toList();
+                    ExpedienteDoDia expediente = ExpedienteDoDia.calcular(data, fuso, turnos, doBarbeiro, FORMATO_DO_CONTRATO);
+                    return new HorariosDoBarbeiro(barbeiro.getId(), barbeiro.getNomeExibicao(),
+                            DonosDaBarbearia.ehDono(barbeiro, contasDosDonos), horarios, expediente);
+                }).toList();
+
         return new DisponibilidadeResposta(data.toString(), config.getFuso(), ultimaData.toString(),
                 pedidos.primeiro().getId(), pedidos.ids(), pedidos.itens().stream().map(ServicoResumo::de).toList(),
-                duracaoMin, pedidos.precoCentavos(), true, null, resposta);
+                duracaoMin, pedidos.precoCentavos(), equipeLiberada, proximoHorarioDoDono, resposta);
     }
 }
