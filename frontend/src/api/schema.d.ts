@@ -451,7 +451,7 @@ export interface paths {
          * Reserva como cliente logado (nasce AGUARDANDO_PAGAMENTO, trava o horário por 3 min)
          * @description Desde a 1.15.0 (D235): de 1 a 3 serviços em `servicoIds` (ou um só em `servicoId`, deprecated; **exatamente um** dos
          *     dois). O horário trava o bloco inteiro: a soma das durações, em horas seguidas. Qualquer hora do bloco ocupada:
-         *     `409 HORARIO_INDISPONIVEL`. Bloco que não cabe na jornada ou cai numa folga: `422 FORA_DO_EXPEDIENTE`. Serviço que não
+         *     `409 HORARIO_INDISPONIVEL`. Bloco que não cabe na jornada, atravessa o almoço ou cai numa folga (inclusive folga só de parte do dia, do dono ou da equipe): `422 FORA_DO_EXPEDIENTE`. Serviço que não
          *     soma com outro: `422 SERVICO_NAO_SOMA`. Barbeiro da equipe em dia em que o dono ainda tem horário livre para a duração:
          *     `422 EQUIPE_SO_COM_AGENDA_CHEIA`, checado **antes** de qualquer teste que dependa da agenda do barbeiro da equipe
          *     (expediente, folga e ocupação), para a resposta não revelar a agenda dele enquanto ela está escondida.
