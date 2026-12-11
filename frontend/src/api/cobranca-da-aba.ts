@@ -44,3 +44,13 @@ export function esquecerCobranca(reservaId: string): void {
     // nada a fazer
   }
 }
+
+/** Só para os testes: esvazia a memória e o sessionStorage da aba. */
+export function limparCobrancasDaAba(): void {
+  memoria.clear();
+  try {
+    sessionStorage.clear();
+  } catch {
+    // nada a fazer
+  }
+}

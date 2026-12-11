@@ -3,7 +3,7 @@ import { CPF_DE_TESTE, emailUnico, escolherHorario, horarioLivre, statusDaReserv
 
 // A27 (Fatia 14A; regra da Fatia 15, ADR 0015: 2 minutos por pedido): o fluxo inteiro com a API real. O prazo é de 3 minutos
 // (o piso do contrato), então o teste espera o último minuto de verdade (cerca de 2 minutos) antes de tocar em
-// "Acrescentar 2 minutos". O rótulo e a mensagem vêm de prorrogacao.segundos (120). Por isso o timeout é maior que o dos outros.
+// "Mais 2 minutos". O rótulo e a mensagem vêm de prorrogacao.segundos (120). Por isso o timeout é maior que o dos outros.
 test.setTimeout(300_000);
 
 const segundosDoContador = async (texto: string | null) => {
@@ -35,7 +35,7 @@ test("A27: o visitante reserva, gera o Pix, espera o último minuto, acrescenta 
   const pixAntes = await copiaECola.inputValue();
 
   // antes do último minuto o botão não existe
-  const acrescentar = page.getByRole("button", { name: "Acrescentar 2 minutos" });
+  const acrescentar = page.getByRole("button", { name: "Mais 2 minutos" });
   await expect(acrescentar).toHaveCount(0);
 
   // no último minuto ele aparece (a janela abre quando faltam 60 s, inclusive: o contador mostra 01:00 ou menos)

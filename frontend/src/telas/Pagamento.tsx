@@ -461,7 +461,7 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
                   {envio.erro?.acordando && (
                     <Aviso tipo="aviso">
                       A agenda está acordando. Toque em {metodo === "PIX" ? "Gerar Pix" : "Pagar com cartão"} de novo em
-                      instantes: o pagamento não será cobrado duas vezes.
+                      instantes e digite o CPF outra vez: o pagamento não será cobrado duas vezes.
                     </Aviso>
                   )}
                   {envio.esperando && <Aviso tipo="aviso">Tente de novo em {envio.restante} s.</Aviso>}

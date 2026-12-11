@@ -2,7 +2,7 @@
 // Cartão "Seu agendamento" dos passos de dados e de pagamento (Fatia 25C-2, A43/D-25C-8): UM só elemento no DOM, lateral e
 // sticky a partir de 60rem, rodapé fixo abaixo disso (o CSS da 25C-1: `.resumo-fixo.seu-agendamento`). Aqui só o conteúdo.
 import type { ReactNode } from "react";
-import { formatarDataCurta, formatarDiaDaSemana, formatarHora, formatarPreco } from "@/api/formato";
+import { formatarDataCurta, formatarDataLonga, formatarDiaDaSemana, formatarHora, formatarPreco } from "@/api/formato";
 import { precoSemCentavos } from "./ListaDeServicos";
 
 /** "1 hora", "2 horas" ou "45 min". */
@@ -11,9 +11,11 @@ export const duracaoEmTexto = (min: number) =>
 
 const capitalizar = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** "Ter, 15/12" e "Ter, 15/12 · 10:00" (fuso da barbearia). */
+const anoDe = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", year: "numeric" }).format(new Date(iso));
+
+/** "Ter, 15/12" e "Ter, 15/12 · 10:00" (fuso da barbearia); de outro ano que não o de hoje, com o ano ("Qua, 10/03/2027"). */
 export const diaCurto = (iso: string) =>
-  `${capitalizar(formatarDiaDaSemana(iso).slice(0, 3))}, ${formatarDataCurta(iso)}`;
+  `${capitalizar(formatarDiaDaSemana(iso).slice(0, 3))}, ${anoDe(iso) === anoDe(new Date().toISOString()) ? formatarDataCurta(iso) : formatarDataLonga(iso)}`;
 export const diaEHoraCurtos = (iso: string) => `${diaCurto(iso)} · ${formatarHora(iso)}`;
 
 interface ServicoResumo {

@@ -42,11 +42,11 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("pedir o horário pelo WhatsApp", () => {
-  test("WA-1 e WA-6: sem sessão, com número do barbeiro, aparecem Entrar, Continuar sem conta e o link com o nome acessível", async () => {
+  test("WA-1 e WA-6: sem sessão, com número do barbeiro, aparecem Entrar, o formulário já aberto e o link com o nome acessível (25C-2)", async () => {
     escolher(SEXTA);
     renderizar(<ReservaDados />, ANONIMO);
     expect(await screen.findByRole("link", { name: "Entrar" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Continuar sem conta" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Nome")).toBeInTheDocument();
     const link = await screen.findByRole("link", {
       name: "Pedir este horário pelo WhatsApp (abre o WhatsApp)",
     });
@@ -71,11 +71,11 @@ describe("pedir o horário pelo WhatsApp", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  test("WA-4: sem WhatsApp do barbeiro, a opção some e as outras duas continuam", async () => {
+  test("WA-4: sem WhatsApp do barbeiro, a opção some e o resto continua", async () => {
     escolher(SEXTA, { ...BARBEIRO, whatsapp: null });
     renderizar(<ReservaDados />, ANONIMO);
     expect(await screen.findByRole("link", { name: "Entrar" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Continuar sem conta" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Nome")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Pedir este horário pelo WhatsApp/ })).toBeNull();
     expect(screen.queryByText("Pelo WhatsApp")).toBeNull();
   });
@@ -94,7 +94,6 @@ describe("pedir o horário pelo WhatsApp", () => {
   test("A12: em /agendar/dados, com o Nome preenchido, a mensagem leva o nome, o preço e a duração (decisão 5)", async () => {
     escolher(SEXTA);
     const { user } = renderizar(<ReservaDados />, ANONIMO);
-    await user.click(await screen.findByRole("button", { name: "Continuar sem conta" }));
     const nome = await screen.findByLabelText("Nome");
     await user.type(nome, "Lúcia");
     const link = await screen.findByRole("link", { name: "Pedir este horário pelo WhatsApp (abre o WhatsApp)" });
@@ -104,11 +103,11 @@ describe("pedir o horário pelo WhatsApp", () => {
     );
   });
 
-  test("quem está logado vê o mesmo aviso e o link abaixo de Reservar", async () => {
+  test("quem está logado vê o mesmo aviso e o link abaixo do formulário", async () => {
     escolher(SEXTA);
+    servidor.use(http.get(`${BFF}/me`, () => HttpResponse.json({ id: "u1", nome: "Cliente Teste", email: "cliente@exemplo.test", whatsapp: "11900000001", papeis: ["CLIENTE"] })));
     renderizar(<ReservaDados />, CLIENTE);
-    expect(await screen.findByRole("button", { name: "Reservar" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Continuar sem conta" })).toBeNull();
+    expect(await screen.findByRole("button", { name: "Gerar Pix" })).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Pedir este horário pelo WhatsApp (abre o WhatsApp)" }),
     ).toBeInTheDocument();

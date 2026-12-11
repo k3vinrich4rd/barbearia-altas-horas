@@ -17,6 +17,14 @@ export function ligarServidor() {
       http.get(`${BFF}/barbeiros`, () =>
         HttpResponse.json([{ id: "b0000000-0000-4000-8000-000000000001", nomeExibicao: "Carlos Eduardo" }]),
       ),
+      // /agendar/dados (25C-2) lê a política de pagamento para o aceite e a versão da cobrança
+      http.get(`${BFF}/politica-pagamento`, () =>
+        HttpResponse.json({
+          versao: 1,
+          texto:
+            "Após o pagamento antecipado de 100%, não há cancelamento, remarcação ou estorno em caso de desistência ou falta.",
+        }),
+      ),
     ),
   );
   afterEach(() => servidor.resetHandlers());

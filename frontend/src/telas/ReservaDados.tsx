@@ -61,6 +61,8 @@ export function ReservaDados() {
   const [metodo, setMetodo] = useState<Metodo>("PIX");
   const [expirou, setExpirou] = useState(false);
   const [erroCartao, setErroCartao] = useState(false);
+  /** A reserva já foi criada e só a cobrança falhou: o aviso muda (nada de "confira em Meus agendamentos"). */
+  const [reservaFeita, setReservaFeita] = useState(false);
   const envio = useEnvio();
   /** A mesma reserva é reaproveitada se a cobrança falhar (D-25C-1): nada é criado duas vezes. */
   const reservaRef = useRef<string | null>(null);
@@ -113,7 +115,7 @@ export function ReservaDados() {
     barbeiro && servico && primeiroNome
       ? TEXTOS.pedidoWhatsappMensagem({
           primeiroNome,
-          nomeCliente: nome,
+          nomeCliente: entrou ? "" : valores.nome,
           servico: servico.nome,
           preco: formatarPreco(servico),
           duracaoMin: servico.duracaoMin,
@@ -179,6 +181,7 @@ export function ReservaDados() {
     await envio.executar(async () => {
       try {
         const reservaId = (reservaRef.current ??= await reservar());
+        setReservaFeita(true);
         chaveRef.current ??= crypto.randomUUID();
         const cobranca = await chamar(
           api().POST("/pagamentos/cobrancas", {
@@ -210,6 +213,7 @@ export function ReservaDados() {
           if (erro.code === "RESERVA_EXPIRADA") {
             reservaRef.current = null;
             chaveRef.current = null;
+            setReservaFeita(false);
             setExpirou(true);
             return;
           }
@@ -243,7 +247,9 @@ export function ReservaDados() {
       <div className="agendar-principal">
         <IndicadorDePassos passoAtual={2} />
         <h1>Seus dados</h1>
-        <p className="nota">Usados só para o seu agendamento.</p>
+        <p className="nota">
+          Usados só para o seu agendamento. <Link href={voltarParaEscolha({ inicio })}>Alterar horário</Link>
+        </p>
 
         {!entrou && (
           <p className="nota">
@@ -258,7 +264,13 @@ export function ReservaDados() {
           </Aviso>
         )}
         {erro && !erro.acordando && !expirou && <ErroDaReserva erro={erro} voltar={voltarParaEscolha()} />}
-        {erro?.acordando && (
+        {erro?.acordando && reservaFeita && (
+          <Aviso tipo="aviso" focar>
+            A agenda está acordando. Toque em {metodo === "PIX" ? "Gerar Pix" : "Pagar com cartão"} de novo em instantes e
+            digite o CPF outra vez: a reserva é a mesma e o pagamento não será cobrado duas vezes.
+          </Aviso>
+        )}
+        {erro?.acordando && !reservaFeita && (
           <Aviso tipo="erro" focar>
             {entrou ? (
               <>
@@ -417,7 +429,7 @@ export function ReservaDados() {
             {rotuloDoBotao}
           </Botao>
         }
-        nota={TEXTOS.pagamentoAntecipado}
+        nota={dataDistante ? undefined : TEXTOS.pagamentoAntecipado}
       />
     </div>
   );

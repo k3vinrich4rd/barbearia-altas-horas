@@ -102,6 +102,7 @@ export function Cronometro({
   const porcento = Math.min(100, Math.round((restante / total) * 100));
   // sem animação: a barra anda em degraus de 10 segundos
   const degrau = Math.min(100, Math.ceil(porcento / 10) * 10);
+  const dica = <p className="nota">Sempre que faltar 1 minuto, você pode pedir mais tempo, até {maximo} vezes.</p>;
   const rotulo = prorrogacao ? `Mais ${descreverTempo(prorrogacao.segundos)}` : "Mais tempo";
   return (
     <div className="cronometro">
@@ -124,18 +125,16 @@ export function Cronometro({
             </div>
             {janelaAberta && !sem && prorrogacao && aoAcrescentar && (
               <Botao onClick={aoAcrescentar} disabled={acrescentando}>
-                <Icone nome="relogio" /> {acrescentando ? "Pedindo…" : rotulo}
+                <Icone nome="relogio" /> {acrescentando ? "Acrescentando…" : rotulo}
               </Botao>
             )}
-            {sem && <p className="nota">Você já pediu mais tempo {maximo} vezes.</p>}
             {janelaAberta && (prorrogacao?.usadas ?? 0) >= 1 && prorrogacao?.restantes !== undefined && (
               <p className="nota cronometro-pedidos">{TEXTOS.pedidosRestantes(prorrogacao.restantes)}</p>
             )}
+            {sem ? <p className="nota">Você já pediu mais tempo {maximo} vezes.</p> : dica}
           </div>
         ) : (
-          <p className="nota">
-            Sempre que faltar 1 minuto, você pode pedir mais tempo, até {maximo} vezes.
-          </p>
+          dica
         )}
       </div>
       <p aria-live="polite" className="so-leitor">

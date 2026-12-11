@@ -39,7 +39,7 @@ describe("acompanhar o pagamento", () => {
     );
     const { user, unmount } = montar(opcoes());
     await preencher(user);
-    await user.click(screen.getByRole("button", { name: "Pagar" }));
+    await user.click(screen.getByRole("button", { name: "Gerar Pix" }));
     await screen.findByLabelText("Pix copia e cola");
 
     const base = leituras.reserva;
@@ -65,7 +65,7 @@ describe("acompanhar o pagamento", () => {
     servidor.use(http.post(`${BFF}/pagamentos/simulacao/:id/confirmar`, () => erro(404, "RECURSO_NAO_ENCONTRADO")));
     const outra = montar(opcoes());
     await preencher(outra.user);
-    await outra.user.click(screen.getByRole("button", { name: "Pagar" }));
+    await outra.user.click(screen.getByRole("button", { name: "Gerar Pix" }));
     await outra.user.click(await screen.findByRole("button", { name: "Simular pagamento" }));
     await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Simular pagamento" })).toBeNull());
     expect(screen.queryByRole("alert")).toBeNull();
@@ -76,7 +76,7 @@ describe("acompanhar o pagamento", () => {
     api();
     const { user } = montar(opcoes());
     await preencher(user);
-    await user.click(screen.getByRole("button", { name: "Pagar" }));
+    await user.click(screen.getByRole("button", { name: "Gerar Pix" }));
     await screen.findByLabelText("Pix copia e cola");
     expect(screen.queryByRole("button", { name: /simular/i })).toBeNull();
     expect(document.body.innerHTML).not.toMatch(/simular/i);

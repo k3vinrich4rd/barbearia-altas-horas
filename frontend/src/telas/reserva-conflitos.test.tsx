@@ -5,6 +5,8 @@ import { BFF, erro, http, HttpResponse, ligarServidor, servidor } from "@/testes
 import { definirBusca, roteador, zerarNavegacao } from "@/testes/navegacao";
 import { fixarRelogio, renderizar } from "@/testes/render";
 import { Agendar } from "./Agendar";
+import { cobrancaPix } from "@/testes/pagamento";
+import { preencherDados } from "@/testes/reserva-dados";
 import { ReservaDados } from "./ReservaDados";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
@@ -24,17 +26,15 @@ beforeEach(() => {
   servidor.use(
     http.get(`${BFF}/servicos`, () => HttpResponse.json(CINCO_SERVICOS)),
     http.get(`${BFF}/barbeiros`, () => HttpResponse.json([BARBEIRO])),
+    http.post(`${BFF}/pagamentos/cobrancas`, () => HttpResponse.json(cobrancaPix(), { status: 201 })),
   );
 });
 afterEach(() => vi.useRealTimers());
 
 async function reservar() {
   const r = renderizar(<ReservaDados />);
-  await r.user.click(await screen.findByRole("button", { name: "Continuar sem conta" }));
-  await r.user.type(screen.getByLabelText("Nome"), "Fulano");
-  await r.user.type(screen.getByLabelText("E-mail"), "fulano@exemplo.test");
-  await r.user.type(screen.getByLabelText("WhatsApp"), "11900000001");
-  await r.user.click(screen.getByRole("button", { name: "Reservar" }));
+  await preencherDados(r.user, { nome: "Fulano" });
+  await r.user.click(screen.getByRole("button", { name: "Gerar Pix" }));
   return r;
 }
 

@@ -81,7 +81,7 @@ describe("V3 · contador do pagamento", () => {
     const { container } = render(<Cronometro expiraEm="2026-11-18T08:03:00-03:00" aoZerar={aoZerar} />);
     expect(screen.getByRole("timer", { name: "Tempo para pagar" })).toHaveTextContent("03:00");
     expect(container.querySelector("[aria-live=polite]")).toHaveTextContent("Faltam 3 minutos para pagar.");
-    expect(screen.queryByText("Menos de 1 minuto para pagar.")).toBeNull();
+    expect(screen.queryByText("O tempo está acabando")).toBeNull();
 
     // 20 s depois: o relógio andou, mas o texto falado não mudou (sem anúncio por segundo)
     await passar(20);
@@ -92,14 +92,19 @@ describe("V3 · contador do pagamento", () => {
     await passar(40);
     expect(container.querySelector("[aria-live=polite]")).toHaveTextContent("Faltam 2 minutos para pagar.");
 
-    // último minuto: barra listrada e texto
+    // último minuto: barra listrada e a caixa "O tempo está acabando" (é ela que anuncia; o contador não fala mais)
     await passar(70);
-    expect(screen.getByText("Menos de 1 minuto para pagar.")).toBeInTheDocument();
+    expect(container.querySelector("[aria-live=polite]")).toHaveTextContent("Faltam 1 minuto para pagar.");
+    expect(screen.getByText("O tempo está acabando")).toBeInTheDocument();
+    expect(screen.getByText("Ainda não recebemos o seu Pix. Precisa de mais tempo?").parentElement).toHaveAttribute(
+      "role",
+      "status",
+    );
     expect(container.querySelector(".cronometro-barra")).toHaveAttribute("data-ultimo", "true");
 
-    // 30 s e fim
+    // 30 s e fim: a região falada não repete nada (A57)
     await passar(30);
-    expect(container.querySelector("[aria-live=polite]")).toHaveTextContent("Faltam 30 segundos para pagar.");
+    expect(container.querySelector("[aria-live=polite]")).toHaveTextContent("Faltam 1 minuto para pagar.");
     await passar(31);
     expect(screen.getByRole("timer")).toHaveTextContent("00:00");
     expect(aoZerar).toHaveBeenCalledTimes(1);
