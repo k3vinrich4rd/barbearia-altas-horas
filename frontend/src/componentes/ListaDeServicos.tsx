@@ -6,8 +6,10 @@ import { api, chamar } from "@/api/cliente";
 import type { components } from "@/api/schema";
 import { formatarPreco } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
-import { EstadoDaConsulta, EsqueletoDaListaDeServicos } from "./EstadoDaConsulta";
-import { IconeDeServico } from "./IconeDeServico";
+import { ORDEM_DA_TABELA, TEXTO_DA_ESPERA } from "@/conteudo/historia";
+import { EstadoDaConsulta } from "./EstadoDaConsulta";
+import { IconeDeServico, normalizar } from "./IconeDeServico";
+import { CabecalhoDeSecao } from "./SecoesDoDesignFinal";
 
 export type Servico = components["schemas"]["Servico"];
 export type AlcancePublico = components["schemas"]["AlcancePublico"];
@@ -41,33 +43,61 @@ function guardarServicos(lista: Servico[]) {
   }
 }
 
+/** "R$ 45,00" vira "R$ 45" (A04): só quando os centavos são zero. */
+export function precoSemCentavos(texto: string): string {
+  return texto.replace(/,00$/, "");
+}
+
+/** A ordem do PDF (A04 e B04), lida linha a linha. Serviço que não casa com nenhuma regra (um novo) vai para o fim, na ordem da API. */
+export function ordenarParaTabela(servicos: Servico[]): Servico[] {
+  const posicao = (s: Servico) => {
+    const i = ORDEM_DA_TABELA.findIndex((r) => r.test(normalizar(s.nome)));
+    return i === -1 ? ORDEM_DA_TABELA.length : i;
+  };
+  return servicos
+    .map((s, i) => ({ s, i }))
+    .sort((a, b) => posicao(a.s) - posicao(b.s) || a.i - b.i)
+    .map(({ s }) => s);
+}
+
 function ListaDosServicos({ servicos }: { servicos: Servico[] }) {
   if (servicos.length === 0) return <p>Sem serviços no momento.</p>;
-  const duracoes = new Set(servicos.map((s) => s.duracaoMin));
-  const duracaoUnica = duracoes.size === 1 ? servicos[0].duracaoMin : null;
   return (
-    <>
-      <p className="subtitulo-secao">
-        {duracaoUnica === null
-          ? "Toque em um serviço para ver os horários."
-          : `Cada serviço dura ${duracaoUnica} min. Toque em um para ver os horários.`}
-      </p>
-      <ul className="lista-servicos">
-        {servicos.map((s) => (
-          <li key={s.id}>
-            <Link href={`/agendar?servicoId=${s.id}`} className="linha-servico">
-              <IconeDeServico nome={s.nome} />
-              <span className="linha-servico-nome">{s.nome}</span>
-              {duracaoUnica === null && <span className="hora">{s.duracaoMin} min</span>}
-              <span className="preco">{formatarPreco(s)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
+    <ul className="lista-servicos tabela-precos">
+      {ordenarParaTabela(servicos).map((s) => (
+        <li key={s.id}>
+          <span className="icone-circulo" aria-hidden="true">
+            <IconeDeServico nome={s.nome} />
+          </span>
+          <span className="linha-servico-corpo">
+            <span className="linha-servico-nome">{s.nome}</span>
+            <span className="hora">{s.duracaoMin} min</span>
+          </span>
+          <span className="preco">{precoSemCentavos(formatarPreco(s))}</span>
+          <Link href={`/agendar?servicoId=${s.id}`} className="agendar-servico" aria-label={`Agendar ${s.nome}`}>
+            <span className="agendar-texto">Agendar</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
+/** A faixa de espera do PDF (A04): ocupa o lugar da tabela (altura reservada, sem CLS) até os serviços chegarem. */
+function FaixaDeEspera() {
+  return (
+    <div className="espera-elegante" role="status" aria-busy="true">
+      <span className="barra-girando" aria-hidden="true" />
+      <span>{TEXTO_DA_ESPERA}</span>
+    </div>
+  );
+}
+
+/**
+ * Serviços da home (Fatia 25B, D237; telas A04 e B04): a "Tabela de preços" com os serviços da API, na ordem do PDF, com
+ * ícone em círculo, duração, preço em serifa e o link "Agendar" para `/agendar?servicoId=<id>`. Os nomes são os da API
+ * (a correção por migração é da 25G).
+ */
 export function ServicosDaHome() {
   const consulta = useConsulta(buscarServicos, []);
   const [guardados, setGuardados] = useState<Servico[] | undefined>();
@@ -83,30 +113,44 @@ export function ServicosDaHome() {
 
   const lista = consulta.dados ?? guardados;
   const confirmando = Boolean(lista) && (consulta.carregando || consulta.acordando);
+  const duracoes = new Set((lista ?? []).map((s) => s.duracaoMin));
+  const apoio =
+    lista && duracoes.size > 1
+      ? "Toque em um serviço para ver os horários."
+      : `Todos os atendimentos têm ${duracoes.size === 1 ? [...duracoes][0] : 60} minutos, com um cliente por vez.`;
 
   return (
-    <section id="servicos" aria-labelledby="servicos-titulo" className="secao">
-      <p className="sobretitulo">O que fazemos</p>
-      <h2 id="servicos-titulo" tabIndex={-1}>
-        Um barbeiro, todos os serviços
-      </h2>
-      {lista ? (
-        <>
-          <ListaDosServicos servicos={lista} />
-          {confirmando && (
-            <p role="status" className="nota">
-              Confirmando os preços…
-            </p>
-          )}
-        </>
-      ) : consulta.erro && !consulta.acordando ? (
-        <EstadoDaConsulta consulta={consulta}>{() => null}</EstadoDaConsulta>
-      ) : (
-        <>
-          <EsqueletoDaListaDeServicos />
-          {consulta.acordando && <EstadoDaConsulta consulta={consulta}>{() => null}</EstadoDaConsulta>}
-        </>
-      )}
+    <section id="servicos" aria-labelledby="servicos-titulo" className="secao secao-servicos">
+      <CabecalhoDeSecao
+        numero="02"
+        rotulo="Serviços"
+        id="servicos-titulo"
+        titulo={
+          <>
+            Tabela de <em>preços</em>
+          </>
+        }
+        apoio={apoio}
+      />
+      <div className="tabela-reserva">
+        {lista ? (
+          <>
+            <ListaDosServicos servicos={lista} />
+            {confirmando && (
+              <p role="status" className="nota">
+                Confirmando os preços…
+              </p>
+            )}
+          </>
+        ) : consulta.erro && !consulta.acordando ? (
+          <EstadoDaConsulta consulta={consulta}>{() => null}</EstadoDaConsulta>
+        ) : (
+          <>
+            <FaixaDeEspera />
+            {consulta.acordando && <EstadoDaConsulta consulta={consulta}>{() => null}</EstadoDaConsulta>}
+          </>
+        )}
+      </div>
     </section>
   );
 }

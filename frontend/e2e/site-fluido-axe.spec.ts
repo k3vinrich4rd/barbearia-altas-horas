@@ -74,8 +74,8 @@ test("A25: /, /servicos, /agendar e /agendar/dados não têm violação, a ordem
     a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
   expect(cruza(barra!, painel!)).toBe(false);
   // com a barra no lugar, o último link do rodapé ainda é alcançável: ele rola para fora da área coberta
-  await page.getByRole("link", { name: "Voltar ao topo" }).focus();
-  const topo = await page.getByRole("link", { name: "Voltar ao topo" }).boundingBox();
+  await page.locator("footer").getByRole("link").last().focus();
+  const topo = await page.locator("footer").getByRole("link").last().boundingBox();
   const barraDepois = await page.locator(".barra-agendar").boundingBox();
   expect(cruza(topo!, barraDepois!)).toBe(false);
 });

@@ -49,8 +49,9 @@ for (const tamanho of [CELULAR, DESKTOP]) {
       return { d: [d.width, d.height], figura: figura.width, coluna };
     });
     expect(Math.abs(medida.d[0] / medida.d[1] - 4 / 3)).toBeLessThan(0.02);
-    expect(Math.abs(medida.d[0] - medida.figura)).toBeLessThan(1.5);
-    // preenche: a figura ocupa a largura da sua coluna, sem faixa vazia ao lado
+    // Fatia 25B: o desenho fica num quadro com 24 px de respiro de cada lado e largura máxima de 22 rem (352 px)
+    expect(Math.abs(medida.d[0] - Math.min(medida.figura - 48, 352))).toBeLessThan(1.5);
+    // a figura ocupa a largura da sua coluna, sem faixa vazia ao lado
     expect(medida.figura).toBeGreaterThan(medida.coluna * 0.98);
     await expect(page.locator("#onde-estamos img")).toHaveCount(0);
   });
@@ -73,9 +74,12 @@ test("A13: cada desenho tem até 3 KB (a fachada até 6 KB), os svg da home comp
   for (const s of svgs) expect(Buffer.byteLength(s.html)).toBeLessThanOrEqual((s.fachada ? 6 : 3) * 1024);
   expect(gzipSync(svgs.map((s) => s.html).join(""), { level: 9 }).length).toBeLessThanOrEqual(6 * 1024);
   expect(
-    imagens.filter((u) => /\/assets\//.test(u) && !/(fachada-frente|eduardo-|trajetoria\/|premios\/|logo-)/.test(u)),
+    imagens.filter(
+      (u) => /\/assets\//.test(u) && !/(fachada-frente|fachada-rua-313|eduardo-|trajetoria\/|premios\/|logo-)/.test(u),
+    ),
   ).toEqual([]);
-  expect(imagens.filter((u) => /fachada-rua/.test(u))).toEqual([]);
+  // a foto da rua aparece só em "O salão" (Fatia 25B), nunca em "Onde estamos"
+  expect(imagens.filter((u) => /fachada-rua/.test(u)).length).toBeLessThanOrEqual(1);
 });
 
 for (const tamanho of [CELULAR, DESKTOP]) {

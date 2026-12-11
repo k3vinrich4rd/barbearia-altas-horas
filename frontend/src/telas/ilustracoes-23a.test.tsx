@@ -46,7 +46,7 @@ function api() {
 async function home() {
   api();
   renderizar(<ServicosDaHome />);
-  const bloco = (await screen.findByRole("heading", { name: "Um barbeiro, todos os serviços" })).closest("section")!;
+  const bloco = (await screen.findByRole("heading", { name: "Tabela de preços" })).closest("section")!;
   await within(bloco).findAllByRole("listitem");
   return bloco;
 }
@@ -76,7 +76,7 @@ describe("Fatia 23A: desenhos de barbearia (D232)", () => {
         <OndeEstamos />
       </>,
     );
-    expect(screen.getByRole("heading", { name: "Horário de funcionamento" })).toBeInTheDocument();
+    expect(screen.getByText("Horário", { selector: "dt" })).toBeInTheDocument();
     for (const svg of [...desenhos(grupo), ...desenhos(container)]) {
       expect(svg).toHaveAttribute("aria-hidden", "true");
       expect(svg).toHaveAttribute("focusable", "false");

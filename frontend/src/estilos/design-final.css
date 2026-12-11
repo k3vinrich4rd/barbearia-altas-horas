@@ -1,0 +1,1048 @@
+/* Fatia 25B (D237): a home do design final (telas A01 a A08 e B01 a B08). Só tokens: cores, espaços, raios, traços e tipos vêm
+ * de tokens.css; os tamanhos que não são token (selo, círculo, fotos) ficam em variáveis --medida-*. Sem cor de destaque:
+ * preto, branco e cinzas, e o estado vem da forma. Celular primeiro; a partir de 60rem, o computador. */
+
+:root {
+  --medida-selo: 6.5rem;
+  --medida-circulo: 3rem;
+  --medida-miniatura: 4.5rem;
+  --medida-foto-salao: 16rem;
+  /* Altura reservada da tabela de preços (espera e lista chegando): sempre um pouco acima da lista real, para ela não empurrar a página. */
+  --medida-tabela-reserva: 19rem;
+  --medida-tabela-reserva-media: 28rem;
+  --medida-tabela-reserva-estreita: 35rem;
+  --medida-tabela-reserva-minima: 41rem;
+  --medida-quadro-fachada: 22rem;
+  --medida-retrato: 26rem;
+}
+
+/* ---- Cabeçalho (A01 e B01) ---- */
+.cabecalho-interno {
+  gap: var(--space-3);
+}
+
+.marca {
+  /* base zero: a marca cede lugar a Entrar e Menu e fica os três na mesma linha até 320 px */
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.marca-texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.marca-nome {
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+  font-weight: var(--tipo-titulo-secao-peso);
+  color: var(--texto);
+}
+
+.marca-sub {
+  font-family: var(--tipo-rotulo-familia);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--traco-1);
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  font-weight: var(--tipo-corpo-peso);
+}
+
+/* Celular estreito: a legenda "Barbearia · Osasco" some e o nome pode quebrar em 2 linhas, para o cabeçalho ter 48 px de
+ * altura com ou sem "Entrar" (o clique na sessão não desloca a página). */
+@media (max-width: 29.99rem) {
+  .marca-sub {
+    display: none;
+  }
+}
+
+.botao-entrar {
+  /* altura exata: sem Entrar (com sessão) a linha do cabeçalho não muda nem 0,5 px */
+  height: var(--space-12);
+  min-height: var(--space-12);
+  padding-block: 0;
+}
+
+/* ---- Fio de conteúdo de ponta a ponta: o xadrez do herói ---- */
+main:has(> .heroi) {
+  overflow-x: visible;
+}
+
+.heroi > .xadrez {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+/* ---- Herói (A01 e B01) ---- */
+.heroi {
+  margin-top: var(--space-4);
+}
+
+.heroi-texto {
+  min-width: 0;
+}
+
+.heroi-texto .destaque {
+  max-width: var(--medida-leitura);
+}
+
+.acoes-heroi {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  margin: var(--space-6) 0;
+  min-height: calc(var(--space-12) * 2 + var(--space-3));
+}
+
+.acoes-heroi .botao {
+  width: 100%;
+}
+
+.fatos-heroi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fatos-heroi li {
+  padding-inline: var(--space-3);
+  border-inline-start: var(--traco-1) solid var(--borda);
+}
+
+.fatos-heroi li:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.fatos-heroi strong,
+.fatos-heroi span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.fatos-heroi span {
+  color: var(--texto-suave);
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+.foto-heroi {
+  position: relative;
+  isolation: isolate;
+}
+
+/* A01 e B01: a foto é horizontal (3:2), recortada da mesma imagem 4:5 com aspect-ratio e object-fit, sem trocar o arquivo; as
+ * duas portas com o logo ficam inteiras e a caixa tem altura própria desde o primeiro quadro (sem CLS). */
+.foto-heroi img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 90%;
+}
+
+.foto-heroi::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-3) calc(var(--space-3) * -1) calc(var(--space-3) * -1) var(--space-3);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-md);
+  z-index: -1;
+}
+
+.selo-1997 {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  bottom: var(--space-3);
+  width: var(--medida-selo);
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: var(--traco-2) solid var(--texto);
+  border-radius: 50%;
+  background: var(--fundo);
+  color: var(--texto);
+  text-align: center;
+  line-height: 1.1;
+  font-family: var(--tipo-rotulo-familia);
+  font-size: var(--tipo-micro-tamanho);
+  letter-spacing: var(--traco-1);
+  text-transform: uppercase;
+}
+
+.selo-1997 > span {
+  display: block;
+}
+
+.selo-ano {
+  font-family: var(--font-display);
+  font-size: var(--tipo-titulo-banner-tamanho);
+  font-weight: var(--tipo-titulo-secao-peso);
+  letter-spacing: 0;
+}
+
+/* ---- Números e frase (A02 e B02) ---- */
+.secao-numeros {
+  margin-top: var(--space-8);
+  text-align: center;
+}
+
+.numeros {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.numeros li {
+  padding: var(--space-4) var(--space-2);
+  border-top: var(--traco-1) solid var(--borda);
+}
+
+.numeros li:nth-child(even) {
+  border-inline-start: var(--traco-1) solid var(--borda);
+}
+
+.numeros .numero,
+.numeros .legenda {
+  display: block;
+}
+
+.numeros .numero {
+  font-family: var(--font-display);
+  font-size: var(--tipo-titulo-secao-tamanho);
+  line-height: var(--tipo-titulo-secao-altura);
+  font-weight: var(--tipo-titulo-secao-peso);
+}
+
+.numeros .legenda {
+  color: var(--texto-suave);
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+.frase {
+  max-width: none;
+  margin: var(--space-8) 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--tipo-titulo-banner-tamanho);
+  line-height: var(--tipo-titulo-banner-altura);
+  font-style: italic;
+  font-weight: var(--tipo-titulo-secao-peso);
+}
+
+.rotulo-frase {
+  margin: 0;
+}
+
+/* ---- Cabeçalho de seção: rótulo com número, título e texto de apoio (A03 a A07) ---- */
+.cabecalho-secao {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.cabecalho-secao h2,
+.chamada-final h2 {
+  margin: 0;
+  font-size: var(--tipo-titulo-banner-tamanho);
+}
+
+.secao-apoio {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--tipo-subtitulo-tamanho);
+  line-height: var(--tipo-subtitulo-altura);
+}
+
+.rotulo-secao {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.numero-secao {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--tipo-titulo-banner-tamanho);
+  letter-spacing: 0;
+  color: var(--texto-suave);
+}
+
+/* ---- Como marcar (A03 e B03) ---- */
+.jeito {
+  position: relative;
+}
+
+.jeito-invertido {
+  background: var(--acao-fundo);
+  color: var(--acao-texto);
+  border-color: var(--acao-fundo);
+  --texto: var(--acao-texto);
+  --texto-suave: var(--acao-texto);
+  --borda-forte: var(--acao-texto);
+  --foco: var(--acao-texto);
+}
+
+.jeito-invertido .numeral-romano {
+  /* sobre o fundo invertido o tom apagado do tema não tem contraste: vale a cor do texto do cartão */
+  color: var(--acao-texto);
+}
+
+.jeito-invertido .botao-principal {
+  background: var(--acao-texto);
+  color: var(--acao-fundo);
+  border-color: var(--acao-texto);
+}
+
+.etiqueta-rapido {
+  position: absolute;
+  top: var(--space-4);
+  inset-inline-end: var(--space-4);
+  padding: var(--space-1) var(--space-2);
+  border: var(--traco-1) solid var(--acao-texto);
+  border-radius: var(--radius-xs);
+  font-family: var(--tipo-rotulo-familia);
+  font-size: var(--tipo-nota-tamanho);
+  font-weight: var(--tipo-rotulo-peso);
+  letter-spacing: var(--traco-1);
+  text-transform: uppercase;
+  color: var(--acao-texto);
+}
+
+.tres-jeitos {
+  margin-top: var(--space-6);
+}
+
+.passos {
+  margin-top: var(--space-8);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.passos li {
+  padding-top: var(--space-3);
+  border-top: var(--traco-1) dashed var(--borda-forte);
+}
+
+.passos em {
+  display: block;
+  font-family: var(--font-display);
+  color: var(--texto-suave);
+}
+
+/* ---- Serviços: a tabela de preços (A04 e B04) ---- */
+.secao-servicos {
+  padding: var(--space-8) var(--space-4);
+  margin-inline: calc(var(--space-4) * -1);
+  background: var(--superficie);
+}
+
+.tabela-reserva {
+  margin-top: var(--space-6);
+  min-height: var(--medida-tabela-reserva-minima);
+}
+
+@media (min-width: 22.5rem) {
+  .tabela-reserva {
+    min-height: var(--medida-tabela-reserva-estreita);
+  }
+}
+
+@media (min-width: 40rem) {
+  .tabela-reserva {
+    min-height: var(--medida-tabela-reserva-media);
+  }
+}
+
+.tabela-precos {
+  margin: 0;
+  display: grid;
+  gap: 0 var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 0;
+}
+
+.tabela-precos > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icone corpo preco"
+    "icone corpo agendar";
+  align-items: center;
+  gap: 0 var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: var(--traco-1) dashed var(--borda-forte);
+  border-bottom: 0;
+}
+
+.icone-circulo {
+  grid-area: icone;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--medida-circulo);
+  aspect-ratio: 1;
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: 50%;
+  color: var(--texto);
+}
+
+.linha-servico-corpo {
+  grid-area: corpo;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tabela-precos .linha-servico-nome {
+  overflow-wrap: anywhere;
+}
+
+.tabela-precos .hora {
+  color: var(--texto-suave);
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+.preco {
+  grid-area: preco;
+  justify-self: end;
+  font-family: var(--font-display);
+  font-size: var(--tipo-titulo-banner-tamanho);
+  line-height: 1;
+  font-weight: var(--tipo-titulo-secao-peso);
+}
+
+.agendar-servico {
+  grid-area: agendar;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  color: var(--texto);
+  text-decoration: underline;
+  text-underline-offset: var(--traco-3);
+}
+
+/* B04: abaixo de 60 rem a linha não mostra o "Agendar" (o PDF do celular não o tem). O link continua e cobre a linha inteira
+ * (alvo de toque de ponta a ponta, nome acessível "Agendar <serviço>" e foco visível); a palavra fica só para leitor de tela. */
+@media (max-width: 59.99rem) {
+  .tabela-precos > li {
+    position: relative;
+    grid-template-areas: "icone corpo preco";
+  }
+
+  .agendar-servico {
+    /* sem grid-area, o bloco de contenção é a linha inteira (e não uma célula da grade) */
+    grid-area: auto;
+    justify-self: stretch;
+    align-self: stretch;
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    border-radius: var(--radius-md);
+  }
+
+  .agendar-texto {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.espera-elegante {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: var(--traco-1) dashed var(--borda-forte);
+  border-radius: var(--radius-md);
+  color: var(--texto-suave);
+}
+
+/* A barra de barbeiro girando: listras diagonais que andam (só transform; "Sem animação" e movimento reduzido a param) */
+.barra-girando {
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-8);
+  border: var(--traco-2) solid var(--texto);
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--texto) 0 var(--traco-3),
+    var(--fundo) var(--traco-3) var(--space-2)
+  );
+  animation: barra-girando var(--mov-lento) linear infinite alternate;
+}
+
+@keyframes barra-girando {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.6);
+  }
+}
+
+:root[data-movimento="reduzido"] .barra-girando {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-girando {
+    animation: none;
+  }
+}
+
+/* ---- O salão (A05 e B05) ---- */
+.grade-salao {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grade-salao li {
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
+.grade-salao li:first-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 10;
+}
+
+.grade-salao figure {
+  position: relative;
+  height: 100%;
+  margin: 0;
+}
+
+.grade-salao img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  border-radius: var(--radius-md);
+}
+
+.grade-salao figcaption {
+  position: absolute;
+  inset-inline-start: var(--space-2);
+  bottom: var(--space-2);
+  max-width: calc(100% - var(--space-4));
+  padding: var(--space-1) var(--space-2);
+  background: var(--fundo);
+  color: var(--texto);
+  border-radius: var(--radius-xs);
+  font-family: var(--tipo-rotulo-familia);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--traco-1);
+  text-transform: uppercase;
+}
+
+/* ---- Quem somos (A06 e B06) ---- */
+.quem-somos-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+.retrato-eduardo {
+  margin: 0;
+}
+
+.retrato-eduardo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+.retrato-eduardo figcaption {
+  margin-top: var(--space-2);
+  font-family: var(--tipo-rotulo-familia);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--traco-1);
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.quem-somos-texto .texto-trajetoria {
+  margin: var(--space-4) 0;
+  color: var(--texto-suave);
+}
+
+.linha-do-tempo-final {
+  list-style: none;
+  margin: var(--space-6) 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.linha-do-tempo-final li {
+  position: relative;
+  padding-top: var(--space-4);
+  border-top: var(--traco-1) solid var(--borda-forte);
+}
+
+.linha-do-tempo-final li::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--space-1) * -1.5);
+  inset-inline-start: 0;
+  width: var(--space-2);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--texto);
+}
+
+.linha-do-tempo-final .ano {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+}
+
+.premios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.premios li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--traco-1) solid var(--borda);
+  border-radius: var(--radius-md);
+}
+
+.premios img {
+  flex: none;
+  width: var(--medida-miniatura);
+  height: var(--medida-miniatura);
+  object-fit: cover;
+  object-position: 50% 20%;
+  border-radius: var(--radius-sm);
+}
+
+.premios strong,
+.premios span span {
+  display: block;
+}
+
+.premios span span {
+  color: var(--texto-suave);
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+.botao-play {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-12);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  font-weight: var(--tipo-rotulo-peso);
+  cursor: pointer;
+}
+
+.botao-play-disco {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--medida-circulo);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--acao-fundo);
+  color: var(--acao-texto);
+}
+
+/* ---- Faixa de pagamento (A07 e B07) ---- */
+.faixa-pagamento {
+  margin-top: var(--space-12);
+  border-block: var(--traco-1) solid var(--borda);
+}
+
+.faixa-pagamento ul {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-4) 0;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.faixa-pagamento li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.pagamento-texto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pagamento-texto strong,
+.pagamento-texto span {
+  display: block;
+}
+
+.pagamento-texto span {
+  color: var(--texto-suave);
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+/* ---- Onde estamos (A07 e B07) ---- */
+.cartao-local {
+  margin-top: var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: var(--traco-1) solid var(--borda);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.cartao-local .ilustracao-fachada {
+  margin: 0;
+  padding: var(--space-6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--superficie);
+  background-image:
+    linear-gradient(var(--borda) var(--traco-1), transparent var(--traco-1)),
+    linear-gradient(90deg, var(--borda) var(--traco-1), transparent var(--traco-1));
+  background-size: var(--space-8) var(--space-8);
+  color: var(--texto);
+}
+
+.cartao-local .fachada-ilustrada {
+  width: 100%;
+  max-width: var(--medida-quadro-fachada);
+  height: auto;
+}
+
+.local-texto {
+  min-width: 0;
+  padding: var(--space-6);
+}
+
+.dados-local {
+  margin: 0 0 var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.dados-local dt {
+  font-family: var(--tipo-rotulo-familia);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--traco-2);
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.dados-local dd {
+  margin: var(--space-1) 0 0;
+  font-weight: var(--tipo-corpo-peso);
+}
+
+.dados-local dd span {
+  display: block;
+}
+
+.local-texto .acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.local-texto .acoes .botao {
+  width: 100%;
+}
+
+.fachada-ilustrada .traco-pontilhado {
+  stroke-dasharray: var(--traco-1) var(--space-2);
+}
+
+/* ---- Chamada final (A08 e B08) ---- */
+.chamada-final {
+  margin-top: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: var(--traco-1) solid var(--borda);
+  text-align: center;
+}
+
+.chamada-final h2 {
+  margin-bottom: var(--space-6);
+}
+
+.acoes-centro {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--space-3);
+  /* o limite de 70ch do parágrafo global estreitava a fileira e o 3º botão caía para uma 2ª linha a 1440 px (A08) */
+  max-width: none;
+  margin: 0 auto;
+}
+
+.acoes-centro .botao {
+  width: 100%;
+}
+
+/* ---- Rodapé (A08 e B08) ---- */
+.rodape {
+  text-align: center;
+}
+
+.rodape-copyright {
+  max-width: none;
+  margin: 0 0 var(--space-3);
+}
+
+.rodape .rodape-links {
+  justify-content: center;
+}
+
+/* ---- Computador ---- */
+@media (min-width: 60rem) {
+  .cabecalho-interno {
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas: "marca principal conta cta";
+    gap: var(--space-6);
+  }
+
+  .marca {
+    flex: none;
+  }
+
+  .menu-principal {
+    justify-self: center;
+  }
+
+  .botao-entrar {
+    grid-area: conta;
+  }
+
+  .heroi {
+    margin-top: var(--space-8);
+    gap: var(--space-8) var(--space-12);
+  }
+
+  .acoes-centro {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 0;
+  }
+
+  .acoes-centro .botao,
+  .local-texto .acoes .botao {
+    width: auto;
+  }
+
+  .acoes-centro {
+    justify-content: center;
+  }
+
+  .fatos-heroi li {
+    padding-inline: var(--space-6);
+  }
+
+  .selo-1997 {
+    inset-inline-start: calc(var(--space-8) * -1);
+    bottom: var(--space-8);
+  }
+
+  .numeros {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .numeros li {
+    border-top: 0;
+  }
+
+  .numeros li:nth-child(even) {
+    border-inline-start: 0;
+  }
+
+  .numeros li + li {
+    border-inline-start: var(--traco-1) solid var(--borda);
+  }
+
+  .frase {
+    font-size: var(--tipo-titulo-secao-tamanho);
+  }
+
+  .cabecalho-secao {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .cabecalho-secao h2,
+  .chamada-final h2 {
+    font-size: var(--tipo-titulo-secao-tamanho);
+  }
+
+  .quem-somos-texto .cabecalho-secao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .passos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .secao-servicos {
+    padding: var(--space-12) var(--space-8);
+    margin-inline: calc(var(--space-8) * -1);
+    border-radius: var(--radius-md);
+  }
+
+  .tabela-reserva {
+    min-height: var(--medida-tabela-reserva);
+  }
+
+  .tabela-precos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grade-salao {
+    grid-template-columns: 1.15fr 1fr 1fr;
+    grid-template-rows: repeat(2, var(--medida-foto-salao));
+  }
+
+  .grade-salao li,
+  .grade-salao li:first-child {
+    aspect-ratio: auto;
+  }
+
+  .grade-salao li:first-child {
+    grid-column: auto;
+    grid-row: 1 / 3;
+  }
+
+  .quem-somos-grade {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .retrato-eduardo {
+    max-width: var(--medida-retrato);
+  }
+
+  .linha-do-tempo-final {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .premios {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .faixa-pagamento ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cartao-local {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .local-texto {
+    padding: var(--space-8);
+  }
+
+  .local-texto .acoes {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .rodape {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-8);
+    text-align: start;
+  }
+
+  .rodape-copyright {
+    margin: 0;
+  }
+}
+
+/* Botões do herói lado a lado só a partir de 64 rem. Entre 60 e 64 rem a coluna do texto tem 480 a 515 px e os dois botões juntos
+ * pedem uns 482 px: o "Combinar pelo WhatsApp" chega depois, com o número vindo da API, e caía para uma 2ª linha, empurrando
+ * os fatos e o xadrez (CLS 0,0186 a 960 px). Nessa faixa eles ficam empilhados, com a altura dos dois já reservada (como no celular). */
+@media (min-width: 64rem) {
+  .acoes-heroi {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 0;
+  }
+
+  .acoes-heroi .botao {
+    width: auto;
+  }
+}
+
+/* ---- Alto contraste do sistema: só as cores do sistema; o contorno e o preenchimento dizem o resto ---- */
+@media (forced-colors: active) {
+  .icone-circulo,
+  .selo-1997,
+  .botao-play-disco {
+    border: var(--traco-2) solid CanvasText;
+    color: CanvasText;
+  }
+
+  .jeito-invertido,
+  .etiqueta-rapido {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+
+  .foto-heroi::before,
+  .barra-girando {
+    border-color: CanvasText;
+  }
+
+  .cartao-local .ilustracao-fachada {
+    background-image: none;
+  }
+}
+
+/* ---- Faixas visíveis no alto contraste (A28) ---- */
+:root[data-contraste="alto"] .faixa-tracejada,
+:root[data-contraste="alto"] .xadrez {
+  border-block: var(--traco-1) solid var(--texto);
+}
+
+@media (forced-colors: active) {
+  .faixa-tracejada,
+  .xadrez {
+    border-block: var(--traco-1) solid CanvasText;
+  }
+}

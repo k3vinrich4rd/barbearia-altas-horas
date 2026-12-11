@@ -9,47 +9,29 @@ vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modu
 ligarServidor();
 
 describe("home", () => {
-  test("A16: um h1, a história, os serviços com nome, duração e preço da API, as regiões sem número e um link principal", async () => {
-    servidor.use(
-      http.get(`${BFF}/servicos`, () => HttpResponse.json(CINCO_SERVICOS)),
-      http.get(`${BFF}/alcance`, () =>
-        HttpResponse.json({
-          atualizadoEm: "2026-11-18T00:00:00Z",
-          totalCidades: 1,
-          totalBairros: 1,
-          regioes: [
-            {
-              cidade: "Osasco",
-              uf: "SP",
-              codigoIbge: "3534401",
-              comFaixas: true,
-              bairros: ["Centro"],
-              bairrosComFaixa: [{ bairro: "Centro", faixaPercentual: "65", outros: false }],
-            },
-          ],
-        }),
-      ),
-    );
+  test("A16: um h1, a história, os serviços com nome, duração e preço da API e um link principal", async () => {
+    servidor.use(http.get(`${BFF}/servicos`, () => HttpResponse.json(CINCO_SERVICOS)));
     renderizar(<Home />);
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Seu horário com o Eduardo");
     expect(screen.getAllByText(/no Jardim Bonança, em Osasco/).length).toBeGreaterThan(0);
 
-    const servicos = await screen.findByRole("heading", { name: "Um barbeiro, todos os serviços" });
+    // Fatia 25B: a "Tabela de preços", na ordem do PDF (clássico, barba, degradê, acabamento, moderno), com o preço sem centavos
+    const servicos = await screen.findByRole("heading", { name: "Tabela de preços" });
     const lista = within(servicos.closest("section")!).getAllByRole("listitem");
     expect(lista).toHaveLength(5);
-    expect(lista[1]).toHaveTextContent("Corte Degradê / Fade / Navalhado");
-    // todos com 60 min: a duração aparece uma vez, no apoio (Fatia 16, A10)
-    expect(within(servicos.closest("section")!).getByText(/Cada serviço dura 60 min/)).toBeInTheDocument();
-    expect(lista[1]).toHaveTextContent("R$ 55,00");
+    expect(lista[2]).toHaveTextContent("Corte Degradê / Fade / Navalhado");
+    // todos com 60 min: a duração aparece em cada linha e o apoio fala dos 60 minutos (Fatia 16, A10)
+    expect(within(servicos.closest("section")!).getByText(/Todos os atendimentos têm 60 minutos/)).toBeInTheDocument();
+    expect(lista[2]).toHaveTextContent("60 min");
+    expect(lista[2]).toHaveTextContent("R$ 55");
 
-    const bloco = (await screen.findByRole("heading", { name: "De onde vêm nossos clientes" })).closest("section")!;
-    expect(bloco).toHaveTextContent("Osasco - SP");
-    expect(bloco.textContent).not.toMatch(/\d/); // o município aparece sem número; os bairros só ao clicar (HomeAlcance.test)
-
-    const principais = screen.getAllByRole("link", { name: "Agendar horário" });
-    expect(principais).toHaveLength(1);
-    expect(principais[0]).toHaveAttribute("href", "/agendar");
+    // o alcance por região saiu da home (o PDF não o tem); a ação principal do herói leva ao agendamento
+    expect(screen.queryByRole("heading", { name: "De onde vêm nossos clientes" })).toBeNull();
+    const principal = within(document.querySelector("#inicio") as HTMLElement).getByRole("link", {
+      name: "Agendar sem cadastro",
+    });
+    expect(principal).toHaveAttribute("href", "/agendar");
   });
 });

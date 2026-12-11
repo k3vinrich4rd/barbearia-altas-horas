@@ -49,7 +49,7 @@ test("A55: o fluxo do visitante se faz só com o teclado, com foco visível, lin
     .catch(() => undefined);
 
   // Enter no link principal da home: a rota muda e o foco vai para o h1
-  await tabAte(page, page.getByRole("main").getByRole("link", { name: "Agendar horário" }).first());
+  await tabAte(page, page.getByRole("main").getByRole("link", { name: "Agendar sem cadastro" }).first());
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/agendar$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();

@@ -26,7 +26,7 @@ test("A57: o visitante vai da home à confirmação, consulta pelo código e o h
   // home → agendar
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.getByRole("main").getByRole("link", { name: "Agendar horário" }).first().click();
+  await page.getByRole("main").getByRole("link", { name: "Agendar sem cadastro" }).first().click();
   await expect(page).toHaveURL(/\/agendar$/);
   await conferirPasso(page, 1);
 

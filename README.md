@@ -931,6 +931,7 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | **18 · Hora cheia e limite de datas** | ✅ | horários de hora em hora (7h às 11h, 13h às 19h), até 365 dias à frente (ajustável no painel) e aviso "Confira a data" acima de 30 dias ([spec](docs/sdd/fatia-18-hora-cheia-e-limite-de-datas.md)) |
 | **19 · Acabamento do beta** | ✅ | manifesto do cliente e do painel, ícones, prévia no WhatsApp, SEO local, política legível, regra do pagamento antes do Reservar e preferências de acessibilidade lembradas ([spec](docs/sdd/fatia-19-acabamento-do-beta.md)) |
 | **20 · Correções de UX e front do beta** | 📝 | envio com “Criando conta…” / “Entrando…”, dados da sessão em `/agendar/dados`, barras fixas sem cobrir texto, data em dd/mm/aaaa, lista de serviços na primeira carga, links `wa.me` com mensagem pronta (no modo WhatsApp, também com o nome da pessoa) e aviso de beta da política (D228) ([spec](docs/sdd/fatia-20-correcoes-ux-do-beta.md); D227 e D228; WhatsApp em Meus dados: D226 / #184) |
+| **26 · CPF só no pagamento** | 📝 | o CPF de quem paga vai só ao provedor de pagamento e não fica no banco, no log, nos avisos nem no painel; política 1.4 ([spec](docs/sdd/fatia-26-cpf-no-pix.md)) |
 | **9 · Assistente de dúvidas** | 📝 | RAG para o cliente, desligado por padrão; **depois do beta** ([spec](docs/sdd/fatia-9-assistente-de-duvidas.md)) |
 
 </details>

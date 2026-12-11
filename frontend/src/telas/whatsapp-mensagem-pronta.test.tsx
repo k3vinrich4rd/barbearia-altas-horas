@@ -24,7 +24,7 @@ describe("mensagem pronta nos links wa.me (Fatia 20)", () => {
       ),
     );
     const a = renderizar(<OndeEstamos />);
-    const naHome = await screen.findByRole("link", { name: /\(11\) 99694-1689 \(abre o WhatsApp\)/ });
+    const naHome = await screen.findByRole("link", { name: /Chamar no WhatsApp \(abre o WhatsApp\)/ });
     expect(naHome).toHaveAttribute("href", HREF);
     a.unmount();
 

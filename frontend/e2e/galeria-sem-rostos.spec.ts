@@ -54,7 +54,7 @@ for (const tamanho of [
     // cenário A (Fatia 16): sem galeria na home; rola pela página inteira antes de medir
     await expect(page.locator("#galeria")).toHaveCount(0);
     await page.locator("#onde-estamos").scrollIntoViewIfNeeded();
-    await page.locator("#duvidas").scrollIntoViewIfNeeded();
+    await page.locator("#sua-vez").scrollIntoViewIfNeeded();
     const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
     expect(cls, "CLS da home").toBeLessThanOrEqual(0.1);
     for (const tema of ["escuro", "claro"]) {

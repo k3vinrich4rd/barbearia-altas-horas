@@ -1,8 +1,7 @@
 "use client";
-// Cabeçalho do site (PDF, pág. 1): marca, menu com as âncoras da home, links da conta e o botão "Agendar horário".
-// No celular o menu fica recolhido atrás do botão "Menu" (padrão Disclosure da APG), para a ação principal
-// aparecer na primeira tela. No desktop tudo fica visível, em duas linhas (conta em cima, seções embaixo), na
-// mesma ordem do DOM, para a ordem de foco seguir a leitura. Esc fecha e devolve o foco ao botão; trocar de rota fecha.
+// Cabeçalho do site (Fatia 25B, D237; telas A01 e B01): marca, menu com as âncoras da home, "Entrar" e "Agendar". Com sessão,
+// os links da conta ocupam o lugar do "Entrar". No celular o PDF mostra a marca e "Entrar"; o botão "Menu" (diferença listada)
+// guarda as seções e a conta. No computador tudo fica visível, numa linha. Esc fecha e devolve o foco ao botão; trocar de rota fecha.
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -13,18 +12,17 @@ import { IMAGENS } from "@/conteudo/historia";
 import { useSessao } from "./Sessao";
 import { ehPaginaDeTarefa } from "./tipoDePagina";
 
-/** Itens do menu (Fatia 16, F2, A13): as 4 seções da home, numeradas na ordem da página. Cada assunto tem um lugar só:
- * saem "Barbeiro", "Galeria" e "Dúvidas" (viram parte de Quem somos, O que fazemos e Como marcar). "Quem somos" aponta
- * para a seção `quem-somos` do F4, que juntou barbeiro e Trajetória; "Como marcar" veio com o F3. */
+/** Itens do menu (Fatia 25B, D237; telas A01 e B01): as cinco seções do design final, na ordem da home. "Trajetória" aponta para
+ * `quem-somos` (a seção da história do Eduardo). */
 export const SECOES_DA_HOME: { href: string; texto: string }[] = [
-  { href: "/#quem-somos", texto: "Quem somos" },
-  { href: "/#servicos", texto: "O que fazemos" },
   { href: "/#como-marcar", texto: "Como marcar" },
+  { href: "/#servicos", texto: "Serviços" },
+  { href: "/#o-salao", texto: "O salão" },
+  { href: "/#quem-somos", texto: "Trajetória" },
   { href: "/#onde-estamos", texto: "Onde estamos" },
 ];
 
-/** O "Agendar horário" do topo não aparece nas telas de tarefa (A15). Na home ele só existe no menu do celular: no
- * computador, o herói já tem o botão (A3). */
+/** O "Agendar" do topo não aparece nas telas de tarefa (Fatia 16, A15). */
 export const mostraAgendarNoTopo = (caminho: string) => !ehPaginaDeTarefa(caminho);
 
 export function Menu() {
@@ -71,8 +69,15 @@ export function Menu() {
       <div className="cabecalho-interno">
         <Link href="/" className="marca">
           <Image src={IMAGENS.logo.src} alt="" width={48} height={48} />
-          <span>Barbearia Altas Horas</span>
+          <span className="marca-texto">
+            <span className="marca-nome">Altas Horas</span> <span className="marca-sub">Barbearia · Osasco</span>
+          </span>
         </Link>
+        {!sessao.autenticado && (
+          <Link href="/entrar" className="botao botao-secundario botao-entrar" aria-current={atual("/entrar")}>
+            Entrar
+          </Link>
+        )}
         <button
           ref={botaoMenu}
           type="button"
@@ -84,47 +89,6 @@ export function Menu() {
           {aberto ? "Fechar menu" : "Menu"}
         </button>
         <div id="menu-do-site" className="menu-do-site" data-aberto={aberto}>
-          <nav aria-label="Conta" className="menu menu-conta">
-            <ul>
-              <li>
-                <Link href="/reserva" aria-current={atual("/reserva")}>
-                  Consultar reserva
-                </Link>
-              </li>
-              {sessao.autenticado ? (
-                <>
-                  {equipe && (
-                    <li>
-                      <Link href="/painel" aria-current={atual("/painel")}>
-                        Painel
-                      </Link>
-                    </li>
-                  )}
-                  <li>
-                    <Link href="/meus-agendamentos" aria-current={atual("/meus-agendamentos")}>
-                      Meus agendamentos
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/minha-conta" aria-current={atual("/minha-conta")}>
-                      Meus dados
-                    </Link>
-                  </li>
-                  <li>
-                    <button type="button" className="botao botao-secundario" onClick={aoSair}>
-                      Sair
-                    </button>
-                  </li>
-                </>
-              ) : (
-                <li>
-                  <Link href="/entrar" aria-current={atual("/entrar")}>
-                    Entrar ou criar conta
-                  </Link>
-                </li>
-              )}
-            </ul>
-          </nav>
           <nav aria-label="Principal" className="menu menu-principal">
             <ul>
               {SECOES_DA_HOME.map((s) => (
@@ -136,13 +100,37 @@ export function Menu() {
               ))}
             </ul>
           </nav>
+          {sessao.autenticado && (
+            <nav aria-label="Conta" className="menu menu-conta">
+              <ul>
+                {equipe && (
+                  <li>
+                    <Link href="/painel" aria-current={atual("/painel")}>
+                      Painel
+                    </Link>
+                  </li>
+                )}
+                <li>
+                  <Link href="/meus-agendamentos" aria-current={atual("/meus-agendamentos")}>
+                    Meus agendamentos
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/minha-conta" aria-current={atual("/minha-conta")}>
+                    Meus dados
+                  </Link>
+                </li>
+                <li>
+                  <button type="button" className="botao botao-secundario" onClick={aoSair}>
+                    Sair
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          )}
           {mostraAgendarNoTopo(caminho) && (
-            <Link
-              href="/agendar"
-              onClick={fechar}
-              className={`botao botao-principal botao-agendar-topo${caminho === "/" ? " so-no-menu" : ""}`}
-            >
-              Agendar horário
+            <Link href="/agendar" onClick={fechar} className="botao botao-principal botao-agendar-topo">
+              Agendar
             </Link>
           )}
         </div>

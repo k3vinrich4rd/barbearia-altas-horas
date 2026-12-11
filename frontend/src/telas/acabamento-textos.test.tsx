@@ -2,6 +2,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import Home from "@/app/page";
+import { DUVIDAS } from "@/conteudo/historia";
 import { BARBEIRO, CINCO_SERVICOS, SEIS_SERVICOS } from "@/testes/dados";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { definirBusca, zerarNavegacao } from "@/testes/navegacao";
@@ -47,8 +48,9 @@ describe("textos do acabamento (Fatia 19)", () => {
     const home = container.textContent ?? "";
     expect(home).not.toMatch(/Pague no app/);
     expect(home.match(/Pague pelo site/g)).toHaveLength(2);
+    // (Fatia 25B: o bloco "Antes de pagar" saiu da home; o texto segue em conteudo/historia.ts)
     // o prazo é configurável no painel: a dúvida explica o contador e o pedido de mais tempo, sem número fixo (A19 da Fatia 14)
-    const prazo = container.querySelector("#duvidas")?.textContent ?? "";
+    const prazo = DUVIDAS.find((d) => d.pergunta === "E se eu não pagar no prazo?")?.resposta ?? "";
     expect(prazo).toMatch(/contador na tela de pagamento/);
     expect(prazo).toMatch(/pedir mais tempo/);
     expect(prazo).not.toMatch(/\d+\s*(min|minutos)/i);

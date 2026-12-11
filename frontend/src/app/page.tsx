@@ -1,64 +1,34 @@
-import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 import { AvisoDaHome } from "@/componentes/AvisoDaHome";
-import { LinkBotao } from "@/componentes/Botao";
-import { AlcanceDaHome, ServicosDaHome } from "@/componentes/ListaDeServicos";
 import { ComoMarcar } from "@/componentes/ComoMarcar";
+import { ContatoDoEduardo } from "@/componentes/ContatoDoEduardo";
+import { ServicosDaHome } from "@/componentes/ListaDeServicos";
 import { OndeEstamos } from "@/componentes/OndeEstamos";
 import { Divisor } from "@/componentes/Ornamentos";
 import { Trajetoria } from "@/componentes/SecoesDaHome";
-import { FOTO_DA_FACHADA, SUBTITULO_DA_HOME, TITULO_DA_HOME } from "@/conteudo/historia";
+import { ChamadaFinal, FaixaDePagamento, Heroi, Numeros, OSalao } from "@/componentes/SecoesDoDesignFinal";
 
-// Ordem da home (Fatia 16, A4): herói enxuto, "Quem somos" (a Trajetória, com o barbeiro dentro), "O que
-// fazemos", "Como marcar", o alcance (só com dado) e "Onde estamos" (F6), com a foto do prédio.
-// Herói com a foto da fachada (Fatia 21, D230): substitui o selo do logo. "Onde estamos" mostra o prédio visto da rua.
-// Fatia 25A (D234): título com o trecho em itálico e o xadrez fechando o herói, como no design final de 07/12/2026.
+// Ordem da home (Fatia 25B, D237; telas A01 a A08 e B01 a B08 do design final de 07/12/2026): herói, números, Como marcar (01),
+// Serviços (02), O salão (03), Quem somos (04), faixa de pagamento, Onde estamos (05) e a chamada final.
+// Saíram o "Antes de pagar" (FAQ), o alcance por região e a linha do tempo clicável (o PDF não os tem).
 export default function Home() {
   return (
     <>
       <Suspense>
         <AvisoDaHome />
       </Suspense>
-      <section id="inicio" aria-labelledby="t-inicio" className="heroi">
-        <div>
-          <p className="sobretitulo" aria-hidden="true">
-            ★ 19 ✂ 97 ★
-          </p>
-          <h1 id="t-inicio" className="tipo-titulo-hero">
-            {TITULO_DA_HOME.replace(/garantido\.$/, "")}
-            <em>garantido.</em>
-          </h1>
-          <p className="destaque">{SUBTITULO_DA_HOME}</p>
-          <p className="acoes">
-            <LinkBotao href="/agendar" variante="principal">
-              Agendar horário
-            </LinkBotao>
-            <Link href="#servicos" className="link-solto">
-              Ver serviços e preços
-            </Link>
-          </p>
-        </div>
-        {/* Fatia 21 (A1, A2): a foto da fachada substitui o selo do logo. No celular o LCP é o título, não a foto:
-            sem preload (nem priority nem eager, que o React 19 também pré-carrega), para os 146 KB não disputarem a banda
-            com o título no 4G lento. Lighthouse mobile: com preload o LCP piorou ~280 ms; lazy mantém o da develop. */}
-        <figure className="foto-heroi">
-          <Image
-            src={FOTO_DA_FACHADA.src}
-            alt={FOTO_DA_FACHADA.alt}
-            width={FOTO_DA_FACHADA.largura}
-            height={FOTO_DA_FACHADA.altura}
-            sizes="(min-width: 60rem) 26rem, 100vw"
-          />
-        </figure>
-        <div className="xadrez" aria-hidden="true" />
-      </section>
-      <Divisor />
-      <Trajetoria />
-      <ServicosDaHome />
-      <ComoMarcar />
-      <AlcanceDaHome />
-      <OndeEstamos />
+      <ContatoDoEduardo>
+        <Heroi />
+        <Numeros />
+        <ComoMarcar />
+        <ServicosDaHome />
+        <OSalao />
+        <Divisor />
+        <Trajetoria />
+        <FaixaDePagamento />
+        <OndeEstamos />
+        <ChamadaFinal />
+      </ContatoDoEduardo>
     </>
   );
 }

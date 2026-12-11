@@ -74,7 +74,7 @@ test("A29: depois do logout, ao voltar para a home (bfcache ou não), o cartão 
   await outra.setViewportSize({ width: 1280, height: 800 });
   await outra.goto("/privacidade");
   await outra.getByRole("navigation", { name: "Conta" }).getByRole("button", { name: "Sair" }).click();
-  await expect(outra.getByRole("navigation", { name: "Conta" }).getByRole("link", { name: "Entrar" })).toBeVisible();
+  await expect(outra.getByRole("banner").getByRole("link", { name: "Entrar" })).toBeVisible();
   await outra.close();
 
   // a página voltou do bfcache (pageshow com persisted): pergunta de novo ao BFF
@@ -91,7 +91,7 @@ test("A29: depois do logout, ao voltar para a home (bfcache ou não), o cartão 
   await terceira.setViewportSize({ width: 1280, height: 800 });
   await terceira.goto("/privacidade");
   await terceira.getByRole("navigation", { name: "Conta" }).getByRole("button", { name: "Sair" }).click();
-  await expect(terceira.getByRole("navigation", { name: "Conta" }).getByRole("link", { name: "Entrar" })).toBeVisible();
+  await expect(terceira.getByRole("banner").getByRole("link", { name: "Entrar" })).toBeVisible();
   await terceira.close();
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);

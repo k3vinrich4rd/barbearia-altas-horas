@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { Trajetoria } from "@/componentes/SecoesDaHome";
-import { HISTORIA, MARCOS } from "@/conteudo/historia";
+import { HISTORIA, MARCOS, TEXTO_DE_QUEM_SOMOS } from "@/conteudo/historia";
 import { ligarServidor } from "@/testes/msw";
 import { renderizar } from "@/testes/render";
 
@@ -33,7 +33,9 @@ const FATOS_COM_FONTE = [
 describe("Trajetória com fatos do repositório (Fatia 14B)", () => {
   test('A39: "Quem somos" (a Trajetória, que absorveu o bloco do barbeiro na Fatia 16) tem os textos de docs/sdd/historia-v3-aprovada.txt; cada ano, nome e prêmio citado está na tabela 6.1 (com fonte no README)', async () => {
     renderizar(<Trajetoria />);
-    for (const paragrafo of HISTORIA) expect(screen.getByText(paragrafo)).toBeInTheDocument();
+    // Fatia 25B: a tela mostra o texto curto do design final; o texto aprovado (HISTORIA) segue na narração em áudio
+    expect(screen.getByText(TEXTO_DE_QUEM_SOMOS)).toBeInTheDocument();
+    expect([...new Set(TEXTO_DE_QUEM_SOMOS.match(/\b(19|20)\d{2}\b/g))].sort()).toEqual(["1994", "1997", "2017"]);
     expect(MARCOS.find((m) => m.ano === "Hoje")?.texto).toBe(
       "O Eduardo segue na cadeira e, instrutor formado pela Ibel Formação, também forma novos barbeiros na Altas Horas Barbearia Academy. O salão do Jardim Bonança acaba de passar por uma reforma, com luminárias e cadeiras pretas. E a agenda dele sai do caderno e vem para a internet.",
     );

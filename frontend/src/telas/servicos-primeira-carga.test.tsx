@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe("O que fazemos na primeira carga (Fatia 20)", () => {
-  test("A11: sem cache e com a API ainda acordando, aparece o esqueleto da lista, não só o aviso vazio", async () => {
+  test("A11: sem cache e com a API ainda acordando, aparece a faixa de espera da tabela, não só o aviso vazio", async () => {
     servidor.use(
       http.get(`${BFF}/servicos`, async () => {
         await delay(80);
@@ -28,9 +28,11 @@ describe("O que fazemos na primeira carga (Fatia 20)", () => {
     renderizar(<ServicosDaHome />);
     const status = screen.getByRole("status");
     expect(status).toHaveAttribute("aria-busy", "true");
-    expect(document.querySelectorAll(".esqueleto-linha-servico").length).toBe(6);
+    // Fatia 25B: a faixa de espera do design final (barra girando e o texto) ocupa o lugar da tabela
+    expect(status).toHaveTextContent("Abrindo a agenda do Eduardo… os horários aparecem em instantes.");
+    expect(document.querySelector("#servicos .tabela-reserva")).not.toBeNull();
     expect(screen.queryByText(/A agenda estava descansando/)).toBeNull();
-    await within(screen.getByRole("region", { name: "Um barbeiro, todos os serviços" })).findAllByRole("listitem");
+    await within(screen.getByRole("region", { name: "Tabela de preços" })).findAllByRole("listitem");
   });
 
   test("A11: com a lista da visita anterior, ela aparece na hora e um estado anuncia que os preços estão sendo confirmados", async () => {
@@ -42,7 +44,7 @@ describe("O que fazemos na primeira carga (Fatia 20)", () => {
       }),
     );
     renderizar(<ServicosDaHome />);
-    const bloco = screen.getByRole("region", { name: "Um barbeiro, todos os serviços" });
+    const bloco = screen.getByRole("region", { name: "Tabela de preços" });
     await waitFor(() => expect(within(bloco).getAllByRole("listitem").length).toBe(6));
     expect(screen.getByText(SEIS_SERVICOS[0].nome)).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Confirmando os preços…");
