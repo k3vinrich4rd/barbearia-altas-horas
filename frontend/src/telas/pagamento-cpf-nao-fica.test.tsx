@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
-import { zerarNavegacao } from "@/testes/navegacao";
+import { roteador, zerarNavegacao } from "@/testes/navegacao";
 import { fixarRelogio } from "@/testes/render";
 import { api, cobrancaPix, espiarConsole, montar, preencher } from "@/testes/pagamento";
 
@@ -25,6 +25,25 @@ const CPF = cpfDeTeste("111222333");
 const DIGITOS = CPF.replace(/\D/g, "");
 const formas = [DIGITOS, CPF, DIGITOS.slice(0, 9)];
 const temCpf = (texto: string) => formas.some((f) => texto.includes(f) || texto.replace(/\D/g, "").includes(DIGITOS));
+
+/** Texto de qualquer argumento (objetos viram JSON; o que não serializa cai no String), para procurar o CPF. */
+function serializar(valor: unknown): string {
+  if (typeof valor === "string") return valor;
+  try {
+    return JSON.stringify(valor, (_chave, v) => (v instanceof Error ? `${v.name}: ${v.message}` : v)) ?? String(valor);
+  } catch {
+    return String(valor);
+  }
+}
+
+/** Decodifica o que for URL (%2E etc.) sem estourar com texto que não é URL. */
+function safeDecode(texto: string): string {
+  try {
+    return decodeURIComponent(texto);
+  } catch {
+    return texto;
+  }
+}
 
 beforeEach(() => {
   zerarNavegacao();
@@ -86,13 +105,18 @@ describe("o CPF não fica no navegador depois do pagamento (Fatia 26)", () => {
         false,
       );
       expect(temCpf(window.location.href)).toBe(false);
+      // Nenhum destino de push/replace do roteador (string ou objeto) leva o CPF, em qualquer forma.
+      const destinos = [...roteador.push.mock.calls, ...roteador.replace.mock.calls].map((args) =>
+        serializar(args.map((a) => (typeof a === "string" ? safeDecode(a) : a))),
+      );
+      expect(destinos.some(temCpf)).toBe(false);
       const guardado = [
         ...Object.keys(localStorage).map((k) => k + (localStorage.getItem(k) ?? "")),
         ...Object.keys(sessionStorage).map((k) => k + (sessionStorage.getItem(k) ?? "")),
       ].join(" ");
       expect(temCpf(guardado)).toBe(false);
       expect(temCpf(document.cookie)).toBe(false);
-      const escrito = consoles.flatMap((espiao) => espiao.mock.calls.flat().map(String)).join(" ");
+      const escrito = consoles.flatMap((espiao) => espiao.mock.calls.flat().map(serializar)).join(" ");
       expect(temCpf(escrito)).toBe(false);
     }
   });
