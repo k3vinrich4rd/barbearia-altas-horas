@@ -5,7 +5,7 @@
 openapi: 3.1.0
 info:
   title: Barbearia Altas Horas API
-  version: 1.14.3
+  version: 1.15.0
   summary: Agendamento online da Barbearia Altas Horas (beta de portfólio)
   description: |
     API da agenda online da Barbearia Altas Horas (Jardim Bonança, Osasco, desde 1997).
@@ -75,6 +75,8 @@ paths:
       tags: [catalogo]
       operationId: listarServicos
       summary: Serviços ativos com duração e preço
+      description: |
+        Cada item traz `somaComOutro` desde a 1.15.0 (D235): `false` = o serviço só entra sozinho numa reserva (telas E06 e E07).
       security: []
       responses:
         '200':
@@ -94,6 +96,7 @@ paths:
       operationId: listarBarbeiros
       summary: Barbeiros ativos, com o WhatsApp comercial
       description: |
+        Desde a 1.15.0 (D235) cada item traz `dono` (`true` para o dono, `false` para a equipe).
         Cada item traz `whatsapp` (só dígitos, com DDD e DDI opcional) ou `null` quando o barbeiro não cadastrou número;
         o front monta `https://wa.me/<whatsapp>` e esconde o botão quando é nulo. É contato comercial divulgado pelo
         próprio barbeiro (D122), não dado de cliente.
@@ -127,9 +130,13 @@ paths:
         semana) ou `FECHADO` (folga ou férias cobrem o expediente inteiro do dia). O tipo (`FOLGA` ou `FERIAS`) e o `motivo`
         da folga **nunca** saem aqui: só no `/admin`. Folga que cobre só parte do dia não aparece: o dia continua `aberto` e
         só os horários somem.
+        Desde a 1.15.0 (D235) aceita de 1 a 3 serviços em `servicoIds`: a duração e o preço são a soma, e só aparece o início em
+        que as horas seguidas cabem e estão livres. Lista com serviço que não soma com outro (`somaComOutro = false`):
+        `422 SERVICO_NAO_SOMA`. A equipe só aparece quando o dia do dono está completo: veja `equipeLiberada`.
       security: []
       parameters:
-        - { name: servicoId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: servicoId, in: query, required: false, deprecated: true, description: 'um serviço só; deprecated desde a 1.15.0, use `servicoIds`', schema: { type: string, format: uuid } }
+        - { name: servicoIds, in: query, required: false, style: form, explode: false, description: 'de 1 a 3 serviços diferentes, separados por vírgula (1.15.0, D235). Informe **exatamente um** entre `servicoId` e `servicoIds`: os dois juntos, nenhum, mais de 3 ou repetido é `400 VALIDACAO_INVALIDA`', schema: { type: array, minItems: 1, maxItems: 3, uniqueItems: true, items: { type: string, format: uuid } }, example: ['6f1c2a8e-0000-4000-8000-000000000001', '6f1c2a8e-0000-4000-8000-000000000004'] }
         - { name: data, in: query, required: true, schema: { type: string, format: date }, example: '2026-12-01' }
         - { name: barbeiroId, in: query, required: false, schema: { type: string, format: uuid } }
       responses:
@@ -151,6 +158,12 @@ paths:
                 diaDeFerias:
                   summary: "1.12.0: terça dentro das férias: o público vê só FECHADO, sem o tipo (exemplo ilustrativo)"
                   value: {"data": "2026-12-22", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "duracaoMin": 60, "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "horarios": [], "expediente": {"aberto": false, "motivoFechado": "FECHADO", "inicio": null, "fim": null, "almoco": null}}]}
+                doisServicosEquipeFechada:
+                  summary: "1.15.0: Corte + Barba (servicoIds), 2 h e R$ 75; o dono ainda tem horário, então só ele aparece e equipeLiberada é false (exemplo ilustrativo)"
+                  value: {"data": "2026-12-15", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "servicoIds": ["6f1c2a8e-0000-4000-8000-000000000001", "6f1c2a8e-0000-4000-8000-000000000004"], "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500, "precoFormatado": "R$ 45,00", "somaComOutro": true}, {"id": "6f1c2a8e-0000-4000-8000-000000000004", "nome": "Barba Completa / Desenhada", "duracaoMin": 60, "precoCentavos": 3000, "precoFormatado": "R$ 30,00", "somaComOutro": true}], "duracaoMin": 120, "precoCentavos": 7500, "equipeLiberada": false, "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "dono": true, "horarios": ["2026-12-15T08:00:00-03:00", "2026-12-15T10:00:00-03:00", "2026-12-15T15:00:00-03:00"], "expediente": {"aberto": true, "motivoFechado": null, "inicio": "2026-12-15T07:00:00-03:00", "fim": "2026-12-15T20:00:00-03:00", "almoco": {"inicio": "2026-12-15T12:00:00-03:00", "fim": "2026-12-15T13:00:00-03:00"}}}]}
+                diaDoDonoCompletoEquipeLiberada:
+                  summary: "1.15.0: sábado com a agenda do dono completa (horarios vazio); a equipe aparece e equipeLiberada é true (exemplo ilustrativo)"
+                  value: {"data": "2026-12-19", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "servicoIds": ["6f1c2a8e-0000-4000-8000-000000000001"], "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500, "precoFormatado": "R$ 45,00", "somaComOutro": true}], "duracaoMin": 60, "precoCentavos": 4500, "equipeLiberada": true, "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "dono": true, "horarios": [], "expediente": {"aberto": true, "motivoFechado": null, "inicio": "2026-12-19T07:00:00-03:00", "fim": "2026-12-19T20:00:00-03:00", "almoco": {"inicio": "2026-12-19T12:00:00-03:00", "fim": "2026-12-19T13:00:00-03:00"}}}, {"barbeiroId": "b0000000-0000-4000-8000-000000000002", "nomeExibicao": "Rafael Teste", "dono": false, "horarios": ["2026-12-19T09:00:00-03:00", "2026-12-19T11:00:00-03:00", "2026-12-19T15:00:00-03:00"], "expediente": {"aberto": true, "motivoFechado": null, "inicio": "2026-12-19T07:00:00-03:00", "fim": "2026-12-19T20:00:00-03:00", "almoco": {"inicio": "2026-12-19T12:00:00-03:00", "fim": "2026-12-19T13:00:00-03:00"}}}, {"barbeiroId": "b0000000-0000-4000-8000-000000000003", "nomeExibicao": "Bianca Teste", "dono": false, "horarios": ["2026-12-19T10:00:00-03:00", "2026-12-19T14:00:00-03:00", "2026-12-19T16:00:00-03:00"], "expediente": {"aberto": true, "motivoFechado": null, "inicio": "2026-12-19T07:00:00-03:00", "fim": "2026-12-19T20:00:00-03:00", "almoco": {"inicio": "2026-12-19T12:00:00-03:00", "fim": "2026-12-19T13:00:00-03:00"}}}]}
         '400': { $ref: '#/components/responses/Erro400' }
         '404': { $ref: '#/components/responses/Erro404Servico' }
         '422': { $ref: '#/components/responses/Erro422' }
@@ -548,11 +561,25 @@ paths:
       tags: [agenda]
       operationId: agendarComoCliente
       summary: Reserva como cliente logado (nasce AGUARDANDO_PAGAMENTO, trava o horário por 3 min)
+      description: |
+        Desde a 1.15.0 (D235): de 1 a 3 serviços em `servicoIds` (ou um só em `servicoId`, deprecated; **exatamente um** dos
+        dois). O horário trava o bloco inteiro: a soma das durações, em horas seguidas. Qualquer hora do bloco ocupada:
+        `409 HORARIO_INDISPONIVEL`. Bloco que não cabe na jornada ou cai numa folga: `422 FORA_DO_EXPEDIENTE`. Serviço que não
+        soma com outro: `422 SERVICO_NAO_SOMA`. Barbeiro da equipe em dia em que o dono ainda tem horário livre para a duração:
+        `422 EQUIPE_SO_COM_AGENDA_CHEIA`, checado **antes** de qualquer teste que dependa da agenda do barbeiro da equipe
+        (expediente, folga e ocupação), para a resposta não revelar a agenda dele enquanto ela está escondida.
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/AgendamentoRequest' }
+            examples:
+              umServicoLegado:
+                summary: "Um serviço, no formato antigo (servicoId, deprecated)"
+                value: {"servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "barbeiroId": "b0000000-0000-4000-8000-000000000001", "inicio": "2026-12-15T10:00:00-03:00"}
+              doisServicos:
+                summary: "1.15.0: Corte + Barba, 2 horas seguidas a partir das 10h"
+                value: {"servicoIds": ["6f1c2a8e-0000-4000-8000-000000000001", "6f1c2a8e-0000-4000-8000-000000000004"], "barbeiroId": "b0000000-0000-4000-8000-000000000001", "inicio": "2026-12-15T10:00:00-03:00"}
       responses:
         '201':
           description: Reserva criada; o próximo passo é POST /pagamentos/cobrancas
@@ -601,6 +628,9 @@ paths:
       tags: [guest]
       operationId: agendarComoGuest
       summary: Reserva sem conta (nasce AGUARDANDO_PAGAMENTO, trava o horário por 3 min)
+      description: |
+        Mesmas regras de `POST /agendamentos` para os serviços (1.15.0, D235): `servicoIds` de 1 a 3, ou `servicoId`
+        (deprecated), exatamente um dos dois, e a mesma ordem de erros.
       security: []
       requestBody:
         required: true
@@ -621,6 +651,9 @@ paths:
                 reservaCriada:
                   summary: "Reserva criada: AGUARDANDO_PAGAMENTO, com o prazo em expiraEm (o token real aparece só aqui)"
                   value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
+                doisServicos:
+                  summary: "1.15.0: Corte + Barba, 2 h e R$ 75: servicos[], duracaoMin e precoCentavos são a soma; fim = inicio + 2 h (exemplo ilustrativo)"
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}, {"id": "6f1c2a8e-0000-4000-8000-000000000004", "nome": "Barba Completa / Desenhada", "duracaoMin": 60, "precoCentavos": 3000}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-12-15T10:00:00-03:00", "fim": "2026-12-15T12:00:00-03:00", "duracaoMin": 120, "precoCentavos": 7500, "expiraEm": "2026-12-11T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
         '400': { $ref: '#/components/responses/Erro400' }
         '404': { $ref: '#/components/responses/Erro404Servico' }
         '409': { $ref: '#/components/responses/Erro409Agendamento' }
@@ -916,11 +949,18 @@ paths:
         `PATCH /admin/agendamentos/{id}/status`; só o ADMIN cancela (sem cobrança, nada vai para devolução). Não guarda
         WhatsApp, e-mail nem CPF do cliente; `nomeCliente` e `observacao` são anonimizados 90 dias depois do fim da
         reserva. Pagamento por fora (dinheiro, Pix direto) não gera registro financeiro. Não conta no alcance.
+        Desde a 1.15.0 (D235; telas E13 e F07) aceita de 1 a 3 serviços em `servicoIds` (ou `servicoId`, deprecated; exatamente
+        um dos dois), com a mesma soma de duração e `422 SERVICO_NAO_SOMA`. **A regra da equipe não vale aqui**: o barbeiro da
+        equipe marca os próprios clientes mesmo com o dono livre (só o fluxo público espera o dia do dono completar).
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/ReservaManualRequest' }
+            examples:
+              doisServicos:
+                summary: "1.15.0: Corte + Barba para um cliente combinado por WhatsApp, 2 horas a partir das 16h"
+                value: {"servicoIds": ["6f1c2a8e-0000-4000-8000-000000000001", "6f1c2a8e-0000-4000-8000-000000000004"], "barbeiroId": "b0000000-0000-4000-8000-000000000003", "inicio": "2026-12-19T16:00:00-03:00", "nomeCliente": "Cliente da Bianca"}
       responses:
         '201':
           description: Horário travado
@@ -1637,6 +1677,12 @@ components:
             cepInvalido:
               summary: "CEP fora do formato (GET /cep/123)"
               value: {"detail": "O CEP deve ter 8 dígitos.", "instance": "/cep/123", "status": 400, "title": "CEP inválido", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#cep_invalido", "code": "CEP_INVALIDO", "traceId": "3b7cc30a9d50453c8b719ea2d390c308", "errors": []}
+            servicosDemais:
+              summary: "1.15.0: mais de 3 serviços, lista vazia ou serviço repetido em servicoIds (POST /agendamentos, /agendamentos/guest ou /admin/agendamentos)"
+              value: {"detail": "Um ou mais campos estão inválidos.", "instance": "/agendamentos", "status": 400, "title": "Dados inválidos", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#validacao_invalida", "code": "VALIDACAO_INVALIDA", "traceId": "5c2e8a7d1f4b43a09e6d2b8c7a10f3e4", "errors": [{"field": "servicoIds", "message": "escolha de 1 a 3 serviços diferentes"}]}
+            servicoIdEServicoIds:
+              summary: "1.15.0: servicoId e servicoIds juntos, ou nenhum dos dois (GET /disponibilidade e as três reservas)"
+              value: {"detail": "Um ou mais campos estão inválidos.", "instance": "/disponibilidade", "status": 400, "title": "Dados inválidos", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#validacao_invalida", "code": "VALIDACAO_INVALIDA", "traceId": "9d4b1c6e3a7f48b2b05e1c9a8d2f6e37", "errors": [{"field": "servicoIds", "message": "informe servicoIds ou servicoId, não os dois"}]}
     Erro401:
       description: "Não autenticado: sem token, token vencido ou credenciais erradas."
       content:
@@ -1674,7 +1720,7 @@ components:
           schema: { $ref: '#/components/schemas/Problema' }
           examples:
             naoEncontrado:
-              summary: "servicoId que não existe (GET /disponibilidade ou POST /agendamentos/guest)"
+              summary: "servicoId (ou um dos servicoIds) que não existe (GET /disponibilidade ou POST /agendamentos/guest); o detail não diz qual"
               value: {"detail": "Serviço não encontrado.", "instance": "/disponibilidade", "status": 404, "title": "Não encontrado", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#recurso_nao_encontrado", "code": "RECURSO_NAO_ENCONTRADO", "traceId": "7d41c0e2b39a4f6c8e15a2b0d9c3f871", "errors": []}
     Erro404Reserva:
       description: "Não encontrado. Mesmo código e título do Erro404; o `detail` diz o que faltou."
@@ -1705,7 +1751,8 @@ components:
               value: {"detail": "Já existe uma conta com este e-mail.", "instance": "/auth/cadastro", "status": 409, "title": "E-mail já cadastrado", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#email_ja_cadastrado", "code": "EMAIL_JA_CADASTRADO", "traceId": "49fe5f2a980c4558810d312776968816", "errors": []}
     Erro409Agendamento:
       description: |
-        Conflito ao reservar. HORARIO_INDISPONIVEL = horário ocupado (o front esconde o horário).
+        Conflito ao reservar. HORARIO_INDISPONIVEL = horário ocupado (o front esconde o horário). Com vários serviços
+        (1.15.0, D235) vale quando **qualquer hora do bloco** já está ocupada.
         CONFLITO_CONCORRENTE = deadlock que persistiu depois do retry interno; o horário pode estar livre,
         o front não o esconde e pode repetir a mesma requisição uma vez (ADR 0003).
       content:
@@ -1735,7 +1782,10 @@ components:
                 traceId: 0af7651916cd43dd8448eb211c80319c
                 errors: []
     Erro422:
-      description: "Regra de negócio: o pedido está bem formado, mas a regra não deixa."
+      description: |
+        Regra de negócio: o pedido está bem formado, mas a regra não deixa. 1.15.0 (D235): `SERVICO_NAO_SOMA` = a lista tem 2 ou 3
+        serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). `EQUIPE_SO_COM_AGENDA_CHEIA` =
+        reserva pública com barbeiro que não é dono, em dia em que o dono ainda tem horário livre para a duração pedida.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
@@ -1755,6 +1805,12 @@ components:
             aceiteObrigatorio:
               summary: "Cobrança sem aceitar a política de pagamento"
               value: {"detail": "Aceite a política de pagamento para continuar.", "instance": "/pagamentos/cobrancas", "status": 422, "title": "Aceite da política obrigatório", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#aceite_politica_obrigatorio", "code": "ACEITE_POLITICA_OBRIGATORIO", "traceId": "0131a184037443a48f1f0ddf801f565b", "errors": []}
+            servicoNaoSoma:
+              summary: "1.15.0: lista com 2 ou 3 serviços em que um tem somaComOutro = false (o Moderno / visagismo), em POST /agendamentos, /agendamentos/guest, /admin/agendamentos ou GET /disponibilidade"
+              value: {"detail": "Este serviço não soma com outro. Escolha só ele, ou tire-o da lista.", "instance": "/agendamentos", "status": 422, "title": "Serviço não soma com outro", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#servico_nao_soma", "code": "SERVICO_NAO_SOMA", "traceId": "6b1f0d9e2c8a47d3a5e4f7b2c9d01a58", "errors": []}
+            equipeSoComAgendaCheia:
+              summary: "1.15.0: reserva com barbeiro da equipe (POST /agendamentos ou /agendamentos/guest) enquanto o dono ainda tem horário livre no dia; nunca na reserva manual nem no GET /disponibilidade"
+              value: {"detail": "A equipe atende quando a agenda do dono estiver completa neste dia.", "instance": "/agendamentos/guest", "status": 422, "title": "Equipe ainda não liberada", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#equipe_so_com_agenda_cheia", "code": "EQUIPE_SO_COM_AGENDA_CHEIA", "traceId": "4bf92f3577b34da6a3ce929d0e0e4736", "errors": []}
     Erro422FolgaComReservas:
       description: |
         Regra de negócio. Na folga (1.12.0, ADR 0015): `FOLGA_COM_RESERVAS` traz a extensão `conflitos[]` com as reservas ativas
@@ -1821,6 +1877,8 @@ components:
         `FORA_DO_HORIZONTE` ficou deprecated na 1.11.0 (D197) e **voltou na 1.13.0** (D222): a reserva (cliente, visitante e manual)
         em data depois de hoje + `horizonteDias` é `422 FORA_DO_HORIZONTE`, com a data-limite no `detail` ("Dá para marcar até
         DD/MM/AAAA."). `ANTECEDENCIA_INSUFICIENTE` continua só para "o horário já passou".
+        1.15.0 (D235): `SERVICO_NAO_SOMA` (422, serviço que não soma com outro numa lista de 2 ou 3) e
+        `EQUIPE_SO_COM_AGENDA_CHEIA` (422, reserva com a equipe enquanto o dono ainda tem horário livre no dia).
       enum: [VALIDACAO_INVALIDA, JSON_MALFORMADO, CAMPO_DESCONHECIDO, CEP_INVALIDO, CPF_INVALIDO,
              IDEMPOTENCY_KEY_AUSENTE, NAO_AUTENTICADO, CREDENCIAIS_INVALIDAS, REFRESH_INVALIDO,
              REFRESH_REUTILIZADO, WEBHOOK_NAO_AUTENTICADO, ACESSO_NEGADO, RECURSO_NAO_ENCONTRADO,
@@ -1829,7 +1887,7 @@ components:
              FORA_DO_HORIZONTE, ACEITE_POLITICA_OBRIGATORIO, TRANSICAO_INVALIDA, MOTIVO_OBRIGATORIO,
              PRORROGACAO_FORA_DA_JANELA, PRORROGACAO_ESGOTADA, RESERVA_EXPIRADA, COBRANCA_EM_ANDAMENTO, SERVICO_INATIVO, IDEMPOTENCIA_CONFLITO, JORNADA_SOBREPOSTA,
              FOLGA_COM_RESERVAS, USUARIO_JA_VINCULADO, LIMITE_EXCEDIDO, GATEWAY_INDISPONIVEL, CEP_INDISPONIVEL,
-             BANCO_INDISPONIVEL, EXCLUSAO_BLOQUEADA_POR_RESERVA, CONVITE_INVALIDO, ERRO_INTERNO]
+             BANCO_INDISPONIVEL, EXCLUSAO_BLOQUEADA_POR_RESERVA, CONVITE_INVALIDO, SERVICO_NAO_SOMA, EQUIPE_SO_COM_AGENDA_CHEIA, ERRO_INTERNO]
     StatusReserva:
       type: string
       enum: [AGUARDANDO_PAGAMENTO, CONFIRMADO, CONCLUIDO, NAO_COMPARECEU, CANCELADO, EXPIRADO]
@@ -1848,6 +1906,7 @@ components:
         duracaoMin: { type: integer }
         precoCentavos: { type: integer, format: int64 }
         precoFormatado: { type: string, example: 'R$ 55,00', description: 'espaço normal depois de R$; milhar com ponto' }
+        somaComOutro: { type: boolean, default: true, description: '1.15.0 (D235; telas E06 e E07): `false` = o serviço só entra sozinho (hoje, o Moderno / visagismo); numa lista de 2 ou 3 serviços ele dá `422 SERVICO_NAO_SOMA`. Sempre enviado desde a 1.15.0; ausente = `true`' }
     ServicoAdmin:
       allOf:
         - $ref: '#/components/schemas/Servico'
@@ -1857,6 +1916,17 @@ components:
             descricao: { type: [string, 'null'] }
             ativo: { type: boolean }
             version: { type: integer, format: int64 }
+    ServicoDaReserva:
+      description: |
+        1.15.0 (D235). Um serviço **como estava na hora da reserva** (nome, duração e preço congelados): a reserva e a cobrança
+        antigas não mudam quando o dono altera o catálogo. Por isso não é o `Servico` do catálogo (sem `somaComOutro`).
+      type: object
+      required: [id, nome, duracaoMin, precoCentavos]
+      properties:
+        id: { type: string, format: uuid }
+        nome: { type: string }
+        duracaoMin: { type: integer }
+        precoCentavos: { type: integer, format: int64 }
     ServicoRequest:
       type: object
       additionalProperties: false
@@ -1866,6 +1936,7 @@ components:
         descricao: { type: string, maxLength: 300 }
         duracaoMin: { type: integer, minimum: 5, maximum: 480 }
         precoCentavos: { type: integer, format: int64, minimum: 1, description: 'pelo menos 1 centavo: a reserva exige preço maior que zero' }
+        somaComOutro: { type: boolean, description: '1.15.0 (D235; tela E07, "Pode somar com outro serviço"). Opcional: no `POST` ausente vale `true`; no `PUT` ausente **mantém** o valor de hoje (não volta para `true`, para não mudar o serviço sem querer). Vale só para as reservas novas' }
     ServicoUpdateRequest:
       allOf:
         - $ref: '#/components/schemas/ServicoRequest'
@@ -1881,13 +1952,15 @@ components:
         id: { type: string, format: uuid }
         nomeExibicao: { type: string }
     BarbeiroPublico:
-      description: O barbeiro de `GET /barbeiros`, com o WhatsApp comercial (D122).
+      description: |
+        O barbeiro de `GET /barbeiros`, com o WhatsApp comercial (D122). Desde a 1.15.0 (D235) traz `dono`.
       allOf:
         - $ref: '#/components/schemas/BarbeiroResumo'
         - type: object
           required: [whatsapp]
           properties:
             whatsapp: { type: [string, 'null'], pattern: '^[0-9]{10,13}$', description: 'só dígitos, com DDD e DDI opcional', example: '5511912345678' }
+            dono: { type: boolean, description: '1.15.0 (D235): `true` para o barbeiro dono (o que atende com a conta ADMIN, ADR 0013); a equipe só aparece no dia em que a agenda dele está completa. Um rótulo do produto, sem `usuarioId` nem papel. Sempre enviado desde a 1.15.0; ausente = `false`' }
     BarbeiroAdmin:
       allOf:
         - $ref: '#/components/schemas/BarbeiroPublico'
@@ -2013,6 +2086,7 @@ components:
         servico:
           type: object
           required: [id, nome]
+          description: 'o serviço; reserva com vários serviços (1.15.0) traz só o primeiro aqui'
           properties:
             id: { type: string, format: uuid }
             nome: { type: string }
@@ -2021,13 +2095,28 @@ components:
         status: { type: string, enum: [CONFIRMADO, AGUARDANDO_PAGAMENTO] }
     Disponibilidade:
       type: object
+      description: |
+        Desde a 1.15.0 (D235) vale para 1 a 3 serviços: `duracaoMin` e `precoCentavos` são a **soma**, e os horários oferecidos
+        são só os inícios em que o bloco inteiro (a soma das horas seguidas) cabe e está livre.
       required: [data, fuso, servicoId, duracaoMin, barbeiros]
       properties:
         data: { type: string, format: date }
         fuso: { type: string, example: America/Sao_Paulo }
         ultimaDataAgendavel: { type: string, format: date, example: '2027-12-01', description: '1.13.0 (D222): a data-limite para marcar (hoje + horizonteDias, no fuso da barbearia); o calendário não deixa escolher depois dela. Opcional na resposta: ausente = sem limite conhecido (API anterior).' }
-        servicoId: { type: string, format: uuid }
-        duracaoMin: { type: integer }
+        servicoId: { type: string, format: uuid, deprecated: true, description: 'o primeiro serviço pedido (com `servicoIds`, o primeiro da lista); deprecated desde a 1.15.0, use `servicoIds`' }
+        servicoIds: { type: array, items: { type: string, format: uuid }, description: '1.15.0 (D235): os serviços pedidos, na ordem pedida. Sempre enviado desde a 1.15.0' }
+        servicos: { type: array, items: { $ref: '#/components/schemas/Servico' }, description: '1.15.0 (D235): os serviços pedidos, na mesma ordem de `servicoIds`, com o `somaComOutro` de cada um. Sempre enviado desde a 1.15.0' }
+        duracaoMin: { type: integer, description: 'soma das durações dos serviços pedidos' }
+        precoCentavos: { type: integer, format: int64, description: '1.15.0 (D235): soma dos preços dos serviços pedidos, para a tela mostrar o total antes da reserva. Sempre enviado desde a 1.15.0' }
+        equipeLiberada:
+          type: boolean
+          description: |
+            1.15.0 (D235; telas C04 e D02). `true` quando **nenhum barbeiro `dono` ativo tem horário livre** neste dia para a
+            duração pedida (agenda completa, ou dia fechado por folga, férias ou fora do expediente, ou o dia já passou) e
+            quando não há dono ativo. `false` enquanto o dono tem horário livre. Sai só do `horarios` do dono, que já é público:
+            não mostra agenda de terceiros nem o motivo de uma folga. Com `false`, `barbeiros` traz **só o dono**; a equipe não
+            aparece, nem com `barbeiroId` da equipe (a lista fica vazia, sem erro). Sempre enviado desde a 1.15.0; ausente = `true`
+            (API anterior, sem a regra).
         barbeiros:
           type: array
           items:
@@ -2036,6 +2125,7 @@ components:
             properties:
               barbeiroId: { type: string, format: uuid }
               nomeExibicao: { type: string }
+              dono: { type: boolean, description: '1.15.0 (D235): o mesmo `dono` de `GET /barbeiros`, para a tela separar o dono da equipe sem juntar duas respostas. Sempre enviado desde a 1.15.0; ausente = `false`' }
               horarios:
                 type: array
                 description: inícios livres em ordem crescente, sempre com segundos e offset; vazio quando não há horário
@@ -2166,11 +2256,25 @@ components:
               items: { $ref: '#/components/schemas/Papel' }
         deveTrocarSenha: { type: boolean }
     AgendamentoRequest:
+      description: |
+        1.15.0 (D235): informe **exatamente um** entre `servicoId` (deprecated) e `servicoIds`. Os dois juntos, ou nenhum,
+        é `400 VALIDACAO_INVALIDA`. Mais de 3 serviços, lista vazia ou serviço repetido: o mesmo `400`.
       type: object
       additionalProperties: false
-      required: [servicoId, barbeiroId, inicio]
+      required: [barbeiroId, inicio]
+      oneOf:
+        - required: [servicoId]
+        - required: [servicoIds]
       properties:
-        servicoId: { type: string, format: uuid }
+        servicoId: { type: string, format: uuid, deprecated: true, description: 'um serviço só; deprecated desde a 1.15.0, use `servicoIds` (sai na próxima versão maior)' }
+        servicoIds:
+          type: array
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+          items: { type: string, format: uuid }
+          description: 'de 1 a 3 serviços diferentes (tela C03: "Some até 3 serviços"); a reserva dura a soma das durações e custa a soma dos preços. Mais de um só se todos têm `somaComOutro = true` (`422 SERVICO_NAO_SOMA`)'
+          example: ['6f1c2a8e-0000-4000-8000-000000000001', '6f1c2a8e-0000-4000-8000-000000000004']
         barbeiroId: { type: string, format: uuid }
         inicio: { type: string, format: date-time, example: '2026-12-01T10:00:00-03:00' }
     AgendamentoGuestRequest:
@@ -2202,14 +2306,23 @@ components:
         origem: { type: string, enum: [CLIENTE, GUEST, MANUAL], description: 'MANUAL só aparece no painel (reserva travada pela barbearia, 1.6.0)' }
         servico:
           type: object
+          deprecated: true
+          description: 'deprecated desde a 1.15.0, use `servicos`. Com vários serviços é o **primeiro** da lista (a `duracaoMin` dele é a dele, não a soma)'
           properties:
             id: { type: string, format: uuid }
             nome: { type: string }
             duracaoMin: { type: integer }
+        servicos:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items: { $ref: '#/components/schemas/ServicoDaReserva' }
+          description: '1.15.0 (D235): os serviços da reserva, na ordem pedida, como estavam na hora de reservar. A soma dos `precoCentavos` é o `precoCentavos` da reserva e a soma das `duracaoMin` é a `duracaoMin` dela. Sempre enviado desde a 1.15.0'
         barbeiro: { $ref: '#/components/schemas/BarbeiroResumo' }
         inicio: { type: string, format: date-time }
         fim: { type: string, format: date-time }
-        precoCentavos: { type: integer, format: int64, description: 'congelado na reserva; é o valor cobrado (100%)' }
+        duracaoMin: { type: integer, description: '1.15.0 (D235): a soma das durações dos serviços; `fim` = `inicio` + `duracaoMin`. Sempre enviado desde a 1.15.0', example: 120 }
+        precoCentavos: { type: integer, format: int64, description: 'congelado na reserva; é o valor cobrado (100%). Com vários serviços (1.15.0) é a soma deles' }
         expiraEm: { type: [string, 'null'], format: date-time, description: 'prazo do pagamento (3 min por padrão, R7); nulo depois de CONFIRMADO' }
         motivoCancelamento: { type: [string, 'null'], description: 'só em cancelamento pela barbearia' }
         version: { type: integer, format: int64 }
@@ -2313,11 +2426,25 @@ components:
         tamanho: { type: integer }
         total: { type: integer, format: int64 }
     ReservaManualRequest:
+      description: |
+        1.15.0 (D235; telas E13 e F07: o profissional soma serviços como o dono): **exatamente um** entre `servicoId`
+        (deprecated) e `servicoIds`, como no `AgendamentoRequest`.
       type: object
       additionalProperties: false
-      required: [servicoId, barbeiroId, inicio]
+      required: [barbeiroId, inicio]
+      oneOf:
+        - required: [servicoId]
+        - required: [servicoIds]
       properties:
-        servicoId: { type: string, format: uuid }
+        servicoId: { type: string, format: uuid, deprecated: true, description: 'um serviço só; deprecated desde a 1.15.0, use `servicoIds` (sai na próxima versão maior)' }
+        servicoIds:
+          type: array
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+          items: { type: string, format: uuid }
+          description: 'de 1 a 3 serviços diferentes (tela C03: "Some até 3 serviços"); a reserva dura a soma das durações e custa a soma dos preços. Mais de um só se todos têm `somaComOutro = true` (`422 SERVICO_NAO_SOMA`)'
+          example: ['6f1c2a8e-0000-4000-8000-000000000001', '6f1c2a8e-0000-4000-8000-000000000004']
         barbeiroId: { type: string, format: uuid }
         inicio: { type: string, format: date-time }
         nomeCliente: { type: string, maxLength: 80, description: 'opcional; dado pessoal; vazio vira ausente' }
@@ -2420,7 +2547,7 @@ components:
           properties:
             id: { type: string, format: uuid }
             inicio: { type: string, format: date-time }
-            servico: { type: string }
+            servico: { type: string, description: 'o nome do serviço; com vários (1.15.0), os nomes na ordem da reserva, separados por " + "' }
             statusReserva: { $ref: '#/components/schemas/StatusReserva' }
             motivoCancelamento: { type: [string, 'null'] }
         contato:
@@ -2530,7 +2657,7 @@ components:
               inicio: { type: string, format: date-time }
               fim: { type: string, format: date-time }
               status: { type: string }
-              servico: { type: string }
+              servico: { type: string, description: 'o nome do serviço; com vários (1.15.0), os nomes na ordem da reserva, separados por " + "' }
               precoCentavos: { type: integer, format: int64 }
               motivoCancelamento: { type: [string, 'null'] }
     PoliticaPrivacidade:
@@ -2662,7 +2789,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         reservaId: { type: string, format: uuid, description: 'para abrir a agenda do dia' }
-        servico: { type: string, description: 'nome do serviço no momento do aviso', example: Corte Degradê }
+        servico: { type: string, description: 'nome do serviço no momento do aviso; com vários (1.15.0), os nomes na ordem da reserva, separados por " + "', example: Corte Degradê }
         inicio: { type: string, format: date-time, description: 'o horário marcado (fuso da barbearia)', example: '2026-11-27T10:00:00-03:00' }
         criadoEm: { type: string, format: date-time }
         lido: { type: boolean }

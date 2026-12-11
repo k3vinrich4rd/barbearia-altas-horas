@@ -18,3 +18,4 @@ Formato MADR (adr.github.io/madr). Um ADR aceito nunca é reescrito: um ADR novo
 | [0013](0013-varios-barbeiros-dono-e-convite.md) | Vários barbeiros: Dono/Admin, isolamento por `barbeiroId` e convite de uso único | revisão de arquitetura | aceito |
 | [0014](0014-alcance-k-anonimato-e-consentimento-do-cep.md) | Alcance: subir de nível, k = 5 e consentimento para a região do CEP | revisão de arquitetura | aceito |
 | [0015](0015-ferias-folgas-e-agenda-sem-limite.md) | Férias e folgas no painel (tipo, edição, conflitos sem cancelar sozinho), expediente público na disponibilidade, mais tempo para pagar (2 min até 10 vezes) e agenda sem limite de data | revisão de arquitetura | proposto |
+| [0016](0016-varios-servicos-e-equipe-so-com-agenda-cheia.md) | Até 3 serviços por reserva (soma de horas seguidas, `servicoIds`) e a equipe só com a agenda do dono completa (`equipeLiberada`, `422 EQUIPE_SO_COM_AGENDA_CHEIA`) | arquitetura | proposto |
