@@ -24,8 +24,8 @@ const codigos = (o: Obj, status: string): string[] => {
   const r = o.responses[status];
   const resp = r.$ref ? spec.components.responses[r.$ref.split("/").pop()] : r;
   const ex = resp.content?.["application/problem+json"]?.examples ?? {};
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- exemplos do contrato lidos do YAML
   return Object.values(ex)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- exemplos do contrato lidos do YAML
     .map((e: any) => e.value?.code)
     .filter(Boolean);
 };
