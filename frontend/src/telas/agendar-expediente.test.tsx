@@ -111,14 +111,20 @@ describe("expediente na agenda pública (Fatia 15)", () => {
     expect(screen.getByRole("button", { name: "Ver o próximo dia com horário" })).toBeInTheDocument();
   });
 
-  test("AF-10: dia fechado aberto pelo 'Outro dia' (ou pela URL) diz 'Fechado nesse dia.' e oferece o próximo dia com horário", async () => {
+  test("AF-10: dia fechado aberto pelo 'Outro dia' (ou pela URL) diz o porquê (domingo e segunda) ou 'Fechado nesse dia.' (folga, férias) e oferece o próximo dia com horário", async () => {
     semanaDaBarbearia();
-    definirBusca(`servicoId=${CINCO_SERVICOS[1].id}&data=2026-12-06`);
-    renderizar(<Agendar />);
+    // folga ou férias: sem motivo para o público (FF-12)
+    definirBusca(`servicoId=${CINCO_SERVICOS[1].id}&data=2026-12-03`);
+    const { unmount } = renderizar(<Agendar />);
     expect(await screen.findByText("Fechado nesse dia. Veja o próximo dia com horário.")).toHaveAttribute(
       "role",
       "status",
     );
+    unmount();
+    // fora da jornada, domingo: o texto da decisão 11 da Fatia 19
+    definirBusca(`servicoId=${CINCO_SERVICOS[1].id}&data=2026-12-06`);
+    renderizar(<Agendar />);
+    expect(await screen.findByText("Fechado aos domingos e segundas.")).toHaveAttribute("role", "status");
     fireEvent.click(screen.getByRole("button", { name: "Ver o próximo dia com horário" }));
     // seg 7 está fechada: o próximo com horário é ter 8
     await waitFor(() => expect(screen.getByLabelText("Outro dia")).toHaveValue("2026-12-08"));

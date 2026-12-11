@@ -1124,6 +1124,19 @@ section[aria-labelledby="passo-dia"] {
   min-height: var(--medida-dia-chip);
 }
 
+/* A linha dos avisos e do "Ver mais dias": sempre ocupa a altura de um alvo de toque, para a página não pular (CLS). */
+.fila-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: var(--alvo-toque);
+}
+
+.fila-rodape .nota {
+  margin: 0;
+}
+
 .dia-chip {
   position: relative;
   display: grid;

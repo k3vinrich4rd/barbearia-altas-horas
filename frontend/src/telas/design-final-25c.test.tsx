@@ -19,6 +19,19 @@ const css = ["globais.css", "navegacao.css", "design-final.css"]
   .map((a) => readFileSync(resolve(raiz, "src/estilos", a), "utf8"))
   .join("\n");
 
+/** O texto de TODOS os blocos `@media <consulta> { ... }` (parse simples por chaves), sem pegar regras de outros blocos. */
+function blocosDaMedia(consulta: string): string {
+  const abertura = `@media ${consulta} {`;
+  const blocos: string[] = [];
+  for (let i = css.indexOf(abertura); i !== -1; i = css.indexOf(abertura, i + 1)) {
+    let fundo = 1;
+    let j = i + abertura.length;
+    for (; j < css.length && fundo > 0; j++) fundo += css[j] === "{" ? 1 : css[j] === "}" ? -1 : 0;
+    blocos.push(css.slice(i + abertura.length, j - 1));
+  }
+  return blocos.join("\n");
+}
+
 const WHATSAPP = "11996941689";
 const CORTE = CINCO_SERVICOS[0];
 
@@ -37,26 +50,38 @@ function larguraDaTela(computador: boolean) {
 }
 
 /** Terça a sábado das 08:00 às 14:00 (13:00 é o almoço: vira horário indisponível); domingo e segunda fechados. */
-function usarApi(opcoes: { diasAbertos?: (data: string) => boolean; whatsapp?: boolean } = {}) {
-  const aberto = opcoes.diasAbertos ?? ((data: string) => ![0, 1].includes(new Date(`${data}T12:00:00Z`).getUTCDay()));
+function usarApi(
+  opcoes: {
+    diasAbertos?: (data: string, servicoId: string) => boolean;
+    whatsapp?: boolean;
+    limite?: string;
+    pedidos?: string[];
+  } = {},
+) {
+  const aberto =
+    opcoes.diasAbertos ?? ((data: string) => ![0, 1].includes(new Date(`${data}T12:00:00Z`).getUTCDay()));
   servidor.use(
     http.get(`${BFF}/servicos`, () => HttpResponse.json(CINCO_SERVICOS)),
     http.get(`${BFF}/barbeiros`, () =>
       HttpResponse.json([opcoes.whatsapp === false ? BARBEIRO : { ...BARBEIRO, whatsapp: WHATSAPP }]),
     ),
     http.get(`${BFF}/disponibilidade`, ({ request }) => {
-      const data = new URL(request.url).searchParams.get("data")!;
+      const consulta = new URL(request.url).searchParams;
+      const data = consulta.get("data")!;
+      const servicoId = consulta.get("servicoId")!;
+      opcoes.pedidos?.push(data);
       const horas = ["08", "09", "10", "11", "12", "14"];
       return HttpResponse.json({
         data,
         fuso: "America/Sao_Paulo",
-        servicoId: CORTE.id,
+        servicoId,
         duracaoMin: 60,
+        ...(opcoes.limite ? { ultimaDataAgendavel: opcoes.limite } : {}),
         barbeiros: [
           {
             barbeiroId: BARBEIRO.id,
             nomeExibicao: BARBEIRO.nomeExibicao,
-            horarios: aberto(data) ? horas.map((h) => `${data}T${h}:00:00-03:00`) : [],
+            horarios: aberto(data, servicoId) ? horas.map((h) => `${data}T${h}:00:00-03:00`) : [],
           },
         ],
       });
@@ -165,9 +190,7 @@ describe("Fatia 25C-1: /agendar no celular (C02)", () => {
     expect(destino.searchParams.get("inicio")).toBe("2026-12-15T10:00:00-03:00");
 
     // abaixo de 60rem o mesmo elemento é o rodapé fixo
-    expect(css).toMatch(
-      /@media \(max-width: 59\.999rem\) \{[\s\S]*?\.resumo-fixo\.seu-agendamento \{[^}]*position: fixed;/,
-    );
+    expect(blocosDaMedia("(max-width: 59.999rem)")).toMatch(/\.resumo-fixo\.seu-agendamento \{[^}]*position: fixed;/);
   });
 });
 
@@ -241,8 +264,8 @@ describe("Fatia 25C-1: o cartão 'Seu agendamento'", () => {
     expect(within(cartao).getByRole("button", { name: "Continuar" })).toBeEnabled();
 
     // sticky a partir de 60rem, com altura reservada
-    expect(css).toMatch(
-      /@media \(min-width: 60rem\) \{[\s\S]*?\.resumo-fixo\.seu-agendamento \{[^}]*position: sticky;[^}]*min-height: var\(--medida-cartao-lateral\);/,
+    expect(blocosDaMedia("(min-width: 60rem)")).toMatch(
+      /\.resumo-fixo\.seu-agendamento \{[^}]*position: sticky;[^}]*min-height: var\(--medida-cartao-lateral\);/,
     );
   });
 
@@ -306,5 +329,137 @@ describe("Fatia 25C-1: teclado e leitor de tela", () => {
     expect(anunciado).toEqual([`Ter, 15/12 · 10:00 · ${CORTE.nome} R$ 45`, `Ter, 15/12 · 11:00 · ${CORTE.nome} R$ 45`]);
     // o contador do Pix não existe aqui, e o cartão não tem nenhuma outra região viva
     expect(resumo.querySelectorAll('[aria-live], [role="status"], [role="alert"]')).toHaveLength(1);
+  });
+
+  test("A44: trocar de dia (a escolha volta a 'Escolha um horário') não anuncia nada; só uma escolha definida é anunciada", async () => {
+    larguraDaTela(true);
+    const { user } = renderizar(<Agendar />);
+    const resumo = await screen.findByRole("complementary", { name: "Seu agendamento" });
+    const regiao = resumo.querySelector('[aria-live="polite"]') as HTMLElement;
+    await user.click(await screen.findByRole("radio", { name: "10:00" }));
+    expect(texto(regiao)).toBe(`Ter, 15/12 · 10:00 · ${CORTE.nome} R$ 45`);
+
+    const anunciado: string[] = [];
+    const observador = new MutationObserver(() => anunciado.push(texto(regiao)));
+    observador.observe(regiao, { childList: true, characterData: true, subtree: true });
+    await user.click(await screen.findByRole("radio", { name: "qua 16 dez" }));
+    await screen.findByRole("radiogroup", { name: "Horários de quarta, 16" });
+    // sem horário escolhido, a região fica vazia (o texto "Escolha um horário" existe na tela, mas não é anunciado)
+    expect(texto(regiao)).toBe("");
+    expect(anunciado.filter((t) => t !== "")).toEqual([]);
+    expect(texto(resumo.querySelector(".seu-agendamento-linha"))).toBe("Escolha um horário ao lado");
+    observador.disconnect();
+  });
+});
+
+describe("Fatia 25C-1: correções da revisão", () => {
+  test("Trocar: clicar no serviço já marcado, ou em 'Manter <serviço>', fecha a lista e devolve o foco ao Trocar", async () => {
+    larguraDaTela(false);
+    const { user } = renderizar(<Agendar />);
+    await screen.findByText(CORTE.nome, { selector: ".cartao-servico-nome" });
+
+    await user.click(screen.getByRole("button", { name: "Trocar" }));
+    const lista = await screen.findByRole("radiogroup", { name: "Serviços" });
+    const marcado = within(lista).getByRole("radio", { checked: true });
+    await user.click(marcado);
+    expect(screen.queryByRole("radiogroup", { name: "Serviços" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Trocar" })).toHaveFocus();
+    expect(screen.getByText(CORTE.nome, { selector: ".cartao-servico-nome" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Trocar" }));
+    await user.click(await screen.findByRole("button", { name: `Manter ${CORTE.nome}` }));
+    expect(screen.queryByRole("radiogroup", { name: "Serviços" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Manter / })).toBeNull();
+    expect(screen.getByRole("button", { name: "Trocar" })).toHaveFocus();
+  });
+
+  test("erro de rede nos dias não vira 'Sem horário livre': mostra o alerta e 'Tentar de novo' lê de novo", async () => {
+    larguraDaTela(false);
+    servidor.use(http.get(`${BFF}/disponibilidade`, () => HttpResponse.json({ code: "ERRO" }, { status: 500 })));
+    const { user } = renderizar(<Agendar />);
+    const alerta = await screen.findByRole("alert");
+    expect(alerta).toHaveTextContent("Não foi possível carregar os dias.");
+    expect(screen.queryByText("Sem horário livre nos próximos dias.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ver mais dias" })).toBeNull();
+
+    usarApi();
+    await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    const fila = await screen.findByRole("radiogroup", { name: "Próximo dia livre" });
+    await waitFor(() => expect(within(fila).getAllByRole("radio")).toHaveLength(4));
+    expect(screen.queryByText("Não foi possível carregar os dias.")).toBeNull();
+  });
+
+  test("com o limite encurtando a janela no meio da leitura, nenhum dia é pedido de novo", async () => {
+    larguraDaTela(false);
+    const pedidos: string[] = [];
+    usarApi({ limite: "2026-12-20", pedidos });
+    renderizar(<Agendar />);
+    const fila = await screen.findByRole("radiogroup", { name: "Próximo dia livre" });
+    await waitFor(() => expect(within(fila).getAllByRole("radio")).toHaveLength(4));
+    await screen.findByRole("radio", { name: "10:00" });
+    // os 14 dias da janela, no máximo, e cada dia uma vez só (o primeiro dia livre ainda é lido para os horários e para o "próximo livre")
+    const porDia = new Map<string, number>();
+    for (const d of pedidos) porDia.set(d, (porDia.get(d) ?? 0) + 1);
+    expect(porDia.size).toBeLessThanOrEqual(14);
+    for (const [dia, vezes] of porDia) if (dia !== "2026-12-15") expect({ dia, vezes }).toEqual({ dia, vezes: 1 });
+    expect(pedidos.length).toBeLessThanOrEqual(14 + 2);
+  });
+
+  test("o dia escolhido sozinho (próximo dia livre) é refeito quando o serviço muda; o dia escolhido pela pessoa não", async () => {
+    larguraDaTela(false);
+    // o corte tem horário a partir de ter 15; a barba só a partir de qui 17
+    usarApi({
+      diasAbertos: (data, servicoId) =>
+        ![0, 1].includes(new Date(`${data}T12:00:00Z`).getUTCDay()) &&
+        (servicoId === CORTE.id || data >= "2026-12-17"),
+    });
+    const { user } = renderizar(<Agendar />);
+    const fila = await screen.findByRole("radiogroup", { name: "Próximo dia livre" });
+    await waitFor(() => expect(within(fila).getByRole("radio", { name: "ter 15 dez" })).toBeChecked());
+
+    await user.click(screen.getByRole("button", { name: "Trocar" }));
+    await user.click(await screen.findByRole("radio", { name: /Barba Completa/ }));
+    await waitFor(() =>
+      expect(within(screen.getByRole("radiogroup", { name: "Próximo dia livre" })).getByRole("radio", { name: "qui 17 dez" })).toBeChecked(),
+    );
+    expect(screen.getByLabelText("Outro dia")).toHaveValue("2026-12-17");
+
+    // se a pessoa escolhe o dia, trocar o serviço não mexe nele
+    await user.click(within(screen.getByRole("radiogroup", { name: "Próximo dia livre" })).getByRole("radio", { name: "sex 18 dez" }));
+    await user.click(screen.getByRole("button", { name: "Trocar" }));
+    await user.click(await screen.findByRole("radio", { name: new RegExp(CORTE.nome.replace(/[()/]/g, "\\$&")) }));
+    await waitFor(() => expect(screen.getByLabelText("Outro dia")).toHaveValue("2026-12-18"));
+  });
+
+  test("fuso: às 22:30 de 15/12 em São Paulo (01:30Z de 16/12) a fila começa em 15/12, não em 16/12", async () => {
+    larguraDaTela(false);
+    fixarRelogio("2026-12-15T22:30:00-03:00");
+    renderizar(<Agendar />);
+    const fila = await screen.findByRole("radiogroup", { name: "Próximo dia livre" });
+    await waitFor(() => expect(within(fila).getAllByRole("radio")).toHaveLength(4));
+    expect(nomesDasOpcoes(fila)[0]).toBe("ter 15 dez");
+    await waitFor(() => expect(within(fila).getByRole("radio", { name: "ter 15 dez" })).toBeChecked());
+  });
+
+  test("'Ver mais dias' não repete o aviso de carregamento e a linha dos avisos sempre existe (CLS)", async () => {
+    larguraDaTela(true);
+    usarApi({ diasAbertos: (data) => ["2026-12-16", "2026-12-17", "2026-12-18"].includes(data) });
+    const { container, user } = renderizar(<Agendar />);
+    await screen.findByRole("button", { name: "Ver mais dias" });
+    const rodape = container.querySelector(".fila-rodape");
+    expect(rodape).not.toBeNull();
+
+    const anuncios: string[] = [];
+    const observador = new MutationObserver(() => {
+      for (const s of container.querySelectorAll('.fila-dias-caixa [role="status"]')) if (texto(s)) anuncios.push(texto(s));
+    });
+    observador.observe(container, { childList: true, characterData: true, subtree: true });
+    await user.click(screen.getByRole("button", { name: "Ver mais dias" }));
+    await waitFor(() => expect(container.querySelector(".fila-dias")).toHaveAttribute("data-lendo", "false"));
+    observador.disconnect();
+    expect(anuncios).toEqual([]);
+    // a linha continua no mesmo lugar, mesmo sem o botão visível
+    expect(container.querySelector(".fila-rodape")).toBe(rodape);
+    expect(css).toMatch(/\.fila-rodape \{[^}]*min-height: var\(--alvo-toque\);/);
   });
 });

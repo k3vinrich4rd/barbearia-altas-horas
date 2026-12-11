@@ -74,10 +74,24 @@ const totalDeHorarios = (d: Disponibilidade) => d.barbeiros.reduce((n, b) => n +
 const diaFechado = (d: Disponibilidade) =>
   d.barbeiros.length > 0 && d.barbeiros.every((b) => b.expediente !== undefined && !b.expediente.aberto);
 
+/**
+ * Fatia 19 (decisão 11): o que a tela diz de um dia fechado. Dia fora da jornada (domingo e segunda) diz o motivo da semana;
+ * folga ou férias continua sem motivo para o público (FF-12).
+ */
+function textoDoDiaFechado(dia: string, motivo?: string | null): string {
+  const [a, m, d] = dia.split("-").map(Number);
+  const semana = new Date(Date.UTC(a, m - 1, d)).getUTCDay();
+  return motivo === "FORA_DO_EXPEDIENTE" && (semana === 0 || semana === 1)
+    ? TEXTOS.fechadoDomingoESegunda
+    : TEXTOS.diaFechado;
+}
+
 /** Como o dia aparece na leitura da janela: quantos horários livres e se está fechado. */
 interface ResumoDoDia {
   livres: number;
   fechado: boolean;
+  /** `FORA_DO_EXPEDIENTE` (a jornada não inclui o dia) ou `FECHADO` (folga ou férias): só o primeiro tem texto próprio. */
+  motivo?: string | null;
 }
 
 /** "12h", "13h30": a hora da faixa "Fechado · 12h às 13h", do campo `almoco` (nada fixo no código). */
@@ -87,46 +101,62 @@ function horaCurta(iso: string, fuso: string) {
 }
 
 /**
- * Livres de cada dia da janela (null = não deu para saber). Uma consulta por dia, ao escolher o serviço; "Ver mais dias" só
- * lê os dias novos. `completo` é falso enquanto falta ler algum dia da janela pedida.
+ * Livres de cada dia da janela (null = o dia não pôde ser lido). Uma consulta por dia, ao escolher o serviço; "Ver mais dias" só
+ * lê os dias novos. Cada leitura fica guardada por serviço, barbeiro e dia (inclusive a que ainda está em andamento): se o
+ * limite encurta a janela no meio da leitura, nada é pedido de novo. `completo` é falso enquanto falta ler algum dia da janela
+ * pedida; `falhou` é verdadeiro quando a janela foi toda lida e nenhum dia respondeu (erro de rede, não "sem horário").
  */
 function useSemana(servicoId: string, barbeiroId: string, dias: string[], aoLerLimite: (limite: string) => void) {
-  const [lido, setLido] = useState<{ base: string; porDia: Record<string, ResumoDoDia | null> }>();
+  const [lido, setLido] = useState<Record<string, ResumoDoDia | null>>({});
+  const [tentativa, setTentativa] = useState(0);
+  const pedidos = useRef(new Map<string, Promise<ResumoDoDia | null>>());
   const base = `${servicoId}|${barbeiroId}`;
   const total = dias.length;
   useEffect(() => {
     if (!servicoId) return;
-    const jaLidos = lido?.base === base ? lido.porDia : {};
-    const faltam = dias.filter((d) => !(d in jaLidos));
+    const faltam = dias.filter((d) => !(`${base}|${d}` in lido));
     if (faltam.length === 0) return;
     let vivo = true;
-    Promise.all(
-      faltam.map((d) =>
-        buscarDisponibilidade(servicoId, d, barbeiroId).then(
+    const leituras = faltam.map((d) => {
+      const chave = `${base}|${d}`;
+      let pedido = pedidos.current.get(chave);
+      if (!pedido) {
+        pedido = buscarDisponibilidade(servicoId, d, barbeiroId).then(
           (r): ResumoDoDia => {
             if (r.ultimaDataAgendavel) aoLerLimite(r.ultimaDataAgendavel);
-            return { livres: totalDeHorarios(r), fechado: diaFechado(r) };
+            return { livres: totalDeHorarios(r), fechado: diaFechado(r), motivo: r.barbeiros[0]?.expediente?.motivoFechado };
           },
           () => null,
-        ),
-      ),
-    ).then((contagens) => {
+        );
+        pedidos.current.set(chave, pedido);
+      }
+      return pedido;
+    });
+    Promise.all(leituras).then((contagens) => {
       if (!vivo) return;
       setLido((atual) => ({
-        base,
-        porDia: {
-          ...(atual?.base === base ? atual.porDia : {}),
-          ...Object.fromEntries(faltam.map((d, i) => [d, contagens[i]])),
-        },
+        ...atual,
+        ...Object.fromEntries(faltam.map((d, i) => [`${base}|${d}`, contagens[i]])),
       }));
     });
     return () => {
       vivo = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [base, total]);
-  const porDia = lido?.base === base ? lido.porDia : undefined;
-  return { porDia, completo: porDia !== undefined && dias.every((d) => d in porDia) };
+  }, [base, total, tentativa]);
+  const porDia: Record<string, ResumoDoDia | null> = {};
+  for (const d of dias) if (`${base}|${d}` in lido) porDia[d] = lido[`${base}|${d}`];
+  const completo = Boolean(servicoId) && dias.length > 0 && dias.every((d) => d in porDia);
+  const falhou = completo && dias.every((d) => porDia[d] === null);
+  /** Esquece só o que falhou e lê de novo. */
+  function tentarDeNovo() {
+    for (const [chave, resumo] of Object.entries(lido)) {
+      if (resumo === null && chave.startsWith(`${base}|`)) pedidos.current.delete(chave);
+    }
+    setLido((atual) => Object.fromEntries(Object.entries(atual).filter(([, r]) => r !== null)));
+    setTentativa((n) => n + 1);
+  }
+  return { porDia: Object.keys(porDia).length > 0 ? porDia : undefined, completo, falhou, tentarDeNovo };
 }
 
 /** Entre o primeiro e o último horário livre, o que falta na grade (almoço, ocupado) vira chip indisponível. */
@@ -233,7 +263,7 @@ export function Agendar() {
     [servicoId, data, barbeiroEfetivo],
     Boolean(servicoId) && dataValida,
   );
-  const { porDia: semana, completo: semanaCompleta } = useSemana(servicoId, barbeiroEfetivo, dias, setLimiteLido);
+  const { porDia: semana, completo: semanaCompleta, falhou: semanaFalhou, tentarDeNovo } = useSemana(servicoId, barbeiroEfetivo, dias, setLimiteLido);
   useEffect(() => {
     const lido = disponibilidade.dados?.ultimaDataAgendavel;
     if (lido) setLimiteLido(lido);
@@ -249,10 +279,10 @@ export function Agendar() {
   const primeiroDiaLivre = semana ? dias.find((d) => (semana[d]?.livres ?? 0) > 0) : undefined;
 
   // o próximo dia que tem horário já vem escolhido (a pessoa só troca se quiser)
+  // (e a escolha é refeita quando o serviço ou o barbeiro mudam, enquanto a pessoa não escolheu o dia)
   useEffect(() => {
-    if (diaEscolhidoPelaPessoa.current || data || !primeiroDiaLivre) return;
+    if (diaEscolhidoPelaPessoa.current || !primeiroDiaLivre) return;
     setData(primeiroDiaLivre);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [primeiroDiaLivre]);
 
   // M2 (Fatia 14D): o primeiro horário livre do primeiro dia livre, para marcar em um toque
@@ -348,6 +378,11 @@ export function Agendar() {
       botaoTrocar.current?.focus();
     }
   }, [modoCartao]);
+  /** Fecha a lista sem trocar: o serviço atual volta ao cartão e o foco volta ao "Trocar". */
+  function manterServico() {
+    focarNoCartao.current = true;
+    setTrocando(false);
+  }
   function escolherServico(id: string) {
     focarNoCartao.current = trocando;
     setServicoId(id);
@@ -390,7 +425,7 @@ export function Agendar() {
     fila = (fila.length < tamanhoDaFila ? [...fila, data] : [...fila.slice(0, tamanhoDaFila - 1), data]).sort();
   const proximaJanelaCabe =
     janelas < JANELAS_NO_MAXIMO && (!limite || somarDias(hoje, DIAS_DA_JANELA * janelas) <= limite);
-  const verMaisDias = Boolean(servicoId) && semanaCompleta && diasLivres.length < tamanhoDaFila && proximaJanelaCabe;
+  const verMaisDias = Boolean(servicoId) && semanaCompleta && !semanaFalhou && diasLivres.length < tamanhoDaFila && proximaJanelaCabe;
   const lendoDias = Boolean(servicoId) && !semanaCompleta;
 
   // ---- Cartão "Seu agendamento" (A43): um só elemento, lateral no computador e rodapé fixo no celular ----
@@ -507,6 +542,8 @@ export function Agendar() {
                           value={s.id}
                           checked={servicoId === s.id}
                           onChange={() => escolherServico(s.id)}
+                          // o rádio já marcado não dispara onChange: clicar nele fecha a lista (quem quis manter o serviço)
+                          onClick={() => servicoId === s.id && escolherServico(s.id)}
                         />
                         <span>
                           <strong>{s.nome}</strong>
@@ -517,6 +554,11 @@ export function Agendar() {
                       </label>
                     ))}
                   </div>
+                  {trocando && servico && (
+                    <button type="button" className="link-botao" onClick={manterServico}>
+                      Manter {servico.nome}
+                    </button>
+                  )}
                   {faltaVerTodos && (
                     <button type="button" className="botao-tracejado" onClick={() => setTodosOsServicos(true)}>
                       + Ver todos os serviços
@@ -599,23 +641,38 @@ export function Agendar() {
                 <span key={`espera-${i}`} className="dia-chip dia-chip-espera" aria-hidden="true" />
               ))}
           </div>
-          {lendoDias && (
-            <p role="status" className="so-leitor">
-              {TEXTOS.carregando}
+          {/* um só aviso de carregamento, na primeira leitura: "Ver mais dias" não o repete */}
+          <p role="status" className="so-leitor">
+            {lendoDias && janelas === 1 ? TEXTOS.carregando : ""}
+          </p>
+        </div>
+        {/* CLS: a linha dos avisos e do "Ver mais dias" sempre existe, com a altura de um alvo de toque (min-height no CSS) */}
+        <div className="fila-rodape">
+          {!servicoId && <p className="nota">Escolha o serviço para ver os dias livres.</p>}
+          {servicoId && semanaFalhou && (
+            <>
+              <p role="alert" className="nota">
+                Não foi possível carregar os dias.
+              </p>
+              <button type="button" className="link-botao" onClick={tentarDeNovo}>
+                Tentar de novo
+              </button>
+            </>
+          )}
+          {servicoId && semanaCompleta && !semanaFalhou && fila.length === 0 && (
+            <p role="status" className="nota">
+              Sem horário livre nos próximos dias.
             </p>
           )}
-        </div>
-        {!servicoId && <p className="nota">Escolha o serviço para ver os dias livres.</p>}
-        {servicoId && semanaCompleta && fila.length === 0 && (
-          <p role="status" className="nota">
-            Sem horário livre nos próximos dias.
-          </p>
-        )}
-        {verMaisDias && (
-          <button type="button" className="link-botao" onClick={() => setJanelas((j) => j + 1)}>
+          <button
+            type="button"
+            className="link-botao"
+            hidden={!verMaisDias}
+            onClick={() => setJanelas((j) => j + 1)}
+          >
             Ver mais dias
           </button>
-        )}
+        </div>
         <div className="campo">
           <label htmlFor="data">Outro dia</label>
           <input
@@ -671,7 +728,7 @@ export function Agendar() {
                   if (grupos.length === 0)
                     return (
                       <div>
-                        <p role="status">{diaFechado(d) ? TEXTOS.diaFechado : TEXTOS.diaCheio}</p>
+                        <p role="status">{diaFechado(d) ? textoDoDiaFechado(d.data, d.barbeiros[0]?.expediente?.motivoFechado) : TEXTOS.diaCheio}</p>
                         <Botao
                           onClick={() => void procurarProximoDiaComHorario(dataValida ? data : hoje)}
                           disabled={procurando}
@@ -813,7 +870,7 @@ export function Agendar() {
             Seu agendamento
           </h2>
           {/* A44: o texto muda uma vez por escolha; o contador do Pix não é aria-live (quem anuncia é a caixa do último minuto). */}
-          <p className="seu-agendamento-linha" aria-live="polite" aria-atomic="true" data-vazio={!sel}>
+          <p className="seu-agendamento-linha" aria-hidden={sel ? true : undefined} data-vazio={!sel}>
             <span className="seu-agendamento-texto">{linhaDoCartao}</span>
             {sel && precoDoCartao && (
               <>
@@ -821,6 +878,10 @@ export function Agendar() {
                 <span className="seu-agendamento-preco">{precoDoCartao}</span>
               </>
             )}
+          </p>
+          {/* só anuncia quando a escolha vira um valor definido; trocar de dia (sem horário) não anuncia nada */}
+          <p className="so-leitor" aria-live="polite" aria-atomic="true">
+            {sel ? `${linhaDoCartao}${precoDoCartao ? ` ${precoDoCartao}` : ""}` : ""}
           </p>
           <dl className="seu-agendamento-dados">
             <dt>Serviço</dt>

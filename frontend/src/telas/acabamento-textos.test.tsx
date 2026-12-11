@@ -61,7 +61,7 @@ describe("textos do acabamento (Fatia 19)", () => {
     expect(screen.getByText("O número e o código estão na confirmação que você recebeu.")).toBeInTheDocument();
   });
 
-  test("A15: a fila de dias não traz dia fechado (domingo e segunda); o domingo pedido em 'Outro dia' diz que está fechado", async () => {
+  test("A15: a fila de dias não traz dia fechado (domingo e segunda); o domingo pedido em 'Outro dia' diz 'Fechado aos domingos e segundas.'", async () => {
     fixarRelogio("2026-12-01T08:00:00-03:00"); // ter 01/12/2026: a tira vai de ter 1 a seg 7
     definirBusca(`servicoId=${CINCO_SERVICOS[1].id}`);
     const aberto = (data: string) => ({
@@ -107,6 +107,6 @@ describe("textos do acabamento (Fatia 19)", () => {
     expect(within(fila).queryByRole("radio", { name: /^dom/ })).toBeNull();
     // o domingo ainda se alcança por "Outro dia", e a tela diz que está fechado
     fireEvent.change(screen.getByLabelText("Outro dia"), { target: { value: "2026-12-06" } });
-    expect(await screen.findByText(/Fechado nesse dia/)).toHaveAttribute("role", "status");
+    expect(await screen.findByText("Fechado aos domingos e segundas.")).toHaveAttribute("role", "status");
   });
 });
