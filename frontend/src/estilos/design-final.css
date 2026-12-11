@@ -46,6 +46,14 @@
   font-weight: var(--tipo-corpo-peso);
 }
 
+/* Celular estreito: a legenda "Barbearia · Osasco" some e o nome pode quebrar em 2 linhas, para o cabeçalho ter 48 px de
+ * altura com ou sem "Entrar" (o clique na sessão não desloca a página). */
+@media (max-width: 29.99rem) {
+  .marca-sub {
+    display: none;
+  }
+}
+
 .botao-entrar {
   /* altura exata: sem Entrar (com sessão) a linha do cabeçalho não muda nem 0,5 px */
   height: var(--space-12);
@@ -493,6 +501,7 @@ main:has(> .heroi) {
 /* ---- Quem somos (A06 e B06) ---- */
 .quem-somos-grade {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
 }
 
