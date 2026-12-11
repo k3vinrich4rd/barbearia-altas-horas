@@ -74,25 +74,26 @@ class PoliticaPrivacidadeIT extends PrivacidadeBase {
     }
 
     @Test
-    @DisplayName("A8: a política vigente é a 1.4, traz a frase do CPF no Pix com a base legal de execução do contrato e não pede novo consentimento; os textos 1.3 continuam guardados")
+    @DisplayName("A8: a política vigente é a 1.4, traz a frase do CPF no pagamento (Pix ou cartão) com a base legal de execução do contrato e não pede novo consentimento; os textos 1.3 continuam guardados")
     void politica14() throws Exception {
         String corpo = mvc.perform(MockMvcRequestBuilders.get("/politica-privacidade")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.versao").value("1.4"))
                 .andReturn().getResponse().getContentAsString();
         String politica = JsonPath.read(corpo, "$.politica");
         assertThat(politica).contains("versão 1.4")
-                .contains("o CPF é usado só para gerar o Pix e é enviado ao provedor de pagamento; não guardamos")
-                .contains("**CPF no Pix.**").contains("Base legal: execução do contrato (LGPD art. 7º, V)")
+                .contains("o CPF é usado só para gerar o pagamento (Pix ou cartão) e é enviado ao provedor de pagamento; não guardamos")
+                .doesNotContain("o CPF é usado só para gerar o Pix")
+                .contains("**CPF no pagamento.**").contains("Base legal: execução do contrato (LGPD art. 7º, V)")
                 .doesNotContain("{{");
         // O parágrafo do CPF vem logo antes da lista do que não guardamos.
-        assertThat(politica.indexOf("**CPF no Pix.**")).isPositive().isLessThan(politica.indexOf("**O que NÃO guardamos:**"));
+        assertThat(politica.indexOf("**CPF no pagamento.**")).isPositive().isLessThan(politica.indexOf("**O que NÃO guardamos:**"));
         // Sem novo consentimento: as caixinhas 1.4 são as mesmas da 1.3 (o CPF não depende de consentimento).
         assertThat(texto("consentimento-1.4.md")).isEqualTo(texto("consentimento-1.3.md"));
         assertThat(texto("consentimento-regiao-1.4.md")).isEqualTo(texto("consentimento-regiao-1.3.md"));
         for (String antigo : java.util.List.of("politica-1.3.md", "consentimento-1.3.md", "consentimento-regiao-1.3.md")) {
             assertThat(new org.springframework.core.io.ClassPathResource("privacidade/" + antigo).exists()).as(antigo).isTrue();
         }
-        assertThat(texto("politica-1.3.md")).contains("versão 1.3").doesNotContain("**CPF no Pix.**");
+        assertThat(texto("politica-1.3.md")).contains("versão 1.3").doesNotContain("**CPF no Pix.**").doesNotContain("**CPF no pagamento.**");
     }
 
     private static String texto(String arquivo) throws java.io.IOException {

@@ -24,6 +24,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -53,7 +55,7 @@ import io.github.k3vinrich4rd.altashoras.pagamento.PagamentosDeTeste.ReservaGues
 import io.github.k3vinrich4rd.altashoras.plataforma.EmissorDeToken;
 
 /**
- * Fatia 26 (R9, R30, ADR 0009): o CPF pedido no Pix é validado pela classe Cpf, vai só ao provedor de pagamento e não
+ * Fatia 26 (R9, R30, ADR 0009): o CPF pedido no pagamento (Pix ou cartão) é validado pela classe Cpf, vai só ao provedor de pagamento e não
  * fica em lugar nenhum: banco (todas as tabelas e o histórico do Flyway), log, aviso ao barbeiro, e-mail nem respostas
  * do painel. O CPF é sintético ({@link CpfDeTeste}) e as asserções nunca imprimem o número: em caso de falha, a mensagem
  * diz só onde ele apareceu.
@@ -132,17 +134,20 @@ class CpfNoPixIT {
         return emissor.emitir(usuario, List.of(papel), 0, false).valor();
     }
 
-    /** O fluxo do A2 e do A4: Pix com a máscara, a mesma chave de novo, um CPF errado e o pagamento pelo webhook. */
-    private ReservaGuest pagarComPix() throws Exception {
+    /**
+     * O fluxo do A2 e do A4: pagamento (Pix ou cartão) com a máscara, a mesma chave de novo, um CPF errado e o pagamento
+     * pelo webhook.
+     */
+    private ReservaGuest pagar(String metodo) throws Exception {
         ReservaGuest reserva = reservarComoVisitante(mvc, barbeiro, servico, as(10, 0));
         int versao = versaoVigente(jdbc);
         String chave = chaveNova();
-        assertThat(cobrarComoVisitante(mvc, reserva, chave, corpoDaCobranca(reserva.id(), "PIX", CPF.formatado(), versao))
+        assertThat(cobrarComoVisitante(mvc, reserva, chave, corpoDaCobranca(reserva.id(), metodo, CPF.formatado(), versao))
                 .andReturn().getResponse().getStatus()).isEqualTo(201);
-        assertThat(cobrarComoVisitante(mvc, reserva, chave, corpoDaCobranca(reserva.id(), "PIX", CPF.formatado(), versao))
+        assertThat(cobrarComoVisitante(mvc, reserva, chave, corpoDaCobranca(reserva.id(), metodo, CPF.formatado(), versao))
                 .andReturn().getResponse().getStatus()).isEqualTo(200);
         assertThat(cobrarComoVisitante(mvc, reserva, chaveNova(),
-                corpoDaCobranca(reserva.id(), "PIX", CPF.comDigitoErrado(), versao)).andReturn().getResponse().getStatus())
+                corpoDaCobranca(reserva.id(), metodo, CPF.comDigitoErrado(), versao)).andReturn().getResponse().getStatus())
                 .isEqualTo(400);
 
         String idNoProvedor = idDoProvedor(jdbc, reserva.id());
@@ -156,23 +161,25 @@ class CpfNoPixIT {
         assertThat(CPF.apareceEm(texto)).as("o CPF apareceu em: " + onde).isFalse();
     }
 
-    @Test
-    @DisplayName("A1: CPF válido com ou sem máscara dá 201, o provedor recebe só os 11 dígitos e a resposta só o cpfMascarado; dígito errado ou 11 iguais dão 400 CPF_INVALIDO sem chamar o provedor")
-    void cpfValidadoEEnviadoAoProvedor() throws Exception {
+    @ParameterizedTest(name = "A1: {0}")
+    @ValueSource(strings = {"PIX", "CARTAO_CREDITO"})
+    @DisplayName("A1: no Pix e no cartão, CPF válido com ou sem máscara dá 201, o provedor recebe só os 11 dígitos e a resposta só o cpfMascarado; dígito errado ou 11 iguais dão 400 CPF_INVALIDO sem chamar o provedor")
+    void cpfValidadoEEnviadoAoProvedor(String metodo) throws Exception {
         int versao = versaoVigente(jdbc);
         ReservaGuest comMascara = reservarComoVisitante(mvc, barbeiro, servico, as(10, 0));
         MockHttpServletResponse resposta = cobrarComoVisitante(mvc, comMascara, chaveNova(),
-                corpoDaCobranca(comMascara.id(), "PIX", CPF.formatado(), versao)).andReturn().getResponse();
+                corpoDaCobranca(comMascara.id(), metodo, CPF.formatado(), versao)).andReturn().getResponse();
         assertThat(resposta.getStatus()).isEqualTo(201);
         assertThat(CPF.digitos().equals(gateway.ultimoPedido.cpf().digitos()))
                 .as("o provedor recebe os 11 dígitos, sem máscara").isTrue();
         String corpo = resposta.getContentAsString();
         assertThat((String) JsonPath.read(corpo, "$.cpfMascarado")).isEqualTo("***.***.***-" + CPF.digitos().substring(9));
+        assertThat((String) JsonPath.read(corpo, "$.metodo")).isEqualTo(metodo);
         semCpf("resposta do 201", corpo);
 
         ReservaGuest semMascara = reservarComoVisitante(mvc, barbeiro, servico, as(11, 0));
         assertThat(cobrarComoVisitante(mvc, semMascara, chaveNova(),
-                corpoDaCobranca(semMascara.id(), "PIX", OUTRO_CPF.digitos(), versao)).andReturn().getResponse().getStatus())
+                corpoDaCobranca(semMascara.id(), metodo, OUTRO_CPF.digitos(), versao)).andReturn().getResponse().getStatus())
                 .isEqualTo(201);
         assertThat(OUTRO_CPF.digitos().equals(gateway.ultimoPedido.cpf().digitos())).as("CPF sem máscara").isTrue();
 
@@ -180,7 +187,7 @@ class CpfNoPixIT {
         ReservaGuest invalida = reservarComoVisitante(mvc, barbeiro, servico, as(13, 0));
         for (String errado : List.of(CPF.comDigitoErrado(), "111.111.111-11", "123")) {
             MockHttpServletResponse erro = cobrarComoVisitante(mvc, invalida, chaveNova(),
-                    corpoDaCobranca(invalida.id(), "PIX", errado, versao)).andReturn().getResponse();
+                    corpoDaCobranca(invalida.id(), metodo, errado, versao)).andReturn().getResponse();
             assertThat(erro.getStatus()).isEqualTo(400);
             assertThat((String) JsonPath.read(erro.getContentAsString(), "$.code")).isEqualTo("CPF_INVALIDO");
         }
@@ -189,11 +196,12 @@ class CpfNoPixIT {
                 .isZero();
     }
 
-    @Test
-    @DisplayName("A2: depois do Pix, do pedido repetido, do CPF errado e do pagamento, nenhuma tabela do schema nem o histórico do Flyway tem o CPF")
-    void nenhumaTabelaGuardaOCpf() throws Exception {
+    @ParameterizedTest(name = "A2: {0}")
+    @ValueSource(strings = {"PIX", "CARTAO_CREDITO"})
+    @DisplayName("A2: depois do pagamento (Pix ou cartão), do pedido repetido, do CPF errado e do pagamento, nenhuma tabela do schema nem o histórico do Flyway tem o CPF")
+    void nenhumaTabelaGuardaOCpf(String metodo) throws Exception {
         contas();
-        pagarComPix();
+        pagar(metodo);
 
         List<String> tabelas = jdbc.queryForList("""
                 SELECT table_name FROM information_schema.tables
@@ -212,24 +220,26 @@ class CpfNoPixIT {
                 + "WHERE r.barbeiro_id = ? AND c.status = 'PAGA'", Long.class, barbeiro)).isEqualTo(1);
     }
 
-    @Test
-    @DisplayName("A4: o mesmo fluxo, com os caminhos de erro, não deixa o CPF no log (11 dígitos, com máscara nem os 9 primeiros)")
-    void nadaNoLog(CapturedOutput saida) throws Exception {
+    @ParameterizedTest(name = "A4: {0}")
+    @ValueSource(strings = {"PIX", "CARTAO_CREDITO"})
+    @DisplayName("A4: o mesmo fluxo (Pix ou cartão), com os caminhos de erro, não deixa o CPF no log (11 dígitos, com máscara nem os 9 primeiros)")
+    void nadaNoLog(String metodo, CapturedOutput saida) throws Exception {
         contas();
-        pagarComPix();
+        pagar(metodo);
         // O CPF de 11 dígitos iguais e o corpo malformado passam pelos caminhos de erro que mais escrevem no log.
         ReservaGuest outra = reservarComoVisitante(mvc, barbeiro, servico, as(13, 0));
         cobrarComoVisitante(mvc, outra, chaveNova(), "{ \"reservaId\": \"" + outra.id() + "\", \"cpf\": \"" + CPF.formatado());
-        cobrarComoVisitante(mvc, outra, chaveNova(), corpoDaCobranca(outra.id(), "PIX", CPF.formatado(), 999));
+        cobrarComoVisitante(mvc, outra, chaveNova(), corpoDaCobranca(outra.id(), metodo, CPF.formatado(), 999));
 
         semCpf("log", saida.getAll());
     }
 
-    @Test
-    @DisplayName("A5: a reserva paga com Pix avisa o barbeiro; o aviso do Web Push e o e-mail montado pelo EmailCanal não têm o CPF")
-    void avisoEEmailSemCpf() throws Exception {
+    @ParameterizedTest(name = "A5: {0}")
+    @ValueSource(strings = {"PIX", "CARTAO_CREDITO"})
+    @DisplayName("A5: a reserva paga (Pix ou cartão) avisa o barbeiro; o aviso do Web Push e o e-mail montado pelo EmailCanal não têm o CPF")
+    void avisoEEmailSemCpf(String metodo) throws Exception {
         contas();
-        pagarComPix();
+        pagar(metodo);
         esperar(() -> !falsoWebPush.envios().isEmpty());
 
         List<String> enviados = new ArrayList<>();
@@ -246,11 +256,12 @@ class CpfNoPixIT {
         falsoEmail.envios().forEach(envio -> semCpf("e-mail (canal falso)", envio.aviso().texto()));
     }
 
-    @Test
+    @ParameterizedTest(name = "A6: {0}")
+    @ValueSource(strings = {"PIX", "CARTAO_CREDITO"})
     @DisplayName("A6: dono e barbeiro abrem agenda (dia, semana, mês), pagamentos, eventos, auditoria e avisos, e o visitante lê a reserva: nenhuma resposta tem o CPF nem o cpfMascarado")
-    void painelSemCpf() throws Exception {
+    void painelSemCpf(String metodo) throws Exception {
         Contas contas = contas();
-        ReservaGuest reserva = pagarComPix();
+        ReservaGuest reserva = pagar(metodo);
         esperar(() -> !falsoWebPush.envios().isEmpty());
         String mascarado = "***.***.***-" + CPF.digitos().substring(9);
 

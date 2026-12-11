@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { zerarNavegacao } from "@/testes/navegacao";
@@ -35,40 +35,65 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("o CPF não fica no navegador depois do Pix (Fatia 26)", () => {
-  test("A7: depois de gerar o Pix, o CPF some do campo e não fica no texto da tela, em link de WhatsApp, no armazenamento nem no console", async () => {
-    const consoles = espiarConsole();
-    api();
-    let enviado: Record<string, unknown> | undefined;
-    servidor.use(
-      http.post(`${BFF}/pagamentos/cobrancas`, async ({ request }) => {
-        enviado = (await request.json()) as Record<string, unknown>;
-        return HttpResponse.json(cobrancaPix({ cpfMascarado: `***.***.***-${DIGITOS.slice(9)}` }), { status: 201 });
-      }),
-    );
-    const { user } = montar();
-    await preencher(user, CPF);
-    await user.click(screen.getByRole("button", { name: "Pagar" }));
-    expect(await screen.findByLabelText("Pix copia e cola")).toHaveValue("SIMULADO-0001-ABCDEF");
+describe("o CPF não fica no navegador depois do pagamento (Fatia 26)", () => {
+  test("A7: depois de gerar o pagamento (Pix ou cartão), o CPF some do campo e não fica no texto da tela, em link de WhatsApp, no armazenamento nem no console", async () => {
+    const casos = [
+      ["PIX", "Pix copia e cola"],
+      ["CARTAO_CREDITO", "Ir para o pagamento com cartão"],
+    ] as const;
+    for (const [metodo, sinal] of casos) {
+      cleanup();
+      const consoles = espiarConsole();
+      api();
+      let enviado: Record<string, unknown> | undefined;
+      const mascarado = `***.***.***-${DIGITOS.slice(9)}`;
+      const resposta =
+        metodo === "PIX"
+          ? cobrancaPix({ cpfMascarado: mascarado })
+          : cobrancaPix({
+              metodo: "CARTAO_CREDITO",
+              pix: null,
+              cartao: {
+                urlCheckout: "https://checkout.exemplo.test/c0000000-0000-4000-8000-000000000001",
+                expiraEm: null,
+              },
+              cpfMascarado: mascarado,
+            });
+      servidor.use(
+        http.post(`${BFF}/pagamentos/cobrancas`, async ({ request }) => {
+          enviado = (await request.json()) as Record<string, unknown>;
+          return HttpResponse.json(resposta, { status: 201 });
+        }),
+      );
+      const { user } = montar();
+      await preencher(user, CPF);
+      if (metodo === "CARTAO_CREDITO") await user.click(screen.getByRole("radio", { name: /Cartão de crédito/ }));
+      await user.click(screen.getByRole("button", { name: "Pagar" }));
+      if (metodo === "PIX") expect(await screen.findByLabelText(sinal)).toHaveValue("SIMULADO-0001-ABCDEF");
+      else expect(await screen.findByRole("link", { name: sinal })).toBeInTheDocument();
 
-    // O CPF foi para a API (que repassa ao provedor de pagamento) e saiu do navegador.
-    await waitFor(() => expect(enviado).toBeDefined());
-    expect(enviado?.cpf === CPF).toBe(true);
-    const campo = screen.queryByLabelText("CPF") as HTMLInputElement | null;
-    expect(campo === null || campo.value === "").toBe(true);
-    expect(temCpf(document.body.textContent ?? "")).toBe(false);
-    expect(temCpf(document.body.innerHTML)).toBe(false);
-    const links = Array.from(document.querySelectorAll("a[href]")).map((a) => a.getAttribute("href") ?? "");
-    expect(links.some((href) => temCpf(decodeURIComponent(href)))).toBe(false);
-    expect(links.filter((href) => href.includes("wa.me")).some((href) => temCpf(decodeURIComponent(href)))).toBe(false);
-    expect(temCpf(window.location.href)).toBe(false);
-    const guardado = [
-      ...Object.keys(localStorage).map((k) => k + (localStorage.getItem(k) ?? "")),
-      ...Object.keys(sessionStorage).map((k) => k + (sessionStorage.getItem(k) ?? "")),
-    ].join(" ");
-    expect(temCpf(guardado)).toBe(false);
-    expect(temCpf(document.cookie)).toBe(false);
-    const escrito = consoles.flatMap((espiao) => espiao.mock.calls.flat().map(String)).join(" ");
-    expect(temCpf(escrito)).toBe(false);
+      // O CPF foi para a API (que repassa ao provedor de pagamento) e saiu do navegador.
+      await waitFor(() => expect(enviado).toBeDefined());
+      expect(enviado?.cpf === CPF).toBe(true);
+      expect(enviado?.metodo).toBe(metodo);
+      const campo = screen.queryByLabelText("CPF") as HTMLInputElement | null;
+      expect(campo === null || campo.value === "").toBe(true);
+      expect(temCpf(document.body.textContent ?? "")).toBe(false);
+      expect(temCpf(document.body.innerHTML)).toBe(false);
+      const links = Array.from(document.querySelectorAll("a[href]")).map((a) => a.getAttribute("href") ?? "");
+      expect(links.some((href) => temCpf(decodeURIComponent(href)))).toBe(false);
+      expect(links.filter((href) => href.includes("wa.me")).some((href) => temCpf(decodeURIComponent(href)))).toBe(
+        false,
+      );
+      expect(temCpf(window.location.href)).toBe(false);
+      const guardado = [
+        ...Object.keys(localStorage).map((k) => k + (localStorage.getItem(k) ?? "")),
+        ...Object.keys(sessionStorage).map((k) => k + (sessionStorage.getItem(k) ?? "")),
+      ].join(" ");
+      expect(temCpf(guardado)).toBe(false);
+      expect(temCpf(document.cookie)).toBe(false);
+      const escrito = consoles.flatMap((espiao) => espiao.mock.calls.flat().map(String)).join(" ");
+      expect(temCpf(escrito)).toBe(false);
+    }
   });
 });
