@@ -221,18 +221,23 @@ const nomeCurto = (nome: string) =>
     .replace(/\s*\([^)]*\)\s*$/, "")
     .trim();
 
-/** "1 h", "2 h" (ou "1 h 30"): a duração do cartão "Quanto tempo ocupa". */
-const horasCurtas = (min: number) => (min % 60 === 0 ? `${min / 60} h` : `${Math.floor(min / 60)} h ${min % 60}`);
-
 /** "R$ 75" (sem centavos zerados) para uma soma em centavos. */
 const precoDaSoma = (centavos: number) => precoSemCentavos(formatarPreco({ precoCentavos: centavos }));
 
 /** "no sábado" e "no domingo"; os outros dias levam "na". */
 const naSemana = (semana: string) => `${semana === "sábado" || semana === "domingo" ? "no" : "na"} ${semana}`;
 
-/** "1 hora", "2 horas" ou "45 min". */
-const duracaoEmTexto = (min: number) =>
-  min % 60 === 0 ? `${min / 60} ${min === 60 ? "hora" : "horas"}` : `${min} min`;
+/**
+ * A duração em texto, uma função só para a tela inteira: "45 min", "1 hora", "2 horas" e, quando sobra minuto, "1 h 05".
+ * Com `curta`, as horas inteiras viram "1 h", "2 h" (o cartão "Quanto tempo ocupa").
+ */
+export function duracaoEmTexto(min: number, curta = false): string {
+  if (min < 60) return `${min} min`;
+  const horas = Math.floor(min / 60);
+  const resto = min % 60;
+  if (resto > 0) return `${horas} h ${String(resto).padStart(2, "0")}`;
+  return curta ? `${horas} h` : `${horas} ${horas === 1 ? "hora" : "horas"}`;
+}
 
 /** Fatia 20, A18: nome no pedido pelo WhatsApp. Depois do trim, 2 a 60, só letras, espaços, hífen e apóstrofo. */
 export function erroDoNomeNoPedido(nome: string): string | undefined {
@@ -775,7 +780,11 @@ export function Agendar() {
                             type="checkbox"
                             checked={marcado}
                             disabled={principal || naoSoma || cheio}
-                            aria-label={`${s.nome}, ${duracao}, ${preco}`}
+                            aria-label={
+                              principal
+                                ? `${s.nome}, serviço principal, já escolhido`
+                                : `${s.nome}, ${duracao}, ${preco}`
+                            }
                             aria-describedby={naoSoma ? `motivo-nao-soma-${s.id}` : undefined}
                             onChange={() => alternarAdicional(s.id)}
                           />
@@ -809,7 +818,7 @@ export function Agendar() {
                           <li key={rotulo} aria-current={i === escolhidos.length - 1 ? "true" : undefined}>
                             <span>{rotulo}</span>{" "}
                             <span>
-                              {horasCurtas(minutos)} · {precoDaSoma(centavos)}
+                              {duracaoEmTexto(minutos, true)} · {precoDaSoma(centavos)}
                             </span>
                           </li>
                         );
