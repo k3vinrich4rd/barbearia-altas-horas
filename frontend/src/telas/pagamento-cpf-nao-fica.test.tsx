@@ -24,6 +24,8 @@ function cpfDeTeste(base: string): string {
 const CPF = cpfDeTeste("111222333");
 const DIGITOS = CPF.replace(/\D/g, "");
 const formas = [DIGITOS, CPF, DIGITOS.slice(0, 9)];
+/** Só as formas do CPF (formatada, dígitos, 9 primeiros), sem juntar os números do texto: evita falso positivo com outros números. */
+const temCpfNasFormas = (texto: string) => formas.some((f) => texto.includes(f));
 const temCpf = (texto: string) => formas.some((f) => texto.includes(f) || texto.replace(/\D/g, "").includes(DIGITOS));
 
 /** Texto de qualquer argumento (objetos viram JSON; o que não serializa cai no String), para procurar o CPF. */
@@ -63,7 +65,8 @@ describe("o CPF não fica no navegador depois do pagamento (Fatia 26)", () => {
     for (const [metodo, sinal] of casos) {
       cleanup();
       const consoles = espiarConsole();
-      api();
+      let confirmado = false;
+      api({ status: () => (confirmado ? "CONFIRMADO" : "AGUARDANDO_PAGAMENTO") });
       let enviado: Record<string, unknown> | undefined;
       const mascarado = `***.***.***-${DIGITOS.slice(9)}`;
       const resposta =
@@ -81,6 +84,7 @@ describe("o CPF não fica no navegador depois do pagamento (Fatia 26)", () => {
       servidor.use(
         http.post(`${BFF}/pagamentos/cobrancas`, async ({ request }) => {
           enviado = (await request.json()) as Record<string, unknown>;
+          confirmado = true; // o acompanhamento seguinte vê CONFIRMADO e a tela navega (usa o roteador falso)
           return HttpResponse.json(resposta, { status: 201 });
         }),
       );
@@ -105,11 +109,19 @@ describe("o CPF não fica no navegador depois do pagamento (Fatia 26)", () => {
         false,
       );
       expect(temCpf(window.location.href)).toBe(false);
+      // A tela navega ao confirmar (o acompanhamento consulta a cada 3 s): prova que o mock do roteador é o usado pelo app (senão a checagem abaixo seria vazia).
+      await waitFor(
+        () => expect(roteador.push.mock.calls.length + roteador.replace.mock.calls.length).toBeGreaterThan(0),
+        {
+          timeout: 6000,
+        },
+      );
       // Nenhum destino de push/replace do roteador (string ou objeto) leva o CPF, em qualquer forma.
       const destinos = [...roteador.push.mock.calls, ...roteador.replace.mock.calls].map((args) =>
         serializar(args.map((a) => (typeof a === "string" ? safeDecode(a) : a))),
       );
-      expect(destinos.some(temCpf)).toBe(false);
+      expect(destinos.length).toBeGreaterThan(0);
+      expect(destinos.some(temCpfNasFormas)).toBe(false);
       const guardado = [
         ...Object.keys(localStorage).map((k) => k + (localStorage.getItem(k) ?? "")),
         ...Object.keys(sessionStorage).map((k) => k + (sessionStorage.getItem(k) ?? "")),
@@ -119,5 +131,5 @@ describe("o CPF não fica no navegador depois do pagamento (Fatia 26)", () => {
       const escrito = consoles.flatMap((espiao) => espiao.mock.calls.flat().map(serializar)).join(" ");
       expect(temCpf(escrito)).toBe(false);
     }
-  });
+  }, 30000);
 });
