@@ -1,6 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { FOTO_SEM_DATA } from "../src/conteudo/historia";
 
 // Fatia 22 (D231): a caixa segue a proporção da foto, a 360 e a 1280, sem faixa dos lados.
 const CELULAR = { width: 360, height: 800 };
@@ -8,7 +7,7 @@ const DESKTOP = { width: 1280, height: 800 };
 const ALT_RUA = "Prédio da barbearia visto da rua, com o número 313 na parede.";
 // Fatia 23 (A12): em "Onde estamos" a foto da rua virou a fachada desenhada, que preenche a caixa.
 const ALT_DESENHO =
-  "Ilustração da fachada da Barbearia Altas Horas: a porta de vidro com os dois selos do logo de 1997, o número 313 na parede, a grade branca acima da porta e a calçada.";
+  "Desenho em linhas da fachada da Barbearia Altas Horas: duas portas de vidro com o logo de 1997, o número 313 na parede e a grade acima das portas.";
 
 type Caixa = { x: number; y: number; width: number; height: number };
 const cruza = (a: Caixa, b: Caixa) =>
@@ -19,7 +18,7 @@ async function carregada(foto: Locator) {
 }
 
 /** A foto preenche a caixa: a img e a figure têm a mesma largura (sem faixa lateral) e a mesma proporção do arquivo. */
-async function preencheACaixa(foto: Locator, nome: string) {
+async function preencheACaixa(foto: Locator, nome: string, comLegenda = false) {
   await carregada(foto);
   const medido = await foto.evaluate((el: HTMLImageElement) => {
     const img = el.getBoundingClientRect();
@@ -36,7 +35,11 @@ async function preencheACaixa(foto: Locator, nome: string) {
   expect(medido.filtro, nome).toBe("none");
   expect(Math.abs(medido.img.w - medido.caixa.w), `${nome}: faixa na largura`).toBeLessThan(1.5);
   expect(Math.abs(medido.img.w / medido.img.h - medido.natural), `${nome}: proporção da img`).toBeLessThan(0.01);
-  expect(Math.abs(medido.caixa.w / medido.caixa.h - medido.natural), `${nome}: proporção da caixa`).toBeLessThan(0.02);
+  // com legenda, a figure é mais alta que a foto: só a largura vale
+  if (!comLegenda)
+    expect(Math.abs(medido.caixa.w / medido.caixa.h - medido.natural), `${nome}: proporção da caixa`).toBeLessThan(
+      0.02,
+    );
 }
 
 async function barraNaoCobre(page: Page, foto: Locator, nome: string) {
@@ -64,11 +67,12 @@ for (const tamanho of [CELULAR, DESKTOP]) {
     test(`A1: a foto do Eduardo na moto preenche a caixa, na proporção do arquivo (${tamanho.width}px)`, async ({
       page,
     }) => {
-      const foto = page.locator("#quem-somos").getByRole("img", { name: FOTO_SEM_DATA.alt });
+      // Fatia 25B: a foto de "Quem somos" é o retrato quadrado do Eduardo (a da moto saiu da home)
+      const foto = page.locator("#quem-somos figure.retrato-eduardo img");
       await foto.scrollIntoViewIfNeeded();
       await expect(foto).toBeVisible();
-      expect(await foto.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight)).toBeCloseTo(0.8, 2);
-      await preencheACaixa(foto, "eduardo na moto");
+      expect(await foto.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight)).toBeCloseTo(1, 2);
+      await preencheACaixa(foto, "retrato do eduardo", true);
     });
 
     test(`A2: a fachada desenhada preenche a caixa de Onde estamos, no lugar da foto da rua (Fatia 23, A12; ${tamanho.width}px)`, async ({
@@ -90,9 +94,9 @@ for (const tamanho of [CELULAR, DESKTOP]) {
     test(`A3: a barra Agendar horário não cobre as duas fotos e o axe fica em 0 (${tamanho.width}px)`, async ({
       page,
     }) => {
-      const eduardo = page.locator("#quem-somos").getByRole("img", { name: FOTO_SEM_DATA.alt });
+      const eduardo = page.locator("#quem-somos figure.retrato-eduardo img");
       const rua = page.locator("#onde-estamos").getByRole("img", { name: ALT_DESENHO });
-      await barraNaoCobre(page, eduardo, "eduardo na moto");
+      await barraNaoCobre(page, eduardo, "retrato do eduardo");
       await barraNaoCobre(page, rua, "fachada desenhada");
       const r = await new AxeBuilder({ page }).withTags(["wcag22aa"]).analyze();
       expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);

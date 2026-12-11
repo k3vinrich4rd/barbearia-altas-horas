@@ -19,7 +19,8 @@
 }
 
 .marca {
-  flex: 1 1 auto;
+  /* base zero: a marca cede lugar a Entrar e Menu e fica os três na mesma linha até 320 px */
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -46,7 +47,10 @@
 }
 
 .botao-entrar {
+  /* altura exata: sem Entrar (com sessão) a linha do cabeçalho não muda nem 0,5 px */
+  height: var(--space-12);
   min-height: var(--space-12);
+  padding-block: 0;
 }
 
 /* ---- Fio de conteúdo de ponta a ponta: o xadrez do herói ---- */

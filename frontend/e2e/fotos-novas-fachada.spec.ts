@@ -9,7 +9,7 @@ const ALT_FACHADA =
 const ALT_RUA = "Prédio da barbearia visto da rua, com o número 313 na parede.";
 // Fatia 23 (A12): em "Onde estamos" a foto da rua virou a fachada desenhada.
 const ALT_DESENHO =
-  "Ilustração da fachada da Barbearia Altas Horas: a porta de vidro com os dois selos do logo de 1997, o número 313 na parede, a grade branca acima da porta e a calçada.";
+  "Desenho em linhas da fachada da Barbearia Altas Horas: duas portas de vidro com o logo de 1997, o número 313 na parede e a grade acima das portas.";
 
 type Caixa = { x: number; y: number; width: number; height: number };
 const cruza = (a: Caixa, b: Caixa) =>
