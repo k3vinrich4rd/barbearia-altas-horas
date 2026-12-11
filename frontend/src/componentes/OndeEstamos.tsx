@@ -6,7 +6,6 @@
 import { NOME_DO_APP, URL_DO_SITE } from "@/conteudo/app";
 import { linkDoWhatsapp } from "./ContatoWhatsapp";
 import { FachadaIlustrada } from "./FachadaIlustrada";
-import { Icone } from "./Icone";
 import { TEXTOS } from "@/conteudo/textos";
 import { ENDERECO_NO_MAPA, formatarWhatsapp, useContatoPublico } from "./Rodape";
 
@@ -67,24 +66,18 @@ export function OndeEstamos() {
           <h2 id="t-onde-estamos" tabIndex={-1}>
             A porta da barbearia.
           </h2>
-          {/* Fatia 23 (D232): pino ao lado do endereço e relógio ao lado do horário, só decoração */}
-          <div className="com-desenho">
-            <Icone nome="pino" tamanho="desenho" />
-            <address>
-              R. São Judas Tadeu, 313
-              <br />
-              Jd. Bonança · Osasco/SP
-            </address>
-          </div>
+          {/* Fatia 25A (D234): sem o pino e o relógio da Fatia 23, que não estão no design final */}
+          <address>
+            R. São Judas Tadeu, 313
+            <br />
+            Jd. Bonança · Osasco/SP
+          </address>
           <p>
             <a href={ENDERECO_NO_MAPA} target="_blank" rel="noopener noreferrer" className="link-solto">
               Abrir no mapa (nova aba)
             </a>
           </p>
-          <h3 className="com-desenho">
-            <Icone nome="relogio" tamanho="desenho" />
-            Horário de funcionamento
-          </h3>
+          <h3>Horário de funcionamento</h3>
           <p>Terça a sábado, das 7h às 20h</p>
           <p>Almoço das 12h às 13h · domingo e segunda: fechado</p>
           <h3>Contato</h3>
