@@ -525,8 +525,17 @@ for (const esquema of ["light", "dark"] as const)
     }
   });
 
-// A29: o CLS (abaixo de 0,01) nas quatro larguras, na home e no /agendar
-const LARGURAS_DO_CLS = [{ width: 360, height: 800 }, CELULAR, { width: 768, height: 1024 }, DESKTOP];
+// A29: o CLS (abaixo de 0,01) em 360, 390, 768, 960, 1024, 1280 e 1440 px, na home e no /agendar. O 960 é o limite de 60 rem,
+// onde o WhatsApp do herói chegava depois e quebrava a linha (CLS 0,0186).
+const LARGURAS_DO_CLS = [
+  { width: 360, height: 800 },
+  CELULAR,
+  { width: 768, height: 1024 },
+  { width: 960, height: 900 },
+  { width: 1024, height: 900 },
+  { width: 1280, height: 900 },
+  DESKTOP,
+];
 
 for (const tamanho of LARGURAS_DO_CLS) {
   test(`A29: CLS da home abaixo de 0,01 (${tamanho.width}px)`, async ({ page }) => {
@@ -537,6 +546,26 @@ for (const tamanho of LARGURAS_DO_CLS) {
     await page.waitForTimeout(1500);
     const r = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
     expect(r).toBeLessThan(0.01);
+  });
+
+  test(`A29: CLS da home abaixo de 0,01, com a API normal e com a lenta (${tamanho.width}px)`, async ({ page }) => {
+    await page.setViewportSize(tamanho);
+    await medirCls(page);
+    let liberar: () => void = () => undefined;
+    const segurada = new Promise<void>((r) => (liberar = r));
+    await page.route("**/api/servicos", async (rota) => {
+      await segurada;
+      await rota.continue();
+    });
+    await page.goto("/");
+    await expect(page.locator("#servicos .espera-elegante")).toBeVisible();
+    await page.waitForTimeout(500);
+    liberar();
+    await page.locator("#servicos .tabela-precos svg.icone-desenho").first().waitFor({ timeout: 90_000 });
+    await page.waitForLoadState("networkidle");
+    await rolarTudo(page);
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
   });
 
   test(`A29: CLS do /agendar abaixo de 0,01 (${tamanho.width}px)`, async ({ page }) => {

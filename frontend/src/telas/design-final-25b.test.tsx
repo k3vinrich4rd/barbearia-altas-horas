@@ -442,6 +442,15 @@ describe("Fatia 25B: a home do design final (D237)", () => {
     expect(regra).toMatch(/max-width:\s*none;/);
   });
 
+  test("A29: os botões do herói só ficam lado a lado a partir de 64 rem (a 960 px o WhatsApp, que chega depois, quebrava a linha e dava CLS 0,0186)", () => {
+    const bloco60 = css.match(/@media \(min-width: 60rem\) \{[\s\S]*?\n\}\n/g)?.join("\n") ?? "";
+    expect(bloco60).not.toMatch(/\.acoes-heroi/);
+    const bloco64 = css.match(/@media \(min-width: 64rem\) \{[\s\S]*?\n\}\n/g)?.join("\n") ?? "";
+    expect(bloco64).toMatch(/\.acoes-heroi \{[^}]*flex-direction: row;[^}]*min-height: 0;/);
+    // abaixo de 64 rem a altura dos dois botões fica reservada
+    expect(css).toMatch(/\.acoes-heroi \{[^}]*min-height: calc\(var\(--space-12\) \* 2 \+ var\(--space-3\)\);/);
+  });
+
   test("A22: o rodapé tem o copyright e os links do PDF; sem BETA, crédito, selo nem Voltar ao topo; Consultar reserva fica", () => {
     definirCaminho("/");
     const { unmount } = renderizar(<Rodape />, ANONIMO);
