@@ -168,6 +168,10 @@ class CpfNoPixIT {
         gateway.marcarPago(idNoProvedor);
         enviarWebhook(mvc, TOKEN_DO_WEBHOOK, corpoDoWebhook("evt_" + UUID.randomUUID(), "PAYMENT_RECEIVED", idNoProvedor));
         esperar(() -> "CONFIRMADO".equals(statusDaReserva(jdbc, reserva.id())));
+        // O aviso ao barbeiro (AvisaBarbeiroDaReserva.aoConfirmar) é assíncrono (outbox do Spring Modulith): só varre tabelas e
+        // log quando nenhuma publicação de evento ficou pendente.
+        esperar(() -> jdbc.queryForObject("SELECT count(*) FROM event_publication WHERE completion_date IS NULL",
+                Long.class) == 0);
         return reserva;
     }
 
