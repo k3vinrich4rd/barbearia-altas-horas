@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | proposta em 10/12/2026 · aguarda o OK do Kevin (PR em rascunho) |
+| **Status** | aceita em 10/12/2026 (OK do Kevin); D-7 confirmada pela mesa de 11/12 com a referência oficial do provedor |
 | **Base** | `develop` |
 | **Branch** | `feature/cpf-no-pix` |
 | **Regras** | R9 (CPF só no pagamento, nunca gravado), R30 (nada pessoal em log), ADR 0009, D236 |
@@ -24,7 +24,7 @@ Nenhuma mudança. O `POST /pagamentos/cobrancas` (contrato 1.14.3) já tem `cpf`
 | D-4 | E o WhatsApp? | O backend não envia mensagem de WhatsApp: o aviso ao barbeiro sai por Web Push e e-mail, e o WhatsApp é só o link `wa.me` montado no navegador. O teste do front confere que, depois de gerar o pagamento (Pix ou cartão), o CPF não fica na tela, em link de WhatsApp nem no armazenamento do navegador. | Cobre o único caminho em que o WhatsApp encosta no fluxo do Pix. |
 | D-5 | A política 1.4 pede novo consentimento? | **Não.** O padrão do projeto (a 1.3 foi igual) é pedir consentimento só para o que tem base legal de consentimento (marketing e região). O CPF no pagamento tem base de **execução do contrato**, então a 1.4 só informa. Os textos das caixinhas 1.4 são cópias dos 1.3, e os registros antigos continuam com a versão que a pessoa aceitou. | LGPD art. 7º, V: o dado é necessário para cobrar o serviço pedido. |
 | D-6 | CPF de teste | Gerado no próprio teste a partir de uma sequência óbvia (`111222333`, `999888777`), com o dígito verificador calculado (`CpfDeTeste`). As asserções usam mensagens próprias e nunca imprimem o número. | Regra do projeto: nenhum CPF real em teste, e nenhum CPF em log de teste. |
-| D-7 | E o CPF no cartão? | **Fica**, com as mesmas garantias do Pix (decisão do Kevin em 11/12/2026: manter "somente se necessário e recomendado"). O `AsaasGateway` cria o cliente no provedor com `POST /customers` e `cpfCnpj` antes de criar a cobrança, tanto no Pix quanto no cartão (`CREDIT_CARD`, pago na fatura do provedor, pelo `invoiceUrl`). A referência oficial do provedor marca `cpfCnpj` como **required** em "Criar novo cliente" (https://docs.asaas.com/reference/criar-novo-cliente). Os testes A1, A2 e A4 a A7 rodam para os dois métodos. A política 1.4 diz "o CPF é usado só para gerar o pagamento (Pix ou cartão) e é enviado ao provedor de pagamento; não guardamos". | O cartão usa o mesmo caminho do Pix até o provedor, e o provedor exige o CPF do cliente. |
+| D-7 | E o CPF no cartão? | **Fica**, com as mesmas garantias do Pix (decisão do Kevin em 10/12/2026: manter "somente se necessário e recomendado"). O `AsaasGateway` cria o cliente no provedor com `POST /customers` e `cpfCnpj` antes de criar a cobrança, tanto no Pix quanto no cartão (`CREDIT_CARD`, pago na fatura do provedor, pelo `invoiceUrl`). A referência oficial do provedor marca `cpfCnpj` como **required** em "Criar novo cliente" (https://docs.asaas.com/reference/criar-novo-cliente). Os testes A1, A2 e A4 a A7 rodam para os dois métodos. A política 1.4 diz "o CPF é usado só para gerar o pagamento (Pix ou cartão) e é enviado ao provedor de pagamento; não guardamos". | O cartão usa o mesmo caminho do Pix até o provedor, e o provedor exige o CPF do cliente. |
 
 ## 4. Critérios de aceite
 | # | Dado | Quando | Então | Teste |
