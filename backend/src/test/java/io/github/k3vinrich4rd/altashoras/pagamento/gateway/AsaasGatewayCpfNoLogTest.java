@@ -54,7 +54,10 @@ class AsaasGatewayCpfNoLogTest {
     private AsaasGateway gateway;
     private ListAppender<ILoggingEvent> eventos;
     private Logger raiz;
-    private Level nivelAnterior;
+    private Logger doGateway;
+    private Logger doSpringWeb;
+    private Level nivelDaRaiz;
+    private Level nivelDoGateway;
 
     @BeforeEach
     void montar() {
@@ -62,18 +65,36 @@ class AsaasGatewayCpfNoLogTest {
         servidor = MockRestServiceServer.bindTo(construtor).build();
         gateway = new AsaasGateway(construtor, BASE, "token-do-asaas-so-de-teste", "America/Sao_Paulo");
         raiz = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
-        nivelAnterior = raiz.getLevel();
+        doGateway = (Logger) LoggerFactory.getLogger(AsaasGateway.class);
+        doSpringWeb = (Logger) LoggerFactory.getLogger("org.springframework.web");
+        nivelDaRaiz = raiz.getLevel();
+        nivelDoGateway = doGateway.getLevel();
         // O nível de produção (Spring Boot sem logging.level: INFO). Fora de um app, o logback puro começaria em DEBUG.
         raiz.setLevel(Level.INFO);
+        doGateway.setLevel(Level.INFO);
+        // O appender só escuta o logger do gateway e o do cliente HTTP do Spring (onde o corpo da requisição seria logado).
         eventos = new ListAppender<>();
         eventos.start();
-        raiz.addAppender(eventos);
+        doGateway.addAppender(eventos);
+        doSpringWeb.addAppender(eventos);
     }
 
     @AfterEach
     void desmontar() {
-        raiz.detachAppender(eventos);
-        raiz.setLevel(nivelAnterior);
+        doGateway.detachAppender(eventos);
+        doSpringWeb.detachAppender(eventos);
+        eventos.stop();
+        // setLevel(null) devolve a herança: o estado anterior volta mesmo quando o logger não tinha nível próprio.
+        doGateway.setLevel(nivelDoGateway);
+        raiz.setLevel(nivelDaRaiz);
+    }
+
+    /** O canário prova que a captura enxerga o log (appender e saída do processo); sem ele, "nada no log" seria vazio. */
+    private void canario(CapturedOutput saida) {
+        String marca = "canario-de-log-" + UUID.randomUUID();
+        doGateway.info(marca);
+        assertThat(eventos.list.stream().map(ILoggingEvent::getFormattedMessage)).as("o appender vê o log").contains(marca);
+        assertThat(saida.getAll()).as("a saída do processo vê o log").contains(marca);
     }
 
     private static NovaCobranca pedido(MetodoPagamento metodo) {
@@ -121,6 +142,7 @@ class AsaasGatewayCpfNoLogTest {
 
             servidor.verify();
         }
+        canario(saida);
         semCpf("saída do processo (caminho feliz)", saida.getAll());
         semCpf("eventos do logback (caminho feliz)", linhasDoLogback());
     }
@@ -145,6 +167,10 @@ class AsaasGatewayCpfNoLogTest {
             semCpf("pilha da exceção (com as causas)", pilha.toString());
             servidor.verify();
         }
+        assertThat(eventos.list.stream().map(ILoggingEvent::getFormattedMessage)).as("o gateway logou a falha")
+                .anyMatch(m -> m.contains("Gateway Asaas indispon"));
+        assertThat(saida.getAll()).as("a saída do processo viu o log da falha").contains("Gateway Asaas indispon");
+        canario(saida);
         semCpf("saída do processo (erro 4xx)", saida.getAll());
         semCpf("eventos do logback (erro 4xx)", linhasDoLogback());
     }
