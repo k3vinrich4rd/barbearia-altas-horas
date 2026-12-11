@@ -28,6 +28,8 @@
   --medida-divisor: 15rem;
   /* Altura da lista dos 6 serviços em 2 linhas de cartões (/agendar a partir de 48rem), reservada antes da API. */
   --medida-reserva-servicos-largo: 14.5rem;
+  /* A mesma lista em 2 colunas (container entre 32,75 e 49,5 rem): 3 linhas de cartões em vez de 2. */
+  --medida-reserva-servicos-medio: 17.25rem;
   --medida-menu-painel: 12rem;
   /* 128px: teto da barra compacta no celular, sem A+. 176px: teto com A+ (zoom até 150%). */
   --resumo-fixo-altura: calc(var(--space-16) * 2);
@@ -1203,6 +1205,14 @@ section[aria-labelledby="passo-dia"] {
  * para nada pular quando a API responde (CLS). A partir de 48rem o resumo volta a ser sticky e a reserva fica na altura de 2 linhas de cartões. */
 .reserva-servicos {
   min-height: calc(var(--space-16) * 7);
+  container-type: inline-size;
+}
+
+/* A lista tem 2 colunas entre 32,75 e 49,5 rem de largura (cartões de 16 rem e vão de 0,75 rem): 6 serviços em 3 linhas. */
+@container (min-width: 32.75rem) and (max-width: 49.49rem) {
+  .reserva-servicos > * {
+    min-height: var(--medida-reserva-servicos-medio);
+  }
 }
 
 .resumo-fixo {

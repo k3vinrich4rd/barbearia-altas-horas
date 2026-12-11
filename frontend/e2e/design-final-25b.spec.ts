@@ -76,7 +76,7 @@ test("A13: a 1440 o cabeçalho mostra o menu, Entrar e Agendar; a 390, a marca, 
 }) => {
   await page.setViewportSize(DESKTOP);
   await homePronta(page);
-  const topo = page.locator("header");
+  const topo = page.locator("header.cabecalho");
   for (const nome of ["Como marcar", "Serviços", "O salão", "Trajetória", "Onde estamos"])
     await expect(topo.getByRole("link", { name: nome, exact: true })).toBeVisible();
   await expect(topo.getByRole("link", { name: "Entrar", exact: true })).toBeVisible();
@@ -311,7 +311,10 @@ for (const tamanho of TAMANHOS)
     await medirCls(page);
     await homePronta(page);
     await page.waitForTimeout(1500);
-    const r = await page.evaluate(() => window as unknown as { __cls: number; __lcp: string[] });
+    const r = await page.evaluate(() => {
+      const w = window as unknown as { __cls: number; __lcp: string[] };
+      return { __cls: w.__cls, __lcp: w.__lcp };
+    });
     expect(r.__cls).toBeLessThan(0.01);
     if (tamanho.width < 500) expect(r.__lcp.at(-1)).toBe("h1");
   });
@@ -323,7 +326,10 @@ for (const tamanho of TAMANHOS)
     await page.setViewportSize(tamanho);
     await homePronta(page);
     await rolarTudo(page);
-    expect(await page.locator("body [style]:not(img)").count()).toBe(0);
+    // o anunciador de rotas do próprio Next (next-route-announcer) é o único elemento com style e não é nosso
+    expect(
+      await page.locator("body [style]:not(img):not(next-route-announcer):not(#__next-route-announcer__)").count(),
+    ).toBe(0);
     const estilos = await page.$$eval("body img[style]", (l) =>
       l.map((i) => i.getAttribute("style")!.replace(/\s/g, "")),
     );
