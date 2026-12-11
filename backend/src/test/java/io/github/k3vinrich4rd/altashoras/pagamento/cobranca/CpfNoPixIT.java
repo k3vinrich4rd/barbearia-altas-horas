@@ -53,7 +53,7 @@ import io.github.k3vinrich4rd.altashoras.pagamento.PagamentosDeTeste.ReservaGues
 import io.github.k3vinrich4rd.altashoras.plataforma.EmissorDeToken;
 
 /**
- * Fatia 25 (R9, R30, ADR 0009): o CPF pedido no Pix é validado pela classe Cpf, vai só ao provedor de pagamento e não
+ * Fatia 26 (R9, R30, ADR 0009): o CPF pedido no Pix é validado pela classe Cpf, vai só ao provedor de pagamento e não
  * fica em lugar nenhum: banco (todas as tabelas e o histórico do Flyway), log, aviso ao barbeiro, e-mail nem respostas
  * do painel. O CPF é sintético ({@link CpfDeTeste}) e as asserções nunca imprimem o número: em caso de falha, a mensagem
  * diz só onde ele apareceu.

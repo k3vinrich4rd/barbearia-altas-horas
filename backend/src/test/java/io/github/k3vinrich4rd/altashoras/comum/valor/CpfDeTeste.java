@@ -3,7 +3,7 @@ package io.github.k3vinrich4rd.altashoras.comum.valor;
 import java.util.List;
 
 /**
- * CPF sintético para teste (Fatia 25, D-6): os 9 primeiros dígitos são uma sequência óbvia de teste e os 2 verificadores
+ * CPF sintético para teste (Fatia 26, D-6): os 9 primeiros dígitos são uma sequência óbvia de teste e os 2 verificadores
  * são calculados aqui, então a classe {@link Cpf} aceita o número. Nunca é CPF de alguém de verdade. O {@code toString}
  * não mostra o número, para ele não ir parar no log nem na mensagem de um teste que falhou.
  */

@@ -1,11 +1,11 @@
-# 📐 Spec · Fatia 25 · CPF só no Pix, nunca guardado (e as regras das telas finais)
+# 📐 Spec · Fatia 26 · CPF só no Pix, nunca guardado (e as regras das telas finais)
 
 | | |
 |---|---|
 | **Status** | proposta em 10/12/2026 · aguarda o OK do Kevin (PR em rascunho) |
 | **Base** | `develop` |
 | **Branch** | `feature/cpf-no-pix` |
-| **Regras** | R9 (CPF só no pagamento, nunca gravado), R30 (nada pessoal em log), ADR 0009, D234 |
+| **Regras** | R9 (CPF só no pagamento, nunca gravado), R30 (nada pessoal em log), ADR 0009, D236 |
 | **Telas** | `frontend/design/telas-versao-final/` C05 e D03 (`CPF (O BANCO PEDE PARA O PIX)`), C06/D04 (Pix com 3 minutos), C07/D05 (Mais 2 minutos) |
 | **Não cobre** | o campo de CPF na tela (é da pessoa dona da tela; o `Pagamento.tsx` já manda o `cpf`); até 3 serviços por agendamento e a equipe só com o dia do dono completo (precisam de contrato novo, ver §6) |
 
@@ -58,9 +58,9 @@ Duas regras das telas mudam o contrato, que é de outra pessoa, e ficam fora des
 - Testes: `CpfNoPixIT`, `CpfNuncaGuardadoTest`, `CpfDeTeste`, `RegrasDasTelasIT`, `PoliticaPrivacidadeIT` (A8), `pagamento-cpf-nao-fica.test.tsx` e `whatsapp-formatador.test.tsx` (A10).
 - Política: `politica-1.4.md` e as caixinhas `consentimento-1.4.md` e `consentimento-regiao-1.4.md` (cópias das 1.3). `Consentimentos.VERSAO_DO_TEXTO = "1.4"`. Os arquivos 1.3 ficam.
 - Front: `formatarWhatsapp` aceita `null` e `undefined`.
-- CI: `sh scripts/conferir-spec.sh 25 --exigir` no `backend-ci.yml` (o script lê também os testes do front).
+- CI: `sh scripts/conferir-spec.sh 26 --exigir` no `backend-ci.yml` (o script lê também os testes do front).
 
 ## 8. Pronto quando
 - [ ] A1 a A10 com teste verde (`./mvnw verify` e Vitest)
-- [ ] `sh scripts/conferir-spec.sh 25 --exigir` sem exceção
+- [ ] `sh scripts/conferir-spec.sh 26 --exigir` sem exceção
 - [ ] [checklist da PR](checklist-pr.md) completo

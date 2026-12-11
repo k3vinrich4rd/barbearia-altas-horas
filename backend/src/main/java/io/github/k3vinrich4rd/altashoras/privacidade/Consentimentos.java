@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class Consentimentos {
 
-    /** Versão vigente dos textos (política, caixinha de marketing e caixinha de região): a 1.2 chegou com a Fatia 11 (ADR 0014); a 1.3 (04/12/2026) avisa que o nome do pedido pelo WhatsApp sem conta não é guardado e manda corrigir o WhatsApp em "Meus dados" (sem novo consentimento); a 1.4 (10/12/2026, Fatia 25) diz que o CPF é usado só para gerar o Pix, vai ao provedor de pagamento e não é guardado (execução do contrato, sem novo consentimento). */
+    /** Versão vigente dos textos (política, caixinha de marketing e caixinha de região): a 1.2 chegou com a Fatia 11 (ADR 0014); a 1.3 (04/12/2026) avisa que o nome do pedido pelo WhatsApp sem conta não é guardado e manda corrigir o WhatsApp em "Meus dados" (sem novo consentimento); a 1.4 (10/12/2026, Fatia 26) diz que o CPF é usado só para gerar o Pix, vai ao provedor de pagamento e não é guardado (execução do contrato, sem novo consentimento). */
     public static final String VERSAO_DO_TEXTO = "1.4";
     public static final String MARKETING = "MARKETING_CEP";
     /** A região derivada do CEP para o alcance (Fatia 11, ADR 0014): consentimento próprio, revogável. */

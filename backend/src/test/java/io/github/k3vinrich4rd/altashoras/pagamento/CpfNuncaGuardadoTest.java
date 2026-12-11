@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import io.github.k3vinrich4rd.altashoras.comum.valor.Cpf;
 
 /**
- * Fatia 25, A3 (R9, ADR 0009): nenhuma classe de produção guarda o CPF. Vale também para o código que ainda vai ser
+ * Fatia 26, A3 (R9, ADR 0009): nenhuma classe de produção guarda o CPF. Vale também para o código que ainda vai ser
  * escrito: uma entidade, um evento ou um campo novo com CPF quebra este teste.
  */
 class CpfNuncaGuardadoTest {

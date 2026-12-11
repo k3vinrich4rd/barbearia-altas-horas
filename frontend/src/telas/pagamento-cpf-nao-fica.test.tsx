@@ -9,7 +9,7 @@ vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modu
 vi.mock("qrcode", () => ({ default: { toDataURL: vi.fn(async () => "data:image/png;base64,QR") } }));
 ligarServidor();
 
-/** CPF sintético (Fatia 25, D-6): base de sequência óbvia de teste e os dois dígitos verificadores calculados aqui. */
+/** CPF sintético (Fatia 26, D-6): base de sequência óbvia de teste e os dois dígitos verificadores calculados aqui. */
 function cpfDeTeste(base: string): string {
   const d = base.split("").map(Number);
   for (const peso of [10, 11]) {
@@ -35,7 +35,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("o CPF não fica no navegador depois do Pix (Fatia 25)", () => {
+describe("o CPF não fica no navegador depois do Pix (Fatia 26)", () => {
   test("A7: depois de gerar o Pix, o CPF some do campo e não fica no texto da tela, em link de WhatsApp, no armazenamento nem no console", async () => {
     const consoles = espiarConsole();
     api();

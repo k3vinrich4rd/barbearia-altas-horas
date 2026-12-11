@@ -41,7 +41,20 @@ case "$ate" in ''|*[!0-9]*) [ -z "$ate" ] || uso ;; esac
 
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$raiz"
-spec="$(ls docs/sdd/fatia-"$fatia"-*.md 2>/dev/null | head -1)"
+# Só arquivos (a pasta docs/sdd/fatia-25-prints, por exemplo, não conta). Mais de um arquivo para a mesma fatia é erro:
+# antes o script lia só o primeiro (ls | head -1) e deixava de conferir a outra spec sem avisar.
+specs=""
+quantas=0
+for f in docs/sdd/fatia-"$fatia"-*.md; do
+  [ -f "$f" ] || continue
+  specs="$specs $f"
+  quantas=$((quantas + 1))
+done
+if [ "$quantas" -gt 1 ]; then
+  echo "erro: mais de um arquivo de spec para a fatia $fatia:$specs. Cada fatia precisa de um número próprio; renomeie uma delas." >&2
+  exit 2
+fi
+spec="${specs# }"
 [ -n "$spec" ] || { echo "spec da fatia $fatia não encontrada em docs/sdd/" >&2; exit 2; }
 
 # Devolve 0 se o número está na lista "44-53,59".

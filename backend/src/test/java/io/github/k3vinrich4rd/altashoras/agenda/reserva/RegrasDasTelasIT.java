@@ -20,7 +20,7 @@ import io.github.k3vinrich4rd.altashoras.DadosDeTeste;
 import io.github.k3vinrich4rd.altashoras.admin.PainelBase;
 
 /**
- * Fatia 25, A9: a regra das telas finais "horários de 1 em 1 hora, sempre em hora cheia" também vale na criação da
+ * Fatia 26, A9: a regra das telas finais "horários de 1 em 1 hora, sempre em hora cheia" também vale na criação da
  * reserva, não só na disponibilidade (que a Fatia 18 já prova). Grade de 60 min, a da barbearia real.
  */
 class RegrasDasTelasIT extends PainelBase {
