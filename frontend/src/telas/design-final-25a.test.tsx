@@ -7,11 +7,14 @@ import { describe, expect, test, vi } from "vitest";
 import Home from "@/app/page";
 import { ComoMarcar } from "@/componentes/ComoMarcar";
 import { FachadaIlustrada } from "@/componentes/FachadaIlustrada";
+import { iconeDoServico } from "@/componentes/IconeDeServico";
+import { OndeEstamos } from "@/componentes/OndeEstamos";
 import * as Ornamentos from "@/componentes/Ornamentos";
 import { TITULO_DA_HOME } from "@/conteudo/historia";
 import { BARBEIRO, SEIS_SERVICOS } from "@/testes/dados";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
-import { renderizar } from "@/testes/render";
+import { fixarRelogio, renderizar } from "@/testes/render";
+import { Agendar } from "./Agendar";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
 ligarServidor();
@@ -153,5 +156,29 @@ describe("Fatia 25A: base visual do design final (D234)", () => {
       ".cadeira",
     ])
       expect(css, s).not.toContain(s + " ");
+  });
+  test("A8: saem os desenhos que o PDF não tem (três jeitos, pino, relógio e o /agendar); ficam os da lista de serviços da home", async () => {
+    const pagina = await home();
+    // home: um desenho por serviço, pelo nome (A04)
+    const linhas = Array.from(pagina.querySelectorAll("#servicos li"));
+    expect(linhas).toHaveLength(SEIS_SERVICOS.length);
+    for (const linha of linhas) {
+      const nome = SEIS_SERVICOS.find((s) => linha.textContent!.includes(s.nome))!.nome;
+      const icones = linha.querySelectorAll("svg.icone-desenho");
+      expect(icones, nome).toHaveLength(1);
+      expect(icones[0].getAttribute("data-icone"), nome).toBe(iconeDoServico(nome));
+    }
+    expect(pagina.querySelectorAll("#como-marcar svg.icone-desenho")).toHaveLength(0);
+    expect(pagina.querySelectorAll("#onde-estamos svg.icone")).toHaveLength(0);
+    // Onde estamos sozinho, e o /agendar: nenhum desenho nos cartões nem no sobretítulo
+    const onde = renderizar(<OndeEstamos />).container;
+    expect(onde.querySelector('svg[data-icone="pino"], svg[data-icone="relogio"]')).toBeNull();
+    fixarRelogio();
+    usarApi();
+    const agenda = renderizar(<Agendar />).container;
+    const grupo = (await screen.findAllByRole("radiogroup"))[0];
+    await within(grupo).findAllByRole("radio");
+    expect(agenda.querySelectorAll("label.opcao svg")).toHaveLength(0);
+    expect(screen.getByText("Agenda · Eduardo Candido").querySelector("svg")).toBeNull();
   });
 });

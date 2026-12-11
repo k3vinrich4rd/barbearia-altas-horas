@@ -54,12 +54,12 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 
 | # | Onde | Critério | Teste |
 |---|---|---|---|
-| A1 | Home e /agendar | Cada serviço tem 1 desenho, escolhido pelo nome (mapa da seção 2, item 3); um serviço desconhecido fica com a tesoura. No /agendar o sobretítulo ganha a tesoura. | `ilustracoes-23a.test.tsx` |
+| A1 | Home e /agendar | Cada serviço tem 1 desenho, escolhido pelo nome (mapa da seção 2, item 3); um serviço desconhecido fica com a tesoura. No /agendar o sobretítulo ganha a tesoura. **substituído pela Fatia 25 (A8)** (D234). | `ilustracoes-23a.test.tsx` |
 | A2 | Todos os desenhos | Decorativos: `aria-hidden="true"`, `focusable="false"`, sem `title`, `desc`, `role` ou `alt`. Os nomes acessíveis dos rádios, links e títulos não mudam. | `ilustracoes-23a.test.tsx` · `ilustracoes-23a.spec.ts` |
 | A3 | Peso | Cada desenho tem até 3 KB; todos os `<svg>` da home, juntos e com gzip, cabem em 1,5 KB (1.536 bytes). | `ilustracoes-23a.test.tsx` · `ilustracoes-23a.spec.ts` |
 | A4 | Tokens | A cor dos desenhos vem só de `var(--desenho-destaque)` e `var(--desenho-agenda)`; os primitivos `vermelho-poste` e `azul-poste` estão em `design/tokens.json` com a D232 no uso; nenhum hex solto no CSS; no alto contraste os dois viram `currentColor`. **substituído pela Fatia 25 (A7)** (D234). | `ilustracoes-23a.test.tsx` |
 | A5 | Contraste | Os dois tons passam de 3:1 contra o fundo e a superfície dos dois temas e contra o cartão marcado; na página real, todo desenho da home e do /agendar passa de 3:1 contra o fundo atrás dele, nos temas escuro, claro e alto contraste. **substituído pela Fatia 25 (A1)** (D234). | `ilustracoes-23a.test.tsx` · `ilustracoes-23a.spec.ts` |
-| A6 | /agendar, cartão marcado | O desenho do serviço marcado continua visível, a 3:1 ou mais contra o fundo invertido do cartão, nos três temas. | `ilustracoes-23a.spec.ts` |
+| A6 | /agendar, cartão marcado | O desenho do serviço marcado continua visível, a 3:1 ou mais contra o fundo invertido do cartão, nos três temas. **substituído pela Fatia 25 (A8)** (D234). | `ilustracoes-23a.spec.ts` |
 | A7 | Home e /agendar, 360 e 1280 | Sem rolagem horizontal; cada desenho tem 32 × 32 px fixos (sem CLS), não recebe clique e não cobre nenhum texto do seu bloco. | `ilustracoes-23a.spec.ts` |
 | A8 | Home e /agendar, 360 e 1280 | Axe WCAG 2.2 AA (`wcag22aa`) com 0 violações. | `ilustracoes-23a.spec.ts` |
 | A9 | Home a 360 | O LCP continua sendo o título do herói (`h1`), e nenhum desenho fica acima dele. Medição real no navegador do E2E (`PerformanceObserver` de `largest-contentful-paint`), não pelo Lighthouse. | `ilustracoes-23a.spec.ts` |

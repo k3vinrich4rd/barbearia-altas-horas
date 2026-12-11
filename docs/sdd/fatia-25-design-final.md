@@ -53,7 +53,7 @@ Larguras de teste: 390 e 1440 px. Temas: escuro, claro e alto contraste do app.
 | A5 | Como marcar | Os três jeitos levam *i.*, *ii.* e *iii.* em Playfair itálica, na cor `texto-suave`, decorativos (`aria-hidden`): os títulos dos cartões não incluem o numeral. A numeração 01 a 05 das seções entra na 25B, com a ordem nova. | `design-final-25a.test.tsx` |
 | A6 | Alto contraste do sistema | Com `forced-colors: active`, nos esquemas claro e escuro, todo desenho que fica (ícones, divisor, fachada) pinta com `CanvasText` (os ícones dentro de link, com a cor do link) e nunca com a cor do fundo `Canvas`. | `design-final-25a.spec.ts` |
 | A7 | Tokens | O CSS do site não usa `--desenho-destaque`, `--desenho-agenda`, `--vermelho-poste` nem `--azul-poste`; o `tokens.json` continua igual (os tokens do poste ficam sem uso) e o `tokens.css` confere com ele. | `design-final-25a.test.tsx` |
-| A8 | Desenhos da F23 | A home não tem poste, cadeira, kit de bancada, cantos de moldura nem a faixa colorida do poste; a fachada desenhada não tem traço azul nem ponto vermelho; nenhum desses componentes existe no código. | `design-final-25a.test.tsx` |
+| A8 | Desenhos da F23 | A home não tem poste, cadeira, kit de bancada, cantos de moldura nem a faixa colorida do poste; a fachada desenhada não tem traço azul nem ponto vermelho; nenhum desses componentes existe no código. Também saem os desenhos que o PDF não tem: os dos três jeitos de marcar (A03), o pino e o relógio de Onde estamos (A07) e, no /agendar, os dos cartões de serviço e a tesoura do sobretítulo (D01). Ficam os desenhos de serviço da home, um por serviço pelo nome (A04 tem um por linha). | `design-final-25a.test.tsx` |
 | A9 | Desempenho | CLS abaixo de 0,01 na home (390 e 1440) e no /agendar a 1440, medido com `PerformanceObserver` de `layout-shift` (não Lighthouse). | `design-final-25a.spec.ts` |
 | A10 | Acessibilidade | Axe `wcag22aa` com 0 violações na home e no /agendar, a 390 e 1440, nos três temas. | `design-final-25a.spec.ts` |
 
@@ -64,8 +64,8 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia (A11 em 
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.
 - A guarda de montado do `Sessao.tsx` e o teste de regressão dela (sem mudança).
 - A altura reservada da lista de serviços do /agendar (CLS) e o LCP medido no navegador do E2E.
-- Os ícones de serviço, do Como marcar e de Onde estamos (23A), agora na cor do texto; o divisor com tesoura (23B), em cinza; a fachada desenhada (23B), só em traço da cor do texto (a versão simplificada do A07 entra na 25B).
-- Critérios da Fatia 23 trocados por esta: A4 e A5 (cores e contraste dos tons do poste) → A7 e A1; A11 (poste e cadeira) → A8; A14 (contraste das faixas e forced-colors) → A6; A15 (layout de divisor, kit, faixa e cantos) → A4. A 23C não é feita (D234).
+- Os ícones de serviço da home (23A), agora na cor do texto (o desenho de cada um, dentro de um círculo como no A04, entra na 25B); o divisor com tesoura (23B), em cinza; a fachada desenhada (23B), só em traço da cor do texto (a versão simplificada do A07 entra na 25B). Os ícones do Como marcar, de Onde estamos e do /agendar saem (não estão no PDF).
+- Critérios da Fatia 23 trocados por esta: A1 e A6 (desenhos no /agendar e no cartão marcado) → A8; A4 e A5 (cores e contraste dos tons do poste) → A7 e A1; A11 (poste e cadeira) → A8; A14 (contraste das faixas e forced-colors) → A6; A15 (layout de divisor, kit, faixa e cantos) → A4. A 23C não é feita (D234).
 
 ## 6. Diferenças abertas da 25A em relação ao PDF (vão no PR)
 - Barra de acessibilidade no topo (padrão 1).

@@ -28,7 +28,7 @@ async function homePronta(page: Page) {
 
 async function agendarPronto(page: Page) {
   await page.goto("/agendar");
-  await page.locator("label.opcao svg.icone-desenho").first().waitFor({ timeout: 90_000 });
+  await page.locator("label.opcao").first().waitFor({ timeout: 90_000 });
   await page.waitForLoadState("networkidle");
 }
 
@@ -121,7 +121,7 @@ for (const p of PAGINAS)
           return { ruins: Array.from(new Set(ruins)), desenhos };
         });
         expect(r.ruins).toEqual([]);
-        expect(r.desenhos.length).toBeGreaterThan(0);
+        if (p.nome === "home") expect(r.desenhos.length).toBeGreaterThan(0);
         for (const d of r.desenhos) expect(d.razao, `${d.classe}`).toBeGreaterThanOrEqual(3);
       });
 
