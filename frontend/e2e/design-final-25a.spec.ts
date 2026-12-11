@@ -181,7 +181,8 @@ for (const tamanho of TAMANHOS)
     await homePronta(page);
     const estilos = await page.$$eval(".botao", (lista) =>
       lista
-        .filter((b) => b.getClientRects().length)
+        // o botão do cartão invertido ("Sem cadastro", 25B, A15) é preto sobre o cartão branco, de propósito
+        .filter((b) => b.getClientRects().length && !b.closest(".jeito-invertido"))
         .map((b) => {
           const e = getComputedStyle(b);
           return {

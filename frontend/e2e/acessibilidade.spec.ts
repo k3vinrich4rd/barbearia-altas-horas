@@ -175,7 +175,7 @@ test("AT-1, AT-2, AT-4 e AT-5: alvos de toque de 44 px nos links soltos", async 
 
   // AT-1
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Agendar sem cadastro" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Agendar sem cadastro" }).first()).toBeVisible();
   for (const item of TABELA_AT1) {
     if (item.rota !== "/privacidade") {
       if (page.url().replace(/https?:\/\/[^/]+/, "") !== item.rota) await page.goto(item.rota);

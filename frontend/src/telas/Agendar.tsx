@@ -22,7 +22,7 @@ import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { AbrirWhatsapp, ContatoWhatsapp, linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { Campo } from "@/componentes/Campo";
-import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
+import { EsqueletoDeOpcoes, EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { buscarServicos } from "@/componentes/ListaDeServicos";
 import { useSessao } from "@/componentes/Sessao";
@@ -135,7 +135,6 @@ const rotuloDoDia = (dia: string) => {
   const meio = `${dia}T12:00:00Z`;
   return `${formatarDiaDaSemana(meio, "UTC").slice(0, 3)} ${Number(dia.slice(8, 10))}`;
 };
-
 
 /** Fatia 20, A18: nome no pedido pelo WhatsApp. Depois do trim, 2 a 60, só letras, espaços, hífen e apóstrofo. */
 export function erroDoNomeNoPedido(nome: string): string | undefined {
@@ -357,7 +356,7 @@ export function Agendar() {
       <section aria-labelledby="passo-servico">
         <h2 id="passo-servico">1 · Serviço</h2>
         <div className="reserva-servicos">
-          <EstadoDaConsulta consulta={servicos}>
+          <EstadoDaConsulta consulta={servicos} esqueleto={<EsqueletoDeOpcoes />}>
             {(lista) =>
               lista.length === 0 ? (
                 <p>Sem serviços no momento.</p>
@@ -472,7 +471,9 @@ export function Agendar() {
             value={data}
             onChange={(e) => escolherDia(e.target.value)}
             onInput={(e) => escolherDia((e.target as HTMLInputElement).value)}
-            aria-describedby={`${dataValida ? "data-escolhida " : ""}${antesDeHoje ? "data-erro" : ""}`.trim() || undefined}
+            aria-describedby={
+              `${dataValida ? "data-escolhida " : ""}${antesDeHoje ? "data-erro" : ""}`.trim() || undefined
+            }
             aria-invalid={antesDeHoje ? true : undefined}
           />
           {dataValida && !antesDeHoje && (
