@@ -531,3 +531,15 @@ describe("Fatia 25B: faixas visíveis no alto contraste (A28)", () => {
     expect(forcado![1]).toMatch(/border-block:\s*var\(--traco-1\) solid CanvasText;/);
   });
 });
+
+describe("Fatia 25: retrato de Quem somos em 4:5 (A59)", () => {
+  test("A59: o CSS recorta o retrato quadrado em 4:5 (aspect-ratio e object-fit cover) e a imagem não usa style", () => {
+    const css = readFileSync(resolve(raiz, "src/estilos/design-final.css"), "utf8");
+    const regra = css.match(/\.retrato-eduardo img \{([^}]*)\}/);
+    expect(regra, "regra do retrato").not.toBeNull();
+    expect(regra![1]).toMatch(/aspect-ratio:\s*4\s*\/\s*5;/);
+    expect(regra![1]).toMatch(/object-fit:\s*cover;/);
+    expect(regra![1]).toMatch(/object-position:\s*\d+% \d+%;/);
+    expect(regra![1]).not.toMatch(/style/);
+  });
+});

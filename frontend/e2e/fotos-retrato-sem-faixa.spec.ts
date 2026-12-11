@@ -17,31 +17,6 @@ async function carregada(foto: Locator) {
   await expect.poll(() => foto.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
 }
 
-/** A foto preenche a caixa: a img e a figure têm a mesma largura (sem faixa lateral) e a mesma proporção do arquivo. */
-async function preencheACaixa(foto: Locator, nome: string, comLegenda = false) {
-  await carregada(foto);
-  const medido = await foto.evaluate((el: HTMLImageElement) => {
-    const img = el.getBoundingClientRect();
-    const caixa = (el.closest("figure") ?? el.parentElement)!.getBoundingClientRect();
-    return {
-      natural: el.naturalWidth / el.naturalHeight,
-      img: { w: img.width, h: img.height },
-      caixa: { w: caixa.width, h: caixa.height },
-      ajuste: getComputedStyle(el).objectFit,
-      filtro: getComputedStyle(el).filter,
-    };
-  });
-  expect(medido.ajuste, nome).not.toBe("cover");
-  expect(medido.filtro, nome).toBe("none");
-  expect(Math.abs(medido.img.w - medido.caixa.w), `${nome}: faixa na largura`).toBeLessThan(1.5);
-  expect(Math.abs(medido.img.w / medido.img.h - medido.natural), `${nome}: proporção da img`).toBeLessThan(0.01);
-  // com legenda, a figure é mais alta que a foto: só a largura vale
-  if (!comLegenda)
-    expect(Math.abs(medido.caixa.w / medido.caixa.h - medido.natural), `${nome}: proporção da caixa`).toBeLessThan(
-      0.02,
-    );
-}
-
 async function barraNaoCobre(page: Page, foto: Locator, nome: string) {
   await foto.evaluate((el) => el.scrollIntoView({ block: "end", inline: "nearest" }));
   await page.waitForTimeout(400);
@@ -73,7 +48,15 @@ for (const tamanho of [CELULAR, DESKTOP]) {
       await expect(foto).toBeVisible();
       await carregada(foto);
       expect(await foto.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight)).toBeCloseTo(1, 2);
-      await preencheACaixa(foto, "retrato do eduardo", true);
+      // Fatia 25 (A59): o arquivo é quadrado, mas a caixa mostra 4:5 por recorte CSS (largura/altura ~0,8)
+      const medido = await foto.evaluate((el: HTMLImageElement) => {
+        const r = el.getBoundingClientRect();
+        const caixa = el.closest("figure")!.getBoundingClientRect();
+        return { w: r.width, h: r.height, caixaW: caixa.width, ajuste: getComputedStyle(el).objectFit };
+      });
+      expect(medido.ajuste).toBe("cover");
+      expect(Math.abs(medido.w / medido.h - 0.8), "proporção do retrato 4:5").toBeLessThan(0.01);
+      expect(Math.abs(medido.w - medido.caixaW), "sem faixa lateral").toBeLessThan(1.5);
     });
 
     test(`A2: a fachada desenhada preenche a caixa de Onde estamos, no lugar da foto da rua (Fatia 23, A12; ${tamanho.width}px)`, async ({

@@ -565,6 +565,10 @@ main:has(> .heroi) {
   display: block;
   width: 100%;
   height: auto;
+  /* 4:5 como no design final (A06/B06): recorte por CSS do arquivo quadrado 480x480; o rosto fica na faixa de 40% */
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 40% 50%;
   border-radius: var(--radius-md);
 }
 
