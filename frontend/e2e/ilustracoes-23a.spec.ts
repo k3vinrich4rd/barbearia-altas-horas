@@ -49,7 +49,7 @@ test("A2: na página real, os desenhos ficam fora da árvore de acessibilidade e
       .map((s) => s.outerHTML.slice(0, 80)),
   );
   expect(ruins).toEqual([]);
-  await expect(page.getByRole("heading", { name: "Horário de funcionamento" })).toBeVisible();
+  await expect(page.getByText("Horário", { exact: true })).toBeVisible();
 });
 
 for (const tamanho of [CELULAR, DESKTOP]) {

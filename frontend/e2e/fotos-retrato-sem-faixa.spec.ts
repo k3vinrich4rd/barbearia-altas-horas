@@ -87,7 +87,8 @@ for (const tamanho of [CELULAR, DESKTOP]) {
         const caixa = el.closest("figure")!.getBoundingClientRect();
         return { d: { w: d.width, h: d.height }, caixa: { w: caixa.width, h: caixa.height } };
       });
-      expect(Math.abs(medido.d.w - medido.caixa.w), "faixa na largura").toBeLessThan(1.5);
+      // Fatia 25B: o desenho fica num quadro com 24 px de respiro de cada lado e largura máxima de 22 rem (352 px)
+      expect(Math.abs(medido.d.w - Math.min(medido.caixa.w - 48, 352)), "largura no quadro").toBeLessThan(1.5);
       expect(Math.abs(medido.d.w / medido.d.h - 4 / 3), "proporção").toBeLessThan(0.02);
     });
 

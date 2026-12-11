@@ -110,7 +110,8 @@ test("A7: no celular a foto do herói não tem preload, pesa até 200 KB e os do
   const html = await (await request.get("/")).text();
   expect(html).toContain(`alt="${ALT_FACHADA}"`);
   expect(html).toContain(`aria-label="${ALT_DESENHO}"`);
-  expect(html).not.toContain(`alt="${ALT_RUA}"`);
+  // a foto da rua saiu de "Onde estamos" (Fatia 23); desde a 25B aparece 1× só, em "O salão"
+  expect(html.split(`alt="${ALT_RUA}"`).length - 1).toBe(1);
   expect(html).not.toMatch(/rel=["']preload["'][^>]*fachada-frente/);
   expect(html).not.toMatch(/fachada-frente[^>]*rel=["']preload["']/);
   await page.setViewportSize(CELULAR);

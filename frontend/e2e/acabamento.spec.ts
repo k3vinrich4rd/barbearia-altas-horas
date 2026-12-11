@@ -35,7 +35,7 @@ test("A16: home e /agendar/dados a 375 px sem violação, alvos de 44 px e manif
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await semViolacoes(page, "/ a 375 px");
-  const mapa = page.getByRole("link", { name: "Abrir no mapa (nova aba)" });
+  const mapa = page.getByRole("link", { name: /Abrir no mapa/ });
   await mapa.scrollIntoViewIfNeeded();
   expect((await mapa.boundingBox())!.height, "alvo de 'Abrir no mapa'").toBeGreaterThanOrEqual(44);
 
