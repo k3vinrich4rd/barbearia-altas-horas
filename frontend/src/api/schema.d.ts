@@ -2642,10 +2642,24 @@ export interface components {
         };
         /**
          * @description Regra de negócio: o pedido está bem formado, mas a regra não deixa. 1.15.0 (D235): `SERVICO_NAO_SOMA` = a lista tem 2 ou 3
-         *     serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). `EQUIPE_SO_COM_AGENDA_CHEIA` =
-         *     reserva pública com barbeiro que não é dono, em dia em que o dono ainda tem horário livre para a duração pedida.
+         *     serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). `EQUIPE_SO_COM_AGENDA_CHEIA`
+         *     só sai nas duas reservas públicas, que usam o `Erro422Equipe` (nunca aqui, no `GET /disponibilidade` nem na reserva manual).
          */
         Erro422: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /**
+         * @description Regra de negócio das duas reservas **públicas** (`POST /agendamentos` e `POST /agendamentos/guest`): o mesmo `Problema` do
+         *     `Erro422`, com o exemplo de `EQUIPE_SO_COM_AGENDA_CHEIA` (1.15.0, D235) = barbeiro que não é dono, em dia em que o dono ainda
+         *     tem horário livre para a duração pedida. Só estas duas rotas respondem esse código: `GET /disponibilidade` e a reserva manual
+         *     (`POST /admin/agendamentos`) usam o `Erro422`, que não o traz.
+         */
+        Erro422Equipe: {
             headers: {
                 [name: string]: unknown;
             };
@@ -3264,7 +3278,7 @@ export interface operations {
             403: components["responses"]["Erro403"];
             404: components["responses"]["Erro404"];
             409: components["responses"]["Erro409Agendamento"];
-            422: components["responses"]["Erro422"];
+            422: components["responses"]["Erro422Equipe"];
         };
     };
     meusAgendamentos: {
@@ -3345,7 +3359,7 @@ export interface operations {
             400: components["responses"]["Erro400"];
             404: components["responses"]["Erro404Servico"];
             409: components["responses"]["Erro409Agendamento"];
-            422: components["responses"]["Erro422"];
+            422: components["responses"]["Erro422Equipe"];
             429: components["responses"]["Erro429"];
         };
     };

@@ -15,14 +15,19 @@ const op = (caminho: string, metodo: string): Obj => spec.paths[caminho][metodo]
 const props = (nome: string): Obj => {
   const s = S[nome];
   if (s.properties) return s.properties;
-  return Object.assign({}, ...s.allOf.map((b: Obj) => ("$ref" in b ? props(b.$ref.split("/").pop()) : (b.properties ?? {}))));
+  return Object.assign(
+    {},
+    ...s.allOf.map((b: Obj) => ("$ref" in b ? props(b.$ref.split("/").pop()) : (b.properties ?? {}))),
+  );
 };
 const codigos = (o: Obj, status: string): string[] => {
   const r = o.responses[status];
   const resp = r.$ref ? spec.components.responses[r.$ref.split("/").pop()] : r;
   const ex = resp.content?.["application/problem+json"]?.examples ?? {};
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- exemplos do contrato lidos do YAML
-  return Object.values(ex).map((e: any) => e.value?.code).filter(Boolean);
+  return Object.values(ex)
+    .map((e: any) => e.value?.code)
+    .filter(Boolean);
 };
 
 describe("contrato 1.15.0 · critérios da spec da Fatia 25", () => {
@@ -58,9 +63,25 @@ describe("contrato 1.15.0 · critérios da spec da Fatia 25", () => {
     expect(props("Disponibilidade").equipeLiberada.type).toBe("boolean");
     expect(props("BarbeiroPublico").dono.type).toBe("boolean");
     expect(S.CodigoErro.enum).toContain("EQUIPE_SO_COM_AGENDA_CHEIA");
-    expect(codigos(op("/agendamentos", "post"), "422")).toContain("EQUIPE_SO_COM_AGENDA_CHEIA");
-    expect(codigos(op("/agendamentos/guest", "post"), "422")).toContain("EQUIPE_SO_COM_AGENDA_CHEIA");
-    expect(JSON.stringify(op("/admin/agendamentos", "post").responses)).not.toContain("EQUIPE_SO_COM_AGENDA_CHEIA");
+    // O exemplo do erro vive no response Erro422Equipe, usado só pelas duas reservas públicas: confere o $ref do 422 de cada operação.
+    const ref422 = (o: Obj): string => o.responses["422"].$ref;
+    for (const [caminho, metodo] of [
+      ["/agendamentos", "post"],
+      ["/agendamentos/guest", "post"],
+    ]) {
+      expect(ref422(op(caminho, metodo)), caminho).toBe("#/components/responses/Erro422Equipe");
+      expect(codigos(op(caminho, metodo), "422"), caminho).toContain("EQUIPE_SO_COM_AGENDA_CHEIA");
+    }
+    for (const [caminho, metodo] of [
+      ["/admin/agendamentos", "post"],
+      ["/disponibilidade", "get"],
+    ]) {
+      expect(ref422(op(caminho, metodo)), caminho).not.toBe("#/components/responses/Erro422Equipe");
+      expect(codigos(op(caminho, metodo), "422"), caminho).not.toContain("EQUIPE_SO_COM_AGENDA_CHEIA");
+    }
+    expect(Object.keys(spec.components.responses.Erro422.content["application/problem+json"].examples)).not.toContain(
+      "equipeSoComAgendaCheia",
+    );
     expect(op("/admin/agenda/dia", "get").description).toContain("não vale aqui");
   });
 

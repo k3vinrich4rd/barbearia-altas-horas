@@ -596,7 +596,7 @@ paths:
         '403': { $ref: '#/components/responses/Erro403' }
         '404': { $ref: '#/components/responses/Erro404' }
         '409': { $ref: '#/components/responses/Erro409Agendamento' }
-        '422': { $ref: '#/components/responses/Erro422' }
+        '422': { $ref: '#/components/responses/Erro422Equipe' }
   /me/agendamentos:
     get:
       tags: [agenda]
@@ -660,7 +660,7 @@ paths:
         '400': { $ref: '#/components/responses/Erro400' }
         '404': { $ref: '#/components/responses/Erro404Servico' }
         '409': { $ref: '#/components/responses/Erro409Agendamento' }
-        '422': { $ref: '#/components/responses/Erro422' }
+        '422': { $ref: '#/components/responses/Erro422Equipe' }
         '429': { $ref: '#/components/responses/Erro429' }
   /agendamentos/guest/{id}:
     get:
@@ -1792,8 +1792,8 @@ components:
     Erro422:
       description: |
         Regra de negócio: o pedido está bem formado, mas a regra não deixa. 1.15.0 (D235): `SERVICO_NAO_SOMA` = a lista tem 2 ou 3
-        serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). `EQUIPE_SO_COM_AGENDA_CHEIA` =
-        reserva pública com barbeiro que não é dono, em dia em que o dono ainda tem horário livre para a duração pedida.
+        serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). `EQUIPE_SO_COM_AGENDA_CHEIA`
+        só sai nas duas reservas públicas, que usam o `Erro422Equipe` (nunca aqui, no `GET /disponibilidade` nem na reserva manual).
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
@@ -1816,6 +1816,16 @@ components:
             servicoNaoSoma:
               summary: "1.15.0: lista com 2 ou 3 serviços em que um tem somaComOutro = false (o Moderno / visagismo), em POST /agendamentos, /agendamentos/guest, /admin/agendamentos ou GET /disponibilidade"
               value: {"detail": "Este serviço não soma com outro. Escolha só ele, ou tire-o da lista.", "instance": "/agendamentos", "status": 422, "title": "Serviço não soma com outro", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#servico_nao_soma", "code": "SERVICO_NAO_SOMA", "traceId": "6b1f0d9e2c8a47d3a5e4f7b2c9d01a58", "errors": []}
+    Erro422Equipe:
+      description: |
+        Regra de negócio das duas reservas **públicas** (`POST /agendamentos` e `POST /agendamentos/guest`): o mesmo `Problema` do
+        `Erro422`, com o exemplo de `EQUIPE_SO_COM_AGENDA_CHEIA` (1.15.0, D235) = barbeiro que não é dono, em dia em que o dono ainda
+        tem horário livre para a duração pedida. Só estas duas rotas respondem esse código: `GET /disponibilidade` e a reserva manual
+        (`POST /admin/agendamentos`) usam o `Erro422`, que não o traz.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+          examples:
             equipeSoComAgendaCheia:
               summary: "1.15.0: reserva com barbeiro da equipe (POST /agendamentos ou /agendamentos/guest) enquanto o dono ainda tem horário livre no dia; nunca na reserva manual nem no GET /disponibilidade"
               value: {"detail": "A equipe atende quando a agenda do dono estiver completa neste dia.", "instance": "/agendamentos/guest", "status": 422, "title": "Equipe ainda não liberada", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#equipe_so_com_agenda_cheia", "code": "EQUIPE_SO_COM_AGENDA_CHEIA", "traceId": "4bf92f3577b34da6a3ce929d0e0e4736", "errors": []}
