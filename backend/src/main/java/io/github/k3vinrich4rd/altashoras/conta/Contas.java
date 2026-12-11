@@ -109,6 +109,15 @@ public class Contas {
     }
 
     /**
+     * As contas ativas com o papel, sem filtro (D235, ADR 0016): a agenda pergunta "quem é ADMIN?" para marcar o barbeiro
+     * dono. Só ids: nome, e-mail e WhatsApp não saem. Use só com papel de poucas contas (ADMIN), nunca com CLIENTE.
+     */
+    @Transactional(readOnly = true)
+    public Set<UUID> ativasComPapel(String papel) {
+        return Set.copyOf(usuarios.todasAtivasComPapel(papel));
+    }
+
+    /**
      * Gera o convite de uso único do barbeiro (Fatia 10B): o código de 32 bytes, o SHA-256 no banco e a validade de
      * {@code app.conta.convite.validade}. É também o "reenviar": o convite pendente anterior é revogado na mesma transação.
      * O nome de exibição vira o nome da conta quando o barbeiro aceitar.
