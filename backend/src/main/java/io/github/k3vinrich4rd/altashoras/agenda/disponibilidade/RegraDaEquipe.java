@@ -11,6 +11,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -38,6 +40,8 @@ public class RegraDaEquipe {
     /** Quantos dias cada leitura da agenda do dono cobre na busca do próximo horário: um mês resolve quase sempre. */
     static final int DIAS_POR_LEITURA = 31;
 
+    private static final Logger LOG = LoggerFactory.getLogger(RegraDaEquipe.class);
+
     private final boolean ligada;
     private final DonosDaBarbearia donos;
     private final FonteDeBloqueios bloqueios;
@@ -51,6 +55,14 @@ public class RegraDaEquipe {
 
     public boolean ligada() {
         return ligada;
+    }
+
+    /**
+     * Regra ligada e nenhum dono ativo: a equipe fica liberada (decisão 3), mas isso costuma ser configuração errada (a
+     * conta ADMIN desativada ou sem barbeiro ligado). Um aviso por chamada, sem id, nome nem contato.
+     */
+    void avisarSemDono() {
+        LOG.warn("Regra da equipe ligada sem dono ativo (barbeiro ligado a conta ADMIN ativa): a equipe fica liberada.");
     }
 
     /** Os turnos do barbeiro no dia da semana da data. */
@@ -131,6 +143,7 @@ public class RegraDaEquipe {
         }
         List<Barbeiro> donosAtivos = donos.ativosComJornadas(contasDosDonos);
         if (donosAtivos.isEmpty()) {
+            avisarSemDono();
             return;
         }
         Map<UUID, List<Bloqueio>> doDia = bloqueios.noPeriodo(data.atStartOfDay(fuso).toInstant(),

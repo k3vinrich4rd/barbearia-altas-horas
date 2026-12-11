@@ -91,10 +91,17 @@ public class ConsultaDisponibilidade {
 
         // D235: quem é dono (a conta ADMIN, ADR 0013). Sem filtro, os donos já estão entre os ativos; com o barbeiroId,
         // os donos vêm numa consulta própria, para a regra olhar a agenda deles mesmo quando o pedido é de outro.
-        Set<UUID> contasDosDonos = donos.contasDosDonos();
-        List<Barbeiro> donosAtivos = barbeiroId == null
-                ? ativos.stream().filter(b -> DonosDaBarbearia.ehDono(b, contasDosDonos)).toList()
-                : regraDaEquipe.ligada() ? donos.ativosComJornadas(contasDosDonos) : List.of();
+        // Com a regra desligada nada disso é lido: as contas do dono nem são consultadas e barbeiros[].dono sai false
+        // (o rótulo real continua em GET /barbeiros).
+        boolean regraLigada = regraDaEquipe.ligada();
+        Set<UUID> contasDosDonos = regraLigada ? donos.contasDosDonos() : Set.of();
+        List<Barbeiro> donosAtivos = !regraLigada ? List.<Barbeiro>of()
+                : barbeiroId == null
+                        ? ativos.stream().filter(b -> DonosDaBarbearia.ehDono(b, contasDosDonos)).toList()
+                        : donos.ativosComJornadas(contasDosDonos);
+        if (regraLigada && donosAtivos.isEmpty()) {
+            regraDaEquipe.avisarSemDono();
+        }
 
         Instant inicioDoDia = data.atStartOfDay(fuso).toInstant();
         Instant fimDoDia = data.plusDays(1).atStartOfDay(fuso).toInstant();
@@ -104,9 +111,9 @@ public class ConsultaDisponibilidade {
 
         // ADR 0016: a equipe está liberada quando nenhum dono tem início livre no dia (além do limite ninguém tem).
         // Com a regra desligada, sempre liberada e sem próximo horário (não há "dia do dono completo" para mostrar).
-        boolean equipeLiberada = !regraDaEquipe.ligada() || alemDoLimite
+        boolean equipeLiberada = !regraLigada || alemDoLimite
                 || RegraDaEquipe.equipeLiberada(donosAtivos, bloqueiosDoDia, data, fuso, duracaoMin, regras, agora);
-        String proximoHorarioDoDono = !regraDaEquipe.ligada() || !equipeLiberada ? null
+        String proximoHorarioDoDono = !regraLigada || !equipeLiberada ? null
                 : regraDaEquipe.proximoHorarioDoDono(donosAtivos, data, ultimaData, fuso, duracaoMin, regras, agora)
                         .map(FORMATO_DO_CONTRATO::format).orElse(null);
 
