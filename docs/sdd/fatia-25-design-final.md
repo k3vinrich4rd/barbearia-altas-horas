@@ -77,3 +77,8 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia (A11 em 
 ## 7. Testes e CI
 - Vitest `frontend/src/telas/design-final-25a.test.tsx`; E2E `frontend/e2e/design-final-25a.spec.ts` (390 e 1440, três temas, forced-colors claro e escuro, axe, LCP e CLS reais).
 - CI: `sh scripts/conferir-spec.sh 25 --exigir --ate 10` (só a 25A); cada fatia seguinte sobe o `--ate`.
+
+## 8. Prints da 25A (design × implementação)
+Lado a lado, o design final à esquerda e a 25A à direita, a 1440 e 390 px, em [`fatia-25-prints/`](fatia-25-prints/):
+[topo 1440](fatia-25-prints/25a-topo-1440.jpg) · [topo 390](fatia-25-prints/25a-topo-390.jpg) · [Como marcar 1440](fatia-25-prints/25a-como-marcar-1440.jpg) · [Como marcar 390](fatia-25-prints/25a-como-marcar-390.jpg) · [fim e rodapé 1440](fatia-25-prints/25a-rodape-1440.jpg) · [fim e rodapé 390](fatia-25-prints/25a-rodape-390.jpg).
+A ordem das seções, os textos, o cabeçalho e o rodapé ainda são os de antes: mudam na 25B.
