@@ -472,3 +472,17 @@ describe("Fatia 25B: a home do design final (D235)", () => {
       expect(readFileSync(resolve(raiz, `src/componentes/${arq}.tsx`), "utf8"), arq).not.toMatch(/\sstyle\s*=\s*[{"']/);
   });
 });
+
+describe("Fatia 25B: faixas visíveis no alto contraste (A28)", () => {
+  test("A28: no alto contraste do site e nas cores forçadas, a faixa tracejada e o xadrez têm borda de cor do texto", () => {
+    const css = readFileSync(resolve(raiz, "src/estilos/design-final.css"), "utf8");
+    const alto = css.match(
+      /:root\[data-contraste="alto"\] \.faixa-tracejada,\s*:root\[data-contraste="alto"\] \.xadrez \{([^}]*)\}/,
+    );
+    expect(alto, "regra do alto contraste").not.toBeNull();
+    expect(alto![1]).toMatch(/border-block:\s*var\(--traco-1\) solid var\(--texto\);/);
+    const forcado = css.match(/@media \(forced-colors: active\) \{[\s\S]*?\.faixa-tracejada,\s*\.xadrez \{([^}]*)\}/);
+    expect(forcado, "regra das cores forçadas").not.toBeNull();
+    expect(forcado![1]).toMatch(/border-block:\s*var\(--traco-1\) solid CanvasText;/);
+  });
+});

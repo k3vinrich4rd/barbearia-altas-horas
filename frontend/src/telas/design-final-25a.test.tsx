@@ -114,7 +114,7 @@ describe("Fatia 25A: base visual do design final (D234)", () => {
     const numeral = regra(".numeral-romano");
     expect(numeral).toMatch(/font-family: var\(--font-display\);/);
     expect(numeral).toMatch(/font-style: italic;/);
-    expect(numeral).toMatch(/color: var\(--texto-suave\);/);
+    expect(numeral).toMatch(/color: var\(--texto-apagado\);/);
   });
 
   test("A7: o CSS do site não usa os tokens do poste; o tokens.json continua com eles, sem uso", () => {

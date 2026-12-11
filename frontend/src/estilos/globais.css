@@ -168,7 +168,7 @@ h3 em {
   font-size: var(--tipo-titulo-banner-tamanho);
   font-style: italic;
   line-height: 1;
-  color: var(--texto-suave);
+  color: var(--texto-apagado);
 }
 
 /*

@@ -944,3 +944,16 @@ main:has(> .heroi) {
     background-image: none;
   }
 }
+
+/* ---- Faixas visíveis no alto contraste (A28) ---- */
+:root[data-contraste="alto"] .faixa-tracejada,
+:root[data-contraste="alto"] .xadrez {
+  border-block: var(--traco-1) solid var(--texto);
+}
+
+@media (forced-colors: active) {
+  .faixa-tracejada,
+  .xadrez {
+    border-block: var(--traco-1) solid CanvasText;
+  }
+}

@@ -6,21 +6,6 @@ import { expect, test, type Page } from "@playwright/test";
 // os desenhos de serviço da home; A1, A4, A5 e A6 passaram para a Fatia 25 (e2e/design-final-25a.spec.ts).
 const CELULAR = { width: 360, height: 800 };
 const DESKTOP = { width: 1280, height: 800 };
-const TEMAS = [
-  { nome: "escuro", tema: "escuro", contraste: undefined },
-  { nome: "claro", tema: "claro", contraste: undefined },
-  { nome: "alto contraste", tema: "escuro", contraste: "alto" },
-] as const;
-
-async function aplicarTema(page: Page, t: (typeof TEMAS)[number]) {
-  await page.evaluate(({ tema, contraste }) => {
-    const html = document.documentElement;
-    html.dataset.theme = tema;
-    if (contraste) html.dataset.contraste = contraste;
-    else delete html.dataset.contraste;
-  }, t);
-}
-
 async function homePronta(page: Page) {
   await page.goto("/");
   await page.locator("#servicos .lista-servicos svg.icone-desenho").first().waitFor({ timeout: 90_000 });
@@ -30,31 +15,6 @@ async function homePronta(page: Page) {
 async function agendarPronto(page: Page) {
   await page.goto("/agendar");
   await page.locator("label.opcao").first().waitFor({ timeout: 90_000 });
-}
-
-/** Contraste de cada desenho contra o primeiro fundo opaco atrás dele (WCAG 1.4.11: 3:1). */
-async function contrastes(page: Page, seletor: string) {
-  return page.evaluate((sel) => {
-    const rgb = (s: string) => (s.match(/[\d.]+/g) ?? []).map(Number);
-    const lum = ([r, g, b]: number[]) => {
-      const f = (c: number) => {
-        const v = c / 255;
-        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-      };
-      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-    };
-    const fundo = (el: Element | null): number[] => {
-      for (let e = el; e; e = e.parentElement) {
-        const c = rgb(getComputedStyle(e).backgroundColor);
-        if (c.length >= 3 && (c.length < 4 || c[3] > 0.99)) return c.slice(0, 3);
-      }
-      return rgb(getComputedStyle(document.body).backgroundColor).slice(0, 3);
-    };
-    return Array.from(document.querySelectorAll<SVGElement>(sel)).map((svg) => {
-      const [a, b] = [lum(rgb(getComputedStyle(svg).color)), lum(fundo(svg.parentElement))].sort((x, y) => y - x);
-      return { icone: svg.getAttribute("data-icone"), razao: (a + 0.05) / (b + 0.05) };
-    });
-  }, seletor);
 }
 
 const semViolacao = async (page: Page) => {

@@ -166,9 +166,9 @@ jobs:
       - name: Conferir spec × testes (fatia 23A e 23B)
         run: sh scripts/conferir-spec.sh 23 --exigir --ate 18
 
-      # Fatia 25: site e painel iguais ao design final de 07/12/2026 (D234, D235). A 25A vai até o A10 e a 25B até o A27; cada fatia sobe o --ate.
+      # Fatia 25: site e painel iguais ao design final de 07/12/2026 (D234, D235). A 25A vai até o A10 e a 25B até o A29; cada fatia sobe o --ate.
       - name: Conferir spec × testes (fatia 25)
-        run: sh scripts/conferir-spec.sh 25 --exigir --ate 27
+        run: sh scripts/conferir-spec.sh 25 --exigir --ate 29
 
       - name: Publicar relatórios (Playwright e cobertura)
         if: always()

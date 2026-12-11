@@ -337,3 +337,73 @@ for (const tamanho of TAMANHOS)
       ).toEqual([]);
     }
   });
+
+// A28: as faixas tracejada e xadrez são só fundo; no alto contraste do site e nas cores forçadas do sistema o fundo some
+// ou perde a forma, então cada uma ganha uma borda visível (a cor do texto, ou CanvasText).
+const BORDAS_DAS_FAIXAS = async (page: Page) =>
+  page.evaluate(() =>
+    Array.from(document.querySelectorAll(".faixa-tracejada, .xadrez")).map((el) => {
+      const e = getComputedStyle(el);
+      return {
+        faixa: el.className,
+        topo: e.borderTopStyle !== "none" ? Number.parseFloat(e.borderTopWidth) : 0,
+        base: e.borderBottomStyle !== "none" ? Number.parseFloat(e.borderBottomWidth) : 0,
+        cor: e.borderTopColor,
+        fundo: getComputedStyle(document.body).backgroundColor,
+      };
+    }),
+  );
+
+for (const tamanho of TAMANHOS)
+  test(`A28: no alto contraste do site as faixas têm borda visível (${tamanho.width}px)`, async ({ page }) => {
+    await page.setViewportSize(tamanho);
+    await homePronta(page);
+    await aplicarTema(page, TEMAS[2]);
+    const faixas = await BORDAS_DAS_FAIXAS(page);
+    expect(faixas.length).toBeGreaterThanOrEqual(3); // tracejada no topo e no fim, xadrez do herói
+    for (const f of faixas) {
+      expect(f.topo, f.faixa).toBeGreaterThanOrEqual(1);
+      expect(f.base, f.faixa).toBeGreaterThanOrEqual(1);
+      expect(f.cor, f.faixa).not.toBe(f.fundo);
+    }
+  });
+
+for (const esquema of ["light", "dark"] as const)
+  test(`A28: com cores forçadas (${esquema}) as faixas têm borda visível, mesmo sem o fundo`, async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.emulateMedia({ forcedColors: "active", colorScheme: esquema });
+    await homePronta(page);
+    const faixas = await BORDAS_DAS_FAIXAS(page);
+    expect(faixas.length).toBeGreaterThanOrEqual(3);
+    for (const f of faixas) {
+      expect(f.topo, f.faixa).toBeGreaterThanOrEqual(1);
+      expect(f.base, f.faixa).toBeGreaterThanOrEqual(1);
+      expect(f.cor, f.faixa).not.toBe(f.fundo);
+    }
+  });
+
+// A29: o CLS (abaixo de 0,01) nas quatro larguras, na home e no /agendar
+const LARGURAS_DO_CLS = [{ width: 360, height: 800 }, CELULAR, { width: 768, height: 1024 }, DESKTOP];
+
+for (const tamanho of LARGURAS_DO_CLS) {
+  test(`A29: CLS da home abaixo de 0,01 (${tamanho.width}px)`, async ({ page }) => {
+    await page.setViewportSize(tamanho);
+    await medirCls(page);
+    await homePronta(page);
+    await rolarTudo(page);
+    await page.waitForTimeout(1500);
+    const r = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+    expect(r).toBeLessThan(0.01);
+  });
+
+  test(`A29: CLS do /agendar abaixo de 0,01 (${tamanho.width}px)`, async ({ page }) => {
+    await page.setViewportSize(tamanho);
+    await medirCls(page);
+    await page.goto("/agendar");
+    await page.locator("label.opcao").first().waitFor({ timeout: 90_000 });
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(1500);
+    const r = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+    expect(r).toBeLessThan(0.01);
+  });
+}
