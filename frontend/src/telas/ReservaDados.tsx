@@ -28,6 +28,7 @@ import { CampoCpf } from "@/componentes/CampoCpf";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { buscarServicos } from "@/componentes/ListaDeServicos";
+import { AvisoDeEspera, EsperaDoAgendar, useRevelado } from "@/componentes/EsperaDoAgendar";
 import { SeuAgendamento, totalSemCentavos } from "@/componentes/SeuAgendamento";
 import { useSessao } from "@/componentes/Sessao";
 import { TEXTOS } from "@/conteudo/textos";
@@ -85,7 +86,14 @@ export function ReservaDados() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [envio.erro]);
 
-  if (sessao.carregando) return <p role="status">{TEXTOS.carregando}</p>;
+  const revelado = useRevelado(
+    !sessao.carregando &&
+      !politica.carregando &&
+      !servicos.carregando &&
+      !barbeiros.carregando &&
+      !(sessao.autenticado && perfil.carregando),
+  );
+  if (sessao.carregando) return <EsperaDoAgendar />;
   if (!servicoId || !barbeiroId || !inicio) {
     return (
       <>
@@ -245,7 +253,8 @@ export function ReservaDados() {
 
   return (
     <div className="agendar-grade">
-      <div className="agendar-principal">
+      <div className="agendar-principal" data-pronto={revelado}>
+        <AvisoDeEspera revelado={revelado} />
         <IndicadorDePassos passoAtual={2} />
         <h1>Seus dados</h1>
         <p className="nota">
@@ -414,6 +423,7 @@ export function ReservaDados() {
       </div>
 
       <SeuAgendamento
+        pronto={revelado}
         servicos={servico?.nome}
         duracaoMin={servico?.duracaoMin}
         com={barbeiro?.nomeExibicao}

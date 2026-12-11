@@ -58,9 +58,11 @@ test("A16: home e /agendar/dados a 375 px sem violação, alvos de 44 px e manif
   await page.goto(
     `/agendar/dados?${new URLSearchParams({ servicoId: horario.servicoId, barbeiroId: horario.barbeiroId, inicio: horario.inicio })}`,
   );
+  // a 375 px o cartão vira rodapé fixo e a nota some da tela (fica para o leitor de tela); a política segue ao lado do aceite
   await expect(
     page.getByText("Pagamento antecipado. Depois de pagar, não há cancelamento nem devolução."),
-  ).toBeVisible();
+  ).toBeAttached();
+  await expect(page.getByLabel(/Li e aceito/)).toBeVisible();
   await semViolacoes(page, "/agendar/dados a 375 px");
 
   // o manifesto público abre na home (o do painel é outro)

@@ -48,6 +48,7 @@ export function SeuAgendamento({
   total,
   acao,
   nota,
+  pronto = true,
 }: {
   servicos?: string;
   duracaoMin?: number;
@@ -57,10 +58,12 @@ export function SeuAgendamento({
   /** O botão do passo (ex.: "Gerar Pix", "Copiar código Pix"). */
   acao?: ReactNode;
   nota?: ReactNode;
+  /** false enquanto a tela espera os dados: o cartão fica invisível no lugar (CLS). */
+  pronto?: boolean;
 }) {
   const linha = inicio ? `${diaEHoraCurtos(inicio)}${servicos ? ` · ${servicos}` : ""}` : "";
   return (
-    <aside aria-labelledby="t-seu-agendamento" className="resumo-fixo seu-agendamento">
+    <aside aria-labelledby="t-seu-agendamento" className="resumo-fixo seu-agendamento" data-pronto={pronto}>
       <h2 id="t-seu-agendamento" className="seu-agendamento-titulo">
         Seu agendamento
       </h2>

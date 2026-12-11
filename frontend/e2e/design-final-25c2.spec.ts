@@ -214,7 +214,7 @@ test("A48: a tela do Pix a 390 e a 1440 px tem contador, QR, recebedor e valor, 
   for (const tamanho of TAMANHOS) {
     await page.setViewportSize(tamanho);
     await gerarPix(page, request);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Pagar com Pix · [A-Z][a-zç]{2} \d{1,2} · \d{2}:\d{2}$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Pagar com Pix · \p{Lu}\p{Ll}{2} \d{1,2} · \d{2}:\d{2}$/u);
     await expect(page.getByText("Seu horário fica guardado por")).toBeVisible();
     await expect(page.getByRole("timer")).toHaveText(/0[0-3]:\d{2}/);
     await expect(page.getByRole("img", { name: /QR Code do Pix/ })).toBeVisible();

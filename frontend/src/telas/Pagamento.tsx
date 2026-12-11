@@ -25,6 +25,7 @@ import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { QrPix } from "@/componentes/QrPix";
 import { useContatoPublico } from "@/componentes/Rodape";
+import { AvisoDeEspera, useRevelado } from "@/componentes/EsperaDoAgendar";
 import { SeuAgendamento, servicosDaReserva, totalSemCentavos } from "@/componentes/SeuAgendamento";
 import { useSessao } from "@/componentes/Sessao";
 import { TEXTOS } from "@/conteudo/textos";
@@ -268,6 +269,7 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
     }
   }
 
+  const revelado = useRevelado(!sessao.carregando && !inicial.carregando && lida && !politica.carregando);
   const mostrarSimular = process.env.NEXT_PUBLIC_PAGAMENTO_SIMULADO === "true" && simuladoDisponivel;
 
   if ((inicial.erro || inicial.acordando) && !reserva) return <EstadoDaConsulta consulta={inicial}>{() => null}</EstadoDaConsulta>;
@@ -304,7 +306,8 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
 
   return (
     <div className="agendar-grade">
-      <div className="agendar-principal">
+      <div className="agendar-principal" data-pronto={revelado}>
+        <AvisoDeEspera revelado={revelado} />
         <IndicadorDePassos passoAtual={2} />
         <h1>{titulo}</h1>
 
@@ -503,6 +506,7 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
       </div>
 
       <SeuAgendamento
+        pronto={revelado}
         servicos={nomes}
         duracaoMin={duracaoMin}
         com={reserva?.barbeiro?.nomeExibicao}

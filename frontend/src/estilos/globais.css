@@ -1148,7 +1148,17 @@ section[aria-labelledby="passo-dia"] {
 }
 
 .agendar-corpo[data-pronto="false"],
+.agendar-principal[data-pronto="false"],
 .seu-agendamento[data-pronto="false"] {
+  visibility: hidden;
+}
+
+/* Fatia 25C-2 (A56): dados e Pix também esperam os dados; o rodapé espera junto, senão ele pula quando o conteúdo chega. */
+.agendar-principal {
+  position: relative;
+}
+
+html:has(:is(.agendar-principal, .agendar-fallback)[data-pronto="false"]) :is(.rodape, .rodape-enxuto) {
   visibility: hidden;
 }
 
