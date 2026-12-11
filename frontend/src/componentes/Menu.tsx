@@ -1,5 +1,5 @@
 "use client";
-// Cabeçalho do site (Fatia 25B, D235; telas A01 e B01): marca, menu com as âncoras da home, "Entrar" e "Agendar". Com sessão,
+// Cabeçalho do site (Fatia 25B, D237; telas A01 e B01): marca, menu com as âncoras da home, "Entrar" e "Agendar". Com sessão,
 // os links da conta ocupam o lugar do "Entrar". No celular o PDF mostra a marca e "Entrar"; o botão "Menu" (diferença listada)
 // guarda as seções e a conta. No computador tudo fica visível, numa linha. Esc fecha e devolve o foco ao botão; trocar de rota fecha.
 import Image from "next/image";
@@ -12,7 +12,7 @@ import { IMAGENS } from "@/conteudo/historia";
 import { useSessao } from "./Sessao";
 import { ehPaginaDeTarefa } from "./tipoDePagina";
 
-/** Itens do menu (Fatia 25B, D235; telas A01 e B01): as cinco seções do design final, na ordem da home. "Trajetória" aponta para
+/** Itens do menu (Fatia 25B, D237; telas A01 e B01): as cinco seções do design final, na ordem da home. "Trajetória" aponta para
  * `quem-somos` (a seção da história do Eduardo). */
 export const SECOES_DA_HOME: { href: string; texto: string }[] = [
   { href: "/#como-marcar", texto: "Como marcar" },

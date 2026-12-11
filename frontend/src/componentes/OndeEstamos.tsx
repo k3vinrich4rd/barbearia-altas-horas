@@ -1,5 +1,5 @@
 "use client";
-// "Onde estamos" (Fatia 16, F6; refeito na Fatia 25B, D235): endereço e mapa, horário e o WhatsApp do Eduardo, num lugar só.
+// "Onde estamos" (Fatia 16, F6; refeito na Fatia 25B, D237): endereço e mapa, horário e o WhatsApp do Eduardo, num lugar só.
 // O WhatsApp é o número PÚBLICO do barbeiro, vindo de GET /barbeiros (Fatia 6D); sem número, o botão some.
 // O mapa é só um link (sem mapa embutido, sem script de terceiros).
 import { NOME_DO_APP, URL_DO_SITE } from "@/conteudo/app";
@@ -66,7 +66,7 @@ function OndeEstamosComContato() {
           </>
         }
       />
-      {/* Fatia 25B (D235, tela A07): cartão em duas metades, a fachada em traço e os dados. O Instagram e o número escrito saíram
+      {/* Fatia 25B (D237, tela A07): cartão em duas metades, a fachada em traço e os dados. O Instagram e o número escrito saíram
           (o PDF só tem o WhatsApp do Eduardo); o JSON-LD segue com o que já tinha. */}
       <div className="cartao-local">
         <figure className="ilustracao-fachada">

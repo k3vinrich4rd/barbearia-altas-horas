@@ -36,7 +36,7 @@ const ALCANCE = {
   ],
 };
 
-// Fatia 25B (D235): o alcance saiu da home (o PDF não o tem); o componente segue pronto e é testado sozinho.
+// Fatia 25B (D237): o alcance saiu da home (o PDF não o tem); o componente segue pronto e é testado sozinho.
 describe("alcance na home", () => {
   test('A50: lista os municípios sem número; ao clicar mostra os bairros com "cerca de 15%", "menos de 5%" ou só o nome (município com menos de 20); nenhum número de pessoas', async () => {
     servidor.use(http.get(`${BFF}/alcance`, () => HttpResponse.json(ALCANCE)));

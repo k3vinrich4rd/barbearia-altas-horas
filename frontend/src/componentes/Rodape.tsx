@@ -1,5 +1,5 @@
 "use client";
-// Rodapé do site (Fatia 25B, D235; telas A08 e B08): o copyright e os links Privacidade, Meus agendamentos e Entrar.
+// Rodapé do site (Fatia 25B, D237; telas A08 e B08): o copyright e os links Privacidade, Meus agendamentos e Entrar.
 // "Consultar reserva" fica aqui (diferença listada: o PDF não a tem). Saíram o selo BETA, o crédito e o "voltar ao topo".
 // Nas telas de tarefa (Fatia 16, F2, A15), uma linha só.
 import Link from "next/link";

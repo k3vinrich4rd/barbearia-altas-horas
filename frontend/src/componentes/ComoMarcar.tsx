@@ -1,4 +1,4 @@
-// "Como marcar" (Fatia 16, F3; refeito na Fatia 25B, D235, como nas telas A03 e B03): os três jeitos de marcar, o do meio
+// "Como marcar" (Fatia 16, F3; refeito na Fatia 25B, D237, como nas telas A03 e B03): os três jeitos de marcar, o do meio
 // invertido e com a etiqueta "Mais rápido", e os quatro passos. O bloco "Antes de pagar" saiu da home (não está no PDF).
 import { AcaoDoJeito } from "./AcaoDoJeito";
 import { CabecalhoDeSecao } from "./SecoesDoDesignFinal";

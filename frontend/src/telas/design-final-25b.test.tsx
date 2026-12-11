@@ -1,4 +1,4 @@
-// Fatia 25B (D235): a home como nas telas A01 a A08 (computador) e B01 a B08 (celular) do design final de 07/12/2026.
+// Fatia 25B (D237): a home como nas telas A01 a A08 (computador) e B01 a B08 (celular) do design final de 07/12/2026.
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { screen, waitFor, within } from "@testing-library/react";
@@ -40,7 +40,7 @@ async function home(comWhatsapp = true) {
 
 const texto = (el: Element | null) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
 
-describe("Fatia 25B: a home do design final (D235)", () => {
+describe("Fatia 25B: a home do design final (D237)", () => {
   test("A11: as seções vêm na ordem do PDF, numeradas 01 a 05 (decorativo); sem FAQ, alcance nem linha do tempo clicável", async () => {
     const pagina = await home();
     const ids = Array.from(pagina.querySelectorAll("main > section, section")).map((s) => s.id);

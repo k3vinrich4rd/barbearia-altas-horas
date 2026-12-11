@@ -1,4 +1,4 @@
-// Fatia 25B (D235): as seções novas da home do design final (telas A01 a A08 e B01 a B08). Servidor, sem estado:
+// Fatia 25B (D237): as seções novas da home do design final (telas A01 a A08 e B01 a B08). Servidor, sem estado:
 // os textos são os da transcrição e as imagens são as já aprovadas em docs/assets.
 import Image from "next/image";
 import Link from "next/link";

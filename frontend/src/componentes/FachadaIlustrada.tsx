@@ -1,4 +1,4 @@
-// Fatia 23B (D232) e 25B (D235): a fachada da barbearia desenhada só em traço, como no design final (tela A07): duas portas de
+// Fatia 23B (D232) e 25B (D237): a fachada da barbearia desenhada só em traço, como no design final (tela A07): duas portas de
 // vidro com o logo de 1997, o número 313 na parede, a viga e a grade no alto e o chão. Sem prédio vizinho, sem calçada e sem
 // canos. É imagem de conteúdo: role="img" com o texto alternativo; o desenho por dentro é estático.
 export const ALT_DA_FACHADA_ILUSTRADA =

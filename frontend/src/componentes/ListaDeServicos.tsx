@@ -94,7 +94,7 @@ function FaixaDeEspera() {
 }
 
 /**
- * Serviços da home (Fatia 25B, D235; telas A04 e B04): a "Tabela de preços" com os serviços da API, na ordem do PDF, com
+ * Serviços da home (Fatia 25B, D237; telas A04 e B04): a "Tabela de preços" com os serviços da API, na ordem do PDF, com
  * ícone em círculo, duração, preço em serifa e o link "Agendar" para `/agendar?servicoId=<id>`. Os nomes são os da API
  * (a correção por migração é da 25G).
  */

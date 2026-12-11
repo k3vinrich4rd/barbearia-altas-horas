@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// Fatia 25B (D235): a home como nas telas A01 a A08 e B01 a B08, a 390 e 1440 px (as larguras do PDF).
+// Fatia 25B (D237): a home como nas telas A01 a A08 e B01 a B08, a 390 e 1440 px (as larguras do PDF).
 const CELULAR = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 const TAMANHOS = [CELULAR, DESKTOP];

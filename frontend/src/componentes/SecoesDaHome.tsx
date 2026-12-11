@@ -223,7 +223,7 @@ export function Trajetoria() {
     tocar(audio);
   }
 
-  // "Quem somos" (Fatia 25B, D235; telas A06 e B06): a foto do Eduardo, o texto curto do PDF, a linha do tempo de 4 pontos,
+  // "Quem somos" (Fatia 25B, D237; telas A06 e B06): a foto do Eduardo, o texto curto do PDF, a linha do tempo de 4 pontos,
   // os dois prêmios e o botão de play. A narração continua a mesma (HISTORIA); a leitura em voz alta lê mais do que a tela.
   return (
     <section id="quem-somos" aria-labelledby="t-quem-somos" className="secao">

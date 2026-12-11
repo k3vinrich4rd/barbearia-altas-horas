@@ -212,7 +212,7 @@ export const FOTO_DA_RUA = {
   altura: 740,
 } as const;
 
-// ---- Fatia 25B (D235): textos da home do design final (telas A01 a A08 e B01 a B08, transcrição do README) ----
+// ---- Fatia 25B (D237): textos da home do design final (telas A01 a A08 e B01 a B08, transcrição do README) ----
 export const ROTULO_DO_HEROI = "Barbearia em Osasco · desde 1997";
 
 /** Os três fatos do herói: o texto fixo do PDF. Nenhum depende da API. */

@@ -1,5 +1,5 @@
 "use client";
-// Fatia 25B (D235): o WhatsApp público do Eduardo aparece em três lugares da home (herói, "Onde estamos" e a chamada
+// Fatia 25B (D237): o WhatsApp público do Eduardo aparece em três lugares da home (herói, "Onde estamos" e a chamada
 // final). Uma consulta só a GET /barbeiros (Fatia 6D) serve os três; sem número vindo da API, nenhum botão aparece.
 import { createContext, useContext, type ReactNode } from "react";
 import { TEXTOS } from "@/conteudo/textos";
