@@ -13,6 +13,10 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -25,6 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -346,5 +351,74 @@ class VariosServicosIT {
                 .andExpect(jsonPath("$.pagamento.status").value("PENDENTE"))
                 .andExpect(jsonPath("$.pagamento.pagoEm").isEmpty())
                 .andExpect(jsonPath("$.pagamento.cpf").doesNotExist());
+    }
+
+    // ---- revisão do #219 ----------------------------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("A30: servicoIds com um item null → 400 VALIDACAO_INVALIDA em servicoIds (na reserva e na de visitante)")
+    void itemNuloNaLista() throws Exception {
+        erro400EmServicoIds(reservar(mvc, acesso, corpoComLista("[null]", barbeiro, as(10, 0))));
+        erro400EmServicoIds(reservar(mvc, acesso, corpoComLista("[\"" + corte + "\", null]", barbeiro, as(10, 0))));
+        erro400EmServicoIds(reservarComoVisitante(mvc, ContaDeTeste.ipNovo(), """
+                { "servicoIds": [null], "barbeiroId": "%s", "inicio": "%s",
+                  "nome": "Visitante Teste", "email": "visitante@exemplo.test", "whatsapp": "(11) 90000-0002" }
+                """.formatted(barbeiro, as(10, 0))));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM reserva WHERE barbeiro_id = ?", Long.class, barbeiro))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("A31: dois blocos que se cruzam pedidos ao mesmo tempo (14-16 e 15-17, Corte + Barba) → exatamente um 201 e um 409 HORARIO_INDISPONIVEL; fica uma reserva só")
+    void blocosQueSeCruzamEmParalelo() throws Exception {
+        List<String> contas = List.of(Reservas.clienteLogado(mvc), Reservas.clienteLogado(mvc));
+        // 14-16 e 15-17 (o 11-13 da revisão cairia no almoço das 12h e daria 422 antes da corrida).
+        List<OffsetDateTime> inicios = List.of(as(14, 0), as(15, 0));
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch largada = new CountDownLatch(1);
+        List<Future<String>> resultados = new java.util.ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            String conta = contas.get(i);
+            OffsetDateTime inicio = inicios.get(i);
+            resultados.add(pool.submit(() -> {
+                largada.await();
+                var resposta = reservar(mvc, conta, corpoComLista(lista(corte, barba), barbeiro, inicio)).andReturn()
+                        .getResponse();
+                return resposta.getStatus() + " " + resposta.getContentAsString();
+            }));
+        }
+        largada.countDown();
+        List<String> respostas = new java.util.ArrayList<>();
+        for (Future<String> f : resultados) {
+            respostas.add(f.get());
+        }
+        pool.shutdown();
+
+        assertThat(respostas.stream().map(r -> r.substring(0, 3)).sorted().toList()).as(respostas.toString())
+                .containsExactly("201", "409");
+        assertThat(respostas).filteredOn(r -> r.startsWith("409 ")).allMatch(r -> r.contains("HORARIO_INDISPONIVEL"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM reserva WHERE barbeiro_id = ?", Long.class, barbeiro))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("A31: o cliente B lendo a reserva do cliente A → 404, sem vazar servicos, pagamento nem atendimentos")
+    void clienteNaoLeReservaDeOutro() throws Exception {
+        String contaA = Reservas.clienteLogado(mvc);
+        String id = JsonPath.read(reservar(mvc, contaA, corpoComLista(lista(corte, barba), barbeiro, as(10, 0)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+        String contaB = Reservas.clienteLogado(mvc);
+
+        mvc.perform(get("/agendamentos/" + id).header(HttpHeaders.AUTHORIZATION, "Bearer " + contaB))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("RECURSO_NAO_ENCONTRADO"))
+                .andExpect(jsonPath("$.id").doesNotExist())
+                .andExpect(jsonPath("$.servicos").doesNotExist())
+                .andExpect(jsonPath("$.pagamento").doesNotExist())
+                .andExpect(jsonPath("$.atendimentos").doesNotExist());
+        // O dono da reserva lê normalmente.
+        mvc.perform(get("/agendamentos/" + id).header(HttpHeaders.AUTHORIZATION, "Bearer " + contaA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.servicos.length()").value(2));
     }
 }
