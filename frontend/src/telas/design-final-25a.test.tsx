@@ -63,7 +63,7 @@ describe("Fatia 25A: base visual do design final (D234)", () => {
     const titulos = css.match(/\nh1 em,\s*h2 em,\s*h3 em \{([^}]*)\}/);
     expect(titulos, "regra dos títulos em itálico").not.toBeNull();
     expect(titulos![1]).toMatch(/font-style: italic;/);
-    expect(titulos![1]).toMatch(/font-family: var\(--tipo-titulo-familia\)|font-family: inherit/);
+    expect(titulos![1]).toMatch(/font-family: var\(--font-display\);/);
   });
 
   test("A3: botões em caixa normal: principal em acao-fundo e acao-texto, secundário em contorno sem fundo", () => {
@@ -107,7 +107,7 @@ describe("Fatia 25A: base visual do design final (D234)", () => {
       expect(within(lista[i]).getByRole("heading", { level: 3 }).textContent).not.toMatch(/^[iv]+\./);
     });
     const numeral = regra(".numeral-romano");
-    expect(numeral).toMatch(/font-family: var\(--tipo-titulo-familia\);/);
+    expect(numeral).toMatch(/font-family: var\(--font-display\);/);
     expect(numeral).toMatch(/font-style: italic;/);
     expect(numeral).toMatch(/color: var\(--texto-suave\);/);
   });

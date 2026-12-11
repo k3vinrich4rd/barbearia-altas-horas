@@ -8,6 +8,8 @@ import { DUVIDAS, TRES_JEITOS } from "@/conteudo/historia";
 
 // Fatia 23 (D232): um desenho por jeito, na mesma ordem de TRES_JEITOS (com conta, sem cadastro, WhatsApp).
 export const ICONES_DOS_JEITOS: readonly NomeDeIcone[] = ["agenda", "bilhete", "conversa"];
+// Fatia 25A (D234): a numeração do design final (i., ii., iii.), decorativa; o título do cartão não muda.
+export const NUMERAIS_DOS_JEITOS = ["i.", "ii.", "iii."] as const;
 
 export function ComoMarcar() {
   return (
@@ -20,6 +22,9 @@ export function ComoMarcar() {
         {TRES_JEITOS.map((j, i) => (
           <li key={j.titulo}>
             <article className={j.acao.principal ? "cartao jeito jeito-principal" : "cartao jeito"}>
+              <p className="numeral-romano" aria-hidden="true">
+                {NUMERAIS_DOS_JEITOS[i]}
+              </p>
               <Icone nome={ICONES_DOS_JEITOS[i] ?? "agenda"} tamanho="desenho" />
               <p className="sobretitulo">{j.numero}</p>
               <h3>{j.titulo}</h3>

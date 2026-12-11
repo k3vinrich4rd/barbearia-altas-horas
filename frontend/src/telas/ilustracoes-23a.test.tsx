@@ -1,4 +1,5 @@
 // Fatia 23A (D232): desenhos de barbearia e de agenda nos serviços, nos três jeitos de marcar e em "Onde estamos".
+// Os critérios de cor (A4 e A5) foram substituídos pela Fatia 25 (A7 e A1, D234): os desenhos herdam a cor do texto.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -140,52 +141,6 @@ describe("Fatia 23A: desenhos de barbearia (D232)", () => {
       todos += svg;
     }
     expect(gzipSync(todos, { level: 9 }).length).toBeLessThanOrEqual(1536);
-  });
-
-  test("A4: a cor dos desenhos vem só de tokens registrados (vermelho-poste e azul-poste, D232), sem cor solta no CSS", () => {
-    const tokens = JSON.parse(readFileSync(resolve(raiz, "design/tokens.json"), "utf8")) as {
-      color: { tokens: { name: string; value: string | Record<string, string>; usage: string }[] };
-    };
-    const porNome = new Map(tokens.color.tokens.map((t) => [t.name, t]));
-    expect(porNome.get("vermelho-poste")?.value).toBe("#d13a3a");
-    expect(porNome.get("azul-poste")?.value).toBe("#3f74c9");
-    for (const nome of ["vermelho-poste", "azul-poste", "desenho-destaque", "desenho-agenda"])
-      expect(porNome.get(nome)?.usage, nome).toMatch(/D232/);
-    expect(porNome.get("desenho-destaque")?.value).toEqual({ escuro: "{vermelho-poste}", claro: "{vermelho-poste}" });
-    expect(porNome.get("desenho-agenda")?.value).toEqual({ escuro: "{azul-poste}", claro: "{azul-poste}" });
-
-    const css = readFileSync(resolve(raiz, "src/estilos/globais.css"), "utf8");
-    const regras = css.match(/\.(icone-desenho|com-desenho)[^{]*\{[^}]*\}/g) ?? [];
-    expect(regras.length).toBeGreaterThanOrEqual(4);
-    for (const r of regras) {
-      expect(r).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
-      for (const m of r.matchAll(/(?:^|[\s;{])color:\s*([^;]+);/g)) expect(m[1].trim(), r).toMatch(/^var\(--desenho-/);
-    }
-    // os primitivos só aparecem no tokens.css (gerado) e nos semânticos; nenhum componente usa o hex
-    expect(css).not.toMatch(/#d13a3a|#3f74c9/i);
-    // alto contraste: os desenhos viram a cor do texto ao lado
-    const alto = css.match(/:root\[data-contraste="alto"\]\[data-theme="(escuro|claro)"\] \{[^}]*\}/g) ?? [];
-    expect(alto).toHaveLength(2);
-    for (const bloco of alto) {
-      expect(bloco).toContain("--desenho-destaque: currentColor;");
-      expect(bloco).toContain("--desenho-agenda: currentColor;");
-    }
-  });
-
-  test("A5: vermelho e azul do poste passam de 3:1 (WCAG 1.4.11) contra o fundo e a superfície dos dois temas e contra o cartão marcado", () => {
-    const lum = (hex: string) => {
-      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-      const f = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-    };
-    const contraste = (a: string, b: string) => {
-      const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
-      return (x + 0.05) / (y + 0.05);
-    };
-    // fundo e superfície do escuro (preto, cinza-950) e do claro (branco, cinza-100); o cartão marcado é branco ou preto
-    const fundos = ["#0a0a0a", "#141414", "#ffffff", "#e6e6e6"];
-    for (const cor of ["#d13a3a", "#3f74c9"])
-      for (const fundo of fundos) expect(contraste(cor, fundo), `${cor} sobre ${fundo}`).toBeGreaterThanOrEqual(3);
   });
 
   test("A10: sem estilo inline, sem animação nem transição nos desenhos, e nenhuma imagem nova (só SVG desenhado no código)", async () => {
