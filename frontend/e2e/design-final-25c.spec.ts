@@ -48,6 +48,15 @@ async function agendarPronto(page: Page) {
   await page.waitForLoadState("networkidle");
 }
 
+/** Espera por condição (fontes carregadas e dois quadros pintados), não por tempo fixo, antes de ler o CLS ou tirar o print. */
+const assentar = (page: Page) =>
+  page.evaluate(
+    async () => {
+      await document.fonts.ready;
+      await new Promise<void>((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok())));
+    },
+  );
+
 const medirCls = async (page: Page) => {
   await page.addInitScript(() => {
     const w = window as unknown as { __cls: number };
@@ -216,7 +225,7 @@ for (const tamanho of LARGURAS_DO_CLS) {
     await page.setViewportSize(tamanho);
     await medirCls(page);
     await agendarPronto(page);
-    await page.waitForTimeout(1500);
+    await assentar(page);
     expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
   });
 }
@@ -237,7 +246,7 @@ test("A56: CLS do /agendar abaixo de 0,01 a 960 px com o texto a 125% (A+ do pai
   );
   await medirCls(page);
   await agendarPronto(page);
-  await page.waitForTimeout(1500);
+  await assentar(page);
   expect(await page.evaluate(() => document.body.style.zoom)).toBe("1.25");
   expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
 });
@@ -263,8 +272,13 @@ for (const tamanho of TAMANHOS)
     await agendarPronto(page);
     await page.locator(".chip-horario:not(.chip-indisponivel)").first().click();
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(400);
+    await expect(page.locator(".chip-horario input:checked")).toHaveCount(1);
+    await assentar(page);
     const imagem = await page.screenshot({ fullPage: tamanho.width >= 960 });
-    expect(imagem.byteLength).toBeGreaterThan(5_000);
+    // PNG: a largura (4 bytes, big-endian) fica logo depois de "IHDR", no byte 16; tem de ser a do viewport (em pixels do aparelho)
+    const escala = await page.evaluate(() => window.devicePixelRatio);
+    expect(imagem.subarray(1, 4).toString("ascii")).toBe("PNG");
+    expect(imagem.readUInt32BE(16)).toBe(tamanho.width * escala);
+    expect(imagem.readUInt32BE(20)).toBeGreaterThanOrEqual(tamanho.height * escala);
     await testInfo.attach(`agendar-${tamanho.width}.png`, { body: imagem, contentType: "image/png" });
   });
