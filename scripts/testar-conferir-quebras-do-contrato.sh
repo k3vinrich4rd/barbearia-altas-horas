@@ -26,5 +26,10 @@ printf '| D226 | decisão |\n\nTexto que só menciona a D998 de passagem.\n' > "
 printf 'PATCH /me exemplo (D998)\n' > "$t/solta.txt"
 espera 1 "D### só mencionada no texto falha" -- env ACEITAS="$t/solta.txt" DECISOES="$t/decisoes.md" sh "$s"
 
+printf '| D226 | decisão |\n\n## D996 · decisão só num título\n' > "$t/decisoes-titulo.md"
+printf 'PATCH /me exemplo (D996)\n' > "$t/titulo.txt"
+espera 1 "D### só num título (D996) falha" -- env ACEITAS="$t/titulo.txt" DECISOES="$t/decisoes-titulo.md" sh "$s"
+grep -q 'D996' "$t/saida" || { echo "FALHA mensagem não cita a D996"; falhou=1; }
+
 espera 0 "estado real (D226) passa" -- sh "$s"
 exit "$falhou"
