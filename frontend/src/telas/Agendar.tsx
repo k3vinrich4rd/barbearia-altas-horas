@@ -489,13 +489,16 @@ export function Agendar() {
           )}
         </>
       )}
-      {proximoLivre && (
+      {/* CLS: com serviço escolhido o lugar do botão fica reservado (min-height no CSS) até o "próximo livre" chegar */}
+      {(proximoLivre || servicoId) && (
         <p className="proximo-livre">
-          <Botao onClick={marcarProximo}>
-            Próximo livre: {formatarDiaDaSemana(proximoLivre.inicio, fusoDoDia).slice(0, 3)}{" "}
-            {formatarDataCurta(proximoLivre.inicio, fusoDoDia).slice(0, 5)} às{" "}
-            {formatarHora(proximoLivre.inicio, fusoDoDia)}
-          </Botao>
+          {proximoLivre && (
+            <Botao onClick={marcarProximo}>
+              Próximo livre: {formatarDiaDaSemana(proximoLivre.inicio, fusoDoDia).slice(0, 3)}{" "}
+              {formatarDataCurta(proximoLivre.inicio, fusoDoDia).slice(0, 5)} às{" "}
+              {formatarHora(proximoLivre.inicio, fusoDoDia)}
+            </Botao>
+          )}
         </p>
       )}
       {ocupado && <Aviso tipo="aviso">{mensagemDoErro({ code: "HORARIO_INDISPONIVEL", status: 409 })}</Aviso>}
@@ -569,6 +572,10 @@ export function Agendar() {
             }
           </EstadoDaConsulta>
         </div>
+        {/* CLS: a linha ocupa o lugar enquanto os barbeiros chegam (o texto de reserva vem do CSS e é invisível) */}
+        {!modoWhatsapp && !hrefDoEduardo && barbeiros.carregando && (
+          <p className="linha-whatsapp linha-whatsapp-espera" aria-hidden="true" />
+        )}
         {!modoWhatsapp && hrefDoEduardo && (
           <p className="linha-whatsapp">
             Não achou o corte que quer?{" "}
@@ -691,6 +698,10 @@ export function Agendar() {
             }
             aria-invalid={antesDeHoje ? true : undefined}
           />
+          {/* CLS: até a data valer, a nota "Data escolhida" já ocupa o lugar (o texto de reserva vem do CSS e é invisível) */}
+          {!dataValida && !antesDeHoje && !avisoLimite && (
+            <p className="nota nota-espera" aria-hidden="true" />
+          )}
           {dataValida && !antesDeHoje && (
             <p id="data-escolhida" className="nota">
               Data escolhida: {formatarDataLonga(`${data}T12:00:00-03:00`)}

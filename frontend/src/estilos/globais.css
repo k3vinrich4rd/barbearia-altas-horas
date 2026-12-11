@@ -33,10 +33,10 @@
   --medida-menu-painel: 12rem;
   /* Fatia 25C-1: alturas reservadas do /agendar (CLS): chip de dia, cartão do serviço e grade de horários. */
   --medida-dia-chip: 5.5rem;
-  --medida-cartao-servico: 5rem;
+  --medida-cartao-servico: 6.375rem;
   --medida-grade-horarios: 16rem;
   /* Seção "Barbeiro" do /agendar (e o lugar reservado a ela enquanto a lista chega). */
-  --medida-secao-barbeiro: 4rem;
+  --medida-secao-barbeiro: 4.8125rem;
   --medida-cartao-lateral: 28rem;
   --medida-coluna-lateral: 22rem;
   /* 128px: teto da barra compacta no celular, sem A+. 176px: teto com A+ (zoom até 150%). */
@@ -1096,6 +1096,11 @@ dd {
   min-width: 0;
 }
 
+.proximo-livre {
+  display: flex;
+  min-height: var(--space-12);
+}
+
 .proximo-livre .botao {
   white-space: normal;
   flex-wrap: wrap;
@@ -1291,6 +1296,16 @@ section[aria-labelledby="passo-dia"] {
   padding-top: var(--space-3);
   border-top: var(--traco-1) dashed var(--borda-forte);
   color: var(--texto-suave);
+}
+
+.linha-whatsapp-espera::before {
+  content: "Não achou o corte que quer? Pergunte ao Eduardo no WhatsApp";
+  visibility: hidden;
+}
+
+.nota-espera::before {
+  content: "Data escolhida: quarta-feira, 30 de setembro de 2026";
+  visibility: hidden;
 }
 
 .linha-whatsapp a {
@@ -2615,6 +2630,11 @@ select[aria-invalid="true"] {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  /* CLS: a linha vazia reserva as duas linhas que o texto pode ocupar entre "Escolha o serviço" e "Escolha um horário ao lado" */
+  .seu-agendamento-linha[data-vazio="true"] {
+    min-height: calc(2 * var(--tipo-legenda-altura));
   }
 
   .seu-agendamento-linha[data-vazio="true"] .seu-agendamento-texto {
