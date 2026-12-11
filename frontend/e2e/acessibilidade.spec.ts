@@ -73,7 +73,7 @@ test("A54: zero violações serious ou critical nas telas da 7A, nos dois temas 
   await page.getByRole("radio").first().click();
   const livre = await horarioLivre(request, { ignorar: [horario.inicio] });
   await page.locator("#data").fill(livre.dia);
-  await expect(page.getByRole("button", { name: livre.hora, exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("radio", { name: livre.hora, exact: true }).first()).toBeVisible();
   for (const tema of ["escuro", "claro"] as const) await conferir(page, "agendar com horarios", tema);
 
   // pagamento e confirmação do visitante (cookie do visitante já existe no BFF só depois de reservar pela UI; pagamento usa o código)

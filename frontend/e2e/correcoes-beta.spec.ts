@@ -100,7 +100,7 @@ test("A5: em /agendar a 360 px o último serviço, a faixa de expediente e o úl
 
   const tarde = page.getByRole("group", { name: "Tarde" });
   await expect(tarde).toBeVisible();
-  const ultimoTarde = tarde.getByRole("button").last();
+  const ultimoTarde = tarde.getByRole("radio").last();
   await acimaDaBarra(ultimoTarde, barra, "último horário da tarde");
 });
 

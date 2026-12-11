@@ -61,9 +61,14 @@ test("A55: o fluxo do visitante se faz só com o teclado, com foco visível, lin
   await expect(page.getByRole("radio").first()).toBeChecked();
   await tabAte(page, page.locator("#data"));
   await page.locator("#data").fill(horario.dia); // data nativa: entrada de texto pelo teclado
-  const botaoHora = page.getByRole("button", { name: horario.hora, exact: true }).first();
-  await tabAte(page, botaoHora);
-  await page.keyboard.press("Enter");
+  // horários são um grupo de rádio (um só Tab): entra no grupo e as setas andam até a hora, que fica marcada
+  const radioHora = page.getByRole("radio", { name: horario.hora, exact: true }).first();
+  await tabAte(page, page.locator('input[name="horario"]:not([disabled])').first());
+  for (let i = 0; i < 40 && !(await radioHora.evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press("ArrowRight");
+  }
+  await expect(radioHora).toBeFocused();
+  await expect(radioHora).toBeChecked();
   await tabAte(page, page.getByRole("button", { name: "Continuar", exact: true })); // resumo fixo (Fatia 12C)
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/agendar\/dados\?/);
