@@ -55,6 +55,8 @@ jobs:
           sh scripts/conferir-spec.sh 15 --exigir
           # Fatia 24: banco que dorme e acorda sozinho (A1 a A3 no BancoQueAcorda24Test; V1 a V4 se conferem no ar).
           sh scripts/conferir-spec.sh 24 --exigir
+          # Fatia 25: CPF só no Pix (A1 a A6 no CpfNoPixIT e no CpfNuncaGuardadoTest, A8 e A9 no backend; A7 e A10 no front).
+          sh scripts/conferir-spec.sh 25 --exigir
 
       # O contrato de máquina precisa passar no lint: qualquer erro reprova o PR (hoje: 0 erros e 0 avisos; exceções com motivo em .redocly.lint-ignore.yaml).
       - name: Lint do contrato OpenAPI (Redocly)
