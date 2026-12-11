@@ -1,9 +1,11 @@
 // Apoio dos E2E: dados únicos por teste, escolha de horário pela própria API e conferências direto na API real.
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { CPF_SINTETICO } from "../src/testes/cpf-sintetico";
 
 export const API_URL = process.env.API_URL ?? "http://localhost:8080";
-/** CPF só de teste (dígitos verificadores corretos, não é de ninguém). */
-export const CPF_DE_TESTE = "529.982.247-25";
+/** CPF sintético só de teste (vem de ../src/testes/cpf-sintetico; não é de ninguém). */
+
+export const CPF_DE_TESTE = CPF_SINTETICO;
 export const SENHA_DE_TESTE = "senha-e2e-bem-longa-2026";
 
 let contador = 0;
