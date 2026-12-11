@@ -58,8 +58,7 @@ function usarApi(
     pedidos?: string[];
   } = {},
 ) {
-  const aberto =
-    opcoes.diasAbertos ?? ((data: string) => ![0, 1].includes(new Date(`${data}T12:00:00Z`).getUTCDay()));
+  const aberto = opcoes.diasAbertos ?? ((data: string) => ![0, 1].includes(new Date(`${data}T12:00:00Z`).getUTCDay()));
   servidor.use(
     http.get(`${BFF}/servicos`, () => HttpResponse.json(CINCO_SERVICOS)),
     http.get(`${BFF}/barbeiros`, () =>
@@ -410,8 +409,7 @@ describe("Fatia 25C-1: correções da revisão", () => {
     // o corte tem horário a partir de ter 15; a barba só a partir de qui 17
     usarApi({
       diasAbertos: (data, servicoId) =>
-        ![0, 1].includes(new Date(`${data}T12:00:00Z`).getUTCDay()) &&
-        (servicoId === CORTE.id || data >= "2026-12-17"),
+        ![0, 1].includes(new Date(`${data}T12:00:00Z`).getUTCDay()) && (servicoId === CORTE.id || data >= "2026-12-17"),
     });
     const { user } = renderizar(<Agendar />);
     const fila = await screen.findByRole("radiogroup", { name: "Próximo dia livre" });
@@ -420,12 +418,18 @@ describe("Fatia 25C-1: correções da revisão", () => {
     await user.click(screen.getByRole("button", { name: "Trocar" }));
     await user.click(await screen.findByRole("radio", { name: /Barba Completa/ }));
     await waitFor(() =>
-      expect(within(screen.getByRole("radiogroup", { name: "Próximo dia livre" })).getByRole("radio", { name: "qui 17 dez" })).toBeChecked(),
+      expect(
+        within(screen.getByRole("radiogroup", { name: "Próximo dia livre" })).getByRole("radio", {
+          name: "qui 17 dez",
+        }),
+      ).toBeChecked(),
     );
     expect(screen.getByLabelText("Outro dia")).toHaveValue("2026-12-17");
 
     // se a pessoa escolhe o dia, trocar o serviço não mexe nele
-    await user.click(within(screen.getByRole("radiogroup", { name: "Próximo dia livre" })).getByRole("radio", { name: "sex 18 dez" }));
+    await user.click(
+      within(screen.getByRole("radiogroup", { name: "Próximo dia livre" })).getByRole("radio", { name: "sex 18 dez" }),
+    );
     await user.click(screen.getByRole("button", { name: "Trocar" }));
     await user.click(await screen.findByRole("radio", { name: new RegExp(CORTE.nome.replace(/[()/]/g, "\\$&")) }));
     await waitFor(() => expect(screen.getByLabelText("Outro dia")).toHaveValue("2026-12-18"));
@@ -451,7 +455,8 @@ describe("Fatia 25C-1: correções da revisão", () => {
 
     const anuncios: string[] = [];
     const observador = new MutationObserver(() => {
-      for (const s of container.querySelectorAll('.fila-dias-caixa [role="status"]')) if (texto(s)) anuncios.push(texto(s));
+      for (const s of container.querySelectorAll('.fila-dias-caixa [role="status"]'))
+        if (texto(s)) anuncios.push(texto(s));
     });
     observador.observe(container, { childList: true, characterData: true, subtree: true });
     await user.click(screen.getByRole("button", { name: "Ver mais dias" }));
@@ -461,5 +466,32 @@ describe("Fatia 25C-1: correções da revisão", () => {
     // a linha continua no mesmo lugar, mesmo sem o botão visível
     expect(container.querySelector(".fila-rodape")).toBe(rodape);
     expect(css).toMatch(/\.fila-rodape \{[^}]*min-height: var\(--alvo-toque\);/);
+  });
+});
+
+describe("Fatia 25C-1: aviso de espera sobre o corpo", () => {
+  test("enquanto serviços e barbeiros não chegaram há um status 'Abrindo a agenda…' dentro do corpo; ao chegar, ele some e o corpo fica pronto", async () => {
+    larguraDaTela(false);
+    definirBusca("");
+    let liberar!: () => void;
+    const segura = new Promise<void>((ok) => (liberar = ok));
+    servidor.use(
+      http.get(`${BFF}/servicos`, async () => {
+        await segura;
+        return HttpResponse.json(CINCO_SERVICOS);
+      }),
+    );
+    const { container } = renderizar(<Agendar />);
+    const corpo = container.querySelector(".agendar-corpo")!;
+    const aviso = within(corpo as HTMLElement).getByText(/Abrindo a agenda do Eduardo/);
+    expect(aviso.closest("[role=status]")).toHaveClass("agendar-espera");
+    expect(corpo).toHaveAttribute("data-pronto", "false");
+    expect(css).toMatch(/\.agendar-espera \{[^}]*position: absolute;/);
+    expect(css).toMatch(/\.agendar-corpo\[data-pronto="false"\][^{]*\{[^}]*visibility: hidden;/);
+
+    liberar();
+    await screen.findByRole("radiogroup", { name: "Serviços" });
+    await waitFor(() => expect(corpo).toHaveAttribute("data-pronto", "true"));
+    expect(screen.queryByText(/Abrindo a agenda do Eduardo/)).toBeNull();
   });
 });

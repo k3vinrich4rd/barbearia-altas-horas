@@ -1132,6 +1132,18 @@ section[aria-labelledby="passo-dia"] {
 /* A linha dos avisos e do "Ver mais dias": sempre ocupa a altura de um alvo de toque, para a página não pular (CLS). */
 /* CLS: o corpo do /agendar (e o cartão "Seu agendamento") ocupa o lugar invisível até os dados chegarem; visibility: hidden
  * não conta como deslocamento e some do teclado e do leitor de tela. */
+.agendar-corpo {
+  position: relative;
+}
+
+.agendar-espera {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  margin: 0;
+  visibility: visible;
+}
+
 .agendar-corpo[data-pronto="false"],
 .seu-agendamento[data-pronto="false"] {
   visibility: hidden;

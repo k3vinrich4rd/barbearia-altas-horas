@@ -28,6 +28,7 @@ import { EsqueletoDeOpcoes, EstadoDaConsulta } from "@/componentes/EstadoDaConsu
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { buscarServicos, precoSemCentavos } from "@/componentes/ListaDeServicos";
 import { useSessao } from "@/componentes/Sessao";
+import { TEXTO_DA_ESPERA } from "@/conteudo/historia";
 import { TEXTOS } from "@/conteudo/textos";
 
 /** Quantos dias cada leitura olha (a fila mostra só os que têm horário livre); "Ver mais dias" lê mais uma janela. */
@@ -521,6 +522,12 @@ export function Agendar() {
         </>
       )}
       <div className="agendar-corpo" data-pronto={revelado}>
+        {/* aviso por cima do corpo invisível: absoluto, não desloca nada (CLS); some quando o corpo aparece */}
+        {!revelado && (
+          <p role="status" className="espera-elegante agendar-espera">
+            {TEXTO_DA_ESPERA}
+          </p>
+        )}
         {/* CLS: com serviço escolhido o lugar do botão fica reservado (min-height no CSS) até o "próximo livre" chegar */}
         {(proximoLivre || servicoId) && (
           <p className="proximo-livre">
