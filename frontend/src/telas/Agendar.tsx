@@ -22,7 +22,7 @@ import { useConsulta } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
-import { AbrirWhatsapp, ContatoWhatsapp, linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
+import { AbrirWhatsapp, linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { Campo } from "@/componentes/Campo";
 import { EsqueletoDeOpcoes, EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
@@ -854,7 +854,6 @@ export function Agendar() {
             Pagamento antecipado por Pix ou cartão. Você terá um prazo curto para pagar, que aparece na próxima etapa;
             sem pagamento nesse prazo, o horário volta para a agenda.
           </p>
-          <ContatoWhatsapp barbeiro={barbeiroEscolhido ?? barbeiros.dados?.find((b) => Boolean(b.whatsapp))} />
         </>
       )}
     </>

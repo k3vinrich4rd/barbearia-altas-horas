@@ -39,7 +39,7 @@ test("A22: da home ao pagamento, as formas de reservar e o prazo vindo do expira
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/agendar");
   // WhatsApp com reserva manual (6D), as contas e o visitante
-  await expect(page.getByText("Prefere combinar pelo WhatsApp?")).toBeVisible();
+  await expect(page.getByText("Não achou o corte que quer?")).toBeVisible(); // a linha do WhatsApp da 25C-1 (D01) é o único contato
   await page.getByRole("button", { name: "Menu", exact: true }).click(); // no celular o menu fica recolhido
   await expect(page.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/entrar");
   await page.getByRole("button", { name: "Fechar menu" }).click();

@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { API_URL } from "./apoio";
 
 // Fatia 25C-1 (D-25C-4, D-25C-8): /agendar como nas telas C02 (390 px) e D01 (1440 px) do design final de 07/12/2026.
@@ -57,16 +57,54 @@ const assentar = (page: Page) =>
     },
   );
 
+type Fonte = { no: string; antes: number[]; depois: number[] };
+type Deslocamento = { valor: number; em: number; fontes: Fonte[] };
+
 const medirCls = async (page: Page) => {
   await page.addInitScript(() => {
-    const w = window as unknown as { __cls: number };
+    const w = window as unknown as { __cls: number; __clsEntradas: Deslocamento[] };
     w.__cls = 0;
+    w.__clsEntradas = [];
+    const retangulo = (r: DOMRectReadOnly) => [r.x, r.y, r.width, r.height].map(Math.round);
+    const nome = (n: Node | null) => {
+      const e = n instanceof Element ? n : n?.parentElement;
+      return e ? `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ""}${e.getAttribute("class") ? `.${e.getAttribute("class")!.trim().split(/\s+/).join(".")}` : ""}` : "(sem nó)";
+    };
     new PerformanceObserver((lista) => {
-      for (const e of lista.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[])
-        if (!e.hadRecentInput) w.__cls += e.value;
+      for (const e of lista.getEntries() as (PerformanceEntry & {
+        value: number;
+        hadRecentInput: boolean;
+        sources?: { node: Node | null; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly }[];
+      })[])
+        if (!e.hadRecentInput) {
+          w.__cls += e.value;
+          w.__clsEntradas.push({
+            valor: e.value,
+            em: Math.round(e.startTime),
+            fontes: (e.sources ?? []).map((f) => ({
+              no: nome(f.node),
+              antes: retangulo(f.previousRect),
+              depois: retangulo(f.currentRect),
+            })),
+          });
+        }
     }).observe({ type: "layout-shift", buffered: true });
   });
 };
+
+/** CLS abaixo de 0,01; quando passa, a mensagem do erro e o anexo dizem QUEM se moveu (entry.sources). */
+async function conferirCls(page: Page, testInfo: TestInfo, rotulo: string) {
+  const { cls, entradas } = await page.evaluate(() => {
+    const w = window as unknown as { __cls: number; __clsEntradas: Deslocamento[] };
+    return { cls: w.__cls, entradas: w.__clsEntradas };
+  });
+  if (cls >= 0.01) {
+    const relatorio = JSON.stringify({ rotulo, cls, entradas }, null, 1);
+    console.log(`CLS ${rotulo}: ${cls}\n${relatorio}`);
+    await testInfo.attach(`cls-${rotulo}.json`, { body: relatorio, contentType: "application/json" });
+  }
+  expect(cls, `CLS ${rotulo}: ${JSON.stringify(entradas)}`).toBeLessThan(0.01);
+}
 
 test("A40: a 390 px, passos, cartão do serviço com Trocar, 4 dias livres e horários de hora cheia", async ({
   page,
@@ -221,12 +259,12 @@ for (const tamanho of TAMANHOS)
   });
 
 for (const tamanho of LARGURAS_DO_CLS) {
-  test(`A56: CLS do /agendar abaixo de 0,01 (${tamanho.width}px)`, async ({ page }) => {
+  test(`A56: CLS do /agendar abaixo de 0,01 (${tamanho.width}px)`, async ({ page }, testInfo) => {
     await page.setViewportSize(tamanho);
     await medirCls(page);
     await agendarPronto(page);
     await assentar(page);
-    expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
+    await conferirCls(page, testInfo, `${tamanho.width}px`);
   });
 }
 
@@ -234,7 +272,7 @@ for (const tamanho of LARGURAS_DO_CLS) {
 // Playwright não muda a fonte-base do navegador. Com o corpo a 125% o cartão lateral continua entrando em 960 px.
 test("A56: CLS do /agendar abaixo de 0,01 a 960 px com o texto a 125% (A+ do painel de acessibilidade)", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.setViewportSize({ width: 960, height: 900 });
   await page.addInitScript(
     ([chave]) =>
@@ -248,7 +286,7 @@ test("A56: CLS do /agendar abaixo de 0,01 a 960 px com o texto a 125% (A+ do pai
   await agendarPronto(page);
   await assentar(page);
   expect(await page.evaluate(() => document.body.style.zoom)).toBe("1.25");
-  expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
+  await conferirCls(page, testInfo, "960px-125");
 });
 
 for (const tamanho of TAMANHOS)
