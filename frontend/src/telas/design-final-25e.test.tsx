@@ -309,6 +309,22 @@ describe("Fatia 25E: somar serviços (C02, C03, D01)", () => {
     await api().POST("/agendamentos", { body: base as never });
     expect(corpos.conta).toEqual(base);
   });
+
+  test("A66: a troca só vale quando o servicoId do corpo é o primeiro da URL; corpo vazio ou que não é JSON segue sem mexer", async () => {
+    const corpos: unknown[] = [];
+    servidor.use(
+      http.post(`${BFF}/agendamentos`, async ({ request }) => {
+        corpos.push(await request.text());
+        return HttpResponse.json({ id: "r" }, { status: 201 });
+      }),
+    );
+    window.history.pushState({}, "", `/agendar/dados?servicoId=${CORTE.id}&servicoIds=${CORTE.id},${BARBA.id}`);
+    const outro = { servicoId: DEGRADE.id, barbeiroId: DONO.id, inicio: "2026-12-15T10:00:00-03:00" };
+    await api().POST("/agendamentos", { body: outro as never });
+    expect(JSON.parse(corpos[0] as string)).toEqual(outro);
+    await api().POST("/agendamentos", { body: undefined as never });
+    expect(corpos[1]).toBe("");
+  });
 });
 
 describe("Fatia 25E: equipe só com o dia do Eduardo completo (C04, D02)", () => {

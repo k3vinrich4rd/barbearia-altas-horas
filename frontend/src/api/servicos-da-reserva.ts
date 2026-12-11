@@ -30,7 +30,14 @@ export const servicosNaReserva: Middleware = {
       return undefined;
     const ids = servicosDaUrl(window.location.search);
     if (ids.length === 0) return undefined;
-    const corpo = (await request.clone().json()) as Record<string, unknown>;
+    let corpo: Record<string, unknown>;
+    try {
+      corpo = (await request.clone().json()) as Record<string, unknown>;
+    } catch {
+      return undefined; // corpo vazio ou que não é JSON: segue como veio
+    }
+    // só troca quando o corpo é a reserva desta lista (o servicoId é o primeiro da URL); outra chamada fica como está
+    if (!corpo || typeof corpo !== "object" || corpo.servicoId !== ids[0]) return undefined;
     const novo: Record<string, unknown> = { ...corpo, servicoIds: ids };
     delete novo.servicoId;
     return new Request(request, { body: JSON.stringify(novo) });
