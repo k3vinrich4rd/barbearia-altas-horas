@@ -43,6 +43,23 @@ public interface BarbeiroRepository extends JpaRepository<Barbeiro, UUID> {
             """)
     java.util.Optional<Barbeiro> buscarAtivoComJornadas(UUID id);
 
+    /**
+     * Os donos (D235, ADR 0016): barbeiros ATIVOS ligados às contas pedidas (as do ADMIN), já com as jornadas, em UMA
+     * consulta. Lista vazia de contas não chega aqui (o IN vazio é tratado em {@link DonosDaBarbearia}).
+     */
+    @Query("""
+            SELECT b
+            FROM Barbeiro b
+            LEFT JOIN FETCH b.jornadas
+            WHERE b.ativo = true AND b.usuarioId IN :usuarios
+            ORDER BY lower(b.nomeExibicao)
+            """)
+    List<Barbeiro> listarAtivosComJornadasDasContas(java.util.Collection<UUID> usuarios);
+
+    /** Só os ids dos barbeiros ATIVOS ligados às contas pedidas, para o rótulo {@code dono} do catálogo. */
+    @Query("SELECT b.id FROM Barbeiro b WHERE b.ativo = true AND b.usuarioId IN :usuarios")
+    List<UUID> idsAtivosDasContas(java.util.Collection<UUID> usuarios);
+
     /** Todos os barbeiros (inclusive inativos) com as jornadas, em UMA consulta, para o painel. */
     @Query("""
             SELECT b
