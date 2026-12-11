@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
-import { API_URL, emailUnico } from "./apoio";
+import { API_URL, emailUnico, enviarPagamento, preencherVisitante } from "./apoio";
 
 // Fatia 25E (D-25E-1 a D-25E-9): somar até 3 serviços em /agendar (C02, C03, D01). Roda contra a API real (contrato 1.15.0).
 const CELULAR = { width: 390, height: 844 };
@@ -242,14 +242,11 @@ test("A72: reservar corte + barba pela tela dá uma reserva de 2 horas e o pagam
   expect(url.searchParams.get("servicoId")).toBe(a.id);
   expect(url.searchParams.get("servicoIds")).toBe(`${a.id},${b.id}`);
 
-  await page.getByRole("button", { name: "Continuar sem conta" }).click();
-  await page.getByLabel("Nome").fill("Lúcia Teste");
-  await page.getByLabel("E-mail").fill(emailUnico("somar"));
-  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000025");
+  await preencherVisitante(page, { nome: "Lúcia Teste", email: emailUnico("somar"), whatsapp: "11900000025" });
   const esperaReserva = page.waitForResponse(
     (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/agendamentos/guest",
   );
-  await page.getByRole("button", { name: "Reservar" }).click();
+  await enviarPagamento(page, "Pix");
   const resposta = await esperaReserva;
   expect(resposta.status(), await resposta.text()).toBe(201);
 
@@ -265,6 +262,7 @@ test("A72: reservar corte + barba pela tela dá uma reserva de 2 horas e o pagam
 
   // a tela de pagamento mostra o total somado
   await expect(page).toHaveURL(/\/agendar\/pagamento\//);
-  const esperado = `R$ ${(total / 100).toFixed(2).replace(".", ",")}`;
+  // 25C-2: o cartão "Seu agendamento" mostra o total sem centavos quando é redondo
+  const esperado = new RegExp(`^R\\$ ${Math.trunc(total / 100)}(,\\d{2})?$`);
   await expect(page.locator("dt", { hasText: "Total" }).locator("xpath=following-sibling::dd[1]")).toHaveText(esperado);
 });
