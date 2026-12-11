@@ -104,13 +104,17 @@ describe("fotos novas da fachada (Fatia 21)", () => {
     expect(FOTO_DA_RUA.alt).toBe(ALT_RUA);
   });
 
-  test("A5: o CSS não recorta a fachada (sem object-fit cover nem aspect-ratio diferente), então os selos e a faixa ficam como no arquivo", () => {
+  test("A5: o globais.css não recorta a fachada nem aplica filtro; o único recorte é o 3:2 do herói no design-final.css (D237, A12 da 25B), sem desfoque", () => {
     const css = readFileSync(join(__dirname, "..", "estilos", "globais.css"), "utf8");
     const regras = [...css.matchAll(/\.foto-(heroi|da-rua)[^{]*\{([^}]*)\}/g)].map((m) => m[2]).join("\n");
     expect(regras).not.toMatch(/object-fit:\s*cover/);
     expect(regras).not.toMatch(/aspect-ratio/);
     expect(regras).not.toMatch(/filter|blur/);
     expect(regras).toMatch(/height:\s*auto/);
+    const final = readFileSync(join(__dirname, "..", "estilos", "design-final.css"), "utf8");
+    const heroi = final.match(/\.foto-heroi img \{([^}]*)\}/)?.[1] ?? "";
+    expect(heroi).toMatch(/aspect-ratio:\s*3 \/ 2;/);
+    expect(heroi).not.toMatch(/filter|blur/);
   });
 
   test("A7: a foto do herói tem até 200 KB, não tem preload (a 360 px o LCP é o título) e o alt vai no HTML", async () => {

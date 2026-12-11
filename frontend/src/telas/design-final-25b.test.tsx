@@ -283,6 +283,33 @@ describe("Fatia 25B: a home do design final (D237)", () => {
     expect(screen.queryByText(/Abrindo a agenda do Eduardo/)).toBeNull();
   });
 
+  test("A12: a foto do herói é horizontal (3:2), recortada da mesma imagem com aspect-ratio e object-fit, e mantém largura e altura do arquivo (sem CLS)", async () => {
+    const pagina = await home();
+    const foto = pagina.querySelector<HTMLImageElement>("#inicio figure.foto-heroi img")!;
+    expect(foto).toHaveAttribute("width", "928");
+    expect(foto).toHaveAttribute("height", "1160");
+    expect(foto.getAttribute("src")).toContain("fachada-frente.webp");
+    const regra = css.match(/\.foto-heroi img \{([^}]*)\}/g)?.join("\n") ?? "";
+    expect(regra).toMatch(/aspect-ratio:\s*3 \/ 2;/);
+    expect(regra).toMatch(/object-fit:\s*cover;/);
+    expect(regra).not.toMatch(/filter|blur/);
+  });
+
+  test("A16: a 390 px o link de cada serviço cobre a linha toda e a palavra 'Agendar' fica só para leitor de tela; a 1440 ela aparece", async () => {
+    const pagina = await home();
+    const links = Array.from(pagina.querySelectorAll<HTMLAnchorElement>("#servicos a.agendar-servico"));
+    expect(links).toHaveLength(6);
+    for (const l of links) {
+      expect(l.querySelector(".agendar-texto")!.textContent).toBe("Agendar");
+      expect(l.getAttribute("aria-label")).toMatch(/^Agendar .{6,}/);
+    }
+    const abaixo = css.match(/@media \(max-width: 59\.99rem\) \{[\s\S]*?\n\}\n/)?.[0] ?? "";
+    expect(abaixo).toMatch(/\.agendar-servico \{[^}]*position: absolute;[^}]*inset: 0;/);
+    expect(abaixo).toMatch(/\.agendar-texto \{[^}]*clip-path: inset\(50%\);/);
+    // a regra só vale abaixo de 60 rem: a 1440 o link segue na própria coluna, com a palavra à vista
+    expect(abaixo).not.toMatch(/min-width/);
+  });
+
   test("A17: O salão tem as cinco fotos com as legendas do PDF, só de arquivos aprovados e com alt, e o divisor com tesoura ao fim", async () => {
     const pagina = await home();
     const secao = pagina.querySelector("#o-salao")!;
@@ -410,6 +437,11 @@ describe("Fatia 25B: a home do design final (D237)", () => {
     ]);
   });
 
+  test("A21: a fileira de botões não herda o limite de 70ch do parágrafo, para os três caberem em uma linha a 1440 px", () => {
+    const regra = css.match(/\.acoes-centro \{([^}]*)\}/)?.[1] ?? "";
+    expect(regra).toMatch(/max-width:\s*none;/);
+  });
+
   test("A22: o rodapé tem o copyright e os links do PDF; sem BETA, crédito, selo nem Voltar ao topo; Consultar reserva fica", () => {
     definirCaminho("/");
     const { unmount } = renderizar(<Rodape />, ANONIMO);
@@ -460,7 +492,7 @@ describe("Fatia 25B: a home do design final (D237)", () => {
 
   test("A27: sem atributo style na home nem nos componentes novos", async () => {
     const pagina = await home();
-    // o único `style` é o `color: transparent` que o next/image põe nas fotos (liberado na CSP por hash, Fatia 16, A25)
+    // o único `style` é o `color: transparent` que o next/image põe nas fotos (a CSP `style-src 'self'` não o libera: o navegador só registra um aviso por imagem, sem efeito visual; ver 6b da spec)
     expect(pagina.querySelectorAll("[style]:not(img)")).toHaveLength(0);
     for (const img of Array.from(pagina.querySelectorAll("img[style]")))
       expect(img.getAttribute("style")!.replace(/\s/g, "")).toMatch(/^color:transparent;?$/);

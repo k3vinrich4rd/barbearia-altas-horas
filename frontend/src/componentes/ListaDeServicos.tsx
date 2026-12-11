@@ -75,7 +75,7 @@ function ListaDosServicos({ servicos }: { servicos: Servico[] }) {
           </span>
           <span className="preco">{precoSemCentavos(formatarPreco(s))}</span>
           <Link href={`/agendar?servicoId=${s.id}`} className="agendar-servico" aria-label={`Agendar ${s.nome}`}>
-            Agendar
+            <span className="agendar-texto">Agendar</span>
           </Link>
         </li>
       ))}

@@ -7,8 +7,11 @@
   --medida-circulo: 3rem;
   --medida-miniatura: 4.5rem;
   --medida-foto-salao: 16rem;
-  --medida-tabela-reserva: 17rem;
-  --medida-tabela-reserva-estreita: 39rem;
+  /* Altura reservada da tabela de preços (espera e lista chegando): sempre um pouco acima da lista real, para ela não empurrar a página. */
+  --medida-tabela-reserva: 19rem;
+  --medida-tabela-reserva-media: 28rem;
+  --medida-tabela-reserva-estreita: 35rem;
+  --medida-tabela-reserva-minima: 41rem;
   --medida-quadro-fachada: 22rem;
   --medida-retrato: 26rem;
 }
@@ -129,6 +132,14 @@ main:has(> .heroi) {
 .foto-heroi {
   position: relative;
   isolation: isolate;
+}
+
+/* A01 e B01: a foto é horizontal (3:2), recortada da mesma imagem 4:5 com aspect-ratio e object-fit, sem trocar o arquivo; as
+ * duas portas com o logo ficam inteiras e a caixa tem altura própria desde o primeiro quadro (sem CLS). */
+.foto-heroi img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 90%;
 }
 
 .foto-heroi::before {
@@ -332,7 +343,19 @@ main:has(> .heroi) {
 
 .tabela-reserva {
   margin-top: var(--space-6);
-  min-height: var(--medida-tabela-reserva-estreita);
+  min-height: var(--medida-tabela-reserva-minima);
+}
+
+@media (min-width: 22.5rem) {
+  .tabela-reserva {
+    min-height: var(--medida-tabela-reserva-estreita);
+  }
+}
+
+@media (min-width: 40rem) {
+  .tabela-reserva {
+    min-height: var(--medida-tabela-reserva-media);
+  }
 }
 
 .tabela-precos {
@@ -402,6 +425,35 @@ main:has(> .heroi) {
   color: var(--texto);
   text-decoration: underline;
   text-underline-offset: var(--traco-3);
+}
+
+/* B04: abaixo de 60 rem a linha não mostra o "Agendar" (o PDF do celular não o tem). O link continua e cobre a linha inteira
+ * (alvo de toque de ponta a ponta, nome acessível "Agendar <serviço>" e foco visível); a palavra fica só para leitor de tela. */
+@media (max-width: 59.99rem) {
+  .tabela-precos > li {
+    position: relative;
+    grid-template-areas: "icone corpo preco";
+  }
+
+  .agendar-servico {
+    /* sem grid-area, o bloco de contenção é a linha inteira (e não uma célula da grade) */
+    grid-area: auto;
+    justify-self: stretch;
+    align-self: stretch;
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    border-radius: var(--radius-md);
+  }
+
+  .agendar-texto {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .espera-elegante {
@@ -752,6 +804,8 @@ main:has(> .heroi) {
   align-items: stretch;
   justify-content: center;
   gap: var(--space-3);
+  /* o limite de 70ch do parágrafo global estreitava a fileira e o 3º botão caía para uma 2ª linha a 1440 px (A08) */
+  max-width: none;
   margin: 0 auto;
 }
 

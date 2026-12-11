@@ -150,6 +150,143 @@ for (const tamanho of TAMANHOS)
     expect(r.sem).toBe(0);
   });
 
+// B04 x A04: a 390 px a linha não mostra "Agendar" (como no PDF) mas o link cobre a linha toda e tem nome acessível;
+// a 1440 a palavra aparece ao lado do preço.
+for (const tamanho of TAMANHOS)
+  test(`A16: o link Agendar de cada serviço ${tamanho.width >= 1000 ? "aparece" : "cobre a linha sem mostrar a palavra"} (${tamanho.width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(tamanho);
+    await homePronta(page);
+    const r = await page.evaluate(() => {
+      const itens = Array.from(document.querySelectorAll<HTMLElement>("#servicos .tabela-precos > li"));
+      return itens.map((li) => {
+        const l = li.getBoundingClientRect();
+        const a = li.querySelector<HTMLAnchorElement>("a.agendar-servico")!;
+        const ar = a.getBoundingClientRect();
+        const t = a.querySelector<HTMLElement>(".agendar-texto")!.getBoundingClientRect();
+        return {
+          cobre: Math.abs(ar.width - l.width) <= 2 && ar.height >= l.height - 2,
+          alto: ar.height,
+          textoVisivel: t.width > 2 && t.height > 2,
+          nome: a.getAttribute("aria-label"),
+        };
+      });
+    });
+    expect(r).toHaveLength(6);
+    for (const x of r) {
+      expect(x.nome).toMatch(/^Agendar /);
+      if (tamanho.width >= 1000) expect(x.textoVisivel).toBe(true);
+      else {
+        expect(x.textoVisivel).toBe(false);
+        expect(x.cobre).toBe(true);
+        expect(x.alto).toBeGreaterThanOrEqual(44);
+      }
+    }
+    if (tamanho.width < 1000) {
+      // o toque no meio da linha leva ao /agendar com o serviço marcado, e o teclado chega ao link com o foco visível
+      const link = page.locator("#servicos a.agendar-servico").first();
+      await link.focus();
+      const contorno = await link.evaluate((el) => getComputedStyle(el).outlineStyle);
+      expect(contorno).not.toBe("none");
+      const href = await link.getAttribute("href");
+      await page
+        .locator("#servicos .tabela-precos > li")
+        .first()
+        .click({ position: { x: 150, y: 20 } });
+      await expect(page).toHaveURL(new RegExp(href!.replace("?", "\\?")));
+    }
+  });
+
+// A04 e B04: a faixa "Abrindo a agenda do Eduardo…" aparece enquanto os serviços não chegam e some sem pular a página.
+for (const tamanho of TAMANHOS)
+  test(`A16: com a API lenta, a faixa "Abrindo a agenda do Eduardo…" ocupa o lugar da tabela e a troca não gera CLS (${tamanho.width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(tamanho);
+    let liberar: () => void = () => undefined;
+    const segurada = new Promise<void>((r) => (liberar = r));
+    await page.route("**/api/servicos", async (rota) => {
+      await segurada;
+      await rota.continue();
+    });
+    await medirCls(page);
+    await page.goto("/");
+    const faixa = page.locator("#servicos .espera-elegante");
+    await expect(faixa).toBeVisible();
+    await expect(faixa).toHaveText("Abrindo a agenda do Eduardo… os horários aparecem em instantes.");
+    await expect(faixa).toHaveAttribute("role", "status");
+    await page.locator("#servicos").scrollIntoViewIfNeeded();
+    const antes = await page.locator("#o-salao").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await page.waitForTimeout(500);
+    liberar();
+    await page.locator("#servicos .tabela-precos svg.icone-desenho").first().waitFor({ timeout: 90_000 });
+    await expect(faixa).toHaveCount(0);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(1000);
+    const depois = await page.locator("#o-salao").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    expect(Math.abs(depois - antes), "a seção seguinte não pode se mexer quando a lista chega").toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
+  });
+
+// A01 e B01: a foto do herói é horizontal (3:2, recortada da mesma imagem) e não pula quando carrega.
+for (const tamanho of TAMANHOS)
+  test(`A12: a foto do herói é horizontal, em 3:2, com as duas portas do logo e sem filtro (${tamanho.width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(tamanho);
+    await homePronta(page);
+    const foto = page.locator("#inicio figure.foto-heroi img");
+    await expect.poll(() => foto.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    const r = await foto.evaluate((el: HTMLImageElement) => {
+      const c = el.getBoundingClientRect();
+      const e = getComputedStyle(el);
+      return { razao: c.width / c.height, ajuste: e.objectFit, filtro: e.filter, largura: c.width };
+    });
+    expect(r.razao).toBeGreaterThan(1.45);
+    expect(r.razao).toBeLessThan(1.55);
+    expect(r.ajuste).toBe("cover");
+    expect(r.filtro).toBe("none");
+    if (tamanho.width >= 1000) expect(r.largura).toBeLessThanOrEqual(430);
+  });
+
+// A08 e B08: os três botões da chamada final cabem em uma linha a 1440 e empilham, sem estourar, a 360 e 390 px.
+for (const tamanho of [{ width: 360, height: 800 }, ...TAMANHOS])
+  test(`A21: os três botões da chamada final ${tamanho.width >= 1000 ? "ficam em uma linha" : "empilham sem estourar a tela"} (${tamanho.width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(tamanho);
+    await homePronta(page);
+    await rolarTudo(page);
+    const r = await page.evaluate(() => {
+      const bs = Array.from(document.querySelectorAll<HTMLElement>("#sua-vez .botao")).map((b) => {
+        const c = b.getBoundingClientRect();
+        return {
+          topo: Math.round(c.top),
+          esq: c.left,
+          dir: c.right,
+          alto: c.height,
+          rolagem: b.scrollWidth - b.clientWidth,
+        };
+      });
+      return {
+        bs,
+        largura: document.documentElement.clientWidth,
+        rolagem: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    expect(r.bs).toHaveLength(3);
+    if (tamanho.width >= 1000) expect(new Set(r.bs.map((b) => b.topo)).size).toBe(1);
+    else expect(new Set(r.bs.map((b) => b.topo)).size).toBe(3);
+    for (const b of r.bs) {
+      expect(b.esq).toBeGreaterThanOrEqual(0);
+      expect(b.dir).toBeLessThanOrEqual(r.largura);
+      expect(b.rolagem).toBeLessThanOrEqual(0);
+      expect(b.alto).toBeLessThan(60); // uma linha de texto por botão
+    }
+    expect(r.rolagem).toBeLessThanOrEqual(0);
+  });
+
 test("A17: as fotos de O salão carregam inteiras (tamanho natural maior que zero) e cabem na largura", async ({
   page,
 }) => {

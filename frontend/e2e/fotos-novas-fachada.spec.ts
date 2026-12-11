@@ -19,15 +19,19 @@ async function carregada(foto: Locator) {
   await expect.poll(() => foto.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
 }
 
-/** A foto aparece inteira: a caixa desenhada tem a mesma proporção do arquivo (nada recortado, nada esticado). */
-async function semRecorte(foto: Locator, nome: string) {
+/**
+ * Fatia 25B (D237, A12): o PDF pede a foto do herói horizontal. O arquivo segue em 4:5 (sem ampliar, sem desfoque) e a caixa
+ * é um recorte 3:2 dele (aspect-ratio e object-fit), sem esticar: a imagem é recortada, nunca deformada.
+ */
+async function recorteHorizontal(foto: Locator, nome: string) {
   const { natural, caixa, ajuste } = await foto.evaluate((el: HTMLImageElement) => ({
     natural: el.naturalWidth / el.naturalHeight,
     caixa: el.getBoundingClientRect().width / el.getBoundingClientRect().height,
     ajuste: getComputedStyle(el).objectFit,
   }));
-  expect(ajuste, nome).not.toBe("cover");
-  expect(Math.abs(natural - caixa), nome).toBeLessThan(0.01);
+  expect(ajuste, nome).toBe("cover");
+  expect(natural, nome).toBeCloseTo(0.8, 2);
+  expect(caixa, nome).toBeCloseTo(1.5, 1);
 }
 
 /** A6: com a foto rolada até a base, a barra fixa está escondida ou fica inteira abaixo da foto. */
@@ -53,12 +57,13 @@ for (const tamanho of [CELULAR, DESKTOP]) {
       await page.waitForLoadState("networkidle");
     });
 
-    test(`A1: o herói mostra a fachada de perto inteira, em 4:5 (${tamanho.width}px)`, async ({ page }) => {
+    test(`A1: o herói mostra a fachada de perto em recorte horizontal 3:2 do arquivo 4:5 (${tamanho.width}px)`, async ({
+      page,
+    }) => {
       const foto = page.locator("#inicio").getByRole("img", { name: ALT_FACHADA });
       await expect(foto).toBeVisible();
       await carregada(foto);
-      expect(await foto.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight)).toBeCloseTo(0.8, 2);
-      await semRecorte(foto, "fachada");
+      await recorteHorizontal(foto, "fachada");
     });
 
     test(`A3: Onde estamos mostra a fachada desenhada inteira, no lugar da foto da rua (Fatia 23, A12; ${tamanho.width}px)`, async ({
