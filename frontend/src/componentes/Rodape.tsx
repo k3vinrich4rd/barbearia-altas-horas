@@ -1,11 +1,12 @@
 "use client";
-// Rodapé do site (Fatia 16, F6): enxuto em todas as telas. Endereço, horário e contato moram em "Onde estamos"
-// (OndeEstamos.tsx), na home. O rodapé tem consultar reserva, privacidade, o crédito e voltar ao topo; fora da home,
-// também o link "Onde estamos". Nas telas de tarefa (F2, A15), uma linha só.
+// Rodapé do site (Fatia 25B, D235; telas A08 e B08): o copyright e os links Privacidade, Meus agendamentos e Entrar.
+// "Consultar reserva" fica aqui (diferença listada: o PDF não a tem). Saíram o selo BETA, o crédito e o "voltar ao topo".
+// Nas telas de tarefa (Fatia 16, F2, A15), uma linha só.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, chamar } from "@/api/cliente";
+import { useSessao } from "./Sessao";
 import { ehPaginaDeTarefa } from "./tipoDePagina";
 
 export const ENDERECO_NO_MAPA =
@@ -45,6 +46,7 @@ export function useWhatsappPublico(ativo: boolean) {
 
 export function Rodape() {
   const caminho = usePathname();
+  const sessao = useSessao();
   // Fatia 16, F2 (A15): nas telas de tarefa o rodapé tem uma linha só; o WhatsApp fica no próprio agendamento.
   if (ehPaginaDeTarefa(caminho)) {
     return (
@@ -64,17 +66,10 @@ export function Rodape() {
       </footer>
     );
   }
-  const naHome = caminho === "/";
   return (
     <footer className="rodape">
+      <p className="rodape-copyright">© Barbearia Altas Horas · Rua São Judas Tadeu, 313 · Osasco · desde 1997</p>
       <ul className="rodape-lista rodape-links">
-        {!naHome && (
-          <li>
-            <Link href="/#onde-estamos" className="link-solto">
-              Onde estamos
-            </Link>
-          </li>
-        )}
         <li>
           <Link href="/reserva" className="link-solto">
             Consultar reserva
@@ -82,19 +77,22 @@ export function Rodape() {
         </li>
         <li>
           <Link href="/privacidade" className="link-solto">
-            Política de privacidade
+            Privacidade
           </Link>
         </li>
         <li>
-          <a href="#conteudo" className="link-solto">
-            Voltar ao topo
-          </a>
+          <Link href="/meus-agendamentos" className="link-solto">
+            Meus agendamentos
+          </Link>
         </li>
+        {!sessao.autenticado && (
+          <li>
+            <Link href="/entrar" className="link-solto">
+              Entrar
+            </Link>
+          </li>
+        )}
       </ul>
-      <p className="rodape-credito">
-        <span aria-hidden="true">★ 19 ✂ 97 ★ </span>
-        <span className="etiqueta">Beta</span> Agenda online feita por Kevin Richard, filho do Eduardo.
-      </p>
     </footer>
   );
 }

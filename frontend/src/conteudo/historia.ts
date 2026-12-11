@@ -10,7 +10,8 @@ export const SUBTITULO_DA_HOME =
 // "Como marcar" (Fatia 16, F3, A11): os Três jeitos do PDF (p. 1), na ordem do PDF. Substituem a faixa "Como funciona"
 // e os fatos do herói. Só "Agendar sem cadastro" é o botão principal.
 export type JeitoDeMarcar = {
-  numero: string;
+  /** O rótulo em caixa alta do cartão (Com conta, Sem cadastro, Pelo WhatsApp). */
+  rotulo: string;
   titulo: string;
   texto: string;
   acao: { href: string; texto: string; principal?: boolean };
@@ -20,20 +21,20 @@ export type JeitoDeMarcar = {
 
 export const TRES_JEITOS: readonly JeitoDeMarcar[] = [
   {
-    numero: "1 · Com conta",
+    rotulo: "Com conta",
     titulo: "Criar conta e agendar",
     texto: "Pague pelo site e acompanhe seus horários em Meus agendamentos.",
     acao: { href: "/entrar", texto: "Criar conta ou entrar" },
     acaoComSessao: { href: "/meus-agendamentos", texto: "Meus agendamentos" },
   },
   {
-    numero: "2 · Sem cadastro",
+    rotulo: "Sem cadastro",
     titulo: "Agendar sem cadastro",
     texto: "Só nome, e-mail e WhatsApp. Pague pelo site e receba o link da reserva.",
     acao: { href: "/agendar", texto: "Agendar sem cadastro", principal: true },
   },
   {
-    numero: "3 · Pelo WhatsApp",
+    rotulo: "Pelo WhatsApp",
     titulo: "Combinar com o Eduardo",
     texto: "Veja os horários livres do Eduardo e peça o seu na conversa. O pagamento é combinado direto com ele.",
     acao: { href: "/agendar?via=whatsapp", texto: "Ver horários livres" },
@@ -210,3 +211,140 @@ export const FOTO_DA_RUA = {
   largura: 450,
   altura: 740,
 } as const;
+
+// ---- Fatia 25B (D235): textos da home do design final (telas A01 a A08 e B01 a B08, transcrição do README) ----
+export const ROTULO_DO_HEROI = "Barbearia em Osasco · desde 1997";
+
+/** Os três fatos do herói: o texto fixo do PDF. Nenhum depende da API. */
+export const FATOS_DO_HEROI: readonly { destaque: string; detalhe: string }[] = [
+  { destaque: "Ter a sáb", detalhe: "7h às 20h" },
+  { destaque: "60 min", detalhe: "por atendimento" },
+  { destaque: "Pix ou cartão", detalhe: "confirmação na hora" },
+];
+
+/** Os quatro números fixos (A02): o ano, os anos de ofício, os prêmios de 2017 e a regra de um cliente por vez. */
+export const NUMEROS_DA_HOME: readonly { numero: string; legenda: string }[] = [
+  { numero: "1997", legenda: "atendendo em Osasco" },
+  { numero: "30+", legenda: "anos de ofício" },
+  { numero: "2", legenda: "prêmios em 2017" },
+  { numero: "1", legenda: "cliente por vez" },
+];
+export const FRASE_DE_ABERTURA = ["Um cliente por vez. Hora marcada.", "Do jeito que é desde 1997."] as const;
+export const ROTULO_DA_FRASE = "Barbearia Altas Horas · Jardim Bonança";
+
+export const TEXTO_DE_COMO_MARCAR =
+  "Escolha o que for mais prático para você. Nos três, o Eduardo atende um cliente por vez.";
+export const PASSOS_PARA_MARCAR: readonly { palavra: string; resto: string }[] = [
+  { palavra: "Primeiro", resto: "escolha o serviço" },
+  { palavra: "Depois", resto: "veja os horários livres" },
+  { palavra: "Em seguida", resto: "pague por Pix ou cartão" },
+  { palavra: "Pronto", resto: "receba a confirmação" },
+];
+
+/** A ordem da tabela de preços (A04 e B04), lida linha a linha: duas colunas no computador, uma no celular. */
+export const ORDEM_DA_TABELA: readonly RegExp[] = [
+  /classic/,
+  /barba/,
+  /degrade|fade|navalh/,
+  /acabamento|sobrancelha/,
+  /moderno|visagismo/,
+  /descolor|platin/,
+];
+export const TEXTO_DA_ESPERA = "Abrindo a agenda do Eduardo… os horários aparecem em instantes.";
+
+export const TEXTO_DO_SALAO = "Cadeiras reformadas, um cliente por vez e o mesmo logo de 1997 na porta.";
+
+/**
+ * "O salão" (A05 e B05): as fotos atuais do Eduardo e do salão, todas já aprovadas em docs/assets (sem rosto de cliente e
+ * sem criança). A ESCOLHA FINAL DAS FOTOS É DO KEVIN (marcada como pendente no PR): trocar uma foto é trocar o `src` aqui.
+ */
+export const FOTOS_DO_SALAO: readonly { legenda: string; src: string; alt: string; largura: number; altura: number }[] =
+  [
+    {
+      legenda: "O Eduardo e o logo de 1997",
+      src: "/assets/trajetoria/eduardo-parede-do-logo.jpg",
+      alt: "Eduardo Candido, de óculos escuros, camisa azul e gravata listrada, com as mãos juntas na frente da parede xadrez com o logo da Barbearia Altas Horas",
+      largura: 1080,
+      altura: 1350,
+    },
+    {
+      legenda: "O salão reformado",
+      src: "/assets/trajetoria/salao-reformado.jpg",
+      alt: "O salão reformado da Altas Horas, vazio: paredes brancas, luminárias pretas num trilho, duas cadeiras pretas, bancada com espelho e uma TV desligada",
+      largura: 1080,
+      altura: 1350,
+    },
+    {
+      legenda: "A fachada",
+      src: FOTO_DA_FACHADA.src,
+      alt: FOTO_DA_FACHADA.alt,
+      largura: FOTO_DA_FACHADA.largura,
+      altura: FOTO_DA_FACHADA.altura,
+    },
+    {
+      legenda: "No dia a dia",
+      src: "/assets/trajetoria/eduardo-no-salao-reformado.jpg",
+      alt: "Eduardo Candido sorrindo, de óculos e camiseta preta, no salão reformado, com as cadeiras cobertas pelas capas do logo ao fundo",
+      largura: 1078,
+      altura: 1348,
+    },
+    {
+      legenda: "Os prêmios de 2017",
+      src: "/assets/trajetoria/eduardo-trofeus-2017.jpg",
+      alt: "Eduardo Candido, de terno escuro, abotoando o paletó no salão, na frente da prateleira com o troféu dourado e o troféu hexagonal",
+      largura: 576,
+      altura: 720,
+    },
+  ];
+
+export const RETRATO_DE_QUEM_SOMOS = {
+  src: "/assets/eduardo-candido.jpg",
+  alt: "Eduardo Candido, barbeiro e professor da Altas Horas, de camisa branca e gravata preta, olhando para a câmera",
+  largura: 480,
+  altura: 480,
+  legenda: "Eduardo Candido · Barbeiro desde 1994",
+} as const;
+export const TEXTO_DE_QUEM_SOMOS =
+  "O Eduardo Candido começou no ofício em 1994 e abriu a Altas Horas em 1997, no Jardim Bonança, em Osasco. O logo de 1997 continua na porta. Em 2017, o trabalho dele foi reconhecido duas vezes.";
+export const PONTOS_DA_LINHA_DO_TEMPO: readonly { ano: string; texto: string }[] = [
+  { ano: "1994", texto: "Começa no ofício" },
+  { ano: "1997", texto: "Abre a Altas Horas" },
+  { ano: "2017", texto: "Dois prêmios" },
+  { ano: "Hoje", texto: "Agenda on-line, 24 horas" },
+];
+export const PREMIOS_DA_HOME: readonly {
+  nome: string;
+  detalhe: string;
+  src: string;
+  alt: string;
+  largura: number;
+  altura: number;
+}[] = [
+  {
+    nome: "Prêmio Barbeiros do Brasil",
+    detalhe: "2017",
+    src: "/assets/premios/premio-barbeiros-do-brasil-2017.jpg",
+    alt: "Eduardo Candido, de terno escuro, segurando o troféu hexagonal do Prêmio Barbeiros do Brasil, com uma barra de barbeiro no centro",
+    largura: 511,
+    altura: 640,
+  },
+  {
+    nome: "Prêmio Master Barber",
+    detalhe: "Êxito Profissional · 2017",
+    src: "/assets/premios/premio-master-barber-2017.jpg",
+    alt: "Eduardo Candido, de terno preto e gravata, sorrindo e segurando o troféu dourado do Prêmio Master Barber",
+    largura: 640,
+    altura: 639,
+  },
+];
+
+export const ITENS_DO_PAGAMENTO: readonly {
+  icone: "relogio" | "visto" | "agenda" | "conversa";
+  destaque: string;
+  detalhe: string;
+}[] = [
+  { icone: "relogio", destaque: "Pix em 3 minutos", detalhe: "e mais tempo, se precisar" },
+  { icone: "visto", destaque: "Pagou, é seu", detalhe: "horário reservado na hora" },
+  { icone: "agenda", destaque: "Na sua agenda", detalhe: "arquivo para o calendário" },
+  { icone: "conversa", destaque: "Dúvida?", detalhe: "fale direto com o Eduardo" },
+];

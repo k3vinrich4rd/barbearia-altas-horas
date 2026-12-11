@@ -1,13 +1,12 @@
 "use client";
-// "Onde estamos" (Fatia 16, F6): endereço e mapa, horário, Instagram e WhatsApp e a foto do salão, num lugar só.
-// Antes isso morava no rodapé do layout; agora o rodapé da home fica enxuto (A5, A7, A12).
-// O WhatsApp é o número PÚBLICO do barbeiro, vindo de GET /barbeiros (Fatia 6D); sem número, a linha some.
+// "Onde estamos" (Fatia 16, F6; refeito na Fatia 25B, D235): endereço e mapa, horário e o WhatsApp do Eduardo, num lugar só.
+// O WhatsApp é o número PÚBLICO do barbeiro, vindo de GET /barbeiros (Fatia 6D); sem número, o botão some.
 // O mapa é só um link (sem mapa embutido, sem script de terceiros).
 import { NOME_DO_APP, URL_DO_SITE } from "@/conteudo/app";
-import { linkDoWhatsapp } from "./ContatoWhatsapp";
+import { BotaoWhatsapp, useContatoDaHome } from "./ContatoDoEduardo";
+import { CabecalhoDeSecao } from "./SecoesDoDesignFinal";
 import { FachadaIlustrada } from "./FachadaIlustrada";
-import { TEXTOS } from "@/conteudo/textos";
-import { ENDERECO_NO_MAPA, formatarWhatsapp, useContatoPublico } from "./Rodape";
+import { ENDERECO_NO_MAPA } from "./Rodape";
 
 const INSTAGRAMS = [
   "https://www.instagram.com/altashorascabeleireiros/",
@@ -47,12 +46,7 @@ export function dadosEstruturados(numero: string | undefined) {
 }
 
 export function OndeEstamos() {
-  const contato = useContatoPublico(true);
-  const numero = contato.numero;
-  const link =
-    numero && contato.primeiroNome
-      ? linkDoWhatsapp(numero, TEXTOS.whatsappDiretoMensagem(contato.primeiroNome))
-      : undefined;
+  const { numero } = useContatoDaHome();
   return (
     <section id="onde-estamos" aria-labelledby="t-onde-estamos" className="secao">
       {/* "<" escapado para o JSON nunca fechar a tag; type application/ld+json não executa, a CSP não se aplica */}
@@ -60,51 +54,49 @@ export function OndeEstamos() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(dadosEstruturados(numero)).replace(/</g, "\\u003c") }}
       />
-      <div className="duas-colunas">
-        <div>
-          <p className="sobretitulo">Onde estamos</p>
-          <h2 id="t-onde-estamos" tabIndex={-1}>
-            A porta da barbearia.
-          </h2>
-          {/* Fatia 25A (D234): sem o pino e o relógio da Fatia 23, que não estão no design final */}
-          <address>
-            R. São Judas Tadeu, 313
-            <br />
-            Jd. Bonança · Osasco/SP
-          </address>
-          <p>
-            <a href={ENDERECO_NO_MAPA} target="_blank" rel="noopener noreferrer" className="link-solto">
-              Abrir no mapa (nova aba)
-            </a>
-          </p>
-          <h3>Horário de funcionamento</h3>
-          <p>Terça a sábado, das 7h às 20h</p>
-          <p>Almoço das 12h às 13h · domingo e segunda: fechado</p>
-          <h3>Contato</h3>
-          <ul className="rodape-lista">
-            <li>
-              <a href={INSTAGRAMS[0]} rel="noopener noreferrer" className="link-solto">
-                @altashorascabeleireiros
-              </a>
-            </li>
-            <li>
-              <a href={INSTAGRAMS[1]} rel="noopener noreferrer" className="link-solto">
-                @eduardo_candido_barber
-              </a>
-            </li>
-            {link && numero && (
-              <li>
-                <a href={link} target="_blank" rel="noopener noreferrer" className="link-solto">
-                  {formatarWhatsapp(numero)} <span className="so-leitor">(abre o WhatsApp)</span>
-                </a>
-              </li>
-            )}
-          </ul>
-        </div>
-        {/* Fatia 23B (D232, acréscimo das 9h22): a fachada desenhada substitui a foto da rua e ocupa a coluna inteira */}
+      <CabecalhoDeSecao
+        numero="05"
+        rotulo="Onde estamos"
+        id="t-onde-estamos"
+        titulo={
+          <>
+            Jardim Bonança, <em>Osasco</em>
+          </>
+        }
+      />
+      {/* Fatia 25B (D235, tela A07): cartão em duas metades, a fachada em traço e os dados. O Instagram e o telefone saíram
+          (o PDF só tem o WhatsApp do Eduardo); o JSON-LD segue com o que já tinha. */}
+      <div className="cartao-local">
         <figure className="ilustracao-fachada">
           <FachadaIlustrada />
         </figure>
+        <div className="local-texto">
+          <dl className="dados-local">
+            <div>
+              <dt>Endereço</dt>
+              <dd>
+                <span>Rua São Judas Tadeu, 313</span> <span>Jardim Bonança · Osasco · SP</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Horário</dt>
+              <dd>
+                <span>Terça a sábado 7h às 20h</span> <span>Almoço 12h às 13h</span>{" "}
+                <span>Domingo e segunda fechado</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Contato</dt>
+              <dd>WhatsApp do Eduardo</dd>
+            </div>
+          </dl>
+          <p className="acoes">
+            <a href={ENDERECO_NO_MAPA} target="_blank" rel="noopener noreferrer" className="botao botao-principal">
+              Abrir no mapa<span className="so-leitor"> (abre em nova aba)</span>
+            </a>
+            <BotaoWhatsapp texto="Chamar no WhatsApp" />
+          </p>
+        </div>
       </div>
     </section>
   );

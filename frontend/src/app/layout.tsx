@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import "@/estilos/tokens.css";
 import "@/estilos/globais.css";
 import "@/estilos/navegacao.css";
+import "@/estilos/design-final.css";
 import { BarraAgendar } from "@/componentes/BarraAgendar";
 import { FocoNoTitulo } from "@/componentes/FocoNoTitulo";
 import { Menu } from "@/componentes/Menu";
@@ -75,8 +76,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <FocoNoTitulo />
           <NavegacaoPorAncora />
           <main id="conteudo">{children}</main>
+          <Rodape />
         </SessaoProvider>
-        <Rodape />
         <div className="faixa-tracejada" aria-hidden="true" />
         <BarraAgendar />
       </body>

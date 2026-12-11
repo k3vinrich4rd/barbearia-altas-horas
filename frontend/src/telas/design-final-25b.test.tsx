@@ -186,7 +186,11 @@ describe("Fatia 25B: a home do design final (D235)", () => {
       texto(c.querySelector(".rotulo-jeito")),
       texto(c.querySelector("h3")),
       texto(c.querySelector("p:not(.numeral-romano):not(.rotulo-jeito):not(.jeito-acoes)")),
-      Array.from(c.querySelectorAll("a")).map((a) => texto(a)),
+      Array.from(c.querySelectorAll("a")).map((a) => {
+        const copia = a.cloneNode(true) as HTMLElement;
+        copia.querySelectorAll("[aria-hidden]").forEach((e) => e.remove());
+        return texto(copia);
+      }),
     ]);
     expect(lido).toEqual([
       [
@@ -378,7 +382,7 @@ describe("Fatia 25B: a home do design final (D235)", () => {
     const zap = await within(secao as HTMLElement).findByRole("link", { name: /Chamar no WhatsApp/ });
     expect(zap).toHaveClass("botao-secundario");
     expect(secao.querySelector('script[type="application/ld+json"]')).not.toBeNull();
-    for (const sai of ["Instagram", "@altashoras", "Contato", "Horário de funcionamento"])
+    for (const sai of ["Instagram", "@altashoras", "Horário de funcionamento", "A porta da barbearia"])
       expect(texto(secao), sai).not.toContain(sai);
   });
 
@@ -452,7 +456,10 @@ describe("Fatia 25B: a home do design final (D235)", () => {
 
   test("A27: sem atributo style na home nem nos componentes novos", async () => {
     const pagina = await home();
-    expect(pagina.querySelectorAll("[style]")).toHaveLength(0);
+    // o único `style` é o `color: transparent` que o next/image põe nas fotos (liberado na CSP por hash, Fatia 16, A25)
+    expect(pagina.querySelectorAll("[style]:not(img)")).toHaveLength(0);
+    for (const img of Array.from(pagina.querySelectorAll("img[style]")))
+      expect(img.getAttribute("style")!.replace(/\s/g, "")).toMatch(/^color:transparent;?$/);
     for (const arq of [
       "Menu",
       "Rodape",

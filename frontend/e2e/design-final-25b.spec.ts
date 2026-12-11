@@ -323,7 +323,11 @@ for (const tamanho of TAMANHOS)
     await page.setViewportSize(tamanho);
     await homePronta(page);
     await rolarTudo(page);
-    expect(await page.locator("body [style]").count()).toBe(0);
+    expect(await page.locator("body [style]:not(img)").count()).toBe(0);
+    const estilos = await page.$$eval("body img[style]", (l) =>
+      l.map((i) => i.getAttribute("style")!.replace(/\s/g, "")),
+    );
+    for (const e of estilos) expect(e).toMatch(/^color:transparent;?$/);
     for (const t of TEMAS) {
       await aplicarTema(page, t);
       const r = await new AxeBuilder({ page }).withTags(["wcag22aa"]).analyze();

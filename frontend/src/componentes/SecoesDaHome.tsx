@@ -5,9 +5,16 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { api, chamar } from "@/api/cliente";
-import { FOTO_SEM_DATA, HISTORIA, IMAGENS, MARCOS } from "@/conteudo/historia";
+import {
+  HISTORIA,
+  PONTOS_DA_LINHA_DO_TEMPO,
+  PREMIOS_DA_HOME,
+  RETRATO_DE_QUEM_SOMOS,
+  TEXTO_DE_QUEM_SOMOS,
+} from "@/conteudo/historia";
 import { AbrirWhatsapp } from "./ContatoWhatsapp";
 import { Icone } from "./Icone";
+import { CabecalhoDeSecao } from "./SecoesDoDesignFinal";
 
 /** Botão "Abrir o WhatsApp", no cartão 3 de "Como marcar" (Fatia 17, decisão 2). O número é público e vem só de
  * GET /barbeiros (6D), com o primeiro nome do barbeiro. Sem número, o botão some e o resto do cartão fica. */
@@ -50,7 +57,6 @@ export function Trajetoria() {
   const [fontesNoAr, setFontesNoAr] = useState(false);
   const [oferecerLeitura, setOferecerLeitura] = useState(false);
   const [leituraPeloAparelho, setLeituraPeloAparelho] = useState(false);
-  const [marco, setMarco] = useState(1);
   const tentouMp3 = useRef(false);
   const trocandoFonte = useRef(false);
   const tempoLimite = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -217,23 +223,60 @@ export function Trajetoria() {
     tocar(audio);
   }
 
-  // "Quem somos" (Fatia 16, F4): a história do Eduardo contada uma vez só. O bloco "Barbeiro", a citação e o bloco
-  // dos prêmios saíram; cada marco da linha do tempo mostra as fotos dele (Trajetória em fotos, 30/11/2026).
+  // "Quem somos" (Fatia 25B, D235; telas A06 e B06): a foto do Eduardo, o texto curto do PDF, a linha do tempo de 4 pontos,
+  // os dois prêmios e o botão de play. A narração continua a mesma (HISTORIA); a leitura em voz alta lê mais do que a tela.
   return (
     <section id="quem-somos" aria-labelledby="t-quem-somos" className="secao">
-      <div id="trajetoria" className="duas-colunas">
-        <figure className="retrato">
-          <Image src={IMAGENS.retrato.src} alt={IMAGENS.retrato.alt} width={360} height={360} />
+      <div id="trajetoria" className="quem-somos-grade">
+        <figure className="retrato-eduardo">
+          <Image
+            src={RETRATO_DE_QUEM_SOMOS.src}
+            alt={RETRATO_DE_QUEM_SOMOS.alt}
+            width={RETRATO_DE_QUEM_SOMOS.largura}
+            height={RETRATO_DE_QUEM_SOMOS.altura}
+            sizes="(min-width: 60rem) 24rem, 100vw"
+          />
+          <figcaption>{RETRATO_DE_QUEM_SOMOS.legenda}</figcaption>
         </figure>
-        <div>
-          <p className="sobretitulo">Quem somos</p>
-          <h2 id="t-quem-somos" tabIndex={-1}>
-            Quase três décadas na mesma cadeira
-          </h2>
+        <div className="quem-somos-texto">
+          <CabecalhoDeSecao
+            numero="04"
+            rotulo="Quem somos"
+            id="t-quem-somos"
+            titulo={
+              <>
+                Mais de 30 anos de <em>tesoura e navalha</em>
+              </>
+            }
+          />
+          <p className="texto-trajetoria">{TEXTO_DE_QUEM_SOMOS}</p>
+          <ol className="linha-do-tempo-final">
+            {PONTOS_DA_LINHA_DO_TEMPO.map((m) => (
+              <li key={m.ano}>
+                <strong className="ano">{m.ano}</strong> <span>{m.texto}</span>
+              </li>
+            ))}
+          </ol>
+          <ul className="premios">
+            {PREMIOS_DA_HOME.map((pr) => (
+              <li key={pr.nome}>
+                <Image src={pr.src} alt={pr.alt} width={pr.largura} height={pr.altura} sizes="4rem" />
+                <span>
+                  <strong>{pr.nome}</strong> <span>{pr.detalhe}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
           <div className="player-trajetoria">
             <p>
-              <button type="button" className="botao botao-secundario" onClick={alternarVoz}>
-                <Icone nome="voz" /> {falando || carregando ? "Pausar" : `Ouvir a trajetória · ${DURACAO_DA_NARRACAO}`}
+              <button type="button" className="botao-play" onClick={alternarVoz}>
+                <span className="botao-play-disco" aria-hidden="true">
+                  <Icone nome="voz" />
+                </span>
+                <span>
+                  {falando || carregando ? "Pausar" : "Ouvir a trajetória"}
+                  <span className="so-leitor"> · {DURACAO_DA_NARRACAO}</span>
+                </span>
               </button>
             </p>
             {fontesNoAr && (
@@ -280,63 +323,8 @@ export function Trajetoria() {
               {aviso}
             </p>
           </div>
-          {HISTORIA.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-          <ul className="grade-fotos" aria-label="Foto do Eduardo">
-            <li>
-              <figure className="foto-inteira">
-                <Image
-                  src={FOTO_SEM_DATA.src}
-                  alt={FOTO_SEM_DATA.alt}
-                  width={FOTO_SEM_DATA.largura}
-                  height={FOTO_SEM_DATA.altura}
-                  sizes="(min-width: 60rem) 20rem, 100vw"
-                />
-              </figure>
-            </li>
-          </ul>
         </div>
       </div>
-      <h3>Linha do tempo</h3>
-      <div role="group" aria-label="Escolha um ano da linha do tempo" className="linha-do-tempo">
-        {MARCOS.map((m, i) => (
-          <button
-            key={m.ano}
-            type="button"
-            aria-pressed={marco === i}
-            aria-controls="marco-detalhe"
-            onClick={() => setMarco(i)}
-            className="marco"
-          >
-            <span className="marco-ano">{m.ano}</span>
-            <span>{m.titulo}</span>
-          </button>
-        ))}
-      </div>
-      <p id="marco-detalhe" aria-live="polite">
-        <strong>
-          {MARCOS[marco].ano} · {MARCOS[marco].titulo}.
-        </strong>{" "}
-        {MARCOS[marco].texto}
-      </p>
-      {MARCOS[marco].fotos && (
-        <ul className="grade-fotos" aria-label={`Fotos de ${MARCOS[marco].ano}`}>
-          {MARCOS[marco].fotos.map((f) => (
-            <li key={f.src}>
-              <figure className="foto-inteira">
-                <Image
-                  src={f.src}
-                  alt={f.alt}
-                  width={f.largura}
-                  height={f.altura}
-                  sizes="(min-width: 60rem) 20rem, 100vw"
-                />
-              </figure>
-            </li>
-          ))}
-        </ul>
-      )}
     </section>
   );
 }

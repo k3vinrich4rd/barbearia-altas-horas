@@ -61,7 +61,6 @@
   }
 }
 
-
 .painel-a11y-opcoes {
   display: none;
   flex-wrap: wrap;
@@ -142,10 +141,8 @@
 @media (min-width: 60rem) {
   .cabecalho-interno {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas:
-      "marca . conta"
-      "principal principal cta";
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas: "marca principal conta cta";
     align-items: center;
   }
 
@@ -167,11 +164,6 @@
 
   .botao-agendar-topo {
     grid-area: cta;
-  }
-
-  /* Na home, o computador já tem o "Agendar horário" do herói (A3): o do topo fica só no menu do celular */
-  .botao-agendar-topo.so-no-menu {
-    display: none;
   }
 
   .botao-menu {
