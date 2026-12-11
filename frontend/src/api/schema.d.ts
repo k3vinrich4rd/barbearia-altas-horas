@@ -69,7 +69,9 @@ export interface paths {
          *     só os horários somem.
          *     Desde a 1.15.0 (D235) aceita de 1 a 3 serviços em `servicoIds`: a duração e o preço são a soma, e só aparece o início em
          *     que as horas seguidas cabem e estão livres. Lista com serviço que não soma com outro (`somaComOutro = false`):
-         *     `422 SERVICO_NAO_SOMA`. A equipe só aparece quando o dia do dono está completo: veja `equipeLiberada`.
+         *     `422 SERVICO_NAO_SOMA`. A equipe só aparece quando o dia do dono está completo: veja `equipeLiberada`; nesse caso
+         *     `proximoHorarioDoDono` diz o próximo início livre do dono (telas C04 e D02). Esta regra é só do site: os horários
+         *     livres de um profissional da equipe no painel (E13 e F07) saem de `GET /admin/agenda/dia`.
          */
         get: operations["consultarDisponibilidade"];
         put?: never;
@@ -136,7 +138,8 @@ export interface paths {
          * @description Pública, com limite de 10 pedidos por hora por IP (`429` com `Retry-After`). O dono gera o convite em
          *     `POST /admin/barbeiros/{id}/convite` e entrega o link `/convite#<codigo>` por WhatsApp ou em pessoa; o barbeiro abre a
          *     página (abrir **não** consome: o código vai no fragmento da URL, que nem o servidor nem a prévia de link recebem),
-         *     digita o **próprio e-mail** e cria a senha.
+         *     digita o **próprio e-mail** e cria a senha. Desde a 1.15.0 (D235, tela E11) pode mandar também o nome que o cliente vai
+         *     ver (`nomeExibicao`) e o WhatsApp de atendimento (`whatsapp`), os dois opcionais; eles só são gravados num aceite certo.
          *
          *     Ordem das checagens: (1) a forma do corpo, sem tocar no banco (`400`; a senha segue a regra do cadastro, de 10 a
          *     72 **bytes** em UTF-8); (2) o limite por IP; (3) a busca pelo SHA-256 do código, com o relógio. Tudo o que não é um aceite
@@ -734,6 +737,11 @@ export interface paths {
          *     Prioridade da situação: OCUPADO > FOLGA > ALMOCO > LIVRE (E15). `agendamentos` traz as reservas que ocupam
          *     (as mesmas do E14), inclusive uma fora da jornada. Mesmo escopo e mesmos erros de `/admin/agenda/mes`; `data`
          *     fora do formato ISO ou inexistente (ex.: 2026-02-30) é `400`. `Cache-Control: no-store`.
+         *
+         *     Desde a 1.15.0 (D235, decisão 5; telas E13 e F07) é daqui que o painel tira os horários livres para a reserva manual,
+         *     inclusive os do profissional da equipe, que só vê a própria coluna: a regra "equipe só com a agenda do dono
+         *     completa" é do site e não vale aqui. Para um bloco de 2 ou 3 serviços, o painel procura horas `LIVRE` seguidas; o
+         *     `POST /admin/agendamentos` confere de novo e responde `409 HORARIO_INDISPONIVEL` se o bloco não couber.
          */
         get: operations["gradeDoDia"];
         put?: never;
@@ -1407,6 +1415,10 @@ export interface components {
         ServicoRequest: {
             nome: string;
             descricao?: string;
+            /**
+             * @description 1.15.0 (D235, decisão 3; telas E07 e F03: "Sempre em horas cheias: 1 hora, 2 horas"): 60 ou 120 minutos. Fora disso, `400 VALIDACAO_INVALIDA` em `duracaoMin`. Era de 5 a 480 até a 1.14.3; serviço já gravado fora dessa regra continua valendo nas reservas antigas e precisa ser ajustado na migração
+             * @example 60
+             */
             duracaoMin: number;
             /**
              * Format: int64
@@ -1464,6 +1476,16 @@ export interface components {
             email: string;
             /** @description de 10 a 72 bytes em UTF-8 (a mesma regra do cadastro); só para conta nova: conta que já tem senha não manda */
             senha?: string;
+            /**
+             * @description 1.15.0 (D235; tela E11, "Nome que o cliente vai ver"). Opcional: ausente mantém o nome que o dono digitou no convite; presente, de 2 a 40 caracteres sem os espaços das pontas (`400 VALIDACAO_INVALIDA`). Troca o `nomeExibicao` do barbeiro do convite
+             * @example Bianca Teste
+             */
+            nomeExibicao?: string;
+            /**
+             * @description 1.15.0 (D235; tela E11, "WhatsApp de atendimento (opcional)"). Opcional: ausente mantém o número de hoje (ou nenhum). Aceita máscara; depois de sanitizar, de 10 a 13 dígitos (`400 VALIDACAO_INVALIDA`). Vira o `whatsapp` comercial do barbeiro, o mesmo de `GET /barbeiros`
+             * @example (11) 90000-0001
+             */
+            whatsapp?: string;
         };
         ConviteEmitido: {
             /** @description aparece uma vez; o banco guarda só o SHA-256 */
@@ -1615,8 +1637,22 @@ export interface components {
              *     não mostra agenda de terceiros nem o motivo de uma folga. Com `false`, `barbeiros` traz **só o dono**; a equipe não
              *     aparece, nem com `barbeiroId` da equipe (a lista fica vazia, sem erro). Sempre enviado desde a 1.15.0; ausente = `true`
              *     (API anterior, sem a regra).
+             *     Folga e férias do dono contam como dia completo (D235, decisão 1). Esta regra vale só para o site: no painel, o
+             *     profissional da equipe vê os próprios horários livres em `GET /admin/agenda/dia` (situação `LIVRE`, de hora em hora;
+             *     telas E13 e F07), que não passa por ela.
              */
             equipeLiberada?: boolean;
+            /**
+             * Format: date-time
+             * @description 1.15.0 (D235, decisão 2; telas C04 e D02: "O próximo horário disponível com ele é terça, 22/12, às 08:00" e o botão
+             *     "Agendar com o Eduardo na terça, 22"). Com `equipeLiberada = true`: o primeiro início livre de um dono ativo **depois
+             *     deste dia**, para a mesma lista de serviços (o bloco inteiro de horas seguidas), até `ultimaDataAgendavel`;
+             *     com mais de um dono, o mais cedo. `null` quando não há nenhum no horizonte e sempre que `equipeLiberada = false`
+             *     (aí os horários do dono já estão em `barbeiros`). Sai só da agenda do dono, que já é pública. Sempre enviado
+             *     desde a 1.15.0; ausente = não calculado (API anterior), e a tela procura dia a dia como antes.
+             * @example 2026-12-22T08:00:00-03:00
+             */
+            proximoHorarioDoDono?: string | null;
             barbeiros: {
                 /** Format: uuid */
                 barbeiroId: string;
@@ -1859,6 +1895,12 @@ export interface components {
             /** @description só nas respostas do visitante (1.9.0): a reserva guarda a região com a prova do aceite; vira false depois de `DELETE /agendamentos/guest/{id}/regiao` */
             regiaoAutorizada?: boolean;
             /**
+             * @description 1.15.0 (D235; telas C11, D08, E03 e F02: "pago com Pix", "Pix · pago às 21:14 de ontem"). A cobrança mais recente
+             *     da reserva: o método, o status e quando foi paga. `null` quando a reserva não tem cobrança (reserva manual, ou
+             *     ainda sem `POST /pagamentos/cobrancas`). Nunca traz CPF, copia e cola nem link. Sempre enviado desde a 1.15.0.
+             */
+            pagamento?: null | components["schemas"]["PagamentoDaReserva"];
+            /**
              * @description Acrescentar tempo para pagar (1.11.0, D188; 1.12.0, ADR 0015: 120 s por pedido, até 10). Nulo quando não se
              *     aplica: reserva manual ou reserva que não está AGUARDANDO_PAGAMENTO dentro do prazo. Com os pedidos esgotados o
              *     objeto continua presente, com `restantes: 0`.
@@ -1901,6 +1943,17 @@ export interface components {
                 fechaEm: string;
             };
         };
+        /** @description 1.15.0 (D235). O resumo do pagamento de uma reserva, sem dado do pagador. */
+        PagamentoDaReserva: {
+            metodo: components["schemas"]["MetodoPagamento"];
+            status: components["schemas"]["StatusCobranca"];
+            /**
+             * Format: date-time
+             * @description quando o gateway confirmou o pagamento (`PAGA` ou `PAGA_APOS_EXPIRACAO`, e mantido depois em `DEVOLUCAO_PENDENTE` e `DEVOLVIDA`); `null` enquanto não foi paga
+             * @example 2026-12-14T21:14:00-03:00
+             */
+            pagoEm: string | null;
+        };
         /**
          * @description O Agendamento visto pelo painel: mais o contato de quem vem (nome e WhatsApp, nunca e-mail nem CPF) e o status
          *     da cobrança (nulo quando a reserva não tem cobrança).
@@ -1912,10 +1965,17 @@ export interface components {
                 /** @description na reserva manual sem nome informado (ou já anonimizada): `Sem nome` */
                 nome: string;
                 /**
-                 * @description só dígitos, com DDD
+                 * @description só dígitos, com DDD (na reserva manual, o `whatsappCliente` desde a 1.15.0)
                  * @example 11988880001
                  */
                 whatsapp?: string | null;
+                /** @description 1.15.0 (D235; telas E03 e F02, "cliente com conta"): `true` quando a reserva é de uma conta de cliente (`origem = CLIENTE`). Sempre enviado desde a 1.15.0; ausente = `false` */
+                comConta?: boolean;
+                /**
+                 * @description 1.15.0 (D235; telas E03 e F02, "4º atendimento"): a posição desta reserva entre as reservas da mesma conta na barbearia que não foram canceladas nem expiraram, em ordem de início (1 = a primeira). `null` sem conta (visitante ou reserva manual), porque essas reservas não se ligam entre si. Sempre enviado desde a 1.15.0
+                 * @example 4
+                 */
+                atendimentos?: number | null;
             };
             cobrancaStatus?: components["schemas"]["StatusCobranca"] | null;
         };
@@ -1938,7 +1998,7 @@ export interface components {
         GradeDoDia: {
             /** Format: date */
             data: string;
-            /** @example 30 */
+            /** @example 60 */
             granularidadeMin: number;
             colunas: {
                 /** Format: uuid */
@@ -2000,6 +2060,11 @@ export interface components {
             nomeCliente?: string;
             /** @description opcional; não digitar telefone nem documento */
             observacao?: string;
+            /**
+             * @description 1.15.0 (D235; tela F07, "WhatsApp (opcional)"). Opcional; vazio vira ausente. Aceita máscara; depois de sanitizar, de 10 a 13 dígitos (`400 VALIDACAO_INVALIDA`). Volta em `AgendamentoAdmin.cliente.whatsapp`; dado pessoal, anonimizado junto com o nome
+             * @example (11) 90000-0002
+             */
+            whatsappCliente?: string;
         } & (unknown | unknown);
         MudancaStatusRequest: {
             /** @enum {string} */
@@ -2115,6 +2180,12 @@ export interface components {
                 servico?: string;
                 statusReserva?: components["schemas"]["StatusReserva"];
                 motivoCancelamento?: string | null;
+                /**
+                 * Format: date-time
+                 * @description 1.15.0 (D235; telas E05 e F04, "cancelado em 14/12"): quando a reserva foi cancelada; `null` se não foi. Sempre enviado desde a 1.15.0
+                 * @example 2026-12-14T10:05:00-03:00
+                 */
+                canceladaEm?: string | null;
             } | null;
             contato?: {
                 nome?: string;
