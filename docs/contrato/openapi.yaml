@@ -89,7 +89,7 @@ paths:
               examples:
                 catalogoDev:
                   summary: "Catálogo do perfil dev (os 5 serviços, todos com 60 min)"
-                  value: [{"id": "6f1c2a8e-0000-4000-8000-000000000005", "nome": "Acabamento (Pezinho) / Sobrancelha", "duracaoMin": 60, "precoCentavos": 2000, "precoFormatado": "R$ 20,00"}, {"id": "6f1c2a8e-0000-4000-8000-000000000004", "nome": "Barba Completa / Desenhada", "duracaoMin": 60, "precoCentavos": 3000, "precoFormatado": "R$ 30,00"}, {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500, "precoFormatado": "R$ 45,00"}, {"id": "6f1c2a8e-0000-4000-8000-000000000002", "nome": "Corte Degradê / Fade / Navalhado", "duracaoMin": 60, "precoCentavos": 5500, "precoFormatado": "R$ 55,00"}, {"id": "6f1c2a8e-0000-4000-8000-000000000003", "nome": "Corte Moderno / Visagismo (Tesoura)", "duracaoMin": 60, "precoCentavos": 6000, "precoFormatado": "R$ 60,00"}]
+                  value: [{"id": "6f1c2a8e-0000-4000-8000-000000000005", "nome": "Acabamento (Pezinho) / Sobrancelha", "duracaoMin": 60, "precoCentavos": 2000, "precoFormatado": "R$ 20,00", "somaComOutro": true}, {"id": "6f1c2a8e-0000-4000-8000-000000000004", "nome": "Barba Completa / Desenhada", "duracaoMin": 60, "precoCentavos": 3000, "precoFormatado": "R$ 30,00", "somaComOutro": true}, {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500, "precoFormatado": "R$ 45,00", "somaComOutro": true}, {"id": "6f1c2a8e-0000-4000-8000-000000000002", "nome": "Corte Degradê / Fade / Navalhado", "duracaoMin": 60, "precoCentavos": 5500, "precoFormatado": "R$ 55,00", "somaComOutro": true}, {"id": "6f1c2a8e-0000-4000-8000-000000000003", "nome": "Corte Moderno / Visagismo (Tesoura)", "duracaoMin": 60, "precoCentavos": 6000, "precoFormatado": "R$ 60,00", "somaComOutro": false}]
   /barbeiros:
     get:
       tags: [catalogo]
@@ -112,7 +112,7 @@ paths:
               examples:
                 semWhatsapp:
                   summary: "Barbeiro sem WhatsApp cadastrado: o front esconde o botão"
-                  value: [{"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "whatsapp": null}]
+                  value: [{"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "whatsapp": null, "dono": true}]
   /disponibilidade:
     get:
       tags: [agenda]
@@ -150,16 +150,16 @@ paths:
               examples:
                 tercaLivre:
                   summary: "Terça livre (trecho: os 4 primeiros horários de início, de 1 em 1 hora, como na grade das telas finais)"
-                  value: {"data": "2026-11-24", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "duracaoMin": 60, "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "horarios": ["2026-11-24T07:00:00-03:00", "2026-11-24T08:00:00-03:00", "2026-11-24T09:00:00-03:00", "2026-11-24T10:00:00-03:00"]}]}
+                  value: {"data": "2026-11-24", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "servicoIds": ["6f1c2a8e-0000-4000-8000-000000000001"], "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500, "precoFormatado": "R$ 45,00", "somaComOutro": true}], "duracaoMin": 60, "precoCentavos": 4500, "equipeLiberada": false, "proximoHorarioDoDono": null, "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "dono": true, "horarios": ["2026-11-24T07:00:00-03:00", "2026-11-24T08:00:00-03:00", "2026-11-24T09:00:00-03:00", "2026-11-24T10:00:00-03:00"]}]}
                 tercaComExpediente:
                   summary: "1.12.0: terça aberta, com o expediente e o almoço (trecho dos horários; exemplo ilustrativo)"
-                  value: {"data": "2026-12-01", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "duracaoMin": 60, "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "horarios": ["2026-12-01T07:00:00-03:00", "2026-12-01T08:00:00-03:00"], "expediente": {"aberto": true, "motivoFechado": null, "inicio": "2026-12-01T07:00:00-03:00", "fim": "2026-12-01T20:00:00-03:00", "almoco": {"inicio": "2026-12-01T12:00:00-03:00", "fim": "2026-12-01T13:00:00-03:00"}}}]}
+                  value: {"data": "2026-12-01", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "servicoIds": ["6f1c2a8e-0000-4000-8000-000000000001"], "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500, "precoFormatado": "R$ 45,00", "somaComOutro": true}], "duracaoMin": 60, "precoCentavos": 4500, "equipeLiberada": false, "proximoHorarioDoDono": null, "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "dono": true, "horarios": ["2026-12-01T07:00:00-03:00", "2026-12-01T08:00:00-03:00"], "expediente": {"aberto": true, "motivoFechado": null, "inicio": "2026-12-01T07:00:00-03:00", "fim": "2026-12-01T20:00:00-03:00", "almoco": {"inicio": "2026-12-01T12:00:00-03:00", "fim": "2026-12-01T13:00:00-03:00"}}}]}
                 segundaFechada:
                   summary: "1.12.0: segunda, fora do expediente (exemplo ilustrativo)"
-                  value: {"data": "2026-12-07", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "duracaoMin": 60, "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "horarios": [], "expediente": {"aberto": false, "motivoFechado": "FORA_DO_EXPEDIENTE", "inicio": null, "fim": null, "almoco": null}}]}
+                  value: {"data": "2026-12-07", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "servicoIds": ["6f1c2a8e-0000-4000-8000-000000000001"], "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500, "precoFormatado": "R$ 45,00", "somaComOutro": true}], "duracaoMin": 60, "precoCentavos": 4500, "equipeLiberada": true, "proximoHorarioDoDono": "2026-12-08T07:00:00-03:00", "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "dono": true, "horarios": [], "expediente": {"aberto": false, "motivoFechado": "FORA_DO_EXPEDIENTE", "inicio": null, "fim": null, "almoco": null}}, {"barbeiroId": "b0000000-0000-4000-8000-000000000002", "nomeExibicao": "Rafael Teste", "dono": false, "horarios": [], "expediente": {"aberto": false, "motivoFechado": "FORA_DO_EXPEDIENTE", "inicio": null, "fim": null, "almoco": null}}]}
                 diaDeFerias:
                   summary: "1.12.0: terça dentro das férias: o público vê só FECHADO, sem o tipo (exemplo ilustrativo)"
-                  value: {"data": "2026-12-22", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "duracaoMin": 60, "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "horarios": [], "expediente": {"aberto": false, "motivoFechado": "FECHADO", "inicio": null, "fim": null, "almoco": null}}]}
+                  value: {"data": "2026-12-22", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "servicoIds": ["6f1c2a8e-0000-4000-8000-000000000001"], "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500, "precoFormatado": "R$ 45,00", "somaComOutro": true}], "duracaoMin": 60, "precoCentavos": 4500, "equipeLiberada": true, "proximoHorarioDoDono": "2026-12-23T07:00:00-03:00", "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "dono": true, "horarios": [], "expediente": {"aberto": false, "motivoFechado": "FECHADO", "inicio": null, "fim": null, "almoco": null}}, {"barbeiroId": "b0000000-0000-4000-8000-000000000002", "nomeExibicao": "Rafael Teste", "dono": false, "horarios": ["2026-12-22T09:00:00-03:00", "2026-12-22T11:00:00-03:00"], "expediente": {"aberto": true, "motivoFechado": null, "inicio": "2026-12-22T07:00:00-03:00", "fim": "2026-12-22T20:00:00-03:00", "almoco": {"inicio": "2026-12-22T12:00:00-03:00", "fim": "2026-12-22T13:00:00-03:00"}}}]}
                 doisServicosEquipeFechada:
                   summary: "1.15.0: Corte + Barba (servicoIds), 2 h e R$ 75; o dono ainda tem horário, então só ele aparece e equipeLiberada é false (exemplo ilustrativo)"
                   value: {"data": "2026-12-15", "fuso": "America/Sao_Paulo", "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "servicoIds": ["6f1c2a8e-0000-4000-8000-000000000001", "6f1c2a8e-0000-4000-8000-000000000004"], "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500, "precoFormatado": "R$ 45,00", "somaComOutro": true}, {"id": "6f1c2a8e-0000-4000-8000-000000000004", "nome": "Barba Completa / Desenhada", "duracaoMin": 60, "precoCentavos": 3000, "precoFormatado": "R$ 30,00", "somaComOutro": true}], "duracaoMin": 120, "precoCentavos": 7500, "equipeLiberada": false, "proximoHorarioDoDono": null, "barbeiros": [{"barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "dono": true, "horarios": ["2026-12-15T08:00:00-03:00", "2026-12-15T10:00:00-03:00", "2026-12-15T15:00:00-03:00"], "expediente": {"aberto": true, "motivoFechado": null, "inicio": "2026-12-15T07:00:00-03:00", "fim": "2026-12-15T20:00:00-03:00", "almoco": {"inicio": "2026-12-15T12:00:00-03:00", "fim": "2026-12-15T13:00:00-03:00"}}}]}
@@ -567,7 +567,7 @@ paths:
       description: |
         Desde a 1.15.0 (D235): de 1 a 3 serviços em `servicoIds` (ou um só em `servicoId`, deprecated; **exatamente um** dos
         dois). O horário trava o bloco inteiro: a soma das durações, em horas seguidas. Qualquer hora do bloco ocupada:
-        `409 HORARIO_INDISPONIVEL`. Bloco que não cabe na jornada ou cai numa folga: `422 FORA_DO_EXPEDIENTE`. Serviço que não
+        `409 HORARIO_INDISPONIVEL`. Bloco que não cabe na jornada, atravessa o almoço ou cai numa folga (inclusive folga só de parte do dia, do dono ou da equipe): `422 FORA_DO_EXPEDIENTE`. Serviço que não
         soma com outro: `422 SERVICO_NAO_SOMA`. Barbeiro da equipe em dia em que o dono ainda tem horário livre para a duração:
         `422 EQUIPE_SO_COM_AGENDA_CHEIA`, checado **antes** de qualquer teste que dependa da agenda do barbeiro da equipe
         (expediente, folga e ocupação), para a resposta não revelar a agenda dele enquanto ela está escondida.
@@ -596,7 +596,7 @@ paths:
         '403': { $ref: '#/components/responses/Erro403' }
         '404': { $ref: '#/components/responses/Erro404' }
         '409': { $ref: '#/components/responses/Erro409Agendamento' }
-        '422': { $ref: '#/components/responses/Erro422' }
+        '422': { $ref: '#/components/responses/Erro422Equipe' }
   /me/agendamentos:
     get:
       tags: [agenda]
@@ -653,14 +653,14 @@ paths:
               examples:
                 reservaCriada:
                   summary: "Reserva criada: AGUARDANDO_PAGAMENTO, com o prazo em expiraEm (o token real aparece só aqui)"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
                 doisServicos:
                   summary: "1.15.0: Corte + Barba, 2 h e R$ 75: servicos[], duracaoMin e precoCentavos são a soma; fim = inicio + 2 h (exemplo ilustrativo)"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}, {"id": "6f1c2a8e-0000-4000-8000-000000000004", "nome": "Barba Completa / Desenhada", "duracaoMin": 60, "precoCentavos": 3000}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-12-15T10:00:00-03:00", "fim": "2026-12-15T12:00:00-03:00", "duracaoMin": 120, "precoCentavos": 7500, "expiraEm": "2026-12-11T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}, {"id": "6f1c2a8e-0000-4000-8000-000000000004", "nome": "Barba Completa / Desenhada", "duracaoMin": 60, "precoCentavos": 3000}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-12-15T10:00:00-03:00", "fim": "2026-12-15T12:00:00-03:00", "duracaoMin": 120, "precoCentavos": 7500, "expiraEm": "2026-12-11T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
         '400': { $ref: '#/components/responses/Erro400' }
         '404': { $ref: '#/components/responses/Erro404Servico' }
         '409': { $ref: '#/components/responses/Erro409Agendamento' }
-        '422': { $ref: '#/components/responses/Erro422' }
+        '422': { $ref: '#/components/responses/Erro422Equipe' }
         '429': { $ref: '#/components/responses/Erro429' }
   /agendamentos/guest/{id}:
     get:
@@ -678,10 +678,10 @@ paths:
               examples:
                 aguardando:
                   summary: "Antes de pagar"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null}
                 confirmado:
                   summary: "Depois do pagamento: CONFIRMADO, sem prazo"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "CONFIRMADO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "precoCentavos": 4500, "expiraEm": null, "motivoCancelamento": null, "version": 2}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "CONFIRMADO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": null, "motivoCancelamento": null, "version": 2, "pagamento": {"metodo": "PIX", "status": "PAGA", "pagoEm": "2026-11-20T11:24:30-03:00"}}
         '404': { $ref: '#/components/responses/Erro404' }
   /agendamentos/{id}/prorrogacao:
     post:
@@ -1792,8 +1792,8 @@ components:
     Erro422:
       description: |
         Regra de negócio: o pedido está bem formado, mas a regra não deixa. 1.15.0 (D235): `SERVICO_NAO_SOMA` = a lista tem 2 ou 3
-        serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). `EQUIPE_SO_COM_AGENDA_CHEIA` =
-        reserva pública com barbeiro que não é dono, em dia em que o dono ainda tem horário livre para a duração pedida.
+        serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). `EQUIPE_SO_COM_AGENDA_CHEIA`
+        só sai nas duas reservas públicas, que usam o `Erro422Equipe` (nunca aqui, no `GET /disponibilidade` nem na reserva manual).
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
@@ -1816,6 +1816,16 @@ components:
             servicoNaoSoma:
               summary: "1.15.0: lista com 2 ou 3 serviços em que um tem somaComOutro = false (o Moderno / visagismo), em POST /agendamentos, /agendamentos/guest, /admin/agendamentos ou GET /disponibilidade"
               value: {"detail": "Este serviço não soma com outro. Escolha só ele, ou tire-o da lista.", "instance": "/agendamentos", "status": 422, "title": "Serviço não soma com outro", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#servico_nao_soma", "code": "SERVICO_NAO_SOMA", "traceId": "6b1f0d9e2c8a47d3a5e4f7b2c9d01a58", "errors": []}
+    Erro422Equipe:
+      description: |
+        Regra de negócio das duas reservas **públicas** (`POST /agendamentos` e `POST /agendamentos/guest`): o mesmo `Problema` do
+        `Erro422`, com o exemplo de `EQUIPE_SO_COM_AGENDA_CHEIA` (1.15.0, D235) = barbeiro que não é dono, em dia em que o dono ainda
+        tem horário livre para a duração pedida. Só estas duas rotas respondem esse código: `GET /disponibilidade` e a reserva manual
+        (`POST /admin/agendamentos`) usam o `Erro422`, que não o traz.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+          examples:
             equipeSoComAgendaCheia:
               summary: "1.15.0: reserva com barbeiro da equipe (POST /agendamentos ou /agendamentos/guest) enquanto o dono ainda tem horário livre no dia; nunca na reserva manual nem no GET /disponibilidade"
               value: {"detail": "A equipe atende quando a agenda do dono estiver completa neste dia.", "instance": "/agendamentos/guest", "status": 422, "title": "Equipe ainda não liberada", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#equipe_so_com_agenda_cheia", "code": "EQUIPE_SO_COM_AGENDA_CHEIA", "traceId": "4bf92f3577b34da6a3ce929d0e0e4736", "errors": []}
@@ -1907,7 +1917,7 @@ components:
       enum: [CLIENTE, BARBEIRO, ADMIN]
     Servico:
       type: object
-      required: [id, nome, duracaoMin, precoCentavos]
+      required: [id, nome, duracaoMin, precoCentavos, somaComOutro]
       properties:
         id: { type: string, format: uuid }
         nome: { type: string }
@@ -1965,7 +1975,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/BarbeiroResumo'
         - type: object
-          required: [whatsapp]
+          required: [whatsapp, dono]
           properties:
             whatsapp: { type: [string, 'null'], pattern: '^[0-9]{10,13}$', description: 'só dígitos, com DDD e DDI opcional', example: '5511912345678' }
             dono: { type: boolean, description: '1.15.0 (D235): `true` para o barbeiro dono (o que atende com a conta ADMIN, ADR 0013); a equipe só aparece no dia em que a agenda dele está completa. Um rótulo do produto, sem `usuarioId` nem papel. Sempre enviado desde a 1.15.0; ausente = `false`' }
@@ -2108,7 +2118,7 @@ components:
       description: |
         Desde a 1.15.0 (D235) vale para 1 a 3 serviços: `duracaoMin` e `precoCentavos` são a **soma**, e os horários oferecidos
         são só os inícios em que o bloco inteiro (a soma das horas seguidas) cabe e está livre.
-      required: [data, fuso, servicoId, duracaoMin, barbeiros]
+      required: [data, fuso, servicoId, servicoIds, servicos, duracaoMin, precoCentavos, equipeLiberada, proximoHorarioDoDono, barbeiros]
       properties:
         data: { type: string, format: date }
         fuso: { type: string, example: America/Sao_Paulo }
@@ -2122,7 +2132,7 @@ components:
           type: boolean
           description: |
             1.15.0 (D235; telas C04 e D02). `true` quando **nenhum barbeiro `dono` ativo tem horário livre** neste dia para a
-            duração pedida (agenda completa, ou dia fechado por folga, férias ou fora do expediente, ou o dia já passou) e
+            duração pedida (agenda completa, ou dia fechado por folga, férias ou fora do expediente) e
             quando não há dono ativo. `false` enquanto o dono tem horário livre. Sai só do `horarios` do dono, que já é público:
             não mostra agenda de terceiros nem o motivo de uma folga. Com `false`, `barbeiros` traz **só o dono**; a equipe não
             aparece, nem com `barbeiroId` da equipe (a lista fica vazia, sem erro). Sempre enviado desde a 1.15.0; ausente = `true`
@@ -2145,7 +2155,7 @@ components:
           type: array
           items:
             type: object
-            required: [barbeiroId, nomeExibicao, horarios]
+            required: [barbeiroId, nomeExibicao, dono, horarios]
             properties:
               barbeiroId: { type: string, format: uuid }
               nomeExibicao: { type: string }
@@ -2323,7 +2333,7 @@ components:
             versaoTextoRegiao: { type: [string, 'null'], maxLength: 20, description: 'obrigatória e vigente com `autorizaRegiao = true` (`400 VALIDACAO_INVALIDA`)' }
     Agendamento:
       type: object
-      required: [id, status, origem, inicio, fim, precoCentavos]
+      required: [id, status, origem, servicos, inicio, fim, duracaoMin, precoCentavos, pagamento]
       properties:
         id: { type: string, format: uuid }
         status: { $ref: '#/components/schemas/StatusReserva' }
@@ -2354,7 +2364,7 @@ components:
         pagamento:
           description: |
             1.15.0 (D235; telas C11, D08, E03 e F02: "pago com Pix", "Pix · pago às 21:14 de ontem"). A cobrança mais recente
-            da reserva: o método, o status e quando foi paga. `null` quando a reserva não tem cobrança (reserva manual, ou
+            da reserva; se houver uma `PAGA`, é ela. O método, o status e quando foi paga. `null` quando a reserva não tem cobrança (reserva manual, ou
             ainda sem `POST /pagamentos/cobrancas`). Nunca traz CPF, copia e cola nem link. Sempre enviado desde a 1.15.0.
           oneOf:
             - type: 'null'
@@ -2396,7 +2406,7 @@ components:
             observacao: { type: [string, 'null'], description: 'só na reserva manual; dado pessoal em potencial, anonimizado em 90 dias' }
             cliente:
               type: object
-              required: [nome]
+              required: [nome, comConta, atendimentos]
               properties:
                 nome: { type: string, description: 'na reserva manual sem nome informado (ou já anonimizada): `Sem nome`' }
                 whatsapp: { type: [string, 'null'], description: 'só dígitos, com DDD (na reserva manual, o `whatsappCliente` desde a 1.15.0)', example: '11988880001' }
@@ -2405,7 +2415,7 @@ components:
                   type: [integer, 'null']
                   minimum: 1
                   example: 4
-                  description: '1.15.0 (D235; telas E03 e F02, "4º atendimento"): a posição desta reserva entre as reservas da mesma conta na barbearia que não foram canceladas nem expiraram, em ordem de início (1 = a primeira). `null` sem conta (visitante ou reserva manual), porque essas reservas não se ligam entre si. Sempre enviado desde a 1.15.0'
+                  description: '1.15.0 (D235; telas E03 e F02, "4º atendimento"): o número desta reserva entre as reservas pagas da mesma conta na barbearia (`CONFIRMADO` ou `CONCLUIDO`; `NAO_COMPARECEU` conta, porque foi paga e retida), em ordem de início, até esta inclusive (1 = a primeira). `AGUARDANDO_PAGAMENTO`, `EXPIRADO` e `CANCELADO` não contam, nem como reserva anterior. `null` sem conta (visitante ou reserva manual), porque essas reservas não se ligam entre si. Sempre enviado desde a 1.15.0'
             cobrancaStatus:
               oneOf:
                 - { $ref: '#/components/schemas/StatusCobranca' }
@@ -2591,6 +2601,7 @@ components:
         devolvidaEm: { type: [string, 'null'], format: date-time }
         reserva:
           type: [object, 'null']
+          required: [canceladaEm]
           properties:
             id: { type: string, format: uuid }
             inicio: { type: string, format: date-time }

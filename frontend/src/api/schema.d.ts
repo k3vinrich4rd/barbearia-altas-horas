@@ -451,7 +451,7 @@ export interface paths {
          * Reserva como cliente logado (nasce AGUARDANDO_PAGAMENTO, trava o horário por 3 min)
          * @description Desde a 1.15.0 (D235): de 1 a 3 serviços em `servicoIds` (ou um só em `servicoId`, deprecated; **exatamente um** dos
          *     dois). O horário trava o bloco inteiro: a soma das durações, em horas seguidas. Qualquer hora do bloco ocupada:
-         *     `409 HORARIO_INDISPONIVEL`. Bloco que não cabe na jornada ou cai numa folga: `422 FORA_DO_EXPEDIENTE`. Serviço que não
+         *     `409 HORARIO_INDISPONIVEL`. Bloco que não cabe na jornada, atravessa o almoço ou cai numa folga (inclusive folga só de parte do dia, do dono ou da equipe): `422 FORA_DO_EXPEDIENTE`. Serviço que não
          *     soma com outro: `422 SERVICO_NAO_SOMA`. Barbeiro da equipe em dia em que o dono ainda tem horário livre para a duração:
          *     `422 EQUIPE_SO_COM_AGENDA_CHEIA`, checado **antes** de qualquer teste que dependa da agenda do barbeiro da equipe
          *     (expediente, folga e ocupação), para a resposta não revelar a agenda dele enquanto ela está escondida.
@@ -1446,7 +1446,7 @@ export interface components {
              */
             whatsapp: string | null;
             /** @description 1.15.0 (D235): `true` para o barbeiro dono (o que atende com a conta ADMIN, ADR 0013); a equipe só aparece no dia em que a agenda dele está completa. Um rótulo do produto, sem `usuarioId` nem papel. Sempre enviado desde a 1.15.0; ausente = `false` */
-            dono?: boolean;
+            dono: boolean;
         };
         BarbeiroAdmin: components["schemas"]["BarbeiroPublico"] & {
             /** Format: uuid */
@@ -1620,19 +1620,19 @@ export interface components {
              */
             servicoId: string;
             /** @description 1.15.0 (D235): os serviços pedidos, na ordem pedida. Sempre enviado desde a 1.15.0 */
-            servicoIds?: string[];
+            servicoIds: string[];
             /** @description 1.15.0 (D235): os serviços pedidos, na mesma ordem de `servicoIds`, com o `somaComOutro` de cada um. Sempre enviado desde a 1.15.0 */
-            servicos?: components["schemas"]["Servico"][];
+            servicos: components["schemas"]["Servico"][];
             /** @description soma das durações dos serviços pedidos */
             duracaoMin: number;
             /**
              * Format: int64
              * @description 1.15.0 (D235): soma dos preços dos serviços pedidos, para a tela mostrar o total antes da reserva. Sempre enviado desde a 1.15.0
              */
-            precoCentavos?: number;
+            precoCentavos: number;
             /**
              * @description 1.15.0 (D235; telas C04 e D02). `true` quando **nenhum barbeiro `dono` ativo tem horário livre** neste dia para a
-             *     duração pedida (agenda completa, ou dia fechado por folga, férias ou fora do expediente, ou o dia já passou) e
+             *     duração pedida (agenda completa, ou dia fechado por folga, férias ou fora do expediente) e
              *     quando não há dono ativo. `false` enquanto o dono tem horário livre. Sai só do `horarios` do dono, que já é público:
              *     não mostra agenda de terceiros nem o motivo de uma folga. Com `false`, `barbeiros` traz **só o dono**; a equipe não
              *     aparece, nem com `barbeiroId` da equipe (a lista fica vazia, sem erro). Sempre enviado desde a 1.15.0; ausente = `true`
@@ -1641,7 +1641,7 @@ export interface components {
              *     profissional da equipe vê os próprios horários livres em `GET /admin/agenda/dia` (situação `LIVRE`, de hora em hora;
              *     telas E13 e F07), que não passa por ela.
              */
-            equipeLiberada?: boolean;
+            equipeLiberada: boolean;
             /**
              * Format: date-time
              * @description 1.15.0 (D235, decisão 2; telas C04 e D02: "O próximo horário disponível com ele é terça, 22/12, às 08:00" e o botão
@@ -1652,13 +1652,13 @@ export interface components {
              *     desde a 1.15.0; ausente = não calculado (API anterior), e a tela procura dia a dia como antes.
              * @example 2026-12-22T08:00:00-03:00
              */
-            proximoHorarioDoDono?: string | null;
+            proximoHorarioDoDono: string | null;
             barbeiros: {
                 /** Format: uuid */
                 barbeiroId: string;
                 nomeExibicao: string;
                 /** @description 1.15.0 (D235): o mesmo `dono` de `GET /barbeiros`, para a tela separar o dono da equipe sem juntar duas respostas. Sempre enviado desde a 1.15.0; ausente = `false` */
-                dono?: boolean;
+                dono: boolean;
                 /** @description inícios livres em ordem crescente, sempre com segundos e offset; vazio quando não há horário */
                 horarios: string[];
                 expediente?: components["schemas"]["ExpedienteDoDia"];
@@ -1867,7 +1867,7 @@ export interface components {
                 duracaoMin?: number;
             };
             /** @description 1.15.0 (D235): os serviços da reserva, na ordem pedida, como estavam na hora de reservar. A soma dos `precoCentavos` é o `precoCentavos` da reserva e a soma das `duracaoMin` é a `duracaoMin` dela. Sempre enviado desde a 1.15.0 */
-            servicos?: components["schemas"]["ServicoDaReserva"][];
+            servicos: components["schemas"]["ServicoDaReserva"][];
             barbeiro?: components["schemas"]["BarbeiroResumo"];
             /** Format: date-time */
             inicio: string;
@@ -1877,7 +1877,7 @@ export interface components {
              * @description 1.15.0 (D235): a soma das durações dos serviços; `fim` = `inicio` + `duracaoMin`. Sempre enviado desde a 1.15.0
              * @example 120
              */
-            duracaoMin?: number;
+            duracaoMin: number;
             /**
              * Format: int64
              * @description congelado na reserva; é o valor cobrado (100%). Com vários serviços (1.15.0) é a soma deles
@@ -1896,10 +1896,10 @@ export interface components {
             regiaoAutorizada?: boolean;
             /**
              * @description 1.15.0 (D235; telas C11, D08, E03 e F02: "pago com Pix", "Pix · pago às 21:14 de ontem"). A cobrança mais recente
-             *     da reserva: o método, o status e quando foi paga. `null` quando a reserva não tem cobrança (reserva manual, ou
+             *     da reserva; se houver uma `PAGA`, é ela. O método, o status e quando foi paga. `null` quando a reserva não tem cobrança (reserva manual, ou
              *     ainda sem `POST /pagamentos/cobrancas`). Nunca traz CPF, copia e cola nem link. Sempre enviado desde a 1.15.0.
              */
-            pagamento?: null | components["schemas"]["PagamentoDaReserva"];
+            pagamento: null | components["schemas"]["PagamentoDaReserva"];
             /**
              * @description Acrescentar tempo para pagar (1.11.0, D188; 1.12.0, ADR 0015: 120 s por pedido, até 10). Nulo quando não se
              *     aplica: reserva manual ou reserva que não está AGUARDANDO_PAGAMENTO dentro do prazo. Com os pedidos esgotados o
@@ -1970,12 +1970,12 @@ export interface components {
                  */
                 whatsapp?: string | null;
                 /** @description 1.15.0 (D235; telas E03 e F02, "cliente com conta"): `true` quando a reserva é de uma conta de cliente (`origem = CLIENTE`). Sempre enviado desde a 1.15.0; ausente = `false` */
-                comConta?: boolean;
+                comConta: boolean;
                 /**
-                 * @description 1.15.0 (D235; telas E03 e F02, "4º atendimento"): a posição desta reserva entre as reservas da mesma conta na barbearia que não foram canceladas nem expiraram, em ordem de início (1 = a primeira). `null` sem conta (visitante ou reserva manual), porque essas reservas não se ligam entre si. Sempre enviado desde a 1.15.0
+                 * @description 1.15.0 (D235; telas E03 e F02, "4º atendimento"): o número desta reserva entre as reservas pagas da mesma conta na barbearia (`CONFIRMADO` ou `CONCLUIDO`; `NAO_COMPARECEU` conta, porque foi paga e retida), em ordem de início, até esta inclusive (1 = a primeira). `AGUARDANDO_PAGAMENTO`, `EXPIRADO` e `CANCELADO` não contam, nem como reserva anterior. `null` sem conta (visitante ou reserva manual), porque essas reservas não se ligam entre si. Sempre enviado desde a 1.15.0
                  * @example 4
                  */
-                atendimentos?: number | null;
+                atendimentos: number | null;
             };
             cobrancaStatus?: components["schemas"]["StatusCobranca"] | null;
         };
@@ -2185,7 +2185,7 @@ export interface components {
                  * @description 1.15.0 (D235; telas E05 e F04, "cancelado em 14/12"): quando a reserva foi cancelada; `null` se não foi. Sempre enviado desde a 1.15.0
                  * @example 2026-12-14T10:05:00-03:00
                  */
-                canceladaEm?: string | null;
+                canceladaEm: string | null;
             } | null;
             contato?: {
                 nome?: string;
@@ -2642,10 +2642,24 @@ export interface components {
         };
         /**
          * @description Regra de negócio: o pedido está bem formado, mas a regra não deixa. 1.15.0 (D235): `SERVICO_NAO_SOMA` = a lista tem 2 ou 3
-         *     serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). `EQUIPE_SO_COM_AGENDA_CHEIA` =
-         *     reserva pública com barbeiro que não é dono, em dia em que o dono ainda tem horário livre para a duração pedida.
+         *     serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). `EQUIPE_SO_COM_AGENDA_CHEIA`
+         *     só sai nas duas reservas públicas, que usam o `Erro422Equipe` (nunca aqui, no `GET /disponibilidade` nem na reserva manual).
          */
         Erro422: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
+        /**
+         * @description Regra de negócio das duas reservas **públicas** (`POST /agendamentos` e `POST /agendamentos/guest`): o mesmo `Problema` do
+         *     `Erro422`, com o exemplo de `EQUIPE_SO_COM_AGENDA_CHEIA` (1.15.0, D235) = barbeiro que não é dono, em dia em que o dono ainda
+         *     tem horário livre para a duração pedida. Só estas duas rotas respondem esse código: `GET /disponibilidade` e a reserva manual
+         *     (`POST /admin/agendamentos`) usam o `Erro422`, que não o traz.
+         */
+        Erro422Equipe: {
             headers: {
                 [name: string]: unknown;
             };
@@ -3264,7 +3278,7 @@ export interface operations {
             403: components["responses"]["Erro403"];
             404: components["responses"]["Erro404"];
             409: components["responses"]["Erro409Agendamento"];
-            422: components["responses"]["Erro422"];
+            422: components["responses"]["Erro422Equipe"];
         };
     };
     meusAgendamentos: {
@@ -3345,7 +3359,7 @@ export interface operations {
             400: components["responses"]["Erro400"];
             404: components["responses"]["Erro404Servico"];
             409: components["responses"]["Erro409Agendamento"];
-            422: components["responses"]["Erro422"];
+            422: components["responses"]["Erro422Equipe"];
             429: components["responses"]["Erro429"];
         };
     };
