@@ -1,5 +1,8 @@
 package io.github.k3vinrich4rd.altashoras.agenda.reserva;
 
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.DIGITOS;
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.FORMATADO;
+
 import static io.github.k3vinrich4rd.altashoras.agenda.reserva.ProrrogacaoDeTeste.em;
 import static io.github.k3vinrich4rd.altashoras.agenda.reserva.ProrrogacaoDeTeste.prorrogar;
 import static io.github.k3vinrich4rd.altashoras.agenda.reserva.ProrrogacaoDeTeste.prorrogarComoVisitante;
@@ -68,7 +71,7 @@ class ProrrogacaoSemDadoPessoalIT extends PainelBase {
         String tudo = String.join("\n", eventos) + "\n" + saida.getAll();
         assertThat(tudo).doesNotContain("Visitante Teste").doesNotContainIgnoringCase("visitante@exemplo.test")
                 .doesNotContain("90000-0002").doesNotContain("11900000002").doesNotContain("Equipe Teste")
-                .doesNotContain("11900000009").doesNotContain(token).doesNotContain("52998224725")
-                .doesNotContain("529.982.247-25").doesNotContain(cliente.token());
+                .doesNotContain("11900000009").doesNotContain(token).doesNotContain(DIGITOS)
+                .doesNotContain(FORMATADO).doesNotContain(cliente.token());
     }
 }
