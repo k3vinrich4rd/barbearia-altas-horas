@@ -68,7 +68,8 @@ const medirCls = async (page: Page) => {
     const retangulo = (r: DOMRectReadOnly) => [r.x, r.y, r.width, r.height].map(Math.round);
     const nome = (n: Node | null) => {
       const e = n instanceof Element ? n : n?.parentElement;
-      return e ? `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ""}${e.getAttribute("class") ? `.${e.getAttribute("class")!.trim().split(/\s+/).join(".")}` : ""}` : "(sem nó)";
+      const titulo = e?.querySelector("h1, h2")?.textContent?.trim().slice(0, 24);
+      return e ? `${e.tagName.toLowerCase()}${titulo ? `[${titulo}]` : ""}${e.id ? `#${e.id}` : ""}${e.getAttribute("class") ? `.${e.getAttribute("class")!.trim().split(/\s+/).join(".")}` : ""}` : "(sem nó)";
     };
     new PerformanceObserver((lista) => {
       for (const e of lista.getEntries() as (PerformanceEntry & {

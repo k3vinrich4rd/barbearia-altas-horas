@@ -1125,6 +1125,10 @@ section[aria-labelledby="passo-dia"] {
 }
 
 /* A linha dos avisos e do "Ver mais dias": sempre ocupa a altura de um alvo de toque, para a página não pular (CLS). */
+.secao-barbeiro {
+  min-height: 4rem;
+}
+
 .fila-rodape {
   display: flex;
   flex-wrap: wrap;

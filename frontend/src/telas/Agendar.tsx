@@ -584,8 +584,10 @@ export function Agendar() {
         )}
       </section>
 
+      {/* CLS: enquanto a lista de barbeiros não chega, a seção ocupa o lugar que terá (some só se houver um barbeiro) */}
+      {barbeiros.carregando && !modoWhatsapp && <section className="secao-barbeiro" aria-hidden="true" />}
       {barbeiros.dados && barbeiros.dados.length > 1 && (
-        <section aria-labelledby="passo-barbeiro">
+        <section aria-labelledby="passo-barbeiro" className="secao-barbeiro">
           <h2 id="passo-barbeiro" className="rotulo-secao">
             Barbeiro
           </h2>
