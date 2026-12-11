@@ -24,7 +24,7 @@ A Barbearia Altas Horas (a "barbearia") é quem decide para que os dados de agen
 
 **Pedido pelo WhatsApp sem conta.** Se você não tem conta e pede o horário pelo WhatsApp, o nome que você digita em "Seu nome" só é usado no seu aparelho para montar a mensagem. O site não guarda nem registra esse nome. Quem envia a mensagem é você, pelo seu WhatsApp; a partir daí, vale o parágrafo acima.
 
-**CPF no Pix.** O CPF é pedido só na etapa do Pix, porque o banco exige o CPF de quem paga para emitir a cobrança: o CPF é usado só para gerar o Pix e é enviado ao provedor de pagamento; não guardamos. Ele não fica no nosso banco de dados, no registro de atividades (log), nos avisos ao barbeiro nem no painel da barbearia. Base legal: execução do contrato (LGPD art. 7º, V), porque sem ele não dá para cobrar o horário que você pediu.
+**CPF no pagamento.** O CPF é pedido só na etapa do pagamento (Pix ou cartão), porque o provedor de pagamento exige o CPF de quem paga para emitir a cobrança: o CPF é usado só para gerar o pagamento (Pix ou cartão) e é enviado ao provedor de pagamento; não guardamos. Ele não fica no nosso banco de dados, no registro de atividades (log), nos avisos ao barbeiro nem no painel da barbearia. Base legal: execução do contrato (LGPD art. 7º, V), porque sem ele não dá para cobrar o horário que você pediu.
 
 **O que NÃO guardamos:** o CEP (ele é usado uma única vez para descobrir o bairro e a cidade e depois é descartado), o CPF (vai direto ao gateway de pagamento para emitir a cobrança e não fica no nosso banco), dados de cartão (o cartão é pago na página do gateway) nem a sua senha em texto.
 
