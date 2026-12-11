@@ -458,8 +458,8 @@ Sem e-mail, CPF, WhatsApp nem observação; `Cache-Control: no-store`; nunca em 
 - Reserva manual fora da regra da equipe (E13, F07): o painel tira os horários livres de `GET /admin/agenda/dia` (situação `LIVRE`, de hora em hora; o profissional só vê a própria coluna), procura as horas seguidas do bloco, e o `POST /admin/agendamentos` confere de novo (`409 HORARIO_INDISPONIVEL`).
 - `ReservaManualRequest.whatsappCliente` (opcional, F07), que volta em `AgendamentoAdmin.cliente.whatsapp`.
 - `ConviteAceiteRequest.nomeExibicao` (2 a 40) e `whatsapp`, os dois opcionais (E11: "Nome que o cliente vai ver" e "WhatsApp de atendimento"). Gravados só num aceite certo.
-- `Agendamento.pagamento {metodo, status, pagoEm}`, também no `AgendamentoAdmin` (C11, D08, E03, F02: "pago com Pix", "pago às 21:14 de ontem"); `null` sem cobrança. Nunca traz CPF, copia e cola nem link.
-- `AgendamentoAdmin.cliente.comConta` e `cliente.atendimentos` (E03, F02: "cliente com conta · 4º atendimento"; `null` para visitante e reserva manual).
+- `Agendamento.pagamento {metodo, status, pagoEm}`, também no `AgendamentoAdmin` (C11, D08, E03, F02: "pago com Pix", "pago às 21:14 de ontem"): a cobrança mais recente da reserva, e se houver uma `PAGA`, é ela; `null` sem cobrança. Nunca traz CPF, copia e cola nem link.
+- `AgendamentoAdmin.cliente.comConta` e `cliente.atendimentos` (E03, F02: "cliente com conta · 4º atendimento"): o número desta reserva entre as reservas **pagas** da mesma conta (`CONFIRMADO` ou `CONCLUIDO`; `NAO_COMPARECEU` conta, porque foi paga e retida), em ordem de início, até esta inclusive; `AGUARDANDO_PAGAMENTO`, `EXPIRADO` e `CANCELADO` não contam; `null` para visitante e reserva manual (sem conta).
 - `CobrancaAdmin.reserva.canceladaEm` (E05, F04: "cancelado em 14/12").
 - Nenhum código de erro novo além de `SERVICO_NAO_SOMA` e `EQUIPE_SO_COM_AGENDA_CHEIA`.
 

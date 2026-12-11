@@ -1896,7 +1896,7 @@ export interface components {
             regiaoAutorizada?: boolean;
             /**
              * @description 1.15.0 (D235; telas C11, D08, E03 e F02: "pago com Pix", "Pix · pago às 21:14 de ontem"). A cobrança mais recente
-             *     da reserva: o método, o status e quando foi paga. `null` quando a reserva não tem cobrança (reserva manual, ou
+             *     da reserva; se houver uma `PAGA`, é ela. O método, o status e quando foi paga. `null` quando a reserva não tem cobrança (reserva manual, ou
              *     ainda sem `POST /pagamentos/cobrancas`). Nunca traz CPF, copia e cola nem link. Sempre enviado desde a 1.15.0.
              */
             pagamento?: null | components["schemas"]["PagamentoDaReserva"];
@@ -1972,7 +1972,7 @@ export interface components {
                 /** @description 1.15.0 (D235; telas E03 e F02, "cliente com conta"): `true` quando a reserva é de uma conta de cliente (`origem = CLIENTE`). Sempre enviado desde a 1.15.0; ausente = `false` */
                 comConta?: boolean;
                 /**
-                 * @description 1.15.0 (D235; telas E03 e F02, "4º atendimento"): a posição desta reserva entre as reservas da mesma conta na barbearia que não foram canceladas nem expiraram, em ordem de início (1 = a primeira). `null` sem conta (visitante ou reserva manual), porque essas reservas não se ligam entre si. Sempre enviado desde a 1.15.0
+                 * @description 1.15.0 (D235; telas E03 e F02, "4º atendimento"): o número desta reserva entre as reservas pagas da mesma conta na barbearia (`CONFIRMADO` ou `CONCLUIDO`; `NAO_COMPARECEU` conta, porque foi paga e retida), em ordem de início, até esta inclusive (1 = a primeira). `AGUARDANDO_PAGAMENTO`, `EXPIRADO` e `CANCELADO` não contam, nem como reserva anterior. `null` sem conta (visitante ou reserva manual), porque essas reservas não se ligam entre si. Sempre enviado desde a 1.15.0
                  * @example 4
                  */
                 atendimentos?: number | null;
