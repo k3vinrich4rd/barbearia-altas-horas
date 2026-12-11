@@ -20,13 +20,14 @@ import {
 } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
+import { listaDeIds, MAXIMO_DE_SERVICOS } from "@/api/servicos-da-reserva";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { AbrirWhatsapp, linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { Campo } from "@/componentes/Campo";
 import { EsqueletoDeOpcoes, EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
-import { buscarServicos, precoSemCentavos } from "@/componentes/ListaDeServicos";
+import { buscarServicos, precoSemCentavos, type Servico } from "@/componentes/ListaDeServicos";
 import { useSessao } from "@/componentes/Sessao";
 import { TEXTO_DA_ESPERA } from "@/conteudo/historia";
 import { TEXTOS } from "@/conteudo/textos";
@@ -58,10 +59,25 @@ function useComputador(): boolean {
   );
 }
 
-const buscarDisponibilidade = (servicoId: string, data: string, barbeiroId: string) =>
-  chamar(
-    api().GET("/disponibilidade", { params: { query: { servicoId, data, ...(barbeiroId ? { barbeiroId } : {}) } } }),
+/**
+ * Fatia 25E (D-25E-5): `servicos` é a lista da tela, "a,b" na ordem escolhida. Um serviço só pede `servicoId` (como antes);
+ * dois ou três pedem `servicoIds` separados por vírgula.
+ */
+const buscarDisponibilidade = (servicos: string, data: string, barbeiroId: string) => {
+  const ids = servicos.split(",").filter(Boolean);
+  return chamar(
+    api().GET("/disponibilidade", {
+      params: {
+        query: {
+          ...(ids.length > 1 ? { servicoIds: ids } : { servicoId: ids[0] }),
+          data,
+          ...(barbeiroId ? { barbeiroId } : {}),
+        },
+      },
+      querySerializer: { array: { style: "form", explode: false } },
+    }),
   );
+};
 
 type Disponibilidade = Awaited<ReturnType<typeof buscarDisponibilidade>>;
 
@@ -198,6 +214,22 @@ const partesDoDia = (dia: string) => ({
 
 const capitalizar = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
+/** D-25E-1: "Corte Clássico / Social" vira "Corte Clássico"; "Acabamento (Pezinho) / Sobrancelha", "Acabamento". */
+const nomeCurto = (nome: string) =>
+  nome
+    .split(" / ")[0]
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .trim();
+
+/** "1 h", "2 h" (ou "1 h 30"): a duração do cartão "Quanto tempo ocupa". */
+const horasCurtas = (min: number) => (min % 60 === 0 ? `${min / 60} h` : `${Math.floor(min / 60)} h ${min % 60}`);
+
+/** "R$ 75" (sem centavos zerados) para uma soma em centavos. */
+const precoDaSoma = (centavos: number) => precoSemCentavos(formatarPreco({ precoCentavos: centavos }));
+
+/** "no sábado" e "no domingo"; os outros dias levam "na". */
+const naSemana = (semana: string) => `${semana === "sábado" || semana === "domingo" ? "no" : "na"} ${semana}`;
+
 /** "1 hora", "2 horas" ou "45 min". */
 const duracaoEmTexto = (min: number) =>
   min % 60 === 0 ? `${min / 60} ${min === 60 ? "hora" : "horas"}` : `${min} min`;
@@ -216,7 +248,19 @@ export function erroDoNomeNoPedido(nome: string): string | undefined {
 export function Agendar() {
   const roteador = useRouter();
   const busca = useSearchParams();
-  const [servicoId, setServicoId] = useState(busca.get("servicoId") ?? "");
+  /** D-25E-3: os serviços da reserva, o principal primeiro. A URL traz `servicoIds` (dois ou três) ou só `servicoId`. */
+  const [idsEscolhidos, setIdsEscolhidos] = useState<string[]>(() => {
+    const lista = listaDeIds(busca.get("servicoIds") ?? "");
+    const um = busca.get("servicoId");
+    return lista.length > 0 ? lista : um ? [um] : [];
+  });
+  const servicoId = idsEscolhidos[0] ?? "";
+  /** A lista inteira como chave ("a,b"): é o que as leituras da disponibilidade pedem e guardam (D-25E-5). */
+  const pedido = idsEscolhidos.join(",");
+  /** D-25E-1: painel "Adicionar serviço" aberto e os focos que ele devolve. */
+  const [somando, setSomando] = useState(false);
+  const botaoSomar = useRef<HTMLButtonElement>(null);
+  const focarNoSomar = useRef(false);
   const [barbeiroId, setBarbeiroId] = useState(busca.get("barbeiroId") ?? "");
   const [data, setData] = useState(busca.get("data") ?? "");
   const [escolhido, setEscolhido] = useState<{ chave: string; barbeiroId: string; inicio: string }>();
@@ -264,8 +308,8 @@ export function Agendar() {
   const barbeiroEfetivo = unico ? "" : barbeiroId;
 
   const disponibilidade = useConsulta(
-    () => buscarDisponibilidade(servicoId, data, barbeiroEfetivo),
-    [servicoId, data, barbeiroEfetivo],
+    () => buscarDisponibilidade(pedido, data, barbeiroEfetivo),
+    [pedido, data, barbeiroEfetivo],
     Boolean(servicoId) && dataValida,
   );
   const {
@@ -273,7 +317,7 @@ export function Agendar() {
     completo: semanaCompleta,
     falhou: semanaFalhou,
     tentarDeNovo,
-  } = useSemana(servicoId, barbeiroEfetivo, dias, setLimiteLido);
+  } = useSemana(pedido, barbeiroEfetivo, dias, setLimiteLido);
   useEffect(() => {
     const lido = disponibilidade.dados?.ultimaDataAgendavel;
     if (lido) setLimiteLido(lido);
@@ -296,12 +340,12 @@ export function Agendar() {
   }, [primeiroDiaLivre]);
 
   // M2 (Fatia 14D): o primeiro horário livre do primeiro dia livre, para marcar em um toque
-  const chaveDoProximo = `${servicoId}|${barbeiroEfetivo}`;
+  const chaveDoProximo = `${pedido}|${barbeiroEfetivo}`;
   useEffect(() => {
     if (!servicoId || !primeiroDiaLivre) return;
     const dia = primeiroDiaLivre;
     let vivo = true;
-    buscarDisponibilidade(servicoId, dia, barbeiroEfetivo).then(
+    buscarDisponibilidade(pedido, dia, barbeiroEfetivo).then(
       (r) => {
         const primeiro = r.barbeiros
           .flatMap((b) => b.horarios.map((inicio) => ({ barbeiroId: b.barbeiroId, inicio })))
@@ -329,7 +373,7 @@ export function Agendar() {
     const ultimo = somarDias(depoisDe, DIAS_DA_BUSCA);
     for (let d = somarDias(depoisDe, 1); d <= ultimo; d = somarDias(d, 1)) {
       try {
-        if (totalDeHorarios(await buscarDisponibilidade(servicoId, d, barbeiroEfetivo)) > 0) {
+        if (totalDeHorarios(await buscarDisponibilidade(pedido, d, barbeiroEfetivo)) > 0) {
           setProcurando(false);
           escolherDia(d);
           return;
@@ -343,7 +387,21 @@ export function Agendar() {
   }
 
   const servico = servicos.dados?.find((s) => s.id === servicoId);
-  const chave = `${servicoId}|${data}|${barbeiroEfetivo}`;
+  // D-25E-4: a soma da tela é conta de leitura sobre o catálogo; a verdade é o que `GET /disponibilidade` devolve para a lista
+  const catalogo = servicos.dados ?? [];
+  const escolhidos = idsEscolhidos
+    .map((id) => catalogo.find((s) => s.id === id))
+    .filter((s): s is Servico => Boolean(s));
+  const adicionais = escolhidos.slice(1);
+  const somaVarios = escolhidos.length > 1;
+  const somaDuracao = escolhidos.reduce((n, s) => n + s.duracaoMin, 0);
+  const somaCentavos = escolhidos.reduce((n, s) => n + s.precoCentavos, 0);
+  const nomeDosServicos = somaVarios ? escolhidos.map((s) => nomeCurto(s.nome)).join(" + ") : servico?.nome;
+  const principalSoma = servico?.somaComOutro !== false;
+  /** A resposta só vale para a lista que a tela tem agora; entre uma troca e a resposta, a conta local. */
+  const respostaDaLista = disponibilidade.dados?.servicoIds?.join(",") === pedido ? disponibilidade.dados : undefined;
+  const duracaoDoPedido = respostaDaLista?.duracaoMin ?? somaDuracao;
+  const chave = `${pedido}|${data}|${barbeiroEfetivo}`;
   const sel = escolhido?.chave === chave ? escolhido : undefined;
   const barbeiroEscolhido = barbeiros.dados?.find((b) => b.id === barbeiroId);
   const fusoDoDia = disponibilidade.dados?.fuso ?? FUSO_PADRAO;
@@ -362,16 +420,25 @@ export function Agendar() {
     if (!proximoLivre) return;
     escolherDia(proximoLivre.dia);
     setEscolhido({
-      chave: `${servicoId}|${proximoLivre.dia}|${barbeiroEfetivo}`,
+      chave: `${pedido}|${proximoLivre.dia}|${barbeiroEfetivo}`,
       barbeiroId: proximoLivre.barbeiroId,
       inicio: proximoLivre.inicio,
     });
   }
 
+  /** D-25E-6: `servicoId` é o primeiro (o passo de dados lê só ele); com 2 ou 3, `servicoIds` leva todos. */
+  function parametrosDaReserva(escolha: { barbeiroId: string; inicio: string }) {
+    return new URLSearchParams({
+      servicoId,
+      ...(idsEscolhidos.length > 1 ? { servicoIds: pedido } : {}),
+      barbeiroId: escolha.barbeiroId,
+      inicio: escolha.inicio,
+    });
+  }
+
   function continuar() {
     if (!sel) return;
-    const p = new URLSearchParams({ servicoId, barbeiroId: sel.barbeiroId, inicio: sel.inicio });
-    roteador.push(`/agendar/dados?${p.toString()}`);
+    roteador.push(`/agendar/dados?${parametrosDaReserva(sel).toString()}`);
   }
 
   // Serviço: no celular, com um serviço escolhido a lista dá lugar ao cartão (nome, "60 min", preço) com "Trocar".
@@ -393,10 +460,36 @@ export function Agendar() {
     focarNoCartao.current = true;
     setTrocando(false);
   }
+  /** D-25E-3: troca só o principal; os adicionais que ainda somam (e não repetem o novo) ficam. */
   function escolherServico(id: string) {
     focarNoCartao.current = trocando;
-    setServicoId(id);
+    const noCatalogo = (x: string) => servicos.dados?.find((s) => s.id === x);
+    setIdsEscolhidos((atual) => {
+      if (noCatalogo(id)?.somaComOutro === false) return [id];
+      const mantidos = atual.slice(1).filter((x) => x !== id && noCatalogo(x)?.somaComOutro !== false);
+      return [id, ...mantidos].slice(0, MAXIMO_DE_SERVICOS);
+    });
     setTrocando(false);
+  }
+  function alternarAdicional(id: string) {
+    setIdsEscolhidos((atual) =>
+      atual.includes(id) ? atual.filter((x) => x !== id) : atual.length < MAXIMO_DE_SERVICOS ? [...atual, id] : atual,
+    );
+  }
+  function tirarAdicional(id: string) {
+    focarNoSomar.current = true;
+    setIdsEscolhidos((atual) => atual.filter((x) => x !== id));
+  }
+  useEffect(() => {
+    if (focarNoSomar.current) {
+      focarNoSomar.current = false;
+      botaoSomar.current?.focus();
+    }
+  }, [idsEscolhidos]);
+  /** "Ver horários": fecha o painel e leva o foco à lista de horários. */
+  function verHorarios() {
+    setSomando(false);
+    document.getElementById("passo-horario")?.focus();
   }
 
   const comWhatsapp = (barbeiros.dados ?? []).filter((b) => Boolean(b.whatsapp));
@@ -423,9 +516,7 @@ export function Agendar() {
           }),
         )
       : undefined;
-  const hrefDaReserva = sel
-    ? `/agendar/dados?${new URLSearchParams({ servicoId, barbeiroId: sel.barbeiroId, inicio: sel.inicio }).toString()}`
-    : undefined;
+  const hrefDaReserva = sel ? `/agendar/dados?${parametrosDaReserva(sel).toString()}` : undefined;
 
   // ---- Fila de dias (D-25C-4): só os dias com horário livre, a partir do primeiro ----
   const tamanhoDaFila = computador ? FILA_NO_COMPUTADOR : FILA_NO_CELULAR;
@@ -448,10 +539,14 @@ export function Agendar() {
   const barbeiroDoCartao =
     barbeiroDoPedido?.nomeExibicao ??
     (unico ? barbeiros.dados?.[0]?.nomeExibicao : (barbeiroEscolhido?.nomeExibicao ?? "Qualquer barbeiro"));
-  const precoDoCartao = servico ? precoSemCentavos(formatarPreco(servico)) : undefined;
+  const precoDoCartao = servico
+    ? somaVarios
+      ? precoDaSoma(somaCentavos)
+      : precoSemCentavos(formatarPreco(servico))
+    : undefined;
   const linhaDoCartao =
     sel && servico
-      ? `${diaDoCartao} · ${formatarHora(sel.inicio, fusoDoDia)} · ${servico.nome}`
+      ? `${diaDoCartao} · ${formatarHora(sel.inicio, fusoDoDia)} · ${nomeDosServicos}`
       : servico
         ? computador
           ? "Escolha um horário ao lado"
@@ -611,6 +706,120 @@ export function Agendar() {
               }
             </EstadoDaConsulta>
           </div>
+          {!modoWhatsapp && servico && (
+            <div className="servicos-somar">
+              {adicionais.length > 0 && (
+                <ul className="servicos-adicionais" aria-label="Serviços adicionais">
+                  {adicionais.map((s) => (
+                    <li key={s.id} className="servico-adicional">
+                      <span>
+                        <strong>{s.nome}</strong>
+                        <br />
+                        <span className="hora">+{duracaoEmTexto(s.duracaoMin)}</span> ·{" "}
+                        <span className="preco">{precoSemCentavos(formatarPreco(s))}</span>
+                      </span>
+                      <button
+                        type="button"
+                        className="link-botao"
+                        aria-label={`Tirar ${s.nome}`}
+                        onClick={() => tirarAdicional(s.id)}
+                      >
+                        Tirar
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <button
+                type="button"
+                className="botao-tracejado"
+                ref={botaoSomar}
+                aria-expanded={somando}
+                aria-controls="painel-somar"
+                aria-describedby={principalSoma ? undefined : "motivo-principal-nao-soma"}
+                disabled={!principalSoma}
+                onClick={() => setSomando((aberto) => !aberto)}
+              >
+                + Adicionar outro serviço
+              </button>
+              {!principalSoma && (
+                <p id="motivo-principal-nao-soma" className="nota">
+                  Este serviço não soma com outro.
+                </p>
+              )}
+              {somando && principalSoma && (
+                <fieldset id="painel-somar" className="painel-somar">
+                  <legend>Adicionar serviço</legend>
+                  <p className="nota">
+                    Dá para somar até {MAXIMO_DE_SERVICOS} serviços. Cada um ocupa horas seguidas na agenda.
+                  </p>
+                  <div className="lista opcoes">
+                    {catalogo.map((s) => {
+                      const principal = s.id === servicoId;
+                      const marcado = idsEscolhidos.includes(s.id);
+                      const naoSoma = s.somaComOutro === false && !principal;
+                      const cheio = !marcado && idsEscolhidos.length >= MAXIMO_DE_SERVICOS;
+                      const duracao = principal ? "escolhido" : `+${duracaoEmTexto(s.duracaoMin)}`;
+                      const preco = precoSemCentavos(formatarPreco(s));
+                      return (
+                        <label key={s.id} className="opcao" data-desabilitado={principal || naoSoma || cheio}>
+                          <input
+                            type="checkbox"
+                            checked={marcado}
+                            disabled={principal || naoSoma || cheio}
+                            aria-label={`${s.nome}, ${duracao}, ${preco}`}
+                            aria-describedby={naoSoma ? `motivo-nao-soma-${s.id}` : undefined}
+                            onChange={() => alternarAdicional(s.id)}
+                          />
+                          <span>
+                            <strong>{s.nome}</strong>
+                            <br />
+                            <span className="hora">{duracao}</span> · <span className="preco">{preco}</span>
+                            {naoSoma && (
+                              <>
+                                <br />
+                                <span id={`motivo-nao-soma-${s.id}`} className="nota">
+                                  Não soma com outro serviço
+                                </span>
+                              </>
+                            )}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <div className="quanto-tempo">
+                    <h3 id="quanto-tempo">Quanto tempo ocupa</h3>
+                    <ol aria-labelledby="quanto-tempo">
+                      {escolhidos.map((_, i) => {
+                        const ate = escolhidos.slice(0, i + 1);
+                        const minutos = ate.reduce((n, s) => n + s.duracaoMin, 0);
+                        const centavos = ate.reduce((n, s) => n + s.precoCentavos, 0);
+                        const rotulo =
+                          i === 0 ? `Só ${nomeCurto(ate[0].nome)}` : ate.map((s) => nomeCurto(s.nome)).join(" + ");
+                        return (
+                          <li key={rotulo} aria-current={i === escolhidos.length - 1 ? "true" : undefined}>
+                            <span>{rotulo}</span>{" "}
+                            <span>
+                              {horasCurtas(minutos)} · {precoDaSoma(centavos)}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
+                  <div className="painel-somar-rodape">
+                    <p className="painel-somar-total">
+                      Total <strong>{precoDaSoma(somaCentavos)}</strong>
+                    </p>
+                    <Botao variante="principal" onClick={verHorarios}>
+                      Ver horários
+                    </Botao>
+                  </div>
+                </fieldset>
+              )}
+            </div>
+          )}
           {!modoWhatsapp && hrefDoEduardo && (
             <p className="linha-whatsapp">
               Não achou o corte que quer?{" "}
@@ -654,6 +863,9 @@ export function Agendar() {
           <h2 id="passo-dia" className="rotulo-secao">
             Próximo dia livre
           </h2>
+          {duracaoDoPedido > 60 && (
+            <p className="nota">Só aparecem horários com {duracaoEmTexto(duracaoDoPedido)} livres seguidas.</p>
+          )}
           <div className="fila-dias-caixa">
             <div
               role={servicoId ? "radiogroup" : undefined}
@@ -749,7 +961,7 @@ export function Agendar() {
 
         {servicoId && !disponibilidade.erro && (
           <section aria-labelledby="passo-horario">
-            <h2 id="passo-horario" className="rotulo-secao">
+            <h2 id="passo-horario" className="rotulo-secao" tabIndex={-1}>
               {diaDosHorarios ? `Horários de ${diaDosHorarios}` : "Horários"}
             </h2>
             <div className="grade-horarios">
@@ -757,14 +969,50 @@ export function Agendar() {
                 <EstadoDaConsulta consulta={disponibilidade}>
                   {(d) => {
                     const dia = `${d.data}T12:00:00Z`;
-                    const grupos = d.barbeiros
+                    // D-25E-7: equipe fechada traz só o dono (e a tela não mostra mais ninguém); liberada mostra a caixa do dono
+                    const donoDoDia = d.barbeiros.find((b) => b.dono === true);
+                    const visiveis =
+                      d.equipeLiberada === false ? d.barbeiros.filter((b) => b.dono === true) : d.barbeiros;
+                    const equipeAberta = d.equipeLiberada === true && donoDoDia !== undefined;
+                    const grupos = visiveis
                       .map((b) => ({ ...b, horarios: b.horarios.filter((h) => h !== ocupado) }))
                       .filter((b) => b.horarios.length > 0);
                     // E18: dia aberto sem nenhum horário (cheio, ou uma folga de parte do dia tirou todos) fica "cheio", nunca
                     // "Fechado"; só o dia com o expediente fechado diz "Fechado", e sem o motivo
+                    const proximoDoDono = equipeAberta ? d.proximoHorarioDoDono : null;
+                    const primeiroNomeDoDono = donoDoDia?.nomeExibicao.split(" ")[0];
+                    const diaDoProximo = proximoDoDono ? diaNoFuso(new Date(proximoDoDono), d.fuso) : undefined;
+                    const semanaDoProximo = proximoDoDono ? formatarDiaDaSemana(proximoDoDono, d.fuso) : "";
+                    const semanaDoDia = formatarDiaDaSemana(dia, d.fuso);
+                    const avisoDoDono = equipeAberta && (
+                      <div className="equipe-do-dia">
+                        <p className="etiqueta">
+                          {capitalizar(semanaDoDia)}, {Number(d.data.slice(8, 10))} · com o {primeiroNomeDoDono}
+                        </p>
+                        <div className="caixa-equipe">
+                          <p>
+                            <strong>Os horários do {primeiroNomeDoDono} neste dia já estão completos</strong>
+                          </p>
+                          {proximoDoDono && (
+                            <p>
+                              O próximo horário disponível com ele é {semanaDoProximo},{" "}
+                              {formatarDataCurta(proximoDoDono, d.fuso)}, às {formatarHora(proximoDoDono, d.fuso)}
+                            </p>
+                          )}
+                        </div>
+                        {proximoDoDono && diaDoProximo && (
+                          <Botao variante="principal" onClick={() => escolherDia(diaDoProximo)}>
+                            Agendar com o {primeiroNomeDoDono} {naSemana(semanaDoProximo)},{" "}
+                            {Number(diaDoProximo.slice(8, 10))}
+                          </Botao>
+                        )}
+                        {grupos.length > 0 && <p className="rotulo-secao">Ou {naSemana(semanaDoDia)}, com a equipe</p>}
+                      </div>
+                    );
                     if (grupos.length === 0)
                       return (
                         <div>
+                          {avisoDoDono}
                           <p role="status">
                             {diaFechado(d)
                               ? textoDoDiaFechado(d.data, d.barbeiros[0]?.expediente?.motivoFechado)
@@ -794,97 +1042,105 @@ export function Agendar() {
                       );
                     const livres = grupos.reduce((n, g) => n + g.horarios.length, 0);
                     return (
-                      <div role="radiogroup" aria-labelledby="passo-horario">
-                        <p className="etiqueta">
-                          {livres} {livres === 1 ? "horário livre" : "horários livres"}
-                        </p>
-                        {grupos.map((b) => (
-                          <div
-                            key={b.barbeiroId}
-                            role="group"
-                            aria-label={`Horários de ${b.nomeExibicao}, ${formatarDiaDaSemana(dia, d.fuso)} ${formatarDataCurta(dia, d.fuso)}`}
-                          >
-                            <h3>{b.nomeExibicao}</h3>
-                            {b.expediente?.aberto && b.expediente.inicio && b.expediente.fim && (
-                              <p className="nota">
-                                Atende das {horaCurta(b.expediente.inicio, fusoDoDia)} às{" "}
-                                {horaCurta(b.expediente.fim, fusoDoDia)}
-                              </p>
-                            )}
-                            {PERIODOS.map((periodo) => {
-                              const almoco = b.expediente?.almoco;
-                              const noAlmoco = (iso: string) =>
-                                !!almoco &&
-                                new Date(iso).getTime() >= new Date(almoco.inicio).getTime() &&
-                                new Date(iso).getTime() < new Date(almoco.fim).getTime();
-                              const todos = comIndisponiveis(b.horarios).filter((h) => !noAlmoco(h.inicio));
-                              const chips = todos.filter(
-                                (h) => periodoDe(formatarHora(h.inicio, fusoDoDia)) === periodo,
-                              );
-                              if (!chips.some((h) => h.livre)) return null;
-                              // AF-11: a faixa "Fechado · 12h às 13h" entra antes do primeiro período que começa depois do almoço
-                              const primeiroDepois = PERIODOS.find((p) =>
-                                todos.some(
-                                  (h) =>
-                                    h.livre &&
-                                    periodoDe(formatarHora(h.inicio, fusoDoDia)) === p &&
-                                    !!almoco &&
-                                    new Date(h.inicio).getTime() >= new Date(almoco.fim).getTime(),
-                                ),
-                              );
-                              const faixa = almoco && primeiroDepois === periodo && (
-                                <p className="faixa-fechado">
-                                  Fechado · {horaCurta(almoco.inicio, fusoDoDia)} às {horaCurta(almoco.fim, fusoDoDia)}
+                      <>
+                        {avisoDoDono}
+                        <div role="radiogroup" aria-labelledby="passo-horario">
+                          <p className="etiqueta">
+                            {livres} {livres === 1 ? "horário livre" : "horários livres"}
+                          </p>
+                          {grupos.map((b) => (
+                            <div
+                              key={b.barbeiroId}
+                              role="group"
+                              aria-label={`Horários de ${b.nomeExibicao}, ${formatarDiaDaSemana(dia, d.fuso)} ${formatarDataCurta(dia, d.fuso)}`}
+                            >
+                              <h3>{b.nomeExibicao}</h3>
+                              {equipeAberta && b.dono !== true && <p className="nota">Equipe Altas Horas</p>}
+                              {b.expediente?.aberto && b.expediente.inicio && b.expediente.fim && (
+                                <p className="nota">
+                                  Atende das {horaCurta(b.expediente.inicio, fusoDoDia)} às{" "}
+                                  {horaCurta(b.expediente.fim, fusoDoDia)}
                                 </p>
-                              );
-                              return (
-                                <Fragment key={periodo}>
-                                  {faixa}
-                                  <div role="group" aria-label={periodo} className="periodo-horarios">
-                                    <h4>{periodo}</h4>
-                                    <div className="horarios horarios-chips">
-                                      {chips.map((h) =>
-                                        h.livre ? (
-                                          <label key={h.inicio} className="botao botao-secundario horario chip-horario">
-                                            <input
-                                              type="radio"
-                                              name="horario"
-                                              value={`${b.barbeiroId}|${h.inicio}`}
-                                              className="radio-do-chip"
-                                              checked={sel?.inicio === h.inicio && sel.barbeiroId === b.barbeiroId}
-                                              onChange={() =>
-                                                setEscolhido({ chave, barbeiroId: b.barbeiroId, inicio: h.inicio })
-                                              }
-                                            />
-                                            {formatarHora(h.inicio, fusoDoDia)}
-                                          </label>
-                                        ) : (
-                                          <label
-                                            key={h.inicio}
-                                            className="botao botao-secundario horario chip-horario chip-indisponivel"
-                                          >
-                                            <input
-                                              type="radio"
-                                              name="horario"
-                                              value={`${b.barbeiroId}|${h.inicio}`}
-                                              className="radio-do-chip"
-                                              disabled
-                                              checked={false}
-                                              onChange={() => undefined}
-                                            />
-                                            {formatarHora(h.inicio, fusoDoDia)}
-                                            <span className="so-leitor"> indisponível</span>
-                                          </label>
-                                        ),
-                                      )}
+                              )}
+                              {PERIODOS.map((periodo) => {
+                                const almoco = b.expediente?.almoco;
+                                const noAlmoco = (iso: string) =>
+                                  !!almoco &&
+                                  new Date(iso).getTime() >= new Date(almoco.inicio).getTime() &&
+                                  new Date(iso).getTime() < new Date(almoco.fim).getTime();
+                                const todos = comIndisponiveis(b.horarios).filter((h) => !noAlmoco(h.inicio));
+                                const chips = todos.filter(
+                                  (h) => periodoDe(formatarHora(h.inicio, fusoDoDia)) === periodo,
+                                );
+                                if (!chips.some((h) => h.livre)) return null;
+                                // AF-11: a faixa "Fechado · 12h às 13h" entra antes do primeiro período que começa depois do almoço
+                                const primeiroDepois = PERIODOS.find((p) =>
+                                  todos.some(
+                                    (h) =>
+                                      h.livre &&
+                                      periodoDe(formatarHora(h.inicio, fusoDoDia)) === p &&
+                                      !!almoco &&
+                                      new Date(h.inicio).getTime() >= new Date(almoco.fim).getTime(),
+                                  ),
+                                );
+                                const faixa = almoco && primeiroDepois === periodo && (
+                                  <p className="faixa-fechado">
+                                    Fechado · {horaCurta(almoco.inicio, fusoDoDia)} às{" "}
+                                    {horaCurta(almoco.fim, fusoDoDia)}
+                                  </p>
+                                );
+                                return (
+                                  <Fragment key={periodo}>
+                                    {faixa}
+                                    <div role="group" aria-label={periodo} className="periodo-horarios">
+                                      <h4>{periodo}</h4>
+                                      <div className="horarios horarios-chips">
+                                        {chips.map((h) =>
+                                          h.livre ? (
+                                            <label
+                                              key={h.inicio}
+                                              className="botao botao-secundario horario chip-horario"
+                                            >
+                                              <input
+                                                type="radio"
+                                                name="horario"
+                                                value={`${b.barbeiroId}|${h.inicio}`}
+                                                className="radio-do-chip"
+                                                checked={sel?.inicio === h.inicio && sel.barbeiroId === b.barbeiroId}
+                                                onChange={() =>
+                                                  setEscolhido({ chave, barbeiroId: b.barbeiroId, inicio: h.inicio })
+                                                }
+                                              />
+                                              {formatarHora(h.inicio, fusoDoDia)}
+                                            </label>
+                                          ) : (
+                                            <label
+                                              key={h.inicio}
+                                              className="botao botao-secundario horario chip-horario chip-indisponivel"
+                                            >
+                                              <input
+                                                type="radio"
+                                                name="horario"
+                                                value={`${b.barbeiroId}|${h.inicio}`}
+                                                className="radio-do-chip"
+                                                disabled
+                                                checked={false}
+                                                onChange={() => undefined}
+                                              />
+                                              {formatarHora(h.inicio, fusoDoDia)}
+                                              <span className="so-leitor"> indisponível</span>
+                                            </label>
+                                          ),
+                                        )}
+                                      </div>
                                     </div>
-                                  </div>
-                                </Fragment>
-                              );
-                            })}
-                          </div>
-                        ))}
-                      </div>
+                                  </Fragment>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                      </>
                     );
                   }}
                 </EstadoDaConsulta>
@@ -930,10 +1186,10 @@ export function Agendar() {
             {sel ? `${linhaDoCartao}${precoDoCartao ? ` ${precoDoCartao}` : ""}` : ""}
           </p>
           <dl className="seu-agendamento-dados">
-            <dt>Serviço</dt>
-            <dd>{servico?.nome ?? "-"}</dd>
+            <dt>{somaVarios ? "Serviços" : "Serviço"}</dt>
+            <dd>{nomeDosServicos ?? "-"}</dd>
             <dt>Duração</dt>
-            <dd>{servico ? duracaoEmTexto(servico.duracaoMin) : "-"}</dd>
+            <dd>{servico ? duracaoEmTexto(somaVarios ? somaDuracao : servico.duracaoMin) : "-"}</dd>
             <dt>Com</dt>
             <dd>{barbeiroDoCartao ?? "-"}</dd>
             <dt>Dia</dt>
