@@ -6,6 +6,7 @@ import { BFF, http, HttpResponse, servidor } from "./msw";
 import { renderizar } from "./render";
 import { Pagamento } from "@/telas/Pagamento";
 import { CPF_DE_TESTE } from "./dados";
+import { CPF_SINTETICO_MASCARADO } from "./cpf-sintetico";
 
 export const cobrancaPix = (extra: Record<string, unknown> = {}) => ({
   id: "c0000000-0000-4000-8000-000000000001",
@@ -15,7 +16,7 @@ export const cobrancaPix = (extra: Record<string, unknown> = {}) => ({
   valorCentavos: 5500,
   pix: { copiaECola: "SIMULADO-0001-ABCDEF", qrCodeBase64: null, expiraEm: reserva().expiraEm },
   cartao: null,
-  cpfMascarado: "***.***.***-25",
+  cpfMascarado: CPF_SINTETICO_MASCARADO,
   ...extra,
 });
 

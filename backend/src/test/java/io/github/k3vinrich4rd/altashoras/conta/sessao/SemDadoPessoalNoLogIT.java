@@ -1,5 +1,8 @@
 package io.github.k3vinrich4rd.altashoras.conta.sessao;
 
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.DIGITOS;
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.FORMATADO;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -128,8 +131,8 @@ class SemDadoPessoalNoLogIT {
         // O CPF nunca é aceito no cadastro: a recusa (400) também não pode devolver o valor ao log.
         mvc.perform(json(post("/auth/cadastro"), """
                 { "nome": "Cliente Teste", "email": "outro.%s", "whatsapp": "(11) 90000-0001", "senha": "%s",
-                  "cpf": "52998224725" }
-                """.formatted(email, ContaDeTeste.SENHA)).with(ContaDeTeste.ip(ip))).andExpect(status().isBadRequest());
+                  "cpf": "%s" }
+                """.formatted(email, ContaDeTeste.SENHA, DIGITOS)).with(ContaDeTeste.ip(ip))).andExpect(status().isBadRequest());
         Sessao sessao = ContaDeTeste.entrar(mvc, email, ContaDeTeste.SENHA);
         String acesso = "Bearer " + sessao.acesso();
 
@@ -162,7 +165,7 @@ class SemDadoPessoalNoLogIT {
                 .doesNotContain(email).doesNotContain("outro." + email)
                 .doesNotContain("11900000001").doesNotContain("90000-0001")
                 .doesNotContain("01001000").doesNotContain("01001-000")
-                .doesNotContain("52998224725").doesNotContain("529.982.247-25")
+                .doesNotContain(DIGITOS).doesNotContain(FORMATADO)
                 .doesNotContain(ip).doesNotContain("203.0.113.9")
                 .doesNotContain("visitante.antigo@exemplo.test").doesNotContain("11977770001").doesNotContain("Visitante Antigo")
                 .doesNotContain(sessao.acesso()).doesNotContain(sessao.refresh())
