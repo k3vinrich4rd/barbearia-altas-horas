@@ -1329,6 +1329,156 @@ html:has(:is(.agendar-principal, .agendar-fallback)[data-pronto="false"]) :is(.r
   text-decoration: underline;
 }
 
+/* ---- Fatia 25E: somar até 3 serviços (C03/D01) e equipe só com o dia do Eduardo completo (C04/D02). Só tokens. ---- */
+.servicos-somar {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-top: var(--space-3);
+}
+
+.servicos-somar .botao-tracejado {
+  margin-top: 0;
+}
+
+.servicos-somar .botao-tracejado:disabled {
+  cursor: not-allowed;
+  color: var(--texto-suave);
+}
+
+.servicos-somar .nota {
+  margin: 0;
+}
+
+.servicos-adicionais {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.servico-adicional {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-md);
+  background: var(--superficie);
+}
+
+.servico-adicional .hora {
+  color: var(--texto-suave);
+}
+
+.painel-somar {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--traco-1) dashed var(--borda-forte);
+  border-radius: var(--radius-md);
+}
+
+.painel-somar legend {
+  padding: 0 var(--space-2);
+  font-family: var(--tipo-rotulo-familia);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--traco-2);
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.painel-somar .opcao[data-desabilitado="true"]:not(:has(input:checked)) {
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.painel-somar .opcao .nota {
+  color: inherit;
+}
+
+.quanto-tempo {
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda);
+  border-radius: var(--radius-md);
+}
+
+.quanto-tempo h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--traco-2);
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.quanto-tempo ol {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quanto-tempo li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--texto-suave);
+}
+
+.quanto-tempo li[aria-current="true"] {
+  color: var(--texto);
+  font-weight: var(--tipo-rotulo-peso);
+}
+
+.quanto-tempo li[aria-current="true"] span:first-child::after {
+  content: " ✓";
+}
+
+.painel-somar-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.painel-somar-total {
+  margin: 0;
+}
+
+.painel-somar-total strong {
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+}
+
+.equipe-do-dia {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-bottom: var(--space-4);
+}
+
+.caixa-equipe {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-md);
+}
+
+.caixa-equipe p {
+  margin: 0;
+}
+
+.equipe-do-dia .rotulo-secao {
+  margin: var(--space-2) 0 0;
+}
+
 /* Horários: altura reservada para a grade (CLS); a lista de 6 serviços do computador já tem a sua. */
 .grade-horarios {
   min-height: var(--medida-grade-horarios);
