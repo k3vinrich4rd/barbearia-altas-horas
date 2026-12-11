@@ -39,7 +39,7 @@ As telas finais pedem coisas que o contrato 1.14.3 não tem:
 - **Custo.** Cada consulta de disponibilidade calcula também o dia do dono e, quando ele está completo, procura o próximo início dele até o horizonte (uma busca por chamada, que pode parar no primeiro dia livre).
 - **O comportamento muda para quem já usa a API**, mesmo sem mandar `servicoIds`: com o dono livre, a equipe some da disponibilidade e a reserva pública com ela dá `422`. Testes de integração que reservam com barbeiro da equipe precisam completar o dia do dono antes.
 - **Migração da duração.** Serviço já gravado com duração fora de 60 ou 120 minutos precisa ser ajustado na implementação (por exemplo, uma migração Flyway que leva ao múltiplo de 60 mais próximo, de 60 a 120, com registro na auditoria). Reservas antigas ficam como estão, com a duração congelada.
-- **O `oasdiff` aponta** o enum `CodigoErro` ganhando dois valores em cada operação (394 linhas) e o `duracaoMin` do `POST /admin/servicos` mais apertado (3 linhas), aceitos em `docs/contrato/oasdiff-quebras-aceitas.txt` citando a D235. Só o painel do dono chama essa rota. Erro novo só se acrescenta (ADR 0005).
+- **O `oasdiff` aponta** o enum `CodigoErro` ganhando dois valores em cada operação (394 linhas) e o `duracaoMin` mais apertado no `POST /admin/servicos` e no `PUT /admin/servicos/{id}` (3 linhas cada; o `PUT` herda o `ServicoRequest` pelo `allOf` e só aparece com `--flatten-allof`, que o gate passou a usar), aceitos em `docs/contrato/oasdiff-quebras-aceitas.txt` citando a D235. Só o painel do dono chama essa rota. Erro novo só se acrescenta (ADR 0005).
 
 ## Ponto aberto
 

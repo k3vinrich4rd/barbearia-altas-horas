@@ -32,4 +32,12 @@ espera 1 "D### só num título (D996) falha" -- env ACEITAS="$t/titulo.txt" DECI
 grep -q 'D996' "$t/saida" || { echo "FALHA mensagem não cita a D996"; falhou=1; }
 
 espera 0 "estado real (D226) passa" -- sh "$s"
+
+# --flatten-allof (D235): uma quebra dentro de um schema com allOf, como o duracaoMin do PUT /admin/servicos/{id}
+# (ServicoUpdateRequest = allOf[ServicoRequest, ...]), tem que ser vista como erro. Sem as 3 linhas do PUT nas aceitas,
+# o gate falha; com elas, passa. Sem o --flatten-allof, essa quebra sai só como aviso e o gate passaria.
+grep -v '^PUT /admin/servicos/{id} the `duracaoMin`' "$raiz/docs/contrato/oasdiff-quebras-aceitas.txt" > "$t/sem-put.txt"
+espera 1 "quebra de duracaoMin no PUT (allOf) sem exceção falha" -- env ACEITAS="$t/sem-put.txt" sh "$s"
+grep -q 'PUT /admin/servicos/{id}' "$t/saida" || { echo "FALHA a saída não mostra a quebra do PUT"; falhou=1; }
+espera 0 "quebra de duracaoMin no PUT (allOf) com exceção passa" -- sh "$s"
 exit "$falhou"

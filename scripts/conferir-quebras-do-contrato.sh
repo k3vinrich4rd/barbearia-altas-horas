@@ -1,6 +1,6 @@
 #!/bin/sh
 # Compara o contrato do PR com o da main (D229). Falha em toda quebra que não está em
-# docs/contrato/oasdiff-quebras-aceitas.txt (cada linha cita a D### que a justifica, e a D###
+# docs/contrato/oasdiff-quebras-aceitas.txt, com os ramos do allOf juntos (--flatten-allof). Cada linha cita a D### que a justifica, e a D###
 # precisa existir como linha da tabela de decisões em docs/planejamento/decisoes.md; título não vale).
 # Uso: sh scripts/conferir-quebras-do-contrato.sh [ref-base] [contrato]   (padrão: origin/main e docs/contrato/openapi.yaml)
 set -eu
@@ -32,4 +32,6 @@ if cmp -s "$BASE" "$CONTRATO"; then
   echo "Aviso: o contrato é igual ao de $BASE_REF (nada a comparar nesta mudança)."
 fi
 echo "Base: $BASE_REF ($(grep -m1 '^  version:' "$BASE" | tr -d ' ')) · PR: $(grep -m1 '^  version:' "$CONTRATO" | tr -d ' ')"
-"$OASDIFF" breaking "$BASE" "$CONTRATO" --fail-on ERR --err-ignore "$ACEITAS"
+# --flatten-allof: junta os ramos do allOf antes de comparar. Sem ele, uma quebra dentro de um schema com
+# allOf (ex.: ServicoUpdateRequest = allOf[ServicoRequest, ...]) sai só como aviso e o gate deixaria passar.
+"$OASDIFF" breaking "$BASE" "$CONTRATO" --flatten-allof --fail-on ERR --err-ignore "$ACEITAS"
