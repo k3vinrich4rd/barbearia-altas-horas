@@ -41,8 +41,8 @@ export function FachadaIlustrada() {
       <rect x="104" y="138" width="272" height="12" />
       <rect x="128" y="150" width="224" height="22" />
       <path d="M139.2 150v22M150.4 150v22M161.6 150v22M172.8 150v22M184.0 150v22M195.2 150v22M206.4 150v22M217.6 150v22M228.8 150v22M240.0 150v22M251.2 150v22M262.4 150v22M273.6 150v22M284.8 150v22M296.0 150v22M307.2 150v22M318.4 150v22M329.6 150v22M340.8 150v22" />
-      <circle cx="200" cy="180" r="3" className="tinta-vermelha" />
-      <circle cx="280" cy="180" r="3" className="tinta-vermelha" />
+      <circle cx="200" cy="180" r="3" className="tinta-cheia" />
+      <circle cx="280" cy="180" r="3" className="tinta-cheia" />
       <path d="M110 150v162M128 150v162M352 150v162M370 150v162" />
       <path
         d="M110 170h18M110 190h18M110 210h18M110 230h18M110 250h18M110 270h18M110 290h18M110 310h18M352 210h18M352 230h18M352 250h18M352 270h18M352 290h18M352 310h18"
@@ -61,7 +61,7 @@ export function FachadaIlustrada() {
       <path d="M240 186v126M232 238v24M248 238v24" />
       <path
         d="M206 220l24-28M214 232l16-18M318 220l24-28M326 232l16-18M136 304l10-12M248 304l10-12"
-        className="traco-azul"
+        className="traco-suave"
       />
       <path
         d="M166 186v8M160 200a6 6 0 0 1 12 0zM214 186v8M208 200a6 6 0 0 1 12 0zM266 186v8M260 200a6 6 0 0 1 12 0zM314 186v8M308 200a6 6 0 0 1 12 0z"

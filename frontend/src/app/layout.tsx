@@ -15,7 +15,14 @@ import { COR_DA_MARCA, DESCRICAO_DO_SITE, IMAGEM_DE_PREVIA, NOME_DO_APP, URL_DO_
 
 // D-1 (design system v2, 18/11/2026): Playfair Display 700, servida pelo nosso domínio no build (nenhum pedido ao Google
 // em tempo de execução), com display: swap. A variável alimenta `--font-display` em globais.css; Georgia é a reserva.
-const playfair = Playfair_Display({ weight: "700", subsets: ["latin"], display: "swap", variable: "--fonte-playfair" });
+// Fatia 25A (D234): também o itálico, para o trecho em itálico dos títulos do design final.
+const playfair = Playfair_Display({
+  weight: "700",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--fonte-playfair",
+});
 
 // Fatia 19 (D223, decisão 3): prévia ao compartilhar (WhatsApp, LinkedIn), ícones e cor do navegador. Cada página
 // acrescenta o seu `title`, a sua `description` e o seu `alternates.canonical` (relativo a `metadataBase`).
@@ -60,7 +67,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#conteudo" className="pular-conteudo">
           Pular para o conteúdo
         </a>
-        <div className="xadrez" aria-hidden="true" />
+        {/* Fatia 25A (D234): faixa tracejada no topo e no fim de toda página, como no design final */}
+        <div className="faixa-tracejada" aria-hidden="true" />
         <SessaoProvider>
           <PainelDeAcessibilidade />
           <Menu />
@@ -69,6 +77,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="conteudo">{children}</main>
         </SessaoProvider>
         <Rodape />
+        <div className="faixa-tracejada" aria-hidden="true" />
         <BarraAgendar />
       </body>
     </html>

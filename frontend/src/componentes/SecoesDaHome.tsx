@@ -8,7 +8,6 @@ import { api, chamar } from "@/api/cliente";
 import { FOTO_SEM_DATA, HISTORIA, IMAGENS, MARCOS } from "@/conteudo/historia";
 import { AbrirWhatsapp } from "./ContatoWhatsapp";
 import { Icone } from "./Icone";
-import { CadeiraDeBarbeiro, PosteDeBarbeiro } from "./Ornamentos";
 
 /** Botão "Abrir o WhatsApp", no cartão 3 de "Como marcar" (Fatia 17, decisão 2). O número é público e vem só de
  * GET /barbeiros (6D), com o primeiro nome do barbeiro. Sem número, o botão some e o resto do cartão fica. */
@@ -223,16 +222,9 @@ export function Trajetoria() {
   return (
     <section id="quem-somos" aria-labelledby="t-quem-somos" className="secao">
       <div id="trajetoria" className="duas-colunas">
-        <div className="coluna-retrato">
-          <figure className="retrato">
-            <Image src={IMAGENS.retrato.src} alt={IMAGENS.retrato.alt} width={360} height={360} />
-          </figure>
-          {/* Fatia 23B (D232, decisão 5): poste e cadeira só a partir do tablet (48rem) */}
-          <div className="ornamento-lateral" aria-hidden="true">
-            <PosteDeBarbeiro />
-            <CadeiraDeBarbeiro />
-          </div>
-        </div>
+        <figure className="retrato">
+          <Image src={IMAGENS.retrato.src} alt={IMAGENS.retrato.alt} width={360} height={360} />
+        </figure>
         <div>
           <p className="sobretitulo">Quem somos</p>
           <h2 id="t-quem-somos" tabIndex={-1}>

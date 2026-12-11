@@ -20,9 +20,9 @@ import io.github.k3vinrich4rd.altashoras.DadosDeTeste;
 public final class PagamentosDeTeste {
 
     public static final LocalDate TERCA = LocalDate.of(2026, 12, 1);
-    /** CPF válido de teste (gerado só para teste; não é de ninguém). */
-    public static final String CPF = "529.982.247-25";
-    public static final String CPF_SO_DIGITOS = "52998224725";
+    /** CPF sintético de teste (base 111222333 com os dígitos verificadores calculados; não é de ninguém). */
+    public static final String CPF = io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.FORMATADO;
+    public static final String CPF_SO_DIGITOS = io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.DIGITOS;
     public static final String TOKEN_DO_WEBHOOK = "token-do-webhook-so-de-teste";
 
     /** Reserva criada pelo visitante: o id e o token que só aparece na criação. */

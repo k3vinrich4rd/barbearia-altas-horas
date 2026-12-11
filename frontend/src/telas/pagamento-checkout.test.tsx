@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { CPF_DE_TESTE, POLITICA_PAGAMENTO } from "@/testes/dados";
+import { CPF_SINTETICO_DIGITOS } from "@/testes/cpf-sintetico";
 import { BFF, erro, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { zerarNavegacao } from "@/testes/navegacao";
 import { fixarRelogio } from "@/testes/render";
@@ -80,9 +81,9 @@ describe("checkout", () => {
     expect(chaves.length).toBeGreaterThanOrEqual(2);
     expect(chaves[0]).toMatch(UUID_V4);
     expect(new Set(chaves).size).toBe(1); // duplo clique, falha de rede e repetição: sempre a MESMA chave
-    expect(document.body.innerHTML.replace(/\D/g, "")).not.toContain("52998224725");
+    expect(document.body.innerHTML.replace(/\D/g, "")).not.toContain(CPF_SINTETICO_DIGITOS);
     expect(localStorage.length + sessionStorage.length).toBe(0);
-    expect(window.location.href).not.toContain("52998224725");
+    expect(window.location.href).not.toContain(CPF_SINTETICO_DIGITOS);
     unmount();
 
     // já existe pagamento em andamento
