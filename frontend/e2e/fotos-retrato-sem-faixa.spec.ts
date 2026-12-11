@@ -71,6 +71,7 @@ for (const tamanho of [CELULAR, DESKTOP]) {
       const foto = page.locator("#quem-somos figure.retrato-eduardo img");
       await foto.scrollIntoViewIfNeeded();
       await expect(foto).toBeVisible();
+      await carregada(foto);
       expect(await foto.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight)).toBeCloseTo(1, 2);
       await preencheACaixa(foto, "retrato do eduardo", true);
     });
