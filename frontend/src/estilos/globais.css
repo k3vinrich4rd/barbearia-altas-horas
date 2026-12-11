@@ -176,16 +176,20 @@ h3 em {
  * do herói da home, como no design final. Só texto e fundo: valem nos dois temas e no alto contraste. Nunca atrás de texto.
  */
 .faixa-tracejada {
-  height: var(--space-2);
+  height: calc(var(--space-1) * 1.5);
   background: repeating-linear-gradient(
     135deg,
-    var(--texto-suave) 0 var(--traco-1),
-    var(--fundo) var(--traco-1) var(--space-2)
+    var(--texto-suave) 0 var(--traco-3),
+    var(--fundo) var(--traco-3) calc(var(--space-2) + var(--traco-1))
   );
 }
 
 :root[data-contraste="alto"] .faixa-tracejada {
-  background: repeating-linear-gradient(135deg, var(--texto) 0 var(--traco-1), var(--fundo) var(--traco-1) var(--space-2));
+  background: repeating-linear-gradient(
+    135deg,
+    var(--texto) 0 var(--traco-3),
+    var(--fundo) var(--traco-3) calc(var(--space-2) + var(--traco-1))
+  );
 }
 
 /* Xadrez: faixa fina de uma casa de altura, nunca atrás de texto */
@@ -279,20 +283,6 @@ h3 em {
   stroke-width: 1.5;
   color: inherit;
   pointer-events: none;
-}
-
-.com-desenho {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.sobretitulo.com-desenho {
-  gap: var(--space-2);
-}
-
-.opcao > .icone-desenho {
-  margin-inline-start: auto;
 }
 
 /*
@@ -988,6 +978,13 @@ dd {
   display: grid;
   gap: var(--space-8);
   align-items: center;
+}
+
+/* Fatia 25A (D234): o xadrez fecha o herói de ponta a ponta, em duas fileiras de casas pequenas, como no design final */
+.heroi > .xadrez {
+  grid-column: 1 / -1;
+  height: calc(var(--space-1) * 3);
+  background-size: var(--space-3) var(--space-3);
 }
 
 /* Herói (Fatia 21, A1 e A2): a foto da fachada em 4:5, em todas as larguras, no lugar do selo do logo. */

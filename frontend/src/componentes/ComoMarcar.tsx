@@ -2,13 +2,11 @@
 // e as regras antes de pagar. Substitui a faixa "Como funciona" do herói e a seção "Dúvidas".
 // O bloco "Antes de pagar" mantém o id "duvidas", para os links antigos (/#duvidas) e o menu atual continuarem chegando aqui.
 import { AcaoDoJeito } from "./AcaoDoJeito";
-import { Icone, type NomeDeIcone } from "./Icone";
 import { WhatsappDireto } from "./SecoesDaHome";
 import { DUVIDAS, TRES_JEITOS } from "@/conteudo/historia";
 
-// Fatia 23 (D232): um desenho por jeito, na mesma ordem de TRES_JEITOS (com conta, sem cadastro, WhatsApp).
-export const ICONES_DOS_JEITOS: readonly NomeDeIcone[] = ["agenda", "bilhete", "conversa"];
-// Fatia 25A (D234): a numeração do design final (i., ii., iii.), decorativa; o título do cartão não muda.
+// Fatia 25A (D234): a numeração do design final (i., ii., iii.), decorativa, no lugar dos desenhos da Fatia 23 (que não
+// estão no PDF); o título do cartão não muda.
 export const NUMERAIS_DOS_JEITOS = ["i.", "ii.", "iii."] as const;
 
 export function ComoMarcar() {
@@ -25,7 +23,6 @@ export function ComoMarcar() {
               <p className="numeral-romano" aria-hidden="true">
                 {NUMERAIS_DOS_JEITOS[i]}
               </p>
-              <Icone nome={ICONES_DOS_JEITOS[i] ?? "agenda"} tamanho="desenho" />
               <p className="sobretitulo">{j.numero}</p>
               <h3>{j.titulo}</h3>
               <p>{j.texto}</p>
