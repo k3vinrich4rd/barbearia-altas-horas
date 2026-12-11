@@ -109,11 +109,22 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia (A28 em 
 - **FAQ "Antes de pagar" e alcance saem da home** (o PDF não os tem). Os textos continuam em `conteudo/historia.ts`; o destino deles (página própria?) é decisão do Kevin.
 - **Linha do tempo interativa com fotos por marco e o texto longo da história saem da home.** A narração em áudio continua a mesma, e por isso lê mais do que o texto da tela.
 - **Instagram e telefone** de "Onde estamos" saem (o PDF só tem o WhatsApp do Eduardo).
+- **Cabeçalho a 390 px:** o botão "Menu" fica (o PDF não o tem), e a linha "Barbearia · Osasco" some abaixo de 30 rem para o cabeçalho caber em uma linha de 48 px com ou sem "Entrar".
+- **Numerais i., ii. e iii.:** em `texto-apagado` (mais escuros que o cinza claro do PDF, para o contraste AA); no cartão invertido usam `acao-texto`.
+- **Terceiro cartão de Como marcar:** sem o segundo botão do WhatsApp; fica só "Ver horários livres".
+- **Herói:** foto horizontal com moldura deslocada, selo 1997 e três fatos; sem o chip "Próximo horário livre" e sem totais de clientes.
+- **Retrato de Quem somos:** quadrado, com legenda (não redondo).
+- **Onde estamos:** o painel de contato do PDF está na página (Endereço, Horário, Contato); a fachada é só traço.
+- **Rodapé:** sem BETA, sem crédito e sem "★ 19 ✂ 97 ★"; "Consultar reserva" fica no rodapé.
+- **Agendar, pagamento e painel** seguem no layout antigo até a 25C e a 25D.
 - **Fotos de "O salão":** as atuais do salão e do Eduardo (sem cliente nem criança). **A escolha final é do Kevin e está pendente.**
 
 ## 7. Testes e CI
 - Vitest `frontend/src/telas/design-final-25a.test.tsx` e E2E `frontend/e2e/design-final-25a.spec.ts` (390 e 1440, três temas, forced-colors claro e escuro, axe, LCP e CLS reais); a 25B tem `design-final-25b.test.tsx` e `design-final-25b.spec.ts`.
 - CI: `sh scripts/conferir-spec.sh 25 --exigir --ate 27` (25A e 25B); cada fatia seguinte sobe o `--ate`.
+
+## 8a. Prints da 25B (design × implementação)
+Design final à esquerda e a 25B à direita, a 1440 e 390 px, em [`fatia-25-prints/`](fatia-25-prints/), com um par por seção (A01 a A08 e B01 a B08): topo, números, Como marcar, serviços, O salão, Quem somos, pagamento e Onde estamos, final e rodapé (arquivos `25b-<seção>-<largura>.jpg`).
 
 ## 8. Prints da 25A (design × implementação)
 Lado a lado, o design final à esquerda e a 25A à direita, a 1440 e 390 px, em [`fatia-25-prints/`](fatia-25-prints/):

@@ -356,6 +356,10 @@ describe("Fatia 25B: a home do design final (D235)", () => {
     ]);
   });
 
+  test("A20: os dados de Onde estamos ficam em uma coluna (o dl global tem duas)", () => {
+    expect(css).toMatch(/\.dados-local\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  });
+
   test("A20: Onde estamos tem a fachada em traço, os dados, os dois botões e o JSON-LD", async () => {
     const pagina = await home();
     const secao = pagina.querySelector("#onde-estamos")!;
