@@ -13,7 +13,7 @@ test("A23: no celular, da home ao formulário de dados são no máximo 4 toques 
   let toques = 0;
 
   // Fatia 16, F2: no topo da home a barra fica escondida (o herói já tem o botão)
-  await page.getByRole("main").getByRole("link", { name: "Agendar horário" }).first().click();
+  await page.getByRole("main").getByRole("link", { name: "Agendar sem cadastro" }).first().click();
   toques++;
   await expect(page).toHaveURL(/\/agendar$/);
 
@@ -41,7 +41,7 @@ test("A22: da home ao pagamento, as formas de reservar e o prazo vindo do expira
   // WhatsApp com reserva manual (6D), as contas e o visitante
   await expect(page.getByText("Prefere combinar pelo WhatsApp?")).toBeVisible();
   await page.getByRole("button", { name: "Menu", exact: true }).click(); // no celular o menu fica recolhido
-  await expect(page.getByRole("link", { name: "Entrar ou criar conta" })).toHaveAttribute("href", "/entrar");
+  await expect(page.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/entrar");
   await page.getByRole("button", { name: "Fechar menu" }).click();
 
   await page.getByRole("radio").first().check();

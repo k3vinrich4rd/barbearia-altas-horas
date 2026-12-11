@@ -90,7 +90,7 @@ describe("fotos novas da fachada (Fatia 21)", () => {
   test("A3: o prédio visto da rua segue no repositório (450×740, WebP de até 200 KB), mas em Onde estamos virou a fachada desenhada (substituído pela Fatia 23, A12)", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     renderizar(<OndeEstamos />);
-    const regiao = within(screen.getByRole("region", { name: "A porta da barbearia." }));
+    const regiao = within(screen.getByRole("region", { name: "Jardim Bonança, Osasco" }));
     expect(regiao.queryByRole("img", { name: ALT_RUA })).toBeNull();
     expect(regiao.getByRole("img", { name: ALT_DA_FACHADA_ILUSTRADA })).toBeInTheDocument();
     const webp = lerWebp(FOTO_DA_RUA.src);
@@ -104,13 +104,17 @@ describe("fotos novas da fachada (Fatia 21)", () => {
     expect(FOTO_DA_RUA.alt).toBe(ALT_RUA);
   });
 
-  test("A5: o CSS não recorta a fachada (sem object-fit cover nem aspect-ratio diferente), então os selos e a faixa ficam como no arquivo", () => {
+  test("A5: o globais.css não recorta a fachada nem aplica filtro; o único recorte é o 3:2 do herói no design-final.css (D237, A12 da 25B), sem desfoque", () => {
     const css = readFileSync(join(__dirname, "..", "estilos", "globais.css"), "utf8");
     const regras = [...css.matchAll(/\.foto-(heroi|da-rua)[^{]*\{([^}]*)\}/g)].map((m) => m[2]).join("\n");
     expect(regras).not.toMatch(/object-fit:\s*cover/);
     expect(regras).not.toMatch(/aspect-ratio/);
     expect(regras).not.toMatch(/filter|blur/);
     expect(regras).toMatch(/height:\s*auto/);
+    const final = readFileSync(join(__dirname, "..", "estilos", "design-final.css"), "utf8");
+    const heroi = final.match(/\.foto-heroi img \{([^}]*)\}/)?.[1] ?? "";
+    expect(heroi).toMatch(/aspect-ratio:\s*3 \/ 2;/);
+    expect(heroi).not.toMatch(/filter|blur/);
   });
 
   test("A7: a foto do herói tem até 200 KB, não tem preload (a 360 px o LCP é o título) e o alt vai no HTML", async () => {

@@ -54,8 +54,8 @@ test("HG-2: com prefers-reduced-motion, a home não anima transform e as seçõe
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Quase três décadas na mesma cadeira" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Antes de pagar" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mais de 30 anos de tesoura e navalha" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Três jeitos de garantir o seu horário" })).toBeVisible();
   const transicoesDeTransform = await page.evaluate(
     () =>
       [...document.querySelectorAll("body *")].filter((el) => {

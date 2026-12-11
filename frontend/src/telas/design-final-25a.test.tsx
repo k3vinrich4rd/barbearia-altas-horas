@@ -101,7 +101,9 @@ describe("Fatia 25A: base visual do design final (D234)", () => {
   test("A5: Como marcar numera os jeitos com i., ii. e iii., decorativos, sem entrar no nome dos títulos", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     renderizar(<ComoMarcar />);
-    const lista = within(screen.getByRole("region", { name: "Três jeitos de marcar" })).getAllByRole("listitem");
+    const lista = within(screen.getByRole("region", { name: "Três jeitos de garantir o seu horário" }))
+      .getAllByRole("listitem")
+      .filter((li) => li.closest("ul.tres-jeitos"));
     expect(lista).toHaveLength(3);
     ["i.", "ii.", "iii."].forEach((n, i) => {
       const numeral = lista[i].querySelector(".numeral-romano")!;
@@ -112,7 +114,7 @@ describe("Fatia 25A: base visual do design final (D234)", () => {
     const numeral = regra(".numeral-romano");
     expect(numeral).toMatch(/font-family: var\(--font-display\);/);
     expect(numeral).toMatch(/font-style: italic;/);
-    expect(numeral).toMatch(/color: var\(--texto-suave\);/);
+    expect(numeral).toMatch(/color: var\(--texto-apagado\);/);
   });
 
   test("A7: o CSS do site não usa os tokens do poste; o tokens.json continua com eles, sem uso", () => {

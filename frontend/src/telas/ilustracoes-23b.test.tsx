@@ -42,7 +42,7 @@ describe("Fatia 23B: fachada desenhada e divisor (D232)", () => {
   test("A12: em Onde estamos a fachada é um desenho com role img e o alt descritivo; nenhuma img no lugar e a caixa é preenchida em 4:3", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     const { container } = renderizar(<OndeEstamos />);
-    const regiao = within(screen.getByRole("region", { name: "A porta da barbearia." }));
+    const regiao = within(screen.getByRole("region", { name: "Jardim Bonança, Osasco" }));
     const desenho = regiao.getByRole("img", { name: ALT_DA_FACHADA_ILUSTRADA });
     expect(desenho.tagName.toLowerCase()).toBe("svg");
     expect(ALT_DA_FACHADA_ILUSTRADA).toMatch(/fachada da Barbearia Altas Horas/);
@@ -76,7 +76,7 @@ describe("Fatia 23B: fachada desenhada e divisor (D232)", () => {
     );
     for (const foto of fotos)
       expect(foto).toMatch(
-        /^(fachada-frente\.webp|eduardo-candido[-a-z]*\.(png|jpg)|trajetoria\/(eduardo-[a-z0-9-]+|salao-reformado)\.jpg)$/,
+        /^(fachada-frente\.webp|fachada-rua-313\.webp|eduardo-candido[-a-z]*\.(png|jpg)|premios\/premio-[a-z-]+-2017\.jpg|trajetoria\/(eduardo-[a-z0-9-]+|salao-reformado)\.jpg)$/,
       );
     // a lista aprovada da Fatia 16 (A20) é a fonte: todo arquivo de imagem precisa estar nela, e a 23B não acrescenta nenhum
     const aprovadas = readFileSync(resolve(raiz, "src/fotos-no-repositorio.test.ts"), "utf8");

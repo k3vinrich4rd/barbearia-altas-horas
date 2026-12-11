@@ -9,7 +9,7 @@ test("A28: /#trajetoria, /#historia e /#barbeiro vão para quem-somos; /#duvidas
     await page.goto(`/${antigo}`);
     await expect(page, antigo).toHaveURL(/\/#quem-somos$/);
     const titulo = page.locator("#quem-somos").getByRole("heading", { level: 2 });
-    await expect(titulo).toHaveText("Quase três décadas na mesma cadeira");
+    await expect(titulo).toHaveText("Mais de 30 anos de tesoura e navalha");
     await expect(titulo, antigo).toBeInViewport();
   }
 
@@ -27,10 +27,10 @@ test("A28: /#trajetoria, /#historia e /#barbeiro vão para quem-somos; /#duvidas
   }).toPass({ intervals: [250, 500, 1000], timeout: 15000 });
   await expect(page.locator("#quem-somos").getByRole("heading", { level: 2 })).toBeInViewport();
 
+  // o bloco "Antes de pagar" saiu da home (Fatia 25B): o link antigo leva a "Como marcar"
   await page.goto("/#duvidas");
-  const duvidas = page.locator("#como-marcar #duvidas");
-  await expect(duvidas).toHaveCount(1);
-  await expect(duvidas).toBeInViewport();
+  await expect(page).toHaveURL(/\/#como-marcar$/);
+  await expect(page.locator("#como-marcar")).toBeInViewport();
 });
 
 test('A9: tocar uma linha de "O que fazemos" abre /agendar?servicoId=<id> com o serviço marcado; não há "Agendar este serviço"', async ({
@@ -81,8 +81,8 @@ test("A28 no celular (360 px): com a home aberta, o Quem somos do menu e um link
 
   // o menu do F2 aponta direto para /#quem-somos
   await page.getByRole("button", { name: "Menu" }).click();
-  await expect(principal.getByRole("link", { name: "Quem somos" })).toHaveAttribute("href", "/#quem-somos");
-  await principal.getByRole("link", { name: "Quem somos" }).click();
+  await expect(principal.getByRole("link", { name: "Trajetória" })).toHaveAttribute("href", "/#quem-somos");
+  await principal.getByRole("link", { name: "Trajetória" }).click();
   await expect(page).toHaveURL(/\/#quem-somos$/);
   await expect(titulo).toBeInViewport();
 
@@ -145,7 +145,7 @@ for (const tamanho of TAMANHOS) {
   for (const origem of ORIGENS) {
     const caso = `${tamanho.width} px, saindo de ${origem}`;
 
-    test(`A9, A10 e A17 (${caso}): o menu "O que fazemos" leva a 02 com foco no h2; linhas com preço, duração 1× e sem galeria`, async ({
+    test(`A9, A10 e A17 (${caso}): o menu "Serviços" leva a 02 com foco no h2; linhas com preço, duração 1× e sem galeria`, async ({
       page,
       request,
     }) => {
@@ -154,7 +154,7 @@ for (const tamanho of TAMANHOS) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(origem);
       await page.waitForLoadState("networkidle");
-      await clicarNoMenu(page, "O que fazemos");
+      await clicarNoMenu(page, "Serviços");
       await expect(page).toHaveURL(/\/#servicos$/);
       await conferirChegada(page, "servicos", "servicos-titulo", caso);
 
@@ -163,10 +163,11 @@ for (const tamanho of TAMANHOS) {
       await expect(secao.getByRole("listitem")).toHaveCount(servicos.length);
       for (const s of servicos) await expect(secao.locator(`a[href="/agendar?servicoId=${s.id}"]`)).toHaveCount(1);
       await expect(secao.getByText(/Agendar este serviço/)).toHaveCount(0);
-      // A10: com a mesma duração em todos, ela aparece 1× no apoio
-      if (new Set(servicos.map((s) => s.duracaoMin)).size === 1) {
-        await expect(secao.getByText(new RegExp(`${servicos[0].duracaoMin} min`))).toHaveCount(1);
-      }
+      // A10 (Fatia 25B): a tabela mostra a duração em cada linha ("N min")
+      for (const s of servicos)
+        await expect(secao.locator(`li:has(a[href="/agendar?servicoId=${s.id}"]) .hora`).first()).toContainText(
+          `${s.duracaoMin} min`,
+        );
       // A17 (cenário A): sem galeria nem link "Galeria"
       await expect(page.locator("#galeria")).toHaveCount(0);
       await expect(page.getByRole("link", { name: "Galeria", exact: true })).toHaveCount(0);
@@ -188,7 +189,7 @@ for (const tamanho of TAMANHOS) {
       await page.setViewportSize(tamanho);
       await page.emulateMedia({ reducedMotion: "reduce" });
       for (const [nome, secao, titulo] of [
-        ["Quem somos", "quem-somos", "t-quem-somos"],
+        ["Trajetória", "quem-somos", "t-quem-somos"],
         ["Como marcar", "como-marcar", "t-como-marcar"],
         ["Onde estamos", "onde-estamos", "t-onde-estamos"],
       ]) {
@@ -209,7 +210,7 @@ for (const tamanho of TAMANHOS) {
         ["/#barbeiro", "quem-somos", "t-quem-somos"],
         ["/#trajetoria", "quem-somos", "t-quem-somos"],
         ["/#historia", "quem-somos", "t-quem-somos"],
-        ["/#duvidas", "duvidas", "t-antes-de-pagar"],
+        ["/#duvidas", "como-marcar", "t-como-marcar"],
       ]) {
         await page.goto(origem);
         await page.waitForLoadState("networkidle");
@@ -224,9 +225,10 @@ for (const tamanho of TAMANHOS) {
 test("A14: cada link de seção do menu (360 e 1280 px) leva ao título da seção, inteiro na tela", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const secoes = [
-    ["Quem somos", "#quem-somos"],
-    ["O que fazemos", "#servicos"],
+    ["Trajetória", "#quem-somos"],
+    ["Serviços", "#servicos"],
     ["Como marcar", "#como-marcar"],
+    ["O salão", "#o-salao"],
     ["Onde estamos", "#onde-estamos"],
   ] as const;
   for (const tamanho of [

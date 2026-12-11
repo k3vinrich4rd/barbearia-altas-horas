@@ -154,7 +154,7 @@ Vitest com Testing Library (nome do critério no `it`), Playwright (E2E), axe e 
 
 | # | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| A1 | a home | abro a página | as seções aparecem **nesta ordem**: herói, serviços, barbeiro, galeria, trajetória, alcance, dúvidas, onde estamos; `#como-funciona` e `#premios` **não existem** como seções | `home-ordem` (Vitest) · substituído pela Fatia 16 (A4): a ordem nova começa por "Quem somos" |
+| A1 | a home | abro a página | as seções aparecem **nesta ordem**: herói, serviços, barbeiro, galeria, trajetória, alcance, dúvidas, onde estamos; `#como-funciona` e `#premios` **não existem** como seções | `home-ordem` (Vitest) · substituído pela Fatia 25 (A11): a ordem da home do design final |
 | A2 | o menu | leio os itens | existem **Serviços, Barbeiro, Galeria, Trajetória, Dúvidas, Onde estamos**; **não existe** "A história" nem "Como funciona" | `navegacao` (Vitest, `A2:`) |
 | A3 | a home | procuro `id="trajetoria"` | existe, com `<h2>` ligado por `aria-labelledby`; **não existe** `id="historia"`; o menu aponta para `/#trajetoria` | `home-historia` (Vitest) · substituído pela Fatia 16 (A28): `#trajetoria` continua como âncora dentro de `#quem-somos` |
 | A4 | o link antigo `/#historia` | a página abre com esse hash | a janela vai para a Trajetória | `home-fluida` (E2E, `A4:`) |

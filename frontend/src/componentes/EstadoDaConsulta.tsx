@@ -37,6 +37,18 @@ export function EsqueletoDeFormulario() {
   );
 }
 
+/** Esqueleto da lista de serviços do /agendar: na mesma grade da lista real, com seis blocos. */
+export function EsqueletoDeOpcoes() {
+  return (
+    <div className="esqueleto esqueleto-opcoes lista opcoes" role="status" aria-busy="true">
+      <span className="so-leitor">{TEXTOS.carregando}</span>
+      {Array.from({ length: 6 }, (_, i) => (
+        <span key={i} className="esqueleto-bloco" aria-hidden="true" />
+      ))}
+    </div>
+  );
+}
+
 /** Esqueleto da lista de "O que fazemos" (Fatia 20, A11). */
 export function EsqueletoDaListaDeServicos() {
   return (
@@ -53,11 +65,14 @@ export function EstadoDaConsulta<T>({
   consulta,
   children,
   esconderErro = false,
+  esqueleto,
 }: {
   consulta: Consulta<T>;
   children: (dados: T) => ReactNode;
   /** Para blocos opcionais (alcance na home): falha some em silêncio. */
   esconderErro?: boolean;
+  /** Esqueleto próprio, quando o padrão não reserva o mesmo espaço dos dados. */
+  esqueleto?: ReactNode;
 }) {
   if (consulta.acordando) return <Aviso tipo="aviso">{TEXTO_ACORDANDO}</Aviso>;
   if (consulta.erro) {
@@ -69,6 +84,6 @@ export function EstadoDaConsulta<T>({
       </div>
     );
   }
-  if (consulta.carregando || consulta.dados === undefined) return esconderErro ? null : <Esqueleto />;
+  if (consulta.carregando || consulta.dados === undefined) return esconderErro ? null : (esqueleto ?? <Esqueleto />);
   return <>{children(consulta.dados)}</>;
 }

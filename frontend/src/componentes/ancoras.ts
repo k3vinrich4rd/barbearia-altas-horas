@@ -9,11 +9,23 @@ export const HASHES_DE_QUEM_SOMOS = ["#historia", "#trajetoria", "#barbeiro"];
 const ROTAS_QUE_VIRARAM_SECAO: Record<string, string> = { "/servicos": "#servicos" };
 
 /** Seções e blocos da home que têm título próprio para receber o foco. */
-export const ANCORAS_DA_HOME = ["#inicio", "#quem-somos", "#servicos", "#como-marcar", "#duvidas", "#onde-estamos"];
+export const ANCORAS_DA_HOME = [
+  "#inicio",
+  "#como-marcar",
+  "#servicos",
+  "#o-salao",
+  "#quem-somos",
+  "#onde-estamos",
+  "#sua-vez",
+];
+
+/** Fatia 25B: o bloco "Antes de pagar" saiu da home; o link antigo /#duvidas leva a "Como marcar". */
+export const HASHES_DE_COMO_MARCAR = ["#duvidas"];
 
 /** Troca o hash antigo pelo atual; devolve null se o hash não é de uma seção da home. */
 export function normalizarHash(hash: string): string | null {
   if (HASHES_DE_QUEM_SOMOS.includes(hash)) return "#quem-somos";
+  if (HASHES_DE_COMO_MARCAR.includes(hash)) return "#como-marcar";
   return ANCORAS_DA_HOME.includes(hash) ? hash : null;
 }
 

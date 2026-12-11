@@ -24,7 +24,7 @@ describe("SEO local (Fatia 19)", () => {
       ),
     );
     const { container } = renderizar(<Home />);
-    await screen.findByRole("link", { name: /\(11\) 90000-0009/ });
+    await screen.findByRole("link", { name: /Chamar no WhatsApp/ });
     const scripts = container.querySelectorAll('script[type="application/ld+json"]');
     expect(scripts).toHaveLength(1);
     const ld = JSON.parse(scripts[0].textContent ?? "");
@@ -35,7 +35,7 @@ describe("SEO local (Fatia 19)", () => {
     expect(onde).toContain("São Judas Tadeu, 313");
     expect(ld.address.streetAddress).toContain("São Judas Tadeu, 313");
     expect([ld.address.addressLocality, ld.address.addressRegion]).toEqual(["Osasco", "SP"]);
-    expect(onde).toContain("Terça a sábado, das 7h às 20h");
+    expect(onde).toContain("Terça a sábado 7h às 20h");
     expect(ld.openingHoursSpecification).toEqual([
       expect.objectContaining({
         dayOfWeek: ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
@@ -44,7 +44,10 @@ describe("SEO local (Fatia 19)", () => {
       }),
     ]);
     expect(ld.telephone).toBe("+5511900000009");
-    for (const insta of ld.sameAs) expect(container.querySelector(`a[href="${insta}"]`)).not.toBeNull();
+    // o telefone vem do mesmo número do botão "Chamar no WhatsApp" (Fatia 25B: a tela não mostra o número escrito)
+    expect(container.querySelector('#onde-estamos a[href^="https://wa.me/5511900000009"]')).not.toBeNull();
+    // sem Instagram na tela (design final), sem `sameAs` nos dados estruturados: o JSON-LD só diz o que a seção mostra
+    expect(ld.sameAs).toBeUndefined();
   });
 
   test("A7: o robots bloqueia as rotas privadas e o sitemap lista as 6 páginas públicas", () => {
