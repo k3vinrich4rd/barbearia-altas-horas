@@ -28,6 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -45,6 +46,7 @@ import io.github.k3vinrich4rd.altashoras.RelogioFixoDeTeste.RelogioAjustavel;
 import io.github.k3vinrich4rd.altashoras.admin.notificacao.CanaisFalsos;
 import io.github.k3vinrich4rd.altashoras.admin.notificacao.CanalFalso;
 import io.github.k3vinrich4rd.altashoras.admin.notificacao.canal.AvisoParaEnvio;
+import io.github.k3vinrich4rd.altashoras.admin.notificacao.canal.Canal;
 import io.github.k3vinrich4rd.altashoras.admin.notificacao.canal.DestinoDoAviso;
 import io.github.k3vinrich4rd.altashoras.admin.notificacao.canal.EmailCanal;
 import io.github.k3vinrich4rd.altashoras.admin.notificacao.canal.ResultadoDoEnvio;
@@ -85,9 +87,11 @@ class CpfNoPixIT {
     EmissorDeToken emissor;
 
     @Autowired
+    @Qualifier("falsoWebPush")
     CanalFalso falsoWebPush;
 
     @Autowired
+    @Qualifier("falsoEmail")
     CanalFalso falsoEmail;
 
     private UUID barbeiro;
@@ -100,6 +104,9 @@ class CpfNoPixIT {
     @BeforeEach
     void dados() {
         gateway.reiniciar();
+        assertThat(falsoWebPush).as("Web Push e e-mail são beans diferentes").isNotSameAs(falsoEmail);
+        assertThat(falsoWebPush.canal()).isEqualTo(Canal.WEBPUSH);
+        assertThat(falsoEmail.canal()).isEqualTo(Canal.EMAIL);
         falsoWebPush.limpar();
         falsoEmail.limpar();
         barbeiro = DadosDeTeste.barbeiro(jdbc, true);
