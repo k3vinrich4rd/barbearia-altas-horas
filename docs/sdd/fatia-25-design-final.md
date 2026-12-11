@@ -57,6 +57,22 @@ Larguras de teste: 390 e 1440 px. Temas: escuro, claro e alto contraste do app.
 | A9 | Desempenho | CLS abaixo de 0,01 na home (390 e 1440) e no /agendar a 1440, medido com `PerformanceObserver` de `layout-shift` (não Lighthouse). | `design-final-25a.spec.ts` |
 | A10 | Acessibilidade | Axe `wcag22aa` com 0 violações na home e no /agendar, a 390 e 1440, nos três temas. | `design-final-25a.spec.ts` |
 
+### Contrato 1.15.0 (D235, ADR 0016)
+Critérios do contrato que as fatias 25E a 25G usam, numerados a partir de A30 para não colidir com os A11 a A29 da 25B. O teste lê o `docs/contrato/openapi.yaml` e confere cada campo, limite e erro; a implementação tem os próprios testes nas fatias.
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A30 | Vários serviços (C02, C03, D01, E04, E13, F04, F07) | `servicoIds` com 1 a 3 `uuid`, sem repetir, em `AgendamentoRequest`, `ReservaManualRequest` e `GET /disponibilidade`; exatamente um entre `servicoId` e `servicoIds` (`oneOf`); `servicoId` `deprecated`. | `contrato-1-15-0.test.ts` |
+| A31 | Vários serviços: somas e "soma com outro" (C03, D01, E06, E07, F03) | A resposta da reserva e a disponibilidade trazem `servicos[]`, `duracaoMin` e `precoCentavos` somados; `Servico.somaComOutro` e `ServicoRequest.somaComOutro` existem; lista com serviço que não soma dá `422 SERVICO_NAO_SOMA`. | `contrato-1-15-0.test.ts` |
+| A32 | Regra da equipe (C04, D02, E09, F06) | `Disponibilidade.equipeLiberada` e `BarbeiroPublico.dono` existem; a reserva pública com a equipe e o dono livre dá `422 EQUIPE_SO_COM_AGENDA_CHEIA`; a reserva manual do painel não tem esse erro, e a grade do dia diz que a regra não vale nela. | `contrato-1-15-0.test.ts` |
+| A33 | Próximo horário do dono (C04, D02) | `Disponibilidade.proximoHorarioDoDono` é data-hora ou nulo; o exemplo do sábado com o dia do dono completo traz `2026-12-22T08:00:00-03:00`. | `contrato-1-15-0.test.ts` |
+| A34 | Duração em horas cheias (E07, F03) | `ServicoRequest.duracaoMin` tem `multipleOf: 60`, mínimo 60 e máximo 120; o `PUT /admin/servicos/{id}` herda o `ServicoRequest` pelo `allOf`. | `contrato-1-15-0.test.ts` |
+| A35 | WhatsApp opcional na reserva manual (F07) | `ReservaManualRequest.whatsappCliente` é opcional e aceita máscara (até 20 caracteres, `^[0-9()+ .-]+$`). | `contrato-1-15-0.test.ts` |
+| A36 | "pago com Pix" e "pago às 21:14" (C11, D08, E03, F02) | `Agendamento.pagamento` é `PagamentoDaReserva {metodo, status, pagoEm}` ou nulo; o `AgendamentoAdmin` herda o `Agendamento`; nenhum campo de CPF. | `contrato-1-15-0.test.ts` |
+| A37 | "cliente com conta · 4º atendimento" (E03, F02) | `AgendamentoAdmin.cliente.comConta` é booleano e `cliente.atendimentos` é inteiro a partir de 1 ou nulo. | `contrato-1-15-0.test.ts` |
+| A38 | "cancelado em 14/12" (E05, F04) | `CobrancaAdmin.reserva.canceladaEm` é data-hora ou nulo. | `contrato-1-15-0.test.ts` |
+| A39 | Convite com nome e WhatsApp (E11) | `ConviteAceiteRequest.nomeExibicao` (2 a 40) e `whatsapp` (máscara aceita) são opcionais; os obrigatórios continuam `codigo` e `email`. | `contrato-1-15-0.test.ts` |
+
 ### 25B (home como A01 a A08 e B01 a B08)
 Só front. Larguras de teste: 390 e 1440 px. A imagem manda no layout e a transcrição do `telas-versao-final/README.md` manda no conteúdo; toda diferença vai no PR.
 
