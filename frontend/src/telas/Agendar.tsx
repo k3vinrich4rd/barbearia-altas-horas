@@ -20,7 +20,7 @@ import {
 } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
-import { listaDeIds, MAXIMO_DE_SERVICOS } from "@/api/servicos-da-reserva";
+import { listaDeIds, MAXIMO_DE_SERVICOS } from "@/api/lista-de-servicos";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { AbrirWhatsapp, linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";

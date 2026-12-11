@@ -5,7 +5,6 @@ import type { paths } from "./schema";
 import { comoErroApi, erroDeRede, montarErro, type ErroApi } from "./erro";
 import { irPara } from "./navegacao";
 import { destinoAposSessaoEncerrada } from "./sessao-encerrada";
-import { servicosNaReserva } from "./servicos-da-reserva";
 
 function base(): string {
   return typeof window === "undefined" ? "http://localhost:3000/api" : `${window.location.origin}/api`;
@@ -14,7 +13,6 @@ function base(): string {
 export function criarCliente(baseUrl: string = base()) {
   // `fetch` resolvido na hora da chamada (e não na criação) para os testes poderem interceptar.
   const cliente = createClient<paths>({ baseUrl, fetch: (req) => globalThis.fetch(req) });
-  cliente.use(servicosNaReserva);
   return cliente;
 }
 

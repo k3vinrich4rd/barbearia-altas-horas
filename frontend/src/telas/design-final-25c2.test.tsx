@@ -258,6 +258,75 @@ describe("Fatia 25C-2: dados e pagamento num passo só (C05 e D03)", () => {
   });
 });
 
+describe("Fatia 25C-2 com vários serviços (25E)", () => {
+  test("A46: com servicoIds na URL o resumo soma nomes, duração e preço, e a reserva sai com servicoIds (visitante e conta); com um só, servicoId", async () => {
+    const [CORTE, DEGRADE] = CINCO_SERVICOS;
+    const corpos: Record<string, Record<string, unknown>> = {};
+    usarApi();
+    servidor.use(
+      http.post(`${BFF}/agendamentos/guest`, async ({ request }) => {
+        corpos.guest = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ ...reserva(), tokenGuest: "x" }, { status: 201 });
+      }),
+      http.post(`${BFF}/agendamentos`, async ({ request }) => {
+        corpos.conta = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(reserva({ origem: "CLIENTE" }), { status: 201 });
+      }),
+    );
+    const busca = (extra: string) =>
+      definirBusca(`servicoId=${CORTE.id}${extra}&barbeiroId=${BARBEIRO.id}&inicio=${encodeURIComponent(INICIO)}`);
+
+    busca(`&servicoIds=${CORTE.id},${DEGRADE.id}`);
+    const visitante = renderizar(<ReservaDados />);
+    const cartao = await screen.findByRole("complementary", { name: "Seu agendamento" });
+    await within(cartao).findByText(`${CORTE.nome} + ${DEGRADE.nome}`, { selector: "dd" });
+    expect(within(cartao).getByText("2 horas", { selector: "dd" })).toBeInTheDocument();
+    expect(
+      within(cartao).getByText(`R$ ${(CORTE.precoCentavos + DEGRADE.precoCentavos) / 100}`, { selector: "dd" }),
+    ).toBeInTheDocument();
+    await preencherDados(visitante.user);
+    await visitante.user.click(screen.getByRole("button", { name: "Gerar Pix" }));
+    await waitFor(() => expect(corpos.guest).toBeDefined());
+    expect(corpos.guest.servicoIds).toEqual([CORTE.id, DEGRADE.id]);
+    expect(corpos.guest).not.toHaveProperty("servicoId");
+    visitante.unmount();
+    limparCobrancasDaAba();
+
+    const conta = renderizar(<ReservaDados />, CLIENTE);
+    await preencherDados(conta.user, { conta: true });
+    await conta.user.click(await screen.findByRole("button", { name: "Gerar Pix" }));
+    await waitFor(() => expect(corpos.conta).toBeDefined());
+    expect(corpos.conta.servicoIds).toEqual([CORTE.id, DEGRADE.id]);
+    expect(corpos.conta).not.toHaveProperty("servicoId");
+    conta.unmount();
+    limparCobrancasDaAba();
+
+    // um só serviço: a URL e o corpo ficam como antes
+    delete corpos.conta;
+    busca("");
+    const unico = renderizar(<ReservaDados />, CLIENTE);
+    await preencherDados(unico.user, { conta: true });
+    await unico.user.click(await screen.findByRole("button", { name: "Gerar Pix" }));
+    await waitFor(() => expect(corpos.conta).toBeDefined());
+    expect(corpos.conta.servicoId).toBe(CORTE.id);
+    expect(corpos.conta).not.toHaveProperty("servicoIds");
+  });
+
+  test("A46: id fora do catálogo sai da lista; 'Alterar horário' devolve servicoId e servicoIds", async () => {
+    const [CORTE, DEGRADE] = CINCO_SERVICOS;
+    definirBusca(
+      `servicoId=${CORTE.id}&servicoIds=${CORTE.id},00000000-0000-4000-8000-0000000000ff,${DEGRADE.id}&barbeiroId=${BARBEIRO.id}&inicio=${encodeURIComponent(INICIO)}`,
+    );
+    renderizar(<ReservaDados />);
+    const cartao = await screen.findByRole("complementary", { name: "Seu agendamento" });
+    await within(cartao).findByText(`${CORTE.nome} + ${DEGRADE.nome}`, { selector: "dd" });
+    const voltar = new URL(screen.getByRole("link", { name: "Alterar horário" }).getAttribute("href")!, "http://x");
+    expect(voltar.pathname).toBe("/agendar");
+    expect(voltar.searchParams.get("servicoId")).toBe(CORTE.id);
+    expect(voltar.searchParams.get("servicoIds")).toBe(`${CORTE.id},${DEGRADE.id}`);
+  });
+});
+
 describe("Fatia 25C-2: tela do Pix (C06 e D04)", () => {
   test("A48: título, contador, QR, Recebedor e Valor, o código, Copiar código Pix e o texto de ajuda", async () => {
     apiDoPagamento();

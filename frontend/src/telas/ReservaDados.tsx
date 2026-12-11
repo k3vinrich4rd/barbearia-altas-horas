@@ -17,6 +17,7 @@ import {
   formatarPreco,
 } from "@/api/formato";
 import { useConsulta, useEnvio } from "@/api/hooks";
+import { servicosDaUrl } from "@/api/lista-de-servicos";
 import { MENSAGENS, mensagemDoErro } from "@/api/mensagens";
 import { enderecoSeguro, irParaForaDoSite } from "@/api/navegar";
 import type { components } from "@/api/schema";
@@ -105,10 +106,28 @@ export function ReservaDados() {
     );
   }
 
-  const servico = servicos.dados?.find((s) => s.id === servicoId);
+  // 25E: com dois ou três serviços a URL traz `servicoIds`; nome, duração e preço são a soma (id fora do catálogo sai da lista)
+  const idsDaUrl = servicosDaUrl(busca.toString());
+  const idsPedidos = idsDaUrl.length > 1 && idsDaUrl[0] === servicoId ? idsDaUrl : [servicoId];
+  const escolhidos = idsPedidos.flatMap((id) => servicos.dados?.find((s) => s.id === id) ?? []);
+  const idsDaReserva = servicos.dados ? escolhidos.map((s) => s.id) : idsPedidos;
+  const servico = escolhidos.length
+    ? {
+        nome: escolhidos.map((s) => s.nome).join(" + "),
+        duracaoMin: escolhidos.reduce((n, s) => n + s.duracaoMin, 0),
+        precoCentavos: escolhidos.reduce((n, s) => n + s.precoCentavos, 0),
+        precoFormatado: escolhidos.length === 1 ? escolhidos[0].precoFormatado : undefined,
+      }
+    : undefined;
   const barbeiro = barbeiros.dados?.find((b) => b.id === barbeiroId);
   const voltarParaEscolha = (extra: Record<string, string> = {}) =>
-    `/agendar?${new URLSearchParams({ servicoId, barbeiroId, data: inicio.slice(0, 10), ...extra }).toString()}`;
+    `/agendar?${new URLSearchParams({
+      servicoId,
+      ...(idsDaReserva.length > 1 ? { servicoIds: idsDaReserva.join(",") } : {}),
+      barbeiroId,
+      data: inicio.slice(0, 10),
+      ...extra,
+    }).toString()}`;
   const primeiroNome = barbeiro?.nomeExibicao.split(" ")[0];
   // D222: horário a mais de 30 dias: aviso e caixinha obrigatória antes de pagar (só aqui, não no modo WhatsApp)
   const diasAteLa = Math.round(
@@ -160,7 +179,8 @@ export function ReservaDados() {
   );
 
   async function reservar(): Promise<string> {
-    const corpoCliente = { servicoId, barbeiroId, inicio };
+    const corpoCliente =
+      idsDaReserva.length > 1 ? { servicoIds: idsDaReserva, barbeiroId, inicio } : { servicoId, barbeiroId, inicio };
     const chamarApi = () =>
       sessao.autenticado
         ? chamar(api().POST("/agendamentos", { body: corpoCliente }))
