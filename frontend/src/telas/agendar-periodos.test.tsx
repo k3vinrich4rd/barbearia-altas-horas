@@ -48,8 +48,8 @@ describe("horários por período (Fatia 14D, M1)", () => {
     const noite = screen.getByRole("group", { name: "Noite" });
     const textos = (g: HTMLElement) =>
       within(g)
-        .getAllByRole("button")
-        .map((b) => b.textContent);
+        .getAllByRole("radio")
+        .map((b) => b.closest("label")?.textContent);
     expect(textos(manha)).toEqual([
       "07:00",
       "07:30",

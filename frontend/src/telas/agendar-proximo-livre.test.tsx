@@ -38,7 +38,7 @@ describe("próximo horário livre (Fatia 14D, M2)", () => {
     expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled();
 
     await user.click(proximo);
-    expect(await screen.findByRole("button", { name: "07:00" })).toHaveAttribute("aria-pressed", "true");
+    expect(await screen.findByRole("radio", { name: "07:00" })).toBeChecked();
     expect(screen.getByLabelText("Outro dia")).toHaveValue("2026-12-02");
     const continuar = screen.getByRole("button", { name: "Continuar" });
     expect(continuar).toBeEnabled();

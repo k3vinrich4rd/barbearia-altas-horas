@@ -61,9 +61,14 @@ test("A55: o fluxo do visitante se faz só com o teclado, com foco visível, lin
   await expect(page.getByRole("radio").first()).toBeChecked();
   await tabAte(page, page.locator("#data"));
   await page.locator("#data").fill(horario.dia); // data nativa: entrada de texto pelo teclado
-  const botaoHora = page.getByRole("button", { name: horario.hora, exact: true }).first();
-  await tabAte(page, botaoHora);
-  await page.keyboard.press("Enter");
+  // horários são um grupo de rádio (um só Tab): entra no grupo e as setas andam até a hora, que fica marcada
+  const radioHora = page.getByRole("radio", { name: horario.hora, exact: true }).first();
+  await tabAte(page, page.locator('input[name="horario"]:not([disabled])').first());
+  for (let i = 0; i < 40 && !(await radioHora.evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press("ArrowRight");
+  }
+  await expect(radioHora).toBeFocused();
+  await expect(radioHora).toBeChecked();
   await tabAte(page, page.getByRole("button", { name: "Continuar", exact: true })); // resumo fixo (Fatia 12C)
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/agendar\/dados\?/);
@@ -170,7 +175,7 @@ test.describe("resumo fixo não cobre o foco", () => {
     await page.goto("/agendar");
     await page.getByRole("radio").first().click();
     await page.locator("#data").fill(horario.dia);
-    await page.getByRole("button", { name: horario.hora, exact: true }).first().click();
+    await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
 
     const altura = await page.locator("aside.resumo-fixo").evaluate((el) => el.getBoundingClientRect().height);
     expect(altura, `altura sem A+: ${altura}`).toBeLessThanOrEqual(128);
@@ -194,7 +199,7 @@ test.describe("resumo fixo não cobre o foco", () => {
     await page.goto("/agendar");
     await page.getByRole("radio").first().click();
     await page.locator("#data").fill(horario.dia);
-    await page.getByRole("button", { name: horario.hora, exact: true }).first().click();
+    await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await expect(page).toHaveURL(/\/agendar\/dados\?/);
     await page.getByRole("button", { name: "Continuar sem conta" }).click();
@@ -232,7 +237,7 @@ test.describe("resumo fixo não cobre o foco", () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.getByRole("radio").first().click();
     await page.locator("#data").fill(horario.dia);
-    await page.getByRole("button", { name: horario.hora, exact: true }).first().click();
+    await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await expect(page).toHaveURL(/\/agendar\/dados\?/);
     await axeNaRota(360, 800);
@@ -279,13 +284,8 @@ test.describe("resumo fixo não cobre o foco", () => {
 
     await page.getByRole("radio").first().click();
     await page.locator("#data").fill(horario.dia);
-    await expect(
-      page
-        .locator(".dias-tira .dia-chip-nota")
-        .filter({ hasText: /livre|Fechado|sem horário/ })
-        .first(),
-    ).toBeVisible();
-    await page.getByRole("button", { name: horario.hora, exact: true }).first().click();
+    await expect(page.locator(".fila-dias .dia-chip").first()).toBeVisible();
+    await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
     await expect(page.locator(".resumo-fixo")).toContainText(horario.hora);
 
     const depois = await medir();
@@ -296,12 +296,12 @@ test.describe("resumo fixo não cobre o foco", () => {
   });
 });
 
-test("RF-4: em 1280×800 o resumo continua sticky, com Serviço, Quando e Total visíveis", async ({ page }) => {
+test("RF-4: em 1280×800 o resumo continua sticky, com Serviço, Dia e Total visíveis", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/agendar");
   const resumo = page.locator("aside.resumo-fixo");
   await expect(resumo.getByText("Serviço", { exact: true })).toBeVisible();
-  await expect(resumo.getByText("Quando", { exact: true })).toBeVisible();
+  await expect(resumo.getByText("Dia", { exact: true })).toBeVisible();
   await expect(resumo.getByText("Total", { exact: true })).toBeVisible();
   await expect(resumo).toHaveCSS("position", "sticky");
 });
