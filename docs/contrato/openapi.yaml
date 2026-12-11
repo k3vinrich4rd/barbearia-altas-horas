@@ -2415,7 +2415,7 @@ components:
                   type: [integer, 'null']
                   minimum: 1
                   example: 4
-                  description: '1.15.0 (D235; telas E03 e F02, "4º atendimento"): o número desta reserva entre as reservas pagas da mesma conta na barbearia (`CONFIRMADO` ou `CONCLUIDO`; `NAO_COMPARECEU` conta, porque foi paga e retida), em ordem de início, até esta inclusive (1 = a primeira). `AGUARDANDO_PAGAMENTO`, `EXPIRADO` e `CANCELADO` não contam, nem como reserva anterior. `null` sem conta (visitante ou reserva manual), porque essas reservas não se ligam entre si. Sempre enviado desde a 1.15.0'
+                  description: '1.15.0 (D235; telas E03 e F02, "4º atendimento"): o número desta reserva entre as reservas pagas da mesma conta na barbearia (`CONFIRMADO` ou `CONCLUIDO`; `NAO_COMPARECEU` conta, porque foi paga e retida), em ordem de início, até esta inclusive (1 = a primeira). `AGUARDANDO_PAGAMENTO`, `EXPIRADO` e `CANCELADO` não contam, nem como reserva anterior: numa reserva assim o valor é o das pagas antes dela, sem somar ela. O `BARBEIRO` da equipe vê só os atendimentos do cliente com ele; o `ADMIN` vê o total da barbearia. `null` sem conta (visitante ou reserva manual), porque essas reservas não se ligam entre si, e `null` quando a conta é zero. Sempre enviado desde a 1.15.0'
             cobrancaStatus:
               oneOf:
                 - { $ref: '#/components/schemas/StatusCobranca' }

@@ -38,7 +38,7 @@ class VariosServicosPainelIT extends PainelBase {
     }
 
     @Test
-    @DisplayName("A30: POST /admin/agendamentos com servicoId e servicoIds juntos, sem nenhum, 4 serviços ou repetido → 400 VALIDACAO_INVALIDA em servicoIds; o 404 do barbeiro alheio continua antes dos erros de serviço")
+    @DisplayName("A30: POST /admin/agendamentos com servicoId e servicoIds juntos, sem nenhum, 4 serviços ou repetido → 400 VALIDACAO_INVALIDA em servicoIds; o 404 do barbeiro alheio continua antes dos erros de serviço (com um serviço que existe e está inativo)")
     void formaDoPedidoNaReservaManual() throws Exception {
         Massa m = massa();
         UUID barba = DadosDeTeste.servico(jdbc, "Barba", 30, 3000, true);
@@ -54,8 +54,14 @@ class VariosServicosPainelIT extends PainelBase {
                     .andExpect(jsonPath("$.code").value("VALIDACAO_INVALIDA"))
                     .andExpect(jsonPath("$.errors[0].field").value("servicoIds"));
         }
-        criar(m.contaA(), corpo("\"servicoIds\": [\"" + UUID.randomUUID() + "\"],", m.barbeiroB(), as(15, 0)))
-                .andExpect(status().isNotFound());
+        // Serviço que existe e está inativo: daria 422 SERVICO_INATIVO, mas o barbeiro alheio responde 404 antes.
+        UUID inativo = DadosDeTeste.servico(jdbc, "Desligado", 60, 3000, false);
+        criar(m.contaA(), corpo("\"servicoIds\": [\"" + inativo + "\"],", m.barbeiroB(), as(15, 0)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("RECURSO_NAO_ENCONTRADO"));
+        criar(m.contaA(), corpo("\"servicoIds\": [\"" + inativo + "\"],", m.barbeiroA(), as(15, 0)))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("SERVICO_INATIVO"));
     }
 
     @Test
@@ -90,7 +96,7 @@ class VariosServicosPainelIT extends PainelBase {
     }
 
     @Test
-    @DisplayName("A36 e A37 (1.15.0): na agenda do painel a R1 (cliente com conta, cobrança PAGA) traz pagamento {PIX, PAGA}, comConta true e o 1º atendimento; a do visitante traz comConta false e atendimentos null; toda reserva traz servicos e duracaoMin")
+    @DisplayName("A36 e A37 (1.15.0): na agenda do painel a R1 (cliente com conta, cobrança PAGA) traz pagamento {PIX, PAGA}, comConta true e o nº do atendimento; a do visitante traz comConta false e atendimentos null; toda reserva traz servicos e duracaoMin")
     void agendaDoPainelComOsCamposNovos() throws Exception {
         Massa m = massa();
         // Uma reserva paga anterior da mesma conta: a R1 vira o 2º atendimento.
@@ -98,6 +104,9 @@ class VariosServicosPainelIT extends PainelBase {
                 m.clienteDaR1(), null);
         // Uma cancelada antes também não conta.
         reserva(m.barbeiroA(), m.servico(), DadosDeTeste.em(TERCA.minusDays(6), 9, 0), "CANCELADO", null,
+                m.clienteDaR1(), null);
+        // Uma paga anterior com o barbeiro B: entra no total do ADMIN, não na conta do barbeiro A.
+        reserva(m.barbeiroB(), m.servico(), DadosDeTeste.em(TERCA.minusDays(5), 9, 0), "CONCLUIDO", null,
                 m.clienteDaR1(), null);
 
         String corpo = get("/admin/agenda?data=2026-12-01", m.admin()).andExpect(status().isOk()).andReturn()
@@ -107,11 +116,45 @@ class VariosServicosPainelIT extends PainelBase {
         assertThat(JsonPath.<List<String>>read(corpo, r1 + ".pagamento.metodo")).containsExactly("PIX");
         assertThat(JsonPath.<List<String>>read(corpo, r1 + ".pagamento.status")).containsExactly("PAGA");
         assertThat(JsonPath.<List<Boolean>>read(corpo, r1 + ".cliente.comConta")).containsExactly(true);
-        assertThat(JsonPath.<List<Integer>>read(corpo, r1 + ".cliente.atendimentos")).containsExactly(2);
+        assertThat(JsonPath.<List<Integer>>read(corpo, r1 + ".cliente.atendimentos")).containsExactly(3);
         assertThat(JsonPath.<List<Integer>>read(corpo, r1 + ".duracaoMin")).containsExactly(30);
         assertThat(JsonPath.<List<Integer>>read(corpo, r1 + ".servicos.length()")).containsExactly(1);
         assertThat(JsonPath.<List<Boolean>>read(corpo, r2 + ".cliente.comConta")).containsExactly(false);
         assertThat(JsonPath.<List<Object>>read(corpo, r2 + ".cliente.atendimentos")).containsExactly((Object) null);
         assertThat(JsonPath.<List<Object>>read(corpo, r2 + ".pagamento")).containsExactly((Object) null);
+    }
+
+    @Test
+    @DisplayName("A37 (revisão do #219): reserva não paga não soma ela mesma (só as pagas antes; null se zero), e o BARBEIRO conta só os atendimentos do cliente com ele, enquanto o ADMIN vê o total")
+    void atendimentosSoPagasEPorBarbeiro() throws Exception {
+        Massa m = massa();
+        reserva(m.barbeiroA(), m.servico(), DadosDeTeste.em(TERCA.minusDays(7), 9, 0), "CONCLUIDO", null,
+                m.clienteDaR1(), null);
+        reserva(m.barbeiroB(), m.servico(), DadosDeTeste.em(TERCA.minusDays(5), 9, 0), "NAO_COMPARECEU", null,
+                m.clienteDaR1(), null);
+        // Pendente (ainda no prazo) da mesma conta, às 15:00 com o barbeiro A: vale as pagas antes, sem somar ela.
+        UUID pendente = reserva(m.barbeiroA(), m.servico(), as(15, 0), "AGUARDANDO_PAGAMENTO", as(9, 50).toInstant(),
+                m.clienteDaR1(), null);
+        // Pendente de uma conta sem nenhuma paga: null, não 0 (o contrato pede mínimo 1).
+        UUID semPagas = reserva(m.barbeiroA(), m.servico(), as(16, 0), "AGUARDANDO_PAGAMENTO", as(9, 50).toInstant(),
+                cliente("Paulo Novo Teste", "11988880009"), null);
+
+        String doAdmin = get("/admin/agenda?data=2026-12-01", m.admin()).andExpect(status().isOk()).andReturn()
+                .getResponse().getContentAsString();
+        assertThat(atendimentos(doAdmin, m.r1())).containsExactly(3);
+        assertThat(atendimentos(doAdmin, pendente)).containsExactly(3);
+        assertThat(atendimentos(doAdmin, semPagas)).containsExactly((Object) null);
+        // R5 é CANCELADO de uma conta sem outra paga: null.
+        assertThat(atendimentos(doAdmin, m.r5())).containsExactly((Object) null);
+
+        String doBarbeiroA = get("/admin/agenda?data=2026-12-01", m.contaA()).andExpect(status().isOk()).andReturn()
+                .getResponse().getContentAsString();
+        assertThat(atendimentos(doBarbeiroA, m.r1())).containsExactly(2);
+        assertThat(atendimentos(doBarbeiroA, pendente)).containsExactly(2);
+        assertThat(atendimentos(doBarbeiroA, semPagas)).containsExactly((Object) null);
+    }
+
+    private static List<Object> atendimentos(String corpo, UUID reserva) {
+        return JsonPath.read(corpo, "$[?(@.id == '" + reserva + "')].cliente.atendimentos");
     }
 }

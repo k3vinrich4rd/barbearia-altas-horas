@@ -194,8 +194,9 @@ public class PainelDaAgenda {
 
     /**
      * Os serviços congelados vêm em quatro arrays na ordem da reserva (V18), na mesma consulta (E6). {@code atendimentos}
-     * (D235, seguimento ii): o número desta reserva entre as pagas da mesma conta (CONFIRMADO, CONCLUIDO e
-     * NAO_COMPARECEU), em ordem de início: as pagas antes dela, mais ela. Sem conta: nulo.
+     * (D235, seguimento ii): as reservas pagas da mesma conta (CONFIRMADO, CONCLUIDO e NAO_COMPARECEU) com início
+     * antes desta, mais esta se ela também estiver paga. Sem conta, ou com zero: nulo (o contrato pede mínimo 1). O
+     * BARBEIRO da equipe só conta as reservas com ele mesmo; o ADMIN (dono) vê o total ({@link #selecionar}).
      */
     static final String SELECIONAR = """
             SELECT r.id, r.status, r.origem, r.servico_id, s.nome AS servico_nome,
@@ -209,9 +210,10 @@ public class PainelDaAgenda {
                    ARRAY(SELECT rsv.duracao_min FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_duracoes,
                    ARRAY(SELECT rsv.preco_centavos FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_precos,
                    CASE WHEN r.origem = 'CLIENTE' AND r.cliente_id IS NOT NULL THEN
-                       (SELECT count(*) FROM reserva o
+                       NULLIF((SELECT count(*) FROM reserva o
                         WHERE o.cliente_id = r.cliente_id AND o.status IN ('CONFIRMADO', 'CONCLUIDO', 'NAO_COMPARECEU')
-                          AND (o.inicio < r.inicio OR (o.inicio = r.inicio AND o.id < r.id))) + 1
+                          AND (o.inicio < r.inicio OR (o.inicio = r.inicio AND o.id < r.id))/*MESMO_BARBEIRO*/)
+                         + CASE WHEN r.status IN ('CONFIRMADO', 'CONCLUIDO', 'NAO_COMPARECEU') THEN 1 ELSE 0 END, 0)
                    END AS atendimentos
             FROM reserva r
             JOIN servico s ON s.id = r.servico_id
@@ -221,6 +223,11 @@ public class PainelDaAgenda {
             """;
 
     private static final RowMapper<Item> LINHA = PainelDaAgenda::linha;
+
+    /** O {@link #SELECIONAR} no escopo de quem pede: o BARBEIRO conta só os atendimentos do cliente com ele (item 6). */
+    static String selecionar(Escopo escopo) {
+        return SELECIONAR.replace("/*MESMO_BARBEIRO*/", escopo.admin() ? "" : " AND o.barbeiro_id = r.barbeiro_id");
+    }
 
     /** Uma linha do {@link #SELECIONAR} (a grade do dia usa a mesma, com a coluna do fim da ocupação a mais). */
     static Item linha(ResultSet rs, int n) throws SQLException {
@@ -301,7 +308,7 @@ public class PainelDaAgenda {
         OffsetDateTime ate = utc(diaSeguinte.atStartOfDay(fuso).toInstant());
 
         String filtroDoBarbeiro = alvo == null ? "" : " AND r.barbeiro_id = :barbeiro";
-        JdbcClient.StatementSpec consulta = jdbc.sql(SELECIONAR + """
+        JdbcClient.StatementSpec consulta = jdbc.sql(selecionar(escopo) + """
                 WHERE r.inicio >= :de AND r.inicio < :ate AND r.status <> 'EXPIRADO'
                   AND NOT (r.status = 'AGUARDANDO_PAGAMENTO' AND r.expira_em <= :agora)
                 """ + filtroDoBarbeiro + " ORDER BY r.inicio, r.id")
@@ -336,7 +343,7 @@ public class PainelDaAgenda {
         acesso.alvo(escopo, pedido.barbeiroId());
         UUID id = reservas.comoBarbearia(new ReservarHorario.Manual(pedido.servicoIds(), pedido.barbeiroId(),
                 pedido.inicio(), pedido.nomeCliente(), pedido.observacao(), escopo.usuarioId()), aoGravar);
-        return jdbc.sql(SELECIONAR + " WHERE r.id = :id").param("id", id).query(LINHA).single();
+        return jdbc.sql(selecionar(escopo) + " WHERE r.id = :id").param("id", id).query(LINHA).single();
     }
 
     /**
@@ -380,7 +387,7 @@ public class PainelDaAgenda {
             // Pelo outbox, na mesma transação: se o pagamento não conseguir tratar, o evento é reenviado (E10).
             eventos.publishEvent(new ReservaCancelada(id));
         }
-        return new Mudanca(de, jdbc.sql(SELECIONAR + " WHERE r.id = :id").param("id", id).query(LINHA).single());
+        return new Mudanca(de, jdbc.sql(selecionar(escopo) + " WHERE r.id = :id").param("id", id).query(LINHA).single());
     }
 
     // ---- cadastros do painel (5B): a agenda é a dona das tabelas; o admin só chama e audita ---------------------------
