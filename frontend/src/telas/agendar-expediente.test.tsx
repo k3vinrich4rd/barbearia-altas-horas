@@ -71,8 +71,10 @@ const semanaDaBarbearia = () =>
     (data) => ({ horarios: grade(data, "09:00", "20:00"), expediente: aberto(data) }),
   );
 
-const tira = () => screen.getByRole("group", { name: "Próximos dias" });
-const chipDoDia = (nome: string | RegExp) => within(tira()).getByRole("button", { name: nome });
+// Fatia 25C-1: a fila "Próximo dia livre" só traz dias com horário livre, como grupo de rádio.
+const fila = () => screen.getByRole("radiogroup", { name: "Próximo dia livre" });
+const chipDoDia = (nome: string | RegExp) => within(fila()).getByRole("radio", { name: nome });
+const semChipDoDia = (nome: string | RegExp) => within(fila()).queryByRole("radio", { name: nome });
 
 beforeEach(() => {
   zerarNavegacao();
@@ -82,33 +84,28 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("expediente na agenda pública (Fatia 15)", () => {
-  test("AF-10: dia com expediente fechado diz 'Fechado' na tira, com aria-disabled e nome 'dom 6, Fechado' (o texto visível); o toque não escolhe o dia e o motivo nunca aparece", async () => {
+  test("AF-10: dia com expediente fechado (fora do expediente ou de férias) não entra na fila de dias; o motivo nunca aparece", async () => {
     semanaDaBarbearia();
     renderizar(<Agendar />);
-    await waitFor(() => expect(chipDoDia(/^dom 6\s?,\s?Fechado$/)).toBeInTheDocument());
-    for (const nome of [/^dom 6\s?,\s?Fechado$/, /^seg 7\s?,\s?Fechado$/, /^qui 3\s?,\s?Fechado$/]) {
-      const chip = chipDoDia(nome);
-      expect(chip).toHaveAttribute("aria-disabled", "true");
-      expect(chip).toHaveTextContent("Fechado");
-    }
-    // o primeiro dia livre (ter 1) já vem escolhido; tocar no domingo não muda o dia
-    await waitFor(() => expect(chipDoDia(/^ter 1/)).toHaveAttribute("aria-pressed", "true"));
-    fireEvent.click(chipDoDia(/^dom 6\s?,\s?Fechado$/));
-    expect(chipDoDia(/^ter 1/)).toHaveAttribute("aria-pressed", "true");
-    expect(chipDoDia(/^dom 6\s?,\s?Fechado$/)).not.toHaveAttribute("aria-pressed", "true");
+    // o primeiro dia livre (ter 1) já vem escolhido; qua 2 (cheia), qui 3 (férias), dom 6 e seg 7 ficam de fora
+    await waitFor(() => expect(chipDoDia(/^ter 1/)).toBeChecked());
+    for (const nome of [/^qua 2/, /^qui 3/, /^dom 6/, /^seg 7/]) expect(semChipDoDia(nome)).toBeNull();
+    expect(
+      within(fila())
+        .getAllByRole("radio")
+        .map((r) => r.closest("label")?.textContent),
+    ).toEqual(["ter 1 dez", "sex 4 dez", "sáb 5 dez", "ter 8 dez"]);
     // FF-12: o público nunca vê o tipo nem o motivo da folga
     expect(document.body.textContent).not.toMatch(/férias|folga/i);
     expect(document.body.textContent).not.toMatch(/FORA_DO_EXPEDIENTE|FECHADO/);
   });
 
-  test("AF-10 (E18): dia aberto que ficou sem nenhum horário (folga de parte do dia que tirou tudo) aparece 'sem horário', nunca 'Fechado'; escolhido, mostra o dia cheio e a busca do próximo", async () => {
+  test("AF-10 (E18): dia aberto que ficou sem nenhum horário (folga de parte do dia que tirou tudo) não entra na fila; pedido em 'Outro dia', mostra o dia cheio (nunca 'Fechado') e a busca do próximo", async () => {
     semanaDaBarbearia();
     renderizar(<Agendar />);
-    await waitFor(() => expect(chipDoDia(/^qua 2/)).toHaveTextContent("sem horário"));
-    const qua = chipDoDia(/^qua 2/);
-    expect(qua).not.toHaveTextContent("Fechado");
-    expect(qua).not.toHaveAttribute("aria-disabled");
-    fireEvent.click(qua);
+    await waitFor(() => expect(chipDoDia(/^ter 1/)).toBeChecked());
+    expect(semChipDoDia(/^qua 2/)).toBeNull();
+    fireEvent.change(screen.getByLabelText("Outro dia"), { target: { value: "2026-12-02" } });
     expect(await screen.findByText("Esse dia já está cheio. Veja o próximo dia com horário.")).toBeInTheDocument();
     expect(screen.queryByText("Fechado nesse dia. Veja o próximo dia com horário.")).toBeNull();
     expect(screen.getByRole("button", { name: "Ver o próximo dia com horário" })).toBeInTheDocument();
@@ -139,17 +136,17 @@ describe("expediente na agenda pública (Fatia 15)", () => {
     expect(faixa.compareDocumentPosition(tarde) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(tarde).queryByText("12:00")).toBeNull();
     expect(within(tarde).queryByText("12:30")).toBeNull();
-    expect(within(tarde).getAllByRole("button")[0]).toHaveTextContent("13:00");
+    expect(within(tarde).getAllByRole("radio")[0].closest("label")).toHaveTextContent("13:00");
     expect(screen.queryByText(/almoço/i)).toBeNull();
     expect(screen.getByText("Atende das 9h às 20h")).toBeInTheDocument();
   });
 
-  test("AF-12: sem `expediente` (API antiga) a tira fica como antes: dia sem horário diz 'sem horário' e nada fica 'Fechado'", async () => {
+  test("AF-12: sem `expediente` (API antiga) o dia sem horário também fica fora da fila e nada diz 'Fechado'", async () => {
     servir({ "2026-12-06": { horarios: [] } }, (data) => ({ horarios: grade(data, "09:00", "20:00") }));
     renderizar(<Agendar />);
-    await waitFor(() => expect(chipDoDia(/^dom 6/)).toHaveTextContent("sem horário"));
-    expect(within(tira()).queryByText("Fechado")).toBeNull();
-    expect(chipDoDia(/^dom 6/)).not.toHaveAttribute("aria-disabled");
+    await waitFor(() => expect(chipDoDia(/^ter 1/)).toBeChecked());
+    expect(semChipDoDia(/^dom 6/)).toBeNull();
+    expect(within(fila()).queryByText("Fechado")).toBeNull();
   });
 
   test("AF-15: folga de 14:00 a 16:00 na terça não fecha o dia; os horários que ela tira aparecem como indisponíveis, sem motivo", async () => {
@@ -165,14 +162,11 @@ describe("expediente na agenda pública (Fatia 15)", () => {
     definirBusca(`servicoId=${CINCO_SERVICOS[1].id}&data=2026-12-01`);
     renderizar(<Agendar />);
     const tarde = await screen.findByRole("group", { name: "Tarde" });
-    await waitFor(() => expect(chipDoDia(/^ter 1/)).toHaveTextContent("livre"));
+    await waitFor(() => expect(chipDoDia(/^ter 1/)).toBeChecked());
     for (const h of ["14:00", "14:30", "15:00", "15:30"])
-      expect(within(tarde).getByRole("button", { name: new RegExp(`^${h}\\s?indisponível$`) })).toHaveAttribute(
-        "aria-disabled",
-        "true",
-      );
-    expect(within(tarde).getByRole("button", { name: "13:30" })).not.toHaveAttribute("aria-disabled");
-    expect(within(tarde).getByRole("button", { name: "16:00" })).not.toHaveAttribute("aria-disabled");
+      expect(within(tarde).getByRole("radio", { name: new RegExp("^" + h + "\\s?indisponível$") })).toBeDisabled();
+    expect(within(tarde).getByRole("radio", { name: "13:30" })).toBeEnabled();
+    expect(within(tarde).getByRole("radio", { name: "16:00" })).toBeEnabled();
     expect(document.body.textContent).not.toMatch(/folga|férias/i);
   });
 });

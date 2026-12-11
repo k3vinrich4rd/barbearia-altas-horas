@@ -18,7 +18,7 @@ async function escolherUmChip(page: Page, dia: string, servicoId: string) {
   await page.goto(`/agendar?${new URLSearchParams({ servicoId, data: dia })}`);
   const chip = page.locator(".chip-horario:not(.chip-indisponivel)").first();
   await chip.click();
-  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await expect(chip.locator("input")).toBeChecked();
 }
 
 test("A58: com prefers-reduced-motion: reduce, o chip escolhido e o aviso têm duração calculada 0 s", async ({
@@ -28,7 +28,7 @@ test("A58: com prefers-reduced-motion: reduce, o chip escolhido e o aviso têm d
   const h = await horarioLivre(request);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await escolherUmChip(page, h.dia, h.servicoId);
-  for (const d of await duracoes(page, ".chip-horario[aria-pressed='true']")) expect(d).toBe("0s");
+  for (const d of await duracoes(page, ".chip-horario:has(input:checked)")) expect(d).toBe("0s");
   await page.evaluate(() => {
     const aviso = document.createElement("div");
     aviso.className = "aviso";
@@ -45,9 +45,9 @@ test("A58: com o Sem animação do painel de acessibilidade (sem a preferência 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await escolherUmChip(page, h.dia, h.servicoId);
   // sem nada ligado a animação existe (prova que o teste mede algo)
-  expect((await duracoes(page, ".chip-horario[aria-pressed='true']"))[0]).not.toBe("0s");
+  expect((await duracoes(page, ".chip-horario:has(input:checked)"))[0]).not.toBe("0s");
   await page.evaluate(() => (document.documentElement.dataset.movimento = "reduzido"));
-  for (const d of await duracoes(page, ".chip-horario[aria-pressed='true']")) expect(d).toBe("0s");
+  for (const d of await duracoes(page, ".chip-horario:has(input:checked)")) expect(d).toBe("0s");
 });
 
 test("HG-2: com prefers-reduced-motion, a home não anima transform e as seções já aparecem", async ({ page }) => {

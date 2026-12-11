@@ -70,7 +70,7 @@ test("A54: zero violações serious ou critical nas telas da 7A, nos dois temas 
   // agendar com serviço e dia escolhidos (lista de horários na tela)
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/agendar");
-  await page.getByRole("radio").first().check();
+  await page.getByRole("radio").first().click();
   const livre = await horarioLivre(request, { ignorar: [horario.inicio] });
   await page.locator("#data").fill(livre.dia);
   await expect(page.getByRole("button", { name: livre.hora, exact: true }).first()).toBeVisible();

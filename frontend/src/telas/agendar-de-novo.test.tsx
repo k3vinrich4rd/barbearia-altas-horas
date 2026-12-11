@@ -47,7 +47,9 @@ describe("agendar de novo (Fatia 14D, M8)", () => {
 
     definirBusca(destino.searchParams.toString());
     renderizar(<Agendar />);
-    expect(await screen.findByRole("radio", { name: /Corte Degradê/ })).toBeChecked();
+    // Fatia 25C-1: com o serviço escolhido o cartão (nome, duração e preço) toma o lugar da lista
+    expect(await screen.findByText(/Corte Degradê/, { selector: ".cartao-servico-nome" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Trocar" })).toBeInTheDocument();
     expect(await screen.findByRole("radio", { name: "Bruno Teste" })).toBeChecked();
   });
 });

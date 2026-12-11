@@ -38,15 +38,15 @@ describe("resumo fixo de /agendar (Fatia 12C)", () => {
     const resumo = await screen.findByRole("complementary");
     const continuar = within(resumo).getByRole("button", { name: "Continuar" });
     expect(continuar).toBeDisabled();
-    expect(resumo).toHaveTextContent("Escolha o horário");
+    expect(resumo).toHaveTextContent("Escolha um horário");
 
     // o próximo dia com horário já vem escolhido: basta o chip
-    const chip = await screen.findByRole("button", { name: "10:00" });
+    const chip = await screen.findByRole("radio", { name: "10:00" });
     await user.click(chip);
     expect(continuar).toBeEnabled();
     expect(resumo).toHaveTextContent(CINCO_SERVICOS[1].nome);
-    expect(resumo).toHaveTextContent(/às 10:00/);
-    expect(resumo).toHaveTextContent("R$ 55,00");
+    expect(resumo).toHaveTextContent("10:00");
+    expect(resumo).toHaveTextContent("R$ 55"); // Fatia 25C-1: preço sem centavos quando redondo, como no PDF
 
     await user.click(continuar);
     const destino = new URL(roteador.push.mock.calls[0][0], "http://x");
@@ -55,13 +55,13 @@ describe("resumo fixo de /agendar (Fatia 12C)", () => {
 
     // trocar de dia limpa a escolha: o botão volta a ficar desabilitado até escolher de novo
     fireEvent.change(screen.getByLabelText(/Outro dia/), { target: { value: "2026-11-30" } });
-    expect(await screen.findByRole("button", { name: "10:00" })).toHaveAttribute("aria-pressed", "false");
+    expect(await screen.findByRole("radio", { name: "10:00" })).not.toBeChecked();
     expect(continuar).toBeDisabled();
   });
 
   test("A18: com um só barbeiro, o seletor de barbeiro some; com dois, vira opções", async () => {
     const { unmount } = renderizar(<Agendar />);
-    await screen.findByRole("button", { name: "10:00" });
+    await screen.findByRole("radio", { name: "10:00" });
     expect(screen.queryByRole("radiogroup", { name: /Barbeiro/ })).toBeNull();
     unmount();
 
@@ -86,15 +86,15 @@ describe("resumo fixo de /agendar (Fatia 12C)", () => {
     expect(prazo).not.toMatch(/\d+\s*(min|minutos)/i);
   });
 
-  test("RF-6: o resumo declara Serviço, Quando e Total com os valores, para o leitor de tela", async () => {
+  test("RF-6: o resumo declara Serviço, Dia e Total com os valores, para o leitor de tela", async () => {
     const { user } = renderizar(<Agendar />);
-    const resumo = await screen.findByRole("complementary", { name: "Resumo" });
+    const resumo = await screen.findByRole("complementary", { name: "Seu agendamento" });
     expect(within(resumo).getByText("Serviço")).toBeInTheDocument();
-    expect(within(resumo).getByText("Quando")).toBeInTheDocument();
+    expect(within(resumo).getByText("Dia")).toBeInTheDocument();
     expect(within(resumo).getByText("Total")).toBeInTheDocument();
-    await user.click(await screen.findByRole("button", { name: "10:00" }));
+    await user.click(await screen.findByRole("radio", { name: "10:00" }));
     expect(resumo).toHaveTextContent(CINCO_SERVICOS[1].nome);
-    expect(resumo).toHaveTextContent(/às 10:00/);
-    expect(resumo).toHaveTextContent("R$ 55,00");
+    expect(resumo).toHaveTextContent("10:00");
+    expect(resumo).toHaveTextContent("R$ 55");
   });
 });

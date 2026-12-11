@@ -51,7 +51,7 @@ describe("indicador de passos do agendamento", () => {
       http.get(`${BFF}/barbeiros`, () => HttpResponse.json([BARBEIRO])),
     );
     renderizar(<Agendar />);
-    await screen.findByRole("heading", { level: 1, name: "Agende seu horário" });
+    await screen.findByRole("heading", { level: 1, name: "Escolha o serviço e o horário" });
     conferirPassos(1);
     expect(screen.getByText("Agenda · Eduardo Candido")).toBeInTheDocument();
   });
