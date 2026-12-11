@@ -228,7 +228,7 @@ public class Reservas {
      * O toString não imprime o contato (R30).
      */
     public record Resumo(UUID id, Instant inicio, String servico, String status, @Nullable String motivoCancelamento,
-            String contatoNome, @Nullable String contatoWhatsapp) {
+            String contatoNome, @Nullable String contatoWhatsapp, @Nullable Instant canceladaEm) {
 
         @Override
         public String toString() {
@@ -242,7 +242,8 @@ public class Reservas {
             return Map.of();
         }
         List<Resumo> linhas = jdbc.sql("""
-                SELECT r.id, r.inicio, s.nome AS servico, r.status, r.motivo_cancelamento,
+                SELECT r.id, r.inicio, """ + ServicosReservados.NOMES_SQL + """
+                        AS servico, r.status, r.motivo_cancelamento, r.cancelado_em,
                        COALESCE(g.nome, u.nome) AS contato_nome, COALESCE(g.whatsapp, u.whatsapp) AS contato_whatsapp
                 FROM reserva r
                 JOIN servico s ON s.id = r.servico_id
@@ -254,7 +255,7 @@ public class Reservas {
                 .query((rs, n) -> new Resumo(rs.getObject("id", UUID.class),
                         rs.getObject("inicio", OffsetDateTime.class).toInstant(), rs.getString("servico"),
                         rs.getString("status"), rs.getString("motivo_cancelamento"), rs.getString("contato_nome"),
-                        rs.getString("contato_whatsapp")))
+                        rs.getString("contato_whatsapp"), canceladaEm(rs.getObject("cancelado_em", OffsetDateTime.class))))
                 .list();
         Map<UUID, Resumo> porId = new HashMap<>();
         linhas.forEach(linha -> porId.put(linha.id(), linha));
@@ -278,14 +279,22 @@ public class Reservas {
                 .query(Long.class).single() > 0;
     }
 
-    /** O que o aviso ao barbeiro precisa da reserva: o nome do serviço e o horário. Nada do cliente (E2). */
+    private static @Nullable Instant canceladaEm(@Nullable OffsetDateTime cancelada) {
+        return cancelada == null ? null : cancelada.toInstant();
+    }
+
+    /**
+     * O que o aviso ao barbeiro precisa da reserva: o nome do serviço (desde a 1.15.0, os nomes juntados com " + ") e o
+     * horário. Nada do cliente (E2).
+     */
     public record DadosDoAviso(String servico, Instant inicio) {
     }
 
     @Transactional(readOnly = true)
     public Optional<DadosDoAviso> paraAviso(UUID reservaId) {
         return jdbc.sql("""
-                SELECT s.nome, r.inicio FROM reserva r JOIN servico s ON s.id = r.servico_id WHERE r.id = :id
+                SELECT """ + ServicosReservados.NOMES_SQL + """
+                 AS nome, r.inicio FROM reserva r JOIN servico s ON s.id = r.servico_id WHERE r.id = :id
                 """)
                 .param("id", reservaId)
                 .query((rs, n) -> new DadosDoAviso(rs.getString("nome"),

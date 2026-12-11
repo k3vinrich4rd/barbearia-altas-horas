@@ -17,8 +17,9 @@ import io.github.k3vinrich4rd.altashoras.pagamento.PendenciasDePagamento;
 public record CobrancaAdmin(UUID id, UUID reservaId, String status, String metodo, long valorCentavos,
         String criadoEm, @Nullable String devolvidaEm, @Nullable ReservaResumo reserva, @Nullable Contato contato) {
 
+    /** {@code canceladaEm} (1.15.0, D235; telas E05 e F04, "cancelado em 14/12"): nulo se a reserva não foi cancelada. */
     public record ReservaResumo(UUID id, String inicio, String servico, String statusReserva,
-            @Nullable String motivoCancelamento) {
+            @Nullable String motivoCancelamento, @Nullable String canceladaEm) {
     }
 
     public record Contato(String nome, @Nullable String whatsapp) {
@@ -34,7 +35,8 @@ public record CobrancaAdmin(UUID id, UUID reservaId, String status, String metod
                 cobranca.valorCentavos(), FormatoDeData.formatar(cobranca.criadoEm(), fuso),
                 FormatoDeData.formatar(cobranca.devolvidaEm(), fuso),
                 resumo == null ? null : new ReservaResumo(resumo.id(), FormatoDeData.formatar(resumo.inicio(), fuso),
-                        resumo.servico(), resumo.status(), resumo.motivoCancelamento()),
+                        resumo.servico(), resumo.status(), resumo.motivoCancelamento(),
+                        FormatoDeData.formatar(resumo.canceladaEm(), fuso)),
                 resumo == null ? null : new Contato(resumo.contatoNome(), resumo.contatoWhatsapp()));
     }
 

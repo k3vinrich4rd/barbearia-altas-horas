@@ -42,7 +42,8 @@ class MudarStatusDoAgendamento {
                 pedido.motivo(), pedido.version());
         auditor.registrar(ator, "AGENDAMENTO_" + alvo.name(), "agendamento", id,
                 Map.of("de", mudanca.de(), "para", mudanca.item().status()));
-        String cobranca = pagamentos.statusPorReserva(List.of(id)).get(id);
-        return AgendamentoAdmin.de(mudanca.item(), cobranca, fuso);
+        PendenciasDePagamento.Situacao cobranca = pagamentos.situacaoPorReserva(List.of(id)).get(id);
+        return AgendamentoAdmin.de(mudanca.item(), cobranca == null ? null : cobranca.status(),
+                cobranca == null ? null : cobranca.pagamento(), fuso);
     }
 }

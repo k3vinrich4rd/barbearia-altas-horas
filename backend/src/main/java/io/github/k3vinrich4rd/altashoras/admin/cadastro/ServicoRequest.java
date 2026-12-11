@@ -1,23 +1,28 @@
 package io.github.k3vinrich4rd.altashoras.admin.cadastro;
 
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import org.jspecify.annotations.Nullable;
 
+import io.github.k3vinrich4rd.altashoras.comum.validacao.ValorPermitido;
+
 /**
  * O corpo do POST de serviço (E16). Só os campos do contrato: {@code id}, {@code ativo} e {@code version} não vêm do
- * cliente (400 CAMPO_DESCONHECIDO). Preço de 1 centavo para cima (a reserva exige {@code preco_centavos > 0}) e
- * duração de 5 a 480 minutos, como a V1. O nome e a descrição chegam sem espaços nas pontas.
+ * cliente (400 CAMPO_DESCONHECIDO). Preço de 1 centavo para cima (a reserva exige {@code preco_centavos > 0}) e,
+ * desde a 1.15.0 (D235, decisão 3), duração em horas cheias: 60 ou 120 minutos. {@code somaComOutro} é opcional (ausente
+ * = {@code true}). O nome e a descrição chegam sem espaços nas pontas.
  */
 record ServicoRequest(
         @NotNull(message = "obrigatório") @Size(min = 2, max = 80, message = "deve ter de 2 a 80 caracteres") String nome,
         @Size(max = 300, message = "deve ter no máximo 300 caracteres") @Nullable String descricao,
-        @NotNull(message = "obrigatório") @Min(value = 5, message = "deve ser de pelo menos 5 minutos")
-        @Max(value = 480, message = "deve ser de no máximo 480 minutos") Integer duracaoMin,
-        @NotNull(message = "obrigatório") @Min(value = 1, message = "deve ser de pelo menos 1 centavo") Long precoCentavos) {
+        @NotNull(message = "obrigatório") @ValorPermitido(value = {60, 120}, message = DURACAO) Integer duracaoMin,
+        @NotNull(message = "obrigatório") @Min(value = 1, message = "deve ser de pelo menos 1 centavo") Long precoCentavos,
+        @Nullable Boolean somaComOutro) {
+
+    /** Horas cheias, de 1 h a 2 h (multipleOf 60, de 60 a 120): só dois valores. */
+    static final String DURACAO = "deve ser 60 ou 120 minutos (horas cheias)";
 
     ServicoRequest {
         nome = nome == null ? null : nome.strip();

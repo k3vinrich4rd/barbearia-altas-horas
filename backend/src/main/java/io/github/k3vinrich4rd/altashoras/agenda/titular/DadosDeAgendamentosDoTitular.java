@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import io.github.k3vinrich4rd.altashoras.agenda.ServicosReservados;
 import io.github.k3vinrich4rd.altashoras.privacidade.FonteDeDadosDoTitular;
 
 /**
@@ -41,7 +42,8 @@ class DadosDeAgendamentosDoTitular implements FonteDeDadosDoTitular {
     @Transactional(readOnly = true)
     public Map<String, Object> exportar(UUID usuarioId) {
         List<Map<String, Object>> reservas = jdbc.sql("""
-                SELECT r.id, r.inicio, r.fim, r.status, s.nome AS servico, r.preco_centavos, r.motivo_cancelamento
+                SELECT r.id, r.inicio, r.fim, r.status, """ + ServicosReservados.NOMES_SQL + """
+                 AS servico, r.preco_centavos, r.motivo_cancelamento
                 FROM reserva r JOIN servico s ON s.id = r.servico_id
                 WHERE r.cliente_id = :cliente
                 ORDER BY r.inicio, r.id
