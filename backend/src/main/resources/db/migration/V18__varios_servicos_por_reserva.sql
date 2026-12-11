@@ -12,7 +12,7 @@
 -- 4. Duração em horas cheias (D235, decisão 3): o serviço com duração fora de 60 ou 120 vai para o múltiplo de 60 mais
 --    próximo, entre 60 e 120 (ex.: 30 → 60, 90 → 120, 150 → 120). Reservas antigas ficam como estão (a duração delas
 --    está congelada no passo 2, feito ANTES deste). A tabela auditoria_admin exige um ator (usuario) e uma migração não
---    tem ator: o registro do ajuste fica neste comentário e no histórico do Flyway. A regra 60/120 é conferida na API
+--    tem ator: a duração original de cada serviço ajustado fica em servico_duracao_antes_v18. A regra 60/120 é conferida na API
 --    (ServicoRequest, 400 VALIDACAO_INVALIDA); o CHECK do banco continua de 5 a 480, que já cobre os dois valores.
 -- =============================================================================
 
@@ -47,7 +47,21 @@ UPDATE servico
 SET soma_com_outro = false, atualizado_em = now(), version = version + 1
 WHERE translate(lower(nome), 'âáàãéêíóôõúç', 'aaaaeeiooouc') LIKE '%moderno%visagismo%';
 
+-- Guarda a duração original de cada serviço que o passo 4 ajusta (só os alterados), para conferir ou desfazer à mão.
+CREATE TABLE servico_duracao_antes_v18 (
+    servico_id  uuid        NOT NULL PRIMARY KEY REFERENCES servico (id),
+    duracao_min integer     NOT NULL,
+    ajustado_em timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON TABLE servico_duracao_antes_v18 IS 'Duração de cada serviço antes do ajuste para 60/120 da V18 (D235); só os alterados';
+
+INSERT INTO servico_duracao_antes_v18 (servico_id, duracao_min, ajustado_em)
+SELECT id, duracao_min, now() FROM servico WHERE duracao_min NOT IN (60, 120);
+
 UPDATE servico
 SET duracao_min = LEAST(120, GREATEST(60, (round(duracao_min / 60.0) * 60)::integer)),
     atualizado_em = now(), version = version + 1
 WHERE duracao_min NOT IN (60, 120);
+
+-- Contagem de atendimentos do cliente no painel (PainelDaAgenda): reservas pagas anteriores do mesmo cliente.
+CREATE INDEX IF NOT EXISTS reserva_cliente_status_inicio_ix ON reserva (cliente_id, status, inicio);
