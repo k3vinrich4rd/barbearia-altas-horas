@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · 25C a 25G planejadas |
+| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · **25C** (agendamento com um serviço) com critérios A30 a A48 propostos em 11/12/2026, à mesa antes do código, em três PRs empilhados na 25B · 25D a 25G planejadas |
 | **Base** | `develop` em 13fc778 (merge do PR #208, que trouxe `frontend/design/telas-versao-final/`) |
 | **Origem** | pedido do Kevin de 10/12/2026: site e painel **exatamente** iguais às telas A a F do PDF de 07/12/2026 (`frontend/design/telas-versao-final/`), inclusive E13 e F7 |
 | **Decisão** | D234: o design final de 07/12/2026 prevalece; as cores e os desenhos da Fatia 23 que não estão no PDF saem |
@@ -82,8 +82,50 @@ Só front. Larguras de teste: 390 e 1440 px. A imagem manda no layout e a transc
 | A28 | Faixas no alto contraste | A faixa tracejada e o xadrez são só fundo. No alto contraste do site (`data-contraste="alto"`) e nas cores forçadas do sistema (`forced-colors: active`, esquemas claro e escuro), cada uma tem borda visível de 1 traço em cima e embaixo, na cor do texto (`CanvasText` nas cores forçadas), diferente da cor do fundo, mesmo quando o sistema tira o gradiente. | `design-final-25b.test.tsx` · `design-final-25b.spec.ts` |
 | A29 | CLS em várias larguras | O CLS fica abaixo de 0,01 na home e no `/agendar` a 360, 390, 768 e 1440 px (com a página rolada inteira, para o conteúdo adiado desenhar). | `design-final-25b.spec.ts` |
 
-### 25C a 25G
-Os critérios de cada fatia entram nesta spec antes do código da fatia (A28 em diante).
+### 25C (agendamento com um serviço: C01, C02, C05 a C11, D01, D03 a D08) · proposta de 11/12/2026, vai à mesa antes do código
+
+**Base:** empilhada na 25B (`feature/ux-design-final-25b`, PR #213). **Sem mudança de contrato nem de backend.** A 25C sai em **três PRs empilhados**, nesta ordem, cada um com os seus critérios e prints:
+
+| PR | Telas | Critérios |
+|---|---|---|
+| 25C-1 · Horário | C02, D01 (um serviço) e o cartão "Seu agendamento" | A30 a A34 |
+| 25C-2 · Dados e pagamento | C05, C06, C07, C08, D03, D04, D05 | A35 a A41 |
+| 25C-3 · Confirmação, WhatsApp e Meus agendamentos | C09, C10, C11, D06, D07, D08 | A42 a A45 |
+| todos | | A46 a A48 |
+
+**Decisões da 25C** (cada uma vai como diferença aberta no PR, se o Kevin quiser outra):
+- **D-25C-1 · Um passo só para dados e pagamento (C05/D03).** Nome, e-mail, WhatsApp, CPF, aceite da política e Pix|Cartão ficam na mesma tela, com o botão "Gerar Pix" (ou "Pagar com cartão"). O front chama, em sequência, o `POST /agendamentos` (ou `/agendamentos/guest`) que já existe e o `POST /pagamentos/cobrancas`, que também já existe. O CPF é validado no navegador **antes** de criar a reserva. Se a cobrança falhar (ex.: `400 CPF_INVALIDO` ou provedor fora), a tela fica onde está, com a mesma reserva, e o novo clique reusa o `reservaId` e a mesma chave de idempotência; nada é criado duas vezes.
+- **D-25C-2 · Sem CEP no agendamento.** O campo de CEP e o consentimento de região saem do passo de dados, como no PDF. O contrato não muda (o CEP já é opcional na reserva; se não for, a 25C-2 para e volta à mesa). O alcance por região (ADR 0014) continua no painel com os dados que já existem; reabrir a coleta é decisão do Kevin.
+- **D-25C-3 · CPF no campo.** Rótulo "CPF (o banco pede para o Pix)" (no cartão: "CPF (o banco pede para o pagamento)"). O campo formata enquanto a pessoa digita (`000.000.000-00`), com `inputmode="numeric"` e `autocomplete="off"`, para ela conferir o que digitou; os pontos "●●●" do PDF representam o dado protegido e não um campo cego. Depois do "Gerar Pix" o campo esvazia e só aparece o `cpfMascarado` (regras da Fatia 26).
+- **D-25C-4 · Dias.** "Próximo dia livre" com **4** dias no celular (C02) e fila de **8** dias no computador (D01), a partir de 60rem; o primeiro dia mostrado é o primeiro com horário livre.
+- **D-25C-5 · Textos que mudam.** "Acrescentar 2 minutos" → **"Mais 2 minutos"**; caixa do último minuto com o título **"O tempo está acabando"**; tempo esgotado com **"Escolher horário de novo"** e **"Falar com o Eduardo"**; confirmação **"Pagou, o horário é *seu.*"**; Meus agendamentos com **Próximo** e **Histórico**. A regra do "mais tempo" não muda (janela do último minuto, +2 min, até 10 vezes, `POST …/prorrogacao`).
+- **D-25C-6 · Recebedor do Pix.** "Recebedor: Barbearia Altas Horas" é texto fixo da tela (o nome oficial), sem campo novo na API.
+- **D-25C-7 · O que fica para depois.** Somar serviços (25E), equipe quando o dia do Eduardo está cheio (25F, C04/D02) e o código curto `K7Q-29M` (25G): até lá a confirmação mostra o código que já existe, como diferença listada.
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A30 | C02, 390 px | `/agendar` mostra os passos "1 · Horário", "2 · Pagamento", "3 · Confirmação" (o 1 ativo, `aria-current="step"`); o serviço escolhido aparece num cartão (nome, "60 min", preço) com o link **"Trocar"**, que reabre a lista; "Próximo dia livre" com 4 dias (dia da semana, número, mês); os horários de hora cheia do dia, com os indisponíveis riscados e não clicáveis. | `design-final-25c.test.tsx` · `design-final-25c.spec.ts` |
+| A31 | C02, rodapé | Rodapé fixo com "Ter, 15/12 · 10:00 · Corte R$ 45" (dia, hora, serviço e preço reais) e o botão **"Continuar"**, desabilitado até haver horário. | `design-final-25c.test.tsx` |
+| A32 | D01, 1440 px | Fila de 8 dias; lista de serviços com o escolhido marcado e "+ Ver todos os serviços"; a linha "Não achou o corte que quer? Pergunte ao Eduardo no WhatsApp" com o link do WhatsApp do Eduardo. | `design-final-25c.test.tsx` · `design-final-25c.spec.ts` |
+| A33 | "Seu agendamento" (D01 a D07) | A partir de 60rem há um cartão lateral fixo (`position: sticky`) "Seu agendamento" com Serviço, Duração, Com (barbeiro), Dia, Total e o botão do passo; sem escolha, diz "Escolha um horário ao lado". Abaixo de 60rem ele não existe e o rodapé fixo faz o papel. Um só elemento com o nome acessível "Seu agendamento" por página. | `design-final-25c.test.tsx` · `design-final-25c.spec.ts` |
+| A34 | Teclado e leitor | Dias e horários são grupos de rádio (setas mudam a escolha); o rodapé e o cartão lateral anunciam a mudança em `aria-live="polite"`, uma vez por escolha. | `design-final-25c.test.tsx` |
+| A35 | C05/D03, campos | Um passo só: Nome, E-mail, WhatsApp, CPF (D-25C-3), a caixa "Li e aceito a política de agendamento" com link, e "Forma de pagamento" Pix (marcado) · Cartão; o texto "Ao gerar o Pix, o horário fica guardado por **3 minutos**" usa o prazo real da configuração; sem campo de CEP. Com conta, nome, e-mail e WhatsApp vêm preenchidos. | `design-final-25c.test.tsx` |
+| A36 | C05, botão | O botão diz "Gerar Pix" (ou "Pagar com cartão" com Cartão marcado) e fica habilitado só com os campos válidos, o CPF válido pela regra da classe `Cpf` e o aceite marcado. Um clique faz, nesta ordem, a reserva e a cobrança (D-25C-1); dois cliques rápidos não criam duas reservas. | `design-final-25c.test.tsx` · `design-final-25c.spec.ts` |
+| A37 | C05, falha | Se a cobrança voltar `400 CPF_INVALIDO`, o erro aparece no campo do CPF (sem repetir o número), a reserva é a mesma e o novo clique não cria outra; se o provedor falhar, aparece a mensagem de "tente de novo" sem perder os dados digitados (menos o CPF). | `design-final-25c.test.tsx` |
+| A38 | C06/D04, Pix | Título "Pagar com Pix · Ter 15 · 10:00"; "Seu horário fica guardado por" com o contador mm:ss e a barra; QR; "Recebedor Barbearia Altas Horas" e "Valor R$ 45,00"; o código copia-e-cola; o botão **"Copiar código Pix"**; o texto "Abra o app do banco, escolha Pix copia e cola e cole o código. Confirmamos sozinhos assim que o Pix cair." No computador, QR à esquerda e contador à direita, com o cartão lateral. | `design-final-25c.test.tsx` · `design-final-25c.spec.ts` |
+| A39 | C07/D05, último minuto | Quando falta 1 minuto aparece a caixa "O tempo está acabando · Ainda não recebemos o seu Pix. Precisa de mais tempo?" e o botão **"Mais 2 minutos"**, com a linha "Sempre que faltar 1 minuto, você pode pedir mais tempo, até 10 vezes." A regra e o endpoint são os de hoje (D-25C-5); o 11º pedido mostra o aviso de limite. | `design-final-25c.test.tsx` · `prorrogacao-pix.spec.ts` |
+| A40 | C08, tempo esgotado | Com o prazo vencido, a tela do Pix fica esmaecida (QR e código sem uso) e por cima aparece "O tempo para pagar acabou · Este Pix não vale mais e o horário foi liberado. Se ainda estiver livre, é só escolher de novo." com **"Escolher horário de novo"** (volta ao `/agendar` com o mesmo serviço) e **"Falar com o Eduardo"** (WhatsApp do Eduardo). | `design-final-25c.test.tsx` |
+| A41 | Cartão | Com Cartão, depois do clique a pessoa vai para a página de pagamento do provedor (`urlCheckout`) na mesma aba, com o aviso de que o cartão é pago lá; o CPF tem as mesmas garantias do Pix (Fatia 26). | `design-final-25c.test.tsx` |
+| A42 | C09/D06, confirmação | "Pagou, o horário é *seu.*" (trecho em `<em>`); "Terça, 15/12, às 10:00 · Corte clássico" (no computador, "das 10:00 às 11:00"); o código da reserva em caixa tracejada e monoespaçada (o atual, até a 25G); "Guarde o código. O link da reserva foi para o seu e-mail."; botões **"Adicionar à minha agenda"** (arquivo .ics) e **"Falar com o Eduardo"**; rodapé com **"Voltar ao início"**. | `design-final-25c.test.tsx` |
+| A43 | C10/D07, WhatsApp | `/agendar?via=whatsapp`: "Horários livres do Eduardo", a caixa "Aqui você só consulta. O horário só fica seu quando o Eduardo confirmar.", serviço com "Trocar" (no computador, a lista), dias, horários e a caixa **"Mensagem que vai pronta"** com o texto exato que vai no link; o botão "Pedir este horário no WhatsApp" abre `wa.me` com essa mensagem. Sem passos. | `design-final-25c.test.tsx` |
+| A44 | C11/D08, Meus agendamentos | Seções **Próximo** (o mais próximo em destaque, com etiqueta CONFIRMADO, serviço, preço, "pago com Pix", **"Adicionar à agenda"** e **"Ver reserva"**) e **Histórico** (etiqueta ATENDIDO); rodapé ou atalho **"Agendar de novo"**; no computador, cartão "Atalhos" com "Para mudar um horário pago, fale com o Eduardo pelo WhatsApp." | `design-final-25c.test.tsx` |
+| A45 | Visual | Só preto, branco e cinzas, botão principal branco, títulos em Playfair com trecho itálico, faixa tracejada no topo (regras A1 a A4 valendo para `/agendar`, `/agendar/pagamento/[id]`, `/agendar/confirmacao/[id]` e `/meus-agendamentos`). | `design-final-25c.spec.ts` |
+| A46 | **CLS no limite de 60rem** | O CLS fica abaixo de 0,01 em `/agendar`, no passo de dados e na tela do Pix a **360, 390, 768, 959, 960, 961 e 1440 px** (o limite de 60rem = 960 px é onde o cartão lateral entra; a QA do #213 mediu 0,0186 na home a 960–961). Cartão lateral, cartão do serviço, fila de dias e grade de horários têm altura reservada antes dos dados chegarem. | `design-final-25c.spec.ts` |
+| A47 | Acessibilidade | Axe `wcag22aa` com 0 violações nas quatro rotas do A45, a 390 e 1440, nos três temas; o contador não anuncia a cada segundo (só no último minuto e no fim). | `design-final-25c.spec.ts` |
+| A48 | Prints | O PR de cada sub-fatia traz o print do PDF ao lado do print da tela, a 390 (C) e 1440 (D), com a lista das diferenças para o Kevin aprovar. | revisão do PR |
+
+### 25D a 25G
+Os critérios de cada fatia entram nesta spec antes do código da fatia (A49 em diante).
 
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.
@@ -124,7 +166,7 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia (A28 em 
 
 ## 7. Testes e CI
 - Vitest `frontend/src/telas/design-final-25a.test.tsx` e E2E `frontend/e2e/design-final-25a.spec.ts` (390 e 1440, três temas, forced-colors claro e escuro, axe, LCP e CLS reais); a 25B tem `design-final-25b.test.tsx` e `design-final-25b.spec.ts`.
-- CI: `sh scripts/conferir-spec.sh 25 --exigir --ate 27` (25A e 25B); cada fatia seguinte sobe o `--ate`.
+- CI: `sh scripts/conferir-spec.sh 25 --exigir --ate 29` (25A e 25B); cada fatia seguinte sobe o `--ate` (25C-1 → 34, 25C-2 → 41, 25C-3 → 48).
 
 ## 8a. Prints da 25B (design × implementação)
 Design final à esquerda e a 25B à direita, a 1440 e 390 px, em [`fatia-25-prints/`](fatia-25-prints/), com um par por seção (A01 a A08 e B01 a B08): topo, números, Como marcar, serviços, O salão, Quem somos, pagamento e Onde estamos, final e rodapé (arquivos `25b-<seção>-<largura>.jpg`).
