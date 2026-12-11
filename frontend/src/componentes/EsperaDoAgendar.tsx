@@ -18,6 +18,12 @@ export function useRevelado(chegou: boolean): boolean {
     const prazo = setTimeout(() => setRevelado(true), 3000);
     return () => clearTimeout(prazo);
   }, [chegou, revelado]);
+  // O foco no título depois de trocar de rota (A55) não pega num elemento invisível: se ninguém ficou com o foco, o h1 recebe agora.
+  useEffect(() => {
+    if (!revelado) return;
+    const ativo = document.activeElement;
+    if (!ativo || ativo === document.body) document.querySelector<HTMLElement>("main h1")?.focus();
+  }, [revelado]);
   return revelado;
 }
 

@@ -137,7 +137,7 @@ test("A40: a 390 px, passos, cartão do serviço com Trocar, 4 dias livres e hor
   await expect(dias.first()).toBeAttached({ timeout: 90_000 });
   await expect(page.locator(".dia-chip-espera")).toHaveCount(0);
   await expect(dias).toHaveCount(4);
-  await expect(page.locator(".fila-dias .dia-chip").first()).toHaveText(/^[a-zç]{3} \d{1,2} [a-z]{3}$/);
+  await expect(page.locator(".fila-dias .dia-chip").first()).toHaveText(/^[a-zçáéú]{3} \d{1,2} [a-z]{3}$/);
 
   const chips = page.locator(".chip-horario");
   await expect(chips.first()).toBeVisible({ timeout: 90_000 });
@@ -200,7 +200,7 @@ for (const tamanho of TAMANHOS)
     await page.locator(".chip-horario:not(.chip-indisponivel)").first().click();
     await expect(continuar).toBeEnabled();
     const linha = cartao.locator(".seu-agendamento-linha");
-    await expect(linha).toHaveText(/^[A-Z][a-zç]{2}, \d{2}\/\d{2} · \d{2}:00 · .+ R\$ \d+/);
+    await expect(linha).toHaveText(/^[A-Z][a-zçáéú]{2}, \d{2}\/\d{2} · \d{2}:00 · .+ R\$ \d+/);
     if (tamanho.width >= 960) {
       for (const rotulo of ["Serviço", "Duração", "Com", "Dia", "Total"])
         await expect(cartao.getByText(rotulo, { exact: true })).toBeVisible();
