@@ -50,6 +50,10 @@ export const MENSAGENS: Record<string, string> = {
   RESERVA_EXPIRADA: "O tempo para pagar acabou. Escolha um horário de novo.",
   COBRANCA_EM_ANDAMENTO: "Já existe um pagamento em andamento para esta reserva. Espere a confirmação nesta tela.",
   SERVICO_INATIVO: "Este serviço não está disponível agora. Escolha outro.",
+  // Contrato 1.15.0 (D235): só o texto do catálogo; a tela que usa estes dois códigos vem na implementação.
+  SERVICO_NAO_SOMA: "Esse serviço não soma com outro. Escolha só ele, ou tire-o da lista.",
+  EQUIPE_SO_COM_AGENDA_CHEIA:
+    "A equipe atende quando os horários do dono estiverem completos neste dia. Escolha um dos horários liberados.",
   IDEMPOTENCIA_CONFLITO: "Não foi possível repetir este pagamento. Comece de novo.",
   CONVITE_INVALIDO: "Este link não vale mais ou não pode ser usado aqui. Peça outro convite ao dono da barbearia.",
   JORNADA_SOBREPOSTA: "Há horários que se sobrepõem no mesmo dia. Ajuste a jornada.",
