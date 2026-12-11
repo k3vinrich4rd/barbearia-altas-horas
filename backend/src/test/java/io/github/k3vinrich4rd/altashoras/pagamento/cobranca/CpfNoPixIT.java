@@ -144,11 +144,18 @@ class CpfNoPixIT {
         String chave = chaveNova();
         assertThat(cobrarComoVisitante(mvc, reserva, chave, corpoDaCobranca(reserva.id(), metodo, CPF.formatado(), versao))
                 .andReturn().getResponse().getStatus()).isEqualTo(201);
-        assertThat(cobrarComoVisitante(mvc, reserva, chave, corpoDaCobranca(reserva.id(), metodo, CPF.formatado(), versao))
-                .andReturn().getResponse().getStatus()).isEqualTo(200);
-        assertThat(cobrarComoVisitante(mvc, reserva, chaveNova(),
-                corpoDaCobranca(reserva.id(), metodo, CPF.comDigitoErrado(), versao)).andReturn().getResponse().getStatus())
-                .isEqualTo(400);
+        // Repetição idempotente (200): sem o CPF e, pela D-2, sem o cpfMascarado (a máscara só vai no 201 da criação).
+        MockHttpServletResponse repeticao = cobrarComoVisitante(mvc, reserva, chave,
+                corpoDaCobranca(reserva.id(), metodo, CPF.formatado(), versao)).andReturn().getResponse();
+        assertThat(repeticao.getStatus()).isEqualTo(200);
+        semCpf("resposta do replay idempotente (200)", repeticao.getContentAsString());
+        assertThat(repeticao.getContentAsString()).as("o replay não traz cpfMascarado (D-2)").doesNotContain("cpfMascarado")
+                .doesNotContain("***.***.***-");
+        MockHttpServletResponse invalido = cobrarComoVisitante(mvc, reserva, chaveNova(),
+                corpoDaCobranca(reserva.id(), metodo, CPF.comDigitoErrado(), versao)).andReturn().getResponse();
+        assertThat(invalido.getStatus()).isEqualTo(400);
+        assertThat((String) JsonPath.read(invalido.getContentAsString(), "$.code")).isEqualTo("CPF_INVALIDO");
+        semCpf("resposta do 400 CPF_INVALIDO", invalido.getContentAsString());
 
         String idNoProvedor = idDoProvedor(jdbc, reserva.id());
         gateway.marcarPago(idNoProvedor);
