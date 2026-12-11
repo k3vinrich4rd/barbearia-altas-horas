@@ -1,13 +1,16 @@
 package io.github.k3vinrich4rd.altashoras.admin.agenda;
 
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import io.github.k3vinrich4rd.altashoras.admin.Ator;
 import io.github.k3vinrich4rd.altashoras.admin.auditoria.Auditor;
+import io.github.k3vinrich4rd.altashoras.agenda.ListaDeServicos;
 import io.github.k3vinrich4rd.altashoras.agenda.PainelDaAgenda;
 
 /**
@@ -30,11 +33,14 @@ class CriarReservaManual {
     }
 
     AgendamentoAdmin criar(Ator ator, ReservaManualRequest pedido) {
+        // 1.15.0 (D235): a forma do pedido (400) vem antes de tudo; o 404 do barbeiro alheio, antes dos erros de serviço.
+        List<UUID> servicos = ListaDeServicos.validar(pedido.servicoId(), pedido.servicoIds());
         PainelDaAgenda.Item item = agenda.criarReservaManual(new PainelDaAgenda.Escopo(ator.id(), ator.admin()),
-                new PainelDaAgenda.NovaReservaManual(pedido.servicoId(), pedido.barbeiroId(), pedido.inicio(),
+                new PainelDaAgenda.NovaReservaManual(servicos, pedido.barbeiroId(), pedido.inicio(),
                         pedido.nomeCliente(), pedido.observacao()),
                 id -> auditor.registrar(ator, "AGENDAMENTO_MANUAL_CRIADO", "agendamento", id,
                         Map.of("origem", "MANUAL", "para", "CONFIRMADO", "barbeiroId", pedido.barbeiroId().toString())));
-        return AgendamentoAdmin.de(item, null, fuso);
+        // Reserva manual não tem cobrança: pagamento nulo.
+        return AgendamentoAdmin.de(item, null, null, fuso);
     }
 }

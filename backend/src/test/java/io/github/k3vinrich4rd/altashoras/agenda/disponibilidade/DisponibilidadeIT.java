@@ -216,8 +216,9 @@ class DisponibilidadeIT {
                 .andExpect(jsonPath("$.errors[0].field").value("data"));
         consultar("abc", TERCA, null).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("servicoId"));
+        // 1.15.0 (D235): sem servicoId nem servicoIds, o erro sai em servicoIds (contrato 4.15).
         consultar(null, TERCA, null).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0].field").value("servicoId"));
+                .andExpect(jsonPath("$.errors[0].field").value("servicoIds"));
     }
 
     @Test

@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
@@ -16,7 +17,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.github.k3vinrich4rd.altashoras.agenda.ConciliadorDePagamento;
+import io.github.k3vinrich4rd.altashoras.agenda.PagamentosDasReservas;
 import io.github.k3vinrich4rd.altashoras.agenda.ProrrogacaoDoPagamento;
+import io.github.k3vinrich4rd.altashoras.agenda.ServicoReservado;
+import io.github.k3vinrich4rd.altashoras.agenda.ServicosReservados;
 import io.github.k3vinrich4rd.altashoras.comum.erro.CodigoErro;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeNegocio;
 
@@ -34,18 +38,23 @@ class ConsultaAgendamentos {
     private final ReservaRepository reservas;
     private final ReservaGuestRepository visitantes;
     private final ObjectProvider<ConciliadorDePagamento> conciliador;
+    private final ObjectProvider<PagamentosDasReservas> pagamentos;
+    private final ServicosReservados servicos;
     private final ZoneId fuso;
     private final Clock clock;
     private final Duration prorrogacao;
     private final int maximoDeProrrogacoes;
 
     ConsultaAgendamentos(ReservaRepository reservas, ReservaGuestRepository visitantes,
-            ObjectProvider<ConciliadorDePagamento> conciliador, @Value("${app.fuso:America/Sao_Paulo}") String fuso,
+            ObjectProvider<ConciliadorDePagamento> conciliador, ObjectProvider<PagamentosDasReservas> pagamentos,
+            ServicosReservados servicos, @Value("${app.fuso:America/Sao_Paulo}") String fuso,
             Clock clock, @Value("${app.agenda.prorrogacao-pagamento:PT2M}") Duration prorrogacao,
             @Value("${app.agenda.prorrogacao-maximo:10}") int maximoDeProrrogacoes) {
         this.reservas = reservas;
         this.visitantes = visitantes;
         this.conciliador = conciliador;
+        this.pagamentos = pagamentos;
+        this.servicos = servicos;
         this.fuso = ZoneId.of(fuso);
         this.clock = clock;
         this.prorrogacao = prorrogacao;
@@ -54,9 +63,26 @@ class ConsultaAgendamentos {
 
     /** A resposta do contrato com a janela do "mais tempo para pagar" (E9, E20), contada com o relógio injetado. */
     private AgendamentoResposta resposta(LinhaAgendamento linha, @Nullable String tokenGuest) {
-        ProrrogacaoDoPagamento janela = ProrrogacaoDoPagamento.de(linha.status().name(), linha.origem().name(),
-                linha.expiraEm(), linha.prorrogacoes(), clock.instant(), prorrogacao, maximoDeProrrogacoes);
-        return AgendamentoResposta.de(linha, fuso, tokenGuest, janela);
+        return respostas(List.of(linha), tokenGuest).getFirst();
+    }
+
+    /**
+     * Em lote (E12): os serviços congelados e o pagamento de N reservas saem em uma consulta cada, qualquer que seja N.
+     */
+    private List<AgendamentoResposta> respostas(List<LinhaAgendamento> linhas, @Nullable String tokenGuest) {
+        if (linhas.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> ids = linhas.stream().map(LinhaAgendamento::id).toList();
+        Map<UUID, List<ServicoReservado>> servicosPorReserva = servicos.de(ids);
+        PagamentosDasReservas porta = pagamentos.getIfAvailable();
+        Map<UUID, PagamentosDasReservas.Pagamento> pagos = porta == null ? Map.of() : porta.porReserva(ids);
+        return linhas.stream().map(linha -> {
+            ProrrogacaoDoPagamento janela = ProrrogacaoDoPagamento.de(linha.status().name(), linha.origem().name(),
+                    linha.expiraEm(), linha.prorrogacoes(), clock.instant(), prorrogacao, maximoDeProrrogacoes);
+            return AgendamentoResposta.de(linha, servicosPorReserva.get(linha.id()), fuso, tokenGuest, janela,
+                    pagos.get(linha.id()));
+        }).toList();
     }
 
     Pagina meus(UUID clienteId, int pagina, int tamanho) {
@@ -65,8 +91,7 @@ class ConsultaAgendamentos {
                     "pagina deve ser >= 0 e tamanho de 1 a " + TAMANHO_MAXIMO + ".");
         }
         Page<LinhaAgendamento> resultado = reservas.doCliente(clienteId, PageRequest.of(pagina, tamanho));
-        return new Pagina(resultado.map(linha -> resposta(linha, null)).getContent(), pagina, tamanho,
-                resultado.getTotalElements());
+        return new Pagina(respostas(resultado.getContent(), null), pagina, tamanho, resultado.getTotalElements());
     }
 
     /**

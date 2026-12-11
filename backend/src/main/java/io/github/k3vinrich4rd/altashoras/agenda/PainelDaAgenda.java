@@ -12,6 +12,7 @@ import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -54,12 +55,15 @@ public class PainelDaAgenda {
 
     /**
      * Uma reserva da agenda, já com o contato de quem vem (nome e WhatsApp saem só para o painel, D-4). O toString não
-     * imprime nada além do id e do status (R30).
+     * imprime nada além do id e do status (R30). Desde a 1.15.0 (D235): {@code servicoId}, {@code servicoNome} e
+     * {@code duracaoMin} são os do PRIMEIRO serviço (o {@code servico} deprecated); {@code servicos} traz todos,
+     * congelados; {@code comConta} e {@code atendimentos} são do "cliente com conta · 4º atendimento" (E03, F02).
      */
     public record Item(UUID id, String status, String origem, UUID servicoId, String servicoNome, int duracaoMin,
             UUID barbeiroId, String barbeiroNome, Instant inicio, Instant fim, long precoCentavos,
             @Nullable Instant expiraEm, @Nullable String motivoCancelamento, long version, @Nullable String clienteNome,
-            @Nullable String clienteWhatsapp, @Nullable String observacao, int prorrogacoes) {
+            @Nullable String clienteWhatsapp, @Nullable String observacao, int prorrogacoes,
+            List<ServicoReservado> servicos, boolean comConta, @Nullable Integer atendimentos) {
 
         @Override
         public String toString() {
@@ -92,7 +96,7 @@ public class PainelDaAgenda {
      * O horário combinado por WhatsApp que a barbearia trava no painel (Fatia 6D). Nome e observação são opcionais, já
      * aparados e com tamanho conferido pela rota; são dado pessoal, então o toString não os imprime (R30).
      */
-    public record NovaReservaManual(UUID servicoId, UUID barbeiroId, OffsetDateTime inicio, @Nullable String nomeCliente,
+    public record NovaReservaManual(List<UUID> servicoIds, UUID barbeiroId, OffsetDateTime inicio, @Nullable String nomeCliente,
             @Nullable String observacao) {
 
         @Override
@@ -107,15 +111,18 @@ public class PainelDaAgenda {
     public record Alterado<T>(T item, List<String> campos) {
     }
 
-    public record NovoServico(String nome, @Nullable String descricao, int duracaoMin, long precoCentavos) {
+    /** {@code somaComOutro} (1.15.0, D235): no POST ausente vale {@code true}. */
+    public record NovoServico(String nome, @Nullable String descricao, int duracaoMin, long precoCentavos,
+            boolean somaComOutro) {
     }
 
+    /** {@code somaComOutro} nulo: o PUT sem o campo mantém o valor de hoje (D235). */
     public record AlteracaoDeServico(String nome, @Nullable String descricao, int duracaoMin, long precoCentavos,
-            boolean ativo, long version) {
+            boolean ativo, long version, @Nullable Boolean somaComOutro) {
     }
 
     public record ServicoCadastrado(UUID id, String nome, @Nullable String descricao, int duracaoMin,
-            long precoCentavos, boolean ativo, long version) {
+            long precoCentavos, boolean ativo, long version, boolean somaComOutro) {
     }
 
     /** Um intervalo de trabalho num dia da semana (1 = segunda ... 7 = domingo), em hora local da barbearia. */
@@ -185,12 +192,27 @@ public class PainelDaAgenda {
 
     private static final int MOTIVO_MAXIMO = 300;
 
+    /**
+     * Os serviços congelados vêm em quatro arrays na ordem da reserva (V18), na mesma consulta (E6). {@code atendimentos}
+     * (D235, seguimento ii): o número desta reserva entre as pagas da mesma conta (CONFIRMADO, CONCLUIDO e
+     * NAO_COMPARECEU), em ordem de início: as pagas antes dela, mais ela. Sem conta: nulo.
+     */
     static final String SELECIONAR = """
-            SELECT r.id, r.status, r.origem, r.servico_id, s.nome AS servico_nome, s.duracao_min,
+            SELECT r.id, r.status, r.origem, r.servico_id, s.nome AS servico_nome,
+                   (EXTRACT(EPOCH FROM (r.fim - r.inicio)) / 60)::integer AS duracao_reserva,
                    r.barbeiro_id, b.nome_exibicao AS barbeiro_nome, r.inicio, r.fim, r.preco_centavos, r.expira_em,
                    r.motivo_cancelamento, r.version,
                    COALESCE(g.nome, u.nome, r.nome_cliente) AS cliente_nome,
-                   COALESCE(g.whatsapp, u.whatsapp) AS cliente_whatsapp, r.observacao, r.prorrogacoes
+                   COALESCE(g.whatsapp, u.whatsapp) AS cliente_whatsapp, r.observacao, r.prorrogacoes,
+                   ARRAY(SELECT rsv.servico_id FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_ids,
+                   ARRAY(SELECT rsv.nome FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_nomes,
+                   ARRAY(SELECT rsv.duracao_min FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_duracoes,
+                   ARRAY(SELECT rsv.preco_centavos FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_precos,
+                   CASE WHEN r.origem = 'CLIENTE' AND r.cliente_id IS NOT NULL THEN
+                       (SELECT count(*) FROM reserva o
+                        WHERE o.cliente_id = r.cliente_id AND o.status IN ('CONFIRMADO', 'CONCLUIDO', 'NAO_COMPARECEU')
+                          AND (o.inicio < r.inicio OR (o.inicio = r.inicio AND o.id < r.id))) + 1
+                   END AS atendimentos
             FROM reserva r
             JOIN servico s ON s.id = r.servico_id
             JOIN barbeiro b ON b.id = r.barbeiro_id
@@ -206,14 +228,39 @@ public class PainelDaAgenda {
         StatusReserva estado = StatusReserva.valueOf(status);
         boolean esperando = estado == StatusReserva.AGUARDANDO_PAGAMENTO || estado == StatusReserva.EXPIRADO;
         OffsetDateTime expiraEm = rs.getObject("expira_em", OffsetDateTime.class);
+        List<ServicoReservado> servicos = servicos(rs);
+        ServicoReservado primeiro = servicos.getFirst();
+        Long atendimentos = rs.getObject("atendimentos", Long.class);
         return new Item(rs.getObject("id", UUID.class), status, rs.getString("origem"),
-                rs.getObject("servico_id", UUID.class), rs.getString("servico_nome"), rs.getInt("duracao_min"),
+                primeiro.id(), primeiro.nome(), primeiro.duracaoMin(),
                 rs.getObject("barbeiro_id", UUID.class), rs.getString("barbeiro_nome"),
                 rs.getObject("inicio", OffsetDateTime.class).toInstant(),
                 rs.getObject("fim", OffsetDateTime.class).toInstant(), rs.getLong("preco_centavos"),
                 esperando && expiraEm != null ? expiraEm.toInstant() : null, rs.getString("motivo_cancelamento"),
                 rs.getLong("version"), rs.getString("cliente_nome"), rs.getString("cliente_whatsapp"),
-                rs.getString("observacao"), rs.getInt("prorrogacoes"));
+                rs.getString("observacao"), rs.getInt("prorrogacoes"), servicos,
+                "CLIENTE".equals(rs.getString("origem")), atendimentos == null ? null : atendimentos.intValue());
+    }
+
+    /**
+     * Os arrays do {@link #SELECIONAR}. A reserva sem linha em {@code reserva_servico} (gravada fora do caso de uso) cai no
+     * serviço do catálogo com a duração que ocupa e o preço dela, como o backfill da V18.
+     */
+    private static List<ServicoReservado> servicos(ResultSet rs) throws SQLException {
+        Object[] ids = (Object[]) rs.getArray("rs_ids").getArray();
+        if (ids.length == 0) {
+            return List.of(new ServicoReservado(rs.getObject("servico_id", UUID.class), rs.getString("servico_nome"),
+                    rs.getInt("duracao_reserva"), rs.getLong("preco_centavos")));
+        }
+        Object[] nomes = (Object[]) rs.getArray("rs_nomes").getArray();
+        Object[] duracoes = (Object[]) rs.getArray("rs_duracoes").getArray();
+        Object[] precos = (Object[]) rs.getArray("rs_precos").getArray();
+        List<ServicoReservado> servicos = new ArrayList<>(ids.length);
+        for (int i = 0; i < ids.length; i++) {
+            servicos.add(new ServicoReservado((UUID) ids[i], (String) nomes[i], ((Number) duracoes[i]).intValue(),
+                    ((Number) precos[i]).longValue()));
+        }
+        return List.copyOf(servicos);
     }
 
     private final JdbcClient jdbc;
@@ -287,7 +334,7 @@ public class PainelDaAgenda {
      */
     public Item criarReservaManual(Escopo escopo, NovaReservaManual pedido, Consumer<UUID> aoGravar) {
         acesso.alvo(escopo, pedido.barbeiroId());
-        UUID id = reservas.comoBarbearia(new ReservarHorario.Manual(pedido.servicoId(), pedido.barbeiroId(),
+        UUID id = reservas.comoBarbearia(new ReservarHorario.Manual(pedido.servicoIds(), pedido.barbeiroId(),
                 pedido.inicio(), pedido.nomeCliente(), pedido.observacao(), escopo.usuarioId()), aoGravar);
         return jdbc.sql(SELECIONAR + " WHERE r.id = :id").param("id", id).query(LINHA).single();
     }

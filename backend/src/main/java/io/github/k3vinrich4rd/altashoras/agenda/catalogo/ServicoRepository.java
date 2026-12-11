@@ -8,9 +8,9 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface ServicoRepository extends JpaRepository<Servico, UUID> {
 
-    /** Projeção JPQL direto no DTO: o banco devolve só as 4 colunas e nenhuma entidade é gerenciada (E15). */
+    /** Projeção JPQL direto no DTO: o banco devolve só as 5 colunas e nenhuma entidade é gerenciada (E15). */
     @Query("""
-            SELECT new io.github.k3vinrich4rd.altashoras.agenda.catalogo.ServicoResumo(s.id, s.nome, s.duracaoMin, s.precoCentavos)
+            SELECT new io.github.k3vinrich4rd.altashoras.agenda.catalogo.ServicoResumo(s.id, s.nome, s.duracaoMin, s.precoCentavos, s.somaComOutro)
             FROM Servico s
             WHERE s.ativo = true
             ORDER BY lower(s.nome)

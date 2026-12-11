@@ -15,8 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.Barbeiro;
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.BarbeiroRepository;
-import io.github.k3vinrich4rd.altashoras.agenda.catalogo.Servico;
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.ServicoRepository;
+import io.github.k3vinrich4rd.altashoras.agenda.catalogo.ServicoResumo;
+import io.github.k3vinrich4rd.altashoras.agenda.catalogo.ServicosDoPedido;
 import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.CalculadoraDeHorarios.Bloqueio;
 import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.CalculadoraDeHorarios.Regras;
 import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.CalculadoraDeHorarios.Turno;
@@ -52,17 +53,19 @@ public class ConsultaDisponibilidade {
         this.clock = clock;
     }
 
+    /**
+     * {@code servicoIds} já com a forma conferida (1 a 3, sem repetir; 400 no controller). Desde a 1.15.0 (D235) a
+     * duração é a soma: só aparece o início em que o bloco inteiro (as horas seguidas) cabe num turno, sem atravessar o
+     * almoço nem uma folga, e está livre (a mesma CalculadoraDeHorarios, com a duração somada).
+     */
     @Transactional(readOnly = true)
-    public DisponibilidadeResposta consultar(UUID servicoId, LocalDate data, @Nullable UUID barbeiroId) {
+    public DisponibilidadeResposta consultar(List<UUID> servicoIds, LocalDate data, @Nullable UUID barbeiroId) {
         ConfiguracaoAgenda config = configuracoes.findById(ConfiguracaoAgenda.ID_UNICO).orElseThrow();
         ZoneId fuso = ZoneId.of(config.getFuso());
         Instant agora = clock.instant();
 
-        Servico servico = servicos.findById(servicoId)
-                .orElseThrow(() -> new ExcecaoDeNegocio(CodigoErro.RECURSO_NAO_ENCONTRADO, "Serviço não encontrado."));
-        if (!servico.isAtivo()) {
-            throw new ExcecaoDeNegocio(CodigoErro.SERVICO_INATIVO);
-        }
+        ServicosDoPedido pedidos = ServicosDoPedido.carregar(servicos, servicoIds).conferir();
+        int duracaoMin = pedidos.duracaoMin();
 
         LocalDate hoje = LocalDate.ofInstant(agora, fuso);
         // D197: não há antecedência mínima; a regra de data é não ser anterior a hoje (no fuso da barbearia).
@@ -93,13 +96,17 @@ public class ConsultaDisponibilidade {
                     .toList();
             List<Bloqueio> doBarbeiro = bloqueiosDoDia.getOrDefault(barbeiro.getId(), List.of());
             List<String> horarios = alemDoLimite ? List.<String>of() : CalculadoraDeHorarios.calcular(data, fuso, turnos,
-                            doBarbeiro, servico.getDuracaoMin(), regras, agora)
+                            doBarbeiro, duracaoMin, regras, agora)
                     .stream().map(FORMATO_DO_CONTRATO::format).toList();
             ExpedienteDoDia expediente = ExpedienteDoDia.calcular(data, fuso, turnos, doBarbeiro, FORMATO_DO_CONTRATO);
-            return new HorariosDoBarbeiro(barbeiro.getId(), barbeiro.getNomeExibicao(), horarios, expediente);
+            // TODO(25F): dono = o barbeiro da conta ADMIN (ADR 0013); até a regra da equipe entrar, false para todos.
+            return new HorariosDoBarbeiro(barbeiro.getId(), barbeiro.getNomeExibicao(), false, horarios, expediente);
         }).toList();
 
-        return new DisponibilidadeResposta(data.toString(), config.getFuso(), servico.getId(), servico.getDuracaoMin(),
-                resposta, ultimaData.toString());
+        // TODO(25F): equipeLiberada e proximoHorarioDoDono saem da agenda do dono (ADR 0016). Até lá, o valor neutro do
+        // contrato: a equipe liberada (sem a regra) e nenhum próximo horário calculado.
+        return new DisponibilidadeResposta(data.toString(), config.getFuso(), ultimaData.toString(),
+                pedidos.primeiro().getId(), pedidos.ids(), pedidos.itens().stream().map(ServicoResumo::de).toList(),
+                duracaoMin, pedidos.precoCentavos(), true, null, resposta);
     }
 }
