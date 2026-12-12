@@ -25,10 +25,10 @@ describe("confirmação", () => {
       http.get(`${BFF}/visitante`, () => HttpResponse.json({ reservaId: ID, codigo: "CODIGO-ABC-123" })),
     );
     const v = renderizar(<Confirmacao reservaId={ID} />, ANONIMO);
-    expect(await screen.findByText(/terça, 24\/11 às 10:00/)).toBeInTheDocument();
-    expect(screen.getByText(/Corte Degradê/)).toBeInTheDocument();
-    expect(screen.getByText(/Valor pago: R\$ 55,00/)).toBeInTheDocument();
-    expect(screen.getByText(/Confirmado/)).toBeInTheDocument();
+    expect(await screen.findByText(/Terça, 24\/11, às 10:00/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Corte Degradê/).length).toBeGreaterThan(0); // na linha do topo e no cartão
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Pagou, o horário é seu.");
+    expect(screen.getByText("Total").nextElementSibling).toHaveTextContent("R$ 55");
     expect(await screen.findByText(POLITICA_PAGAMENTO.texto)).toBeInTheDocument(); // sem cancelamento nem remarcação (R18)
     expect(screen.queryByRole("button", { name: /cancelar|remarcar/i })).toBeNull();
 

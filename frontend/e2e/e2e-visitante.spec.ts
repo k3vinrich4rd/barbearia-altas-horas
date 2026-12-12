@@ -56,7 +56,7 @@ test("A57: o visitante vai da home à confirmação, consulta pelo código e o h
   await expect(page).toHaveURL(/\/agendar\/confirmacao\//, { timeout: 30_000 });
 
   // confirmação com o código
-  await expect(page.getByRole("heading", { name: "Agendado! Seu horário está garantido." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pagou, o horário é seu." })).toBeVisible();
   await conferirPasso(page, 3);
   // CA-1: aviso de atraso pelo WhatsApp do barbeiro, sem mensagem pronta
   const resumo = await page.getByRole("region", { name: "Resumo" }).innerText();

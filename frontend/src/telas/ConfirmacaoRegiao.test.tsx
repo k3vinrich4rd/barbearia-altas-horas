@@ -44,7 +44,7 @@ describe("retirar a autorização de região", () => {
 
     servidor.use(http.get(`${BFF}/agendamentos/guest/${ID}`, () => HttpResponse.json(confirmada(false))));
     renderizar(<Confirmacao reservaId={ID} />, ANONIMO);
-    await screen.findByText(/Valor pago/);
+    await screen.findByText(/Guarde o código/);
     expect(screen.queryByRole("button", { name: "Retirar minha autorização de região" })).toBeNull();
   });
 
