@@ -6,7 +6,7 @@
 // /agendar/dados → pagamento → confirmação.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { api, chamar } from "@/api/cliente";
 import {
   diaNoFuso,
@@ -26,9 +26,12 @@ import { Botao } from "@/componentes/Botao";
 import { AbrirWhatsapp, linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { Campo } from "@/componentes/Campo";
 import { EsqueletoDeOpcoes, EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
+import { Icone } from "@/componentes/Icone";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { buscarServicos, precoSemCentavos, type Servico } from "@/componentes/ListaDeServicos";
+import { SeuAgendamento } from "@/componentes/SeuAgendamento";
 import { useSessao } from "@/componentes/Sessao";
+import { useComputador } from "@/componentes/useComputador";
 import { TEXTO_DA_ESPERA } from "@/conteudo/historia";
 import { TEXTOS } from "@/conteudo/textos";
 
@@ -42,23 +45,6 @@ const FILA_NO_COMPUTADOR = 8;
 const SERVICOS_NO_COMPUTADOR = 3;
 /** Quantos dias "Ver o próximo dia com horário" olha por vez. É o limite da BUSCA, não regra da agenda (D197): sem horário nesse trecho, a pessoa procura mais. */
 const DIAS_DA_BUSCA = 30;
-/** O limite do cartão lateral: o mesmo 60rem do CSS (rem na media query vale a fonte inicial do navegador). */
-const MEDIA_COMPUTADOR = "(min-width: 60rem)";
-
-/** `true` a partir de 60rem. No servidor e sem `matchMedia` vale o celular (o CSS reserva a mesma altura nos dois). */
-function useComputador(): boolean {
-  return useSyncExternalStore(
-    (avisar) => {
-      if (typeof window === "undefined" || !window.matchMedia) return () => undefined;
-      const m = window.matchMedia(MEDIA_COMPUTADOR);
-      m.addEventListener("change", avisar);
-      return () => m.removeEventListener("change", avisar);
-    },
-    () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(MEDIA_COMPUTADOR).matches,
-    () => false,
-  );
-}
-
 /**
  * Fatia 25E (D-25E-5): `servicos` é a lista da tela, "a,b" na ordem escolhida. Um serviço só pede `servicoId` (como antes);
  * dois ou três pedem `servicoIds` separados por vírgula.
@@ -455,9 +441,9 @@ export function Agendar() {
   }
 
   // Serviço: no celular, com um serviço escolhido a lista dá lugar ao cartão (nome, "60 min", preço) com "Trocar".
-  // No computador (D01) a lista fica, com o escolhido marcado. O modo WhatsApp mantém a lista inteira.
+  // No computador (D01 e D07) a lista fica, com o escolhido marcado. O modo WhatsApp também (C10: cartão com "Trocar").
   const modoCartao =
-    !modoWhatsapp && !computador && Boolean(servicoId) && !trocando && (!servicos.dados || Boolean(servico));
+    !computador && Boolean(servicoId) && !trocando && (!servicos.dados || Boolean(servico));
   const modoDaReserva = modoCartao ? "cartao" : "lista";
   useEffect(() => {
     if (trocando) listaDeServicos.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
@@ -513,21 +499,23 @@ export function Agendar() {
   const nomeDaSessao = sessao.autenticado ? sessao.usuario?.nome?.trim() : undefined;
   const nomeValidoNoPedido = erroDoNomeNoPedido(nomeNoPedido) ? undefined : nomeNoPedido.trim();
   const nomeEfetivo = nomeDaSessao || nomeValidoNoPedido;
+  // C10 e D07: a caixa "Mensagem que vai pronta" mostra o texto EXATO que o link leva (sem o nome, enquanto ele não vem).
+  const textoDoPedido =
+    modoWhatsapp && sel && servico && barbeiroDoPedido?.whatsapp && primeiroNomeDoPedido
+      ? TEXTOS.pedidoWhatsappMensagem({
+          primeiroNome: primeiroNomeDoPedido,
+          nomeCliente: nomeEfetivo,
+          servico: somaVarios ? escolhidos.map((s) => s.nome).join(" + ") : servico.nome,
+          preco: somaVarios ? formatarPreco({ precoCentavos: somaCentavos }) : formatarPreco(servico),
+          duracaoMin: somaVarios ? somaDuracao : servico.duracaoMin,
+          dia: formatarDiaDaSemana(sel.inicio, fusoDoDia),
+          data: formatarDataCurta(sel.inicio, fusoDoDia),
+          hora: formatarHora(sel.inicio, fusoDoDia),
+        })
+      : undefined;
   const hrefDoPedido =
-    modoWhatsapp && sel && servico && barbeiroDoPedido?.whatsapp && primeiroNomeDoPedido && nomeEfetivo
-      ? linkDoWhatsapp(
-          barbeiroDoPedido.whatsapp,
-          TEXTOS.pedidoWhatsappMensagem({
-            primeiroNome: primeiroNomeDoPedido,
-            nomeCliente: nomeEfetivo,
-            servico: somaVarios ? escolhidos.map((s) => s.nome).join(" + ") : servico.nome,
-            preco: somaVarios ? formatarPreco({ precoCentavos: somaCentavos }) : formatarPreco(servico),
-            duracaoMin: somaVarios ? somaDuracao : servico.duracaoMin,
-            dia: formatarDiaDaSemana(sel.inicio, fusoDoDia),
-            data: formatarDataCurta(sel.inicio, fusoDoDia),
-            hora: formatarHora(sel.inicio, fusoDoDia),
-          }),
-        )
+    textoDoPedido && nomeEfetivo && barbeiroDoPedido?.whatsapp
+      ? linkDoWhatsapp(barbeiroDoPedido.whatsapp, textoDoPedido)
       : undefined;
   const hrefDaReserva = sel ? `/agendar/dados?${parametrosDaReserva(sel).toString()}` : undefined;
 
@@ -618,10 +606,10 @@ export function Agendar() {
       {!modoWhatsapp && !sessao.autenticado && <p>Sem cadastro: só nome, e-mail e WhatsApp no próximo passo.</p>}
       {modoWhatsapp && (
         <>
-          <p>
-            Aqui você só consulta. Escolha o serviço e o horário e mande o pedido pelo WhatsApp. O horário só fica seu
-            quando o {nomeNoTitulo ?? "barbeiro"} confirmar, e o pagamento é combinado direto com ele.
+          <p className="caixa-consulta">
+            Aqui você só consulta. O horário só fica seu quando o {nomeNoTitulo ?? "barbeiro"} confirmar.
           </p>
+          <p>Escolha o serviço e o horário e mande o pedido pelo WhatsApp. O pagamento é combinado direto com ele.</p>
           {contatoDoTopo?.whatsapp && (
             <p>
               <AbrirWhatsapp numero={contatoDoTopo.whatsapp} primeiroNome={contatoDoTopo.nomeExibicao.split(" ")[0]} />
@@ -1166,6 +1154,36 @@ export function Agendar() {
           </section>
         )}
 
+        {modoWhatsapp && sel && servico && (
+          <>
+            {!nomeDaSessao && (
+              <Campo
+                ref={campoNome}
+                id="nome-no-pedido"
+                rotulo="Seu nome"
+                autoComplete="name"
+                value={nomeNoPedido}
+                onChange={(e) => {
+                  setNomeNoPedido(e.target.value);
+                  setErroNome(undefined);
+                }}
+                erro={erroNome}
+                ajuda="O nome só vai na mensagem do WhatsApp. Não guardamos."
+              />
+            )}
+            {textoDoPedido && (
+              <div className="mensagem-pronta">
+                <p className="rotulo-secao">Mensagem que vai pronta</p>
+                <p className="mensagem-pronta-texto">{textoDoPedido}</p>
+              </div>
+            )}
+            {hrefDaReserva && (
+              <p className="nota">
+                Prefere pagar pelo app? <Link href={hrefDaReserva}>Reservar este horário</Link>
+              </p>
+            )}
+          </>
+        )}
         <p className="nota">{TEXTOS.notaAgendar}</p>
         {!modoWhatsapp && (
           <>
@@ -1225,72 +1243,46 @@ export function Agendar() {
     );
   }
 
+  // C10 e D07: o mesmo cartão "Seu agendamento" (rodapé fixo no celular, lateral no computador) com "Pedir este horário no WhatsApp".
   return (
-    <>
-      {conteudo}
-      <aside aria-labelledby="t-resumo" className="resumo-fixo">
-        <h2 id="t-resumo" className="so-leitor">
-          Resumo
-        </h2>
-        <dl>
-          <dt>Serviço</dt>
-          <dd>{nomeDosServicos ?? "Escolha o serviço"}</dd>
-          <dt>Quando</dt>
-          <dd>
-            {sel
-              ? `${formatarDiaDaSemana(sel.inicio, fusoDoDia)}, ${formatarDataCurta(sel.inicio, fusoDoDia)} às ${formatarHora(sel.inicio, fusoDoDia)}`
-              : "Escolha o horário"}
-          </dd>
-          <dt>Total</dt>
-          <dd>
-            {servico ? (somaVarios ? formatarPreco({ precoCentavos: somaCentavos }) : formatarPreco(servico)) : "-"}
-          </dd>
-        </dl>
-        {sel && !nomeDaSessao && (
-          <Campo
-            ref={campoNome}
-            id="nome-no-pedido"
-            rotulo="Seu nome"
-            autoComplete="name"
-            value={nomeNoPedido}
-            onChange={(e) => {
-              setNomeNoPedido(e.target.value);
-              setErroNome(undefined);
-            }}
-            erro={erroNome}
-            ajuda="O nome só vai na mensagem do WhatsApp. Não guardamos."
-          />
-        )}
-        {hrefDoPedido ? (
-          <a
-            href={hrefDoPedido}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="botao botao-principal"
-            aria-label="Pedir este horário no WhatsApp (abre o WhatsApp)"
-          >
-            Pedir este horário no WhatsApp
-          </a>
-        ) : (
-          <Botao
-            variante="principal"
-            disabled={!sel}
-            onClick={() => {
-              if (nomeDaSessao) return;
-              const erro = erroDoNomeNoPedido(nomeNoPedido);
-              setErroNome(erro ?? "Informe seu nome.");
-              campoNome.current?.focus();
-            }}
-          >
-            Pedir este horário no WhatsApp
-          </Botao>
-        )}
-        {hrefDaReserva && (
-          <p className="nota">
-            Prefere pagar pelo app? <Link href={hrefDaReserva}>Reservar este horário</Link>
-          </p>
-        )}
-      </aside>
-    </>
+    <div className="agendar-grade">
+      <div className="agendar-principal">{conteudo}</div>
+      <SeuAgendamento
+        pronto={revelado}
+        servicos={nomeDosServicos}
+        duracaoMin={servico ? (somaVarios ? somaDuracao : servico.duracaoMin) : undefined}
+        com={barbeiroDoPedido?.nomeExibicao ?? barbeiroDoCartao}
+        inicio={sel?.inicio}
+        total={precoDoCartao}
+        acao={
+          hrefDoPedido ? (
+            <a
+              href={hrefDoPedido}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="botao botao-principal"
+              aria-label="Pedir este horário no WhatsApp (abre o WhatsApp)"
+            >
+              <Icone nome="conversa" />
+              <span>Pedir este horário no WhatsApp</span>
+            </a>
+          ) : (
+            <Botao
+              variante="principal"
+              disabled={!sel}
+              onClick={() => {
+                if (nomeDaSessao) return;
+                const erro = erroDoNomeNoPedido(nomeNoPedido);
+                setErroNome(erro ?? "Informe seu nome.");
+                campoNome.current?.focus();
+              }}
+            >
+              Pedir este horário no WhatsApp
+            </Botao>
+          )
+        }
+        nota={`O ${nomeNoTitulo ?? "barbeiro"} responde e fecha o horário com você.`}
+      />
+    </div>
   );
 }
