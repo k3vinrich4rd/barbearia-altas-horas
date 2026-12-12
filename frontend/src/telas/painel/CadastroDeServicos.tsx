@@ -1,30 +1,33 @@
 "use client";
-// Serviços do painel (A49): lista com os inativos marcados, criar e editar. Preço digitado vira centavos inteiros sem float.
-// Nenhum serviço é apagado: sai de cena com ativo = false.
+// Serviços do painel (A49; Fatia 25D, E06, E07 e F03): lista com os inativos marcados, criar e editar. Preço digitado vira
+// centavos inteiros sem float; a duração é sempre em horas cheias (1 ou 2 horas, como o contrato 1.15.0 exige) e a chave
+// "Pode somar com outro serviço" é o `somaComOutro`. Nenhum serviço é apagado: sai de cena com ativo = false.
 import { useEffect, useState, type FormEvent } from "react";
 import { api, chamar } from "@/api/cliente";
 import { ErroApi } from "@/api/erro";
-import { formatarCentavos } from "@/api/formato";
+
 import { centavosDoTexto, textoDeCentavos } from "@/api/formato-painel";
 import { useConsulta, useEnvio } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
+import { duracaoEmTexto, reais } from "./formatos-25d";
 import { Campo } from "@/componentes/Campo";
+import { Selecao } from "@/componentes/CamposDoPainel";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import type { ServicoAdmin } from "./tipos";
 
-type Campos = "nome" | "duracaoMin" | "preco" | "descricao";
+type Campos = "nome" | "duracaoMin" | "preco";
 
 export function CadastroDeServicos() {
   const lista = useConsulta(() => chamar(api().GET("/admin/servicos")), []);
   const [editando, setEditando] = useState<ServicoAdmin | "novo" | null>(null);
   const [mensagem, setMensagem] = useState("");
   const [nome, setNome] = useState("");
-  const [duracao, setDuracao] = useState("");
+  const [duracao, setDuracao] = useState("60");
   const [preco, setPreco] = useState("");
-  const [descricao, setDescricao] = useState("");
   const [ativo, setAtivo] = useState(true);
+  const [soma, setSoma] = useState(true);
   const [erros, setErros] = useState<Partial<Record<Campos, string>>>({});
   const envio = useEnvio();
 
@@ -35,16 +38,16 @@ export function CadastroDeServicos() {
     setEditando(servico);
     if (servico === "novo") {
       setNome("");
-      setDuracao("");
+      setDuracao("60");
       setPreco("");
-      setDescricao("");
       setAtivo(true);
+      setSoma(true);
     } else {
       setNome(servico.nome);
       setDuracao(String(servico.duracaoMin));
       setPreco(textoDeCentavos(servico.precoCentavos));
-      setDescricao(servico.descricao ?? "");
       setAtivo(servico.ativo);
+      setSoma(servico.somaComOutro !== false);
     }
   }
 
@@ -60,9 +63,8 @@ export function CadastroDeServicos() {
     e.preventDefault();
     const novos: Partial<Record<Campos, string>> = {};
     const centavos = centavosDoTexto(preco);
-    const minutos = /^\d+$/.test(duracao.trim()) ? Number(duracao) : NaN;
+    const minutos = Number(duracao);
     if (nome.trim().length < 2 || nome.trim().length > 80) novos.nome = "O nome deve ter de 2 a 80 caracteres.";
-    if (!(minutos >= 5 && minutos <= 480)) novos.duracaoMin = "A duração deve ser um número de 5 a 480 minutos.";
     if (centavos === null) novos.preco = "Informe um preço maior que zero, como 55,90.";
     setErros(novos);
     if (Object.keys(novos).length > 0 || centavos === null || editando === null) return;
@@ -70,7 +72,8 @@ export function CadastroDeServicos() {
       nome: nome.trim(),
       duracaoMin: minutos,
       precoCentavos: centavos,
-      ...(descricao.trim() ? { descricao: descricao.trim() } : {}),
+      somaComOutro: soma,
+      ...(editando !== "novo" && editando.descricao ? { descricao: editando.descricao } : {}),
     };
     const salvo = await envio.executar(async () => {
       try {
@@ -96,6 +99,8 @@ export function CadastroDeServicos() {
   }
 
   const erroApi = envio.erro;
+  /** Serviço antigo fora de hora cheia: a lista ganha uma opção extra com a duração de hoje (D-25D-7). */
+  const duracaoAntiga = editando !== null && editando !== "novo" && ![60, 120].includes(editando.duracaoMin);
   const doCampo = (campo: Campos): string | undefined =>
     erros[campo] ??
     (erroApi?.code === "NOME_JA_EXISTE" && campo === "nome" ? mensagemDoErro(erroApi) : undefined) ??
@@ -107,7 +112,9 @@ export function CadastroDeServicos() {
     <section aria-labelledby="t-servicos">
       <div className="secao-cabecalho">
         <h2 id="t-servicos">Serviços</h2>
-        <Botao onClick={() => abrir("novo")}>Novo serviço</Botao>
+        <Botao variante="principal" onClick={() => abrir("novo")}>
+          <span aria-hidden="true">+</span> Novo serviço
+        </Botao>
       </div>
       {mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}
       {erroDeLinha?.code === "CONFLITO_DE_VERSAO" && (
@@ -125,7 +132,8 @@ export function CadastroDeServicos() {
                   <th scope="col">Nome</th>
                   <th scope="col">Duração</th>
                   <th scope="col">Preço</th>
-                  <th scope="col">Situação</th>
+                  <th scope="col">Soma com outro</th>
+                  <th scope="col">Ativo</th>
                   <th scope="col">Ações</th>
                 </tr>
               </thead>
@@ -133,11 +141,12 @@ export function CadastroDeServicos() {
                 {servicos.map((s) => (
                   <tr key={s.id} data-ativo={s.ativo}>
                     <th scope="row">{s.nome}</th>
-                    <td>{s.duracaoMin} min</td>
-                    <td className="preco">{s.precoFormatado ?? formatarCentavos(s.precoCentavos)}</td>
+                    <td>{duracaoEmTexto(s.duracaoMin)}</td>
+                    <td className="preco">{reais(s.precoCentavos)}</td>
+                    <td>{s.somaComOutro === false ? "não" : "sim"}</td>
                     <td>
                       <span className="etiqueta" data-status={s.ativo ? "confirmado" : "cancelado"}>
-                        {s.ativo ? "Ativo" : "Inativo"}
+                        {s.ativo ? "sim" : "não"}
                       </span>
                     </td>
                     <td>
@@ -170,15 +179,6 @@ export function CadastroDeServicos() {
             erro={doCampo("nome")}
           />
           <Campo
-            id="s-duracao"
-            rotulo="Duração (minutos)"
-            inputMode="numeric"
-            value={duracao}
-            onChange={(e) => setDuracao(e.target.value)}
-            erro={doCampo("duracaoMin")}
-            ajuda="De 5 a 480 minutos."
-          />
-          <Campo
             id="s-preco"
             rotulo="Preço (R$)"
             inputMode="decimal"
@@ -187,20 +187,39 @@ export function CadastroDeServicos() {
             erro={doCampo("preco")}
             ajuda="Em reais, como 55,90. Vale só para as reservas novas."
           />
-          <Campo
-            id="s-descricao"
-            rotulo="Descrição (opcional)"
-            maxLength={300}
-            value={descricao}
-            onChange={(e) => setDescricao(e.target.value)}
-            erro={doCampo("descricao")}
-          />
-          {editando !== "novo" && (
-            <div className="caixa">
-              <input id="s-ativo" type="checkbox" checked={ativo} onChange={(e) => setAtivo(e.target.checked)} />
-              <label htmlFor="s-ativo">Ativo (aparece para o cliente agendar)</label>
-            </div>
-          )}
+          <Selecao
+            id="s-duracao"
+            rotulo="Duração"
+            value={duracao}
+            onChange={(e) => setDuracao(e.target.value)}
+            erro={doCampo("duracaoMin")}
+            ajuda="Sempre em horas cheias: 1 hora, 2 horas."
+          >
+            <option value="60">1 hora</option>
+            <option value="120">2 horas</option>
+            {duracaoAntiga && (
+              <option value={String(editando.duracaoMin)}>{editando.duracaoMin} min (ajuste para hora cheia)</option>
+            )}
+          </Selecao>
+          <div className="chave">
+            <input
+              id="s-ativo"
+              type="checkbox"
+              role="switch"
+              checked={ativo}
+              disabled={editando === "novo"}
+              onChange={(e) => setAtivo(e.target.checked)}
+            />
+            <label htmlFor="s-ativo">
+              Ativo <small>aparece para o cliente agendar</small>
+            </label>
+          </div>
+          <div className="chave">
+            <input id="s-soma" type="checkbox" role="switch" checked={soma} onChange={(e) => setSoma(e.target.checked)} />
+            <label htmlFor="s-soma">
+              Pode somar com outro serviço <small>entra como +1 hora junto com corte ou barba</small>
+            </label>
+          </div>
           <div className="acoes">
             <Botao type="submit" variante="principal" disabled={envio.enviando}>
               Salvar serviço

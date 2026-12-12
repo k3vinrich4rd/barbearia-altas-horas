@@ -49,13 +49,13 @@ describe("fechar atendimento", () => {
     const item = (await screen.findByText(/Rafael Souza/, { selector: "li *" })).closest("li") as HTMLElement;
 
     // sucesso: PATCH com status e version = 3; durante o envio os botões ficam desabilitados
-    await user.click(within(item).getByRole("button", { name: "Concluído" }));
+    await user.click(within(item).getByRole("button", { name: "Atendimento feito" }));
     expect(within(item).getByRole("button", { name: "Não compareceu" })).toBeDisabled();
     expect(await screen.findByText("Atendimento concluído.")).toBeInTheDocument();
     expect(screen.getByText("Atendimento concluído.").closest("[role=status]")).not.toBeNull();
     expect(corpos[0]).toEqual({ status: "CONCLUIDO", version: 3 });
     await vi.waitFor(() => expect(item).toHaveAttribute("data-estado", "concluido"));
-    expect(within(item).queryByRole("button", { name: "Concluído" })).toBeNull();
+    expect(within(item).queryByRole("button", { name: "Atendimento feito" })).toBeNull();
     expect(leituras.n).toBe(1); // só o item mudou: a agenda não foi lida de novo
     unmount();
 
@@ -63,7 +63,7 @@ describe("fechar atendimento", () => {
     servidor.use(http.patch(`${BFF}/admin/agendamentos/:id/status`, () => erro(422, "TRANSICAO_INVALIDA")));
     const segundo = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
     const item2 = (await screen.findByText(/Rafael Souza/, { selector: "li *" })).closest("li") as HTMLElement;
-    await segundo.user.click(within(item2).getByRole("button", { name: "Concluído" }));
+    await segundo.user.click(within(item2).getByRole("button", { name: "Atendimento feito" }));
     expect(await screen.findByText("Só dá para fechar o atendimento depois do horário de início.")).toBeInTheDocument();
     segundo.unmount();
 
@@ -73,7 +73,7 @@ describe("fechar atendimento", () => {
     servidor.use(http.patch(`${BFF}/admin/agendamentos/:id/status`, () => erro(409, "CONFLITO_DE_VERSAO")));
     const terceiro = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
     const item3 = (await screen.findByText(/Rafael Souza/, { selector: "li *" })).closest("li") as HTMLElement;
-    await terceiro.user.click(within(item3).getByRole("button", { name: "Concluído" }));
+    await terceiro.user.click(within(item3).getByRole("button", { name: "Atendimento feito" }));
     expect(await screen.findByText(/Alguém mexeu neste agendamento antes de você/)).toBeInTheDocument();
     await vi.waitFor(() => expect(leiturasConflito.n).toBe(2));
     terceiro.unmount();

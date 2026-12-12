@@ -1,0 +1,421 @@
+/* Fatia 25D (D-25D-1 a D-25D-14): o painel do design final (telas E01 a E13 e F01 a F07). Só tokens: cor, espaço, raio, traço e
+ * tipo vêm de tokens.css; as medidas que não são token ficam em variáveis --medida-*. Sem cor de destaque: preto, branco e cinzas,
+ * e o estado vem da forma e do texto. Celular primeiro; a partir de 60rem, a barra lateral e a reserva ao lado da grade.
+ * Altura reservada (D-25D-8): números, corpo da agenda e formulários não empurram a página quando os dados chegam. */
+
+:root {
+  --medida-menu-lateral: 15rem;
+  --medida-topo-painel: 3.5rem;
+  --medida-numero-largura: 8rem;
+  --medida-numero-altura: 5.5rem;
+  --medida-corpo-agenda: 60rem;
+  --medida-painel-reserva: 22rem;
+  --medida-hora-lista: 3.5rem;
+  --medida-selo-menu: 1.5rem;
+}
+
+/* ---- Barra lateral e Menu (D-25D-1) ---- */
+.painel-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--medida-topo-painel);
+  border-bottom: var(--traco-1) solid var(--borda);
+}
+
+.painel-marca {
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+  font-weight: var(--tipo-titulo-secao-peso);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.painel-topo a:not(.painel-marca) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-12);
+  padding-inline: var(--space-3);
+  color: var(--texto-suave);
+}
+
+.painel-topo a[aria-current="page"] {
+  color: var(--texto);
+}
+
+.painel-marca-lateral,
+.painel-usuario {
+  display: none;
+}
+
+.painel-menu-titulo h2,
+.painel-menu-titulo p {
+  margin: 0;
+}
+
+.painel-menu-titulo p {
+  color: var(--texto-suave);
+}
+
+.painel-menu ul {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.painel-menu a {
+  gap: var(--space-3);
+  width: 100%;
+  border: 0;
+  border-inline-start: var(--traco-3) solid transparent;
+  border-radius: 0;
+  color: var(--texto-suave);
+}
+
+.painel-menu a[aria-current="page"] {
+  background: var(--superficie);
+  border-color: var(--texto);
+  color: var(--texto);
+}
+
+.painel-menu a .selo-novidades {
+  margin-inline-start: auto;
+  min-width: var(--medida-selo-menu);
+  height: var(--medida-selo-menu);
+}
+
+.painel-menu-texto {
+  display: grid;
+}
+
+/* A descrição do item (E02) só existe na tela Menu do celular: é texto gerado, não entra no DOM nem no nome do item no computador. */
+.painel-menu-texto[data-descricao]::after {
+  content: attr(data-descricao);
+  display: none;
+  color: var(--texto-suave);
+  font-size: var(--tipo-nota-tamanho);
+}
+
+@media (max-width: 59.99rem) {
+  .painel-menu {
+    display: none;
+  }
+
+  .painel-menu[data-tela-menu] {
+    display: block;
+  }
+
+  .painel:has(.painel-menu[data-tela-menu]) .painel-conteudo {
+    display: none;
+  }
+
+  .painel-menu a {
+    min-height: var(--space-16);
+  }
+
+  .painel-menu-texto[data-descricao]::after {
+    display: block;
+  }
+
+  .agenda-grade {
+    display: none;
+  }
+}
+
+@media (min-width: 60rem) {
+  .painel {
+    grid-template-columns: var(--medida-menu-lateral) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .painel-topo,
+  .painel-menu-titulo {
+    display: none;
+  }
+
+  .painel-menu {
+    position: sticky;
+    top: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    min-height: var(--medida-corpo-agenda);
+    padding-inline-end: var(--space-4);
+    border-inline-end: var(--traco-1) solid var(--borda);
+  }
+
+  .painel-marca-lateral {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 var(--space-6);
+  }
+
+  .painel-marca-sub {
+    color: var(--texto-suave);
+    font-size: var(--tipo-nota-tamanho);
+    letter-spacing: var(--tipo-rotulo-espacamento);
+  }
+
+  .painel-usuario {
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+    padding-top: var(--space-4);
+    border-top: var(--traco-1) solid var(--borda);
+  }
+
+  .painel-usuario span {
+    color: var(--texto-suave);
+    font-size: var(--tipo-nota-tamanho);
+  }
+}
+
+/* ---- Agenda do dia (E01, F01) ---- */
+.agenda-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.agenda-dia {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--tipo-titulo-secao-tamanho);
+  font-weight: var(--tipo-titulo-secao-peso);
+}
+
+.agenda-subtitulo {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.agenda-numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--medida-numero-largura), 1fr));
+  gap: var(--space-3);
+  min-height: var(--medida-numero-altura);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda-numeros li {
+  display: grid;
+  align-content: end;
+  min-height: var(--medida-numero-altura);
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda);
+}
+
+.agenda-numeros strong {
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+}
+
+.agenda-numeros span {
+  color: var(--texto-suave);
+  font-size: var(--tipo-nota-tamanho);
+}
+
+.agenda-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.agenda-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-height: var(--medida-corpo-agenda);
+  align-content: start;
+}
+
+.agenda-colunas {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  align-content: start;
+}
+
+@media (min-width: 60rem) {
+  .agenda-corpo[data-reserva-aberta] {
+    grid-template-columns: minmax(0, 1fr) var(--medida-painel-reserva);
+    align-items: start;
+  }
+}
+
+.grade-do-dia {
+  border-collapse: collapse;
+}
+
+.grade-do-dia th,
+.grade-do-dia td {
+  border: var(--traco-1) solid var(--borda);
+}
+
+.grade-do-dia td[data-estado="livre"] {
+  color: var(--texto-apagado);
+  text-transform: lowercase;
+}
+
+.grade-cartao {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--traco-1) solid var(--borda-forte);
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+  text-align: start;
+}
+
+button.grade-cartao {
+  min-height: var(--space-12);
+  cursor: pointer;
+}
+
+button.grade-cartao[data-aberta] {
+  border-width: var(--traco-3);
+}
+
+.grade-cartao > span {
+  color: var(--texto-suave);
+  font-size: var(--tipo-nota-tamanho);
+}
+
+.grade-do-dia td[data-estado="continuacao"] .grade-cartao {
+  border-color: var(--borda);
+}
+
+.grade-do-dia td[data-estado="cancelado"] strong {
+  text-decoration: line-through;
+}
+
+/* Lista do dia (E01): a hora, o nome que abre a reserva e a etiqueta. */
+.agenda-item .agenda-linha .hora {
+  min-width: var(--medida-hora-lista);
+  font-weight: var(--tipo-rotulo-peso);
+}
+
+.agenda-abrir {
+  min-height: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  font-weight: var(--tipo-rotulo-peso);
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---- Reserva aberta (E03, F02) ---- */
+.reserva-aberta {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  background: var(--superficie);
+}
+
+.reserva-aberta-topo {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reserva-aberta h3 {
+  margin: 0;
+  font-family: var(--font-display);
+}
+
+.reserva-aberta-faixa {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+}
+
+.reserva-aberta-dados {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.reserva-aberta-dados dd {
+  display: grid;
+  margin: 0;
+}
+
+.reserva-aberta-dados dt {
+  color: var(--texto-suave);
+  font-size: var(--tipo-nota-tamanho);
+}
+
+.reserva-aberta-acoes {
+  display: grid;
+}
+
+.reserva-aberta-falar {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- Chaves (E07, F03): caixa com role="switch", a posição do botão diz o estado além do texto ---- */
+.chave {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.chave small {
+  display: block;
+  color: var(--texto-suave);
+}
+
+.chave input[role="switch"] {
+  position: relative;
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-6);
+  margin: 0;
+  border: var(--traco-2) solid var(--borda-forte);
+  border-radius: var(--radius-xl);
+  background: var(--fundo);
+  appearance: none;
+  cursor: pointer;
+}
+
+.chave input[role="switch"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--space-1);
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: 50%;
+  background: var(--texto-suave);
+  transform: translateY(-50%);
+  transition: transform var(--mov-rapido) var(--mov-curva);
+}
+
+.chave input[role="switch"]:checked {
+  border-color: var(--acao-fundo);
+  background: var(--acao-fundo);
+}
+
+.chave input[role="switch"]:checked::before {
+  background: var(--acao-texto);
+  transform: translate(var(--space-6), -50%);
+}
+
+.chave input[role="switch"]:disabled {
+  opacity: 0.6;
+}
