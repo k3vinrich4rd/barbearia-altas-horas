@@ -26,6 +26,7 @@ import { Botao } from "@/componentes/Botao";
 import { AbrirWhatsapp, linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { Campo } from "@/componentes/Campo";
 import { EsqueletoDeOpcoes, EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
+import { AvisoDeEspera } from "@/componentes/EsperaDoAgendar";
 import { Icone } from "@/componentes/Icone";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { buscarServicos, precoSemCentavos, type Servico } from "@/componentes/ListaDeServicos";
@@ -619,7 +620,7 @@ export function Agendar() {
       )}
       <div className="agendar-corpo" data-pronto={revelado}>
         {/* aviso por cima do corpo invisível: absoluto, não desloca nada (CLS); some quando o corpo aparece */}
-        {!revelado && (
+        {!revelado && !modoWhatsapp && (
           <p role="status" className="espera-elegante agendar-espera">
             {TEXTO_DA_ESPERA}
           </p>
@@ -1248,6 +1249,8 @@ export function Agendar() {
     <div className="agendar-grade">
       {/* CLS: o título, o aviso e o botão do WhatsApp dependem dos barbeiros; a tela espera por eles invisível no lugar. */}
       <div className="agendar-principal" data-pronto={revelado}>
+        {/* o aviso fica no alto da tela, que não se move quando o título e o botão do WhatsApp chegam */}
+        <AvisoDeEspera revelado={revelado} />
         {conteudo}
       </div>
       <SeuAgendamento

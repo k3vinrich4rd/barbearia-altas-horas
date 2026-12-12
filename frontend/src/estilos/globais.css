@@ -3203,20 +3203,28 @@ select[aria-invalid="true"] {
   }
 }
 
-/* Fatia 25C-3 (A56): com conta, os links da conta (3 e o Sair) mais as cinco seções da home não cabem numa linha entre 60rem e
- * 88rem: o cabeçalho quebrava em duas linhas quando a sessão chegava e empurrava a página (CLS 0,14 a 960 px). Nessa faixa quem
- * tem conta vê só a marca, os links da conta e "Agendar"; as seções continuam na home. */
-@media (min-width: 60rem) and (max-width: 87.999rem) {
-  .cabecalho-interno:has(.menu-conta) .menu-principal {
-    display: none;
-  }
-
+/* Fatia 25C-3 (A56): o cabeçalho tem a MESMA altura antes e depois da sessão chegar (CLS de 0,04 a 0,17 com conta, a 960 e a
+ * 1440 px). As seções da home nunca quebram de linha; com conta elas saem (os links da conta e o "Agendar" já enchem a linha) e,
+ * entre 60rem e 75rem, saem para todos (não cabem numa linha). Abaixo de 60rem o botão "Menu" continua guardando tudo. */
+@media (min-width: 60rem) {
+  .menu-principal ul,
   .menu-conta ul {
     flex-wrap: nowrap;
   }
 
+  .menu-principal a,
   .menu-conta a,
   .menu-conta button {
     white-space: nowrap;
+  }
+
+  .cabecalho-interno:has(.menu-conta) .menu-principal {
+    display: none;
+  }
+}
+
+@media (min-width: 60rem) and (max-width: 74.999rem) {
+  .menu-principal {
+    display: none;
   }
 }
