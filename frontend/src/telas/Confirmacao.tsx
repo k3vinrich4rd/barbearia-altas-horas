@@ -1,26 +1,34 @@
 "use client";
-// Confirmação da reserva (A31): resumo, aviso da política (R18) e, para o visitante, o código da reserva (E7).
+// Confirmação da reserva (A31 e, no design final, A52; telas C09 e D06): "Pagou, o horário é seu.", o dia, a hora e os serviços
+// (todos, quando são vários), o código da reserva, "Adicionar à minha agenda" e "Falar com o Eduardo", o aviso da política (R18)
+// e, para o visitante, o código e o link de acompanhamento (E7). "Voltar ao início" fica no cartão "Seu agendamento".
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { codigoDoVisitante } from "@/api/bff";
 import { api, chamar } from "@/api/cliente";
-import { formatarDataEHora, formatarPreco } from "@/api/formato";
+import { formatarHora } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
 import { baixarIcs, linkDoWhatsapp } from "@/api/compartilhar";
-import { Botao } from "@/componentes/Botao";
+import { Botao, LinkBotao } from "@/componentes/Botao";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { CopiarTexto } from "@/componentes/CopiarTexto";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
-import { RetirarRegiaoDoVisitante } from "@/componentes/RetirarRegiaoDoVisitante";
-import { useSessao } from "@/componentes/Sessao";
-import { LinkBotao } from "@/componentes/Botao";
-import { linkDoWhatsapp as linkDoWhatsappDoBarbeiro } from "@/componentes/ContatoWhatsapp";
-import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
+import { AvisoDeEspera, useRevelado } from "@/componentes/EsperaDoAgendar";
 import { EtiquetaDeStatus } from "@/componentes/EtiquetaDeStatus";
-import { TEXTOS } from "@/conteudo/textos";
+import { Icone } from "@/componentes/Icone";
+import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
+import { RetirarRegiaoDoVisitante } from "@/componentes/RetirarRegiaoDoVisitante";
+import { SeuAgendamento, diaLongo, servicosDaReserva, totalSemCentavos } from "@/componentes/SeuAgendamento";
+import { useSessao } from "@/componentes/Sessao";
+import { linkDoWhatsapp as linkDoWhatsappDoBarbeiro } from "@/componentes/ContatoWhatsapp";
+import { useComputador } from "@/componentes/useComputador";
+
+/** Quem já pagou: só estes mostram "Pagou, o horário é seu." */
+const PAGAS = ["CONFIRMADO", "CONCLUIDO", "NAO_COMPARECEU"];
 
 export function Confirmacao({ reservaId }: { reservaId: string }) {
   const sessao = useSessao();
+  const computador = useComputador();
   const reserva = useConsulta(
     () =>
       sessao.autenticado
@@ -32,13 +40,27 @@ export function Confirmacao({ reservaId }: { reservaId: string }) {
   const barbeiros = useConsulta(() => chamar(api().GET("/barbeiros")), []);
   const politica = useConsulta(() => chamar(api().GET("/politica-pagamento")), []);
   const [codigo, setCodigo] = useState<string | undefined>();
+  const [codigoLido, setCodigoLido] = useState(false);
+  // CLS (A56): a tela fica invisível no lugar até a reserva, os barbeiros e (para o visitante) o código chegarem; quando
+  // um deles demora, abre em 3 s (useRevelado).
+  const revelado = useRevelado(
+    !sessao.carregando && !reserva.carregando && !barbeiros.carregando && (sessao.autenticado || codigoLido),
+  );
 
   useEffect(() => {
     if (sessao.carregando || sessao.autenticado) return;
     let vivo = true;
     codigoDoVisitante(reservaId).then(
-      (c) => vivo && setCodigo(c.codigo),
-      () => vivo && setCodigo(undefined),
+      (c) => {
+        if (!vivo) return;
+        setCodigo(c.codigo);
+        setCodigoLido(true);
+      },
+      () => {
+        if (!vivo) return;
+        setCodigo(undefined);
+        setCodigoLido(true);
+      },
     );
     return () => {
       vivo = false;
@@ -59,113 +81,177 @@ export function Confirmacao({ reservaId }: { reservaId: string }) {
     );
   }
 
+  const r = reserva.dados;
+  const pago = r ? PAGAS.includes(r.status) : false;
+  const { nomes, duracaoMin } = r ? servicosDaReserva(r) : { nomes: "", duracaoMin: undefined };
+  const doBarbeiro = r ? barbeiros.dados?.find((b) => b.id === r.barbeiro?.id) : undefined;
+  const contato = doBarbeiro?.whatsapp ? doBarbeiro : barbeiros.dados?.find((b) => Boolean(b.whatsapp));
+  const linkDoEduardo = contato?.whatsapp ? linkDoWhatsappDoBarbeiro(contato.whatsapp) : undefined;
+  const primeiroNome = doBarbeiro?.nomeExibicao.split(" ")[0];
+  const linkAviso = doBarbeiro?.whatsapp ? linkDoWhatsappDoBarbeiro(doBarbeiro.whatsapp) : undefined;
+  const metodo =
+    r?.pagamento?.metodo === "CARTAO_CREDITO" ? "Cartão" : r?.pagamento?.metodo === "PIX" ? "Pix" : undefined;
+
   return (
-    <>
-      <IndicadorDePassos passoAtual={3} />
-      <h1 className="titulo-confirmacao">{TEXTOS.confirmado}</h1>
-      <EstadoDaConsulta consulta={reserva}>
-        {(r) => {
-          const doBarbeiro = barbeiros.dados?.find((b) => b.id === r.barbeiro?.id);
-          const primeiroNome = doBarbeiro?.nomeExibicao.split(" ")[0];
-          const linkAviso = doBarbeiro?.whatsapp ? linkDoWhatsappDoBarbeiro(doBarbeiro.whatsapp) : undefined;
-          return (
-            <>
-              <section aria-labelledby="resumo-confirmacao">
-                <h2 id="resumo-confirmacao">Resumo</h2>
-                <p>
-                  {r.servico?.nome}
-                  {r.barbeiro ? ` com ${r.barbeiro.nomeExibicao}` : ""}
-                  <br />
-                  {formatarDataEHora(r.inicio)}
-                  <br />
-                  Valor pago: {formatarPreco(r)}
-                  <br />
-                  Situação: <EtiquetaDeStatus status={r.status} />
-                </p>
-              </section>
-              <div className="acoes">
-                <Botao onClick={() => baixarIcs(r)}>Adicionar à minha agenda</Botao>
-                <a
-                  className="botao botao-secundario"
-                  href={linkDoWhatsapp(r, formatarDataEHora(r.inicio))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Mandar no WhatsApp
-                </a>
-                <LinkBotao
-                  href={`/agendar?${new URLSearchParams({ servicoId: r.servico?.id ?? "", barbeiroId: r.barbeiro?.id ?? "" })}`}
-                >
-                  Agendar de novo
-                </LinkBotao>
-              </div>
-              {politica.dados && <p className="nota">{politica.dados.texto}</p>}
-              <section aria-labelledby="t-depois">
-                <h2 id="t-depois">E agora?</h2>
-                <ul>
-                  <li>Chegue alguns minutos antes. O horário é só seu.</li>
-                  <li>Não há cancelamento nem remarcação pelo site, como você aceitou antes de pagar.</li>
-                  <li>
-                    {linkAviso && primeiroNome
-                      ? `Vai se atrasar? Avise o ${primeiroNome} pelo WhatsApp.`
-                      : "Vai se atrasar? Avise a barbearia."}
-                  </li>
-                </ul>
-                <div className="aviso-atraso-acao">
-                  {linkAviso && (
+    <div className="agendar-grade">
+      <div className="agendar-principal" data-pronto={revelado}>
+        <AvisoDeEspera revelado={revelado} />
+        <IndicadorDePassos passoAtual={3} />
+        <EstadoDaConsulta consulta={reserva}>
+          {(res) => {
+            // C09: "Terça, 15/12, às 10:00 · Corte clássico"; D06 (a partir de 60rem): "das 10:00 às 11:00".
+            const quando = computador
+              ? `${diaLongo(res.inicio)}, das ${formatarHora(res.inicio)} às ${formatarHora(res.fim)}`
+              : `${diaLongo(res.inicio)}, às ${formatarHora(res.inicio)}`;
+            return (
+              <>
+                <div className="confirmacao-topo">
+                  <span className="confirmacao-visto" aria-hidden="true">
+                    <Icone nome={pago ? "visto" : "relogio"} tamanho="grande" />
+                  </span>
+                  {pago ? (
+                    <h1 className="titulo-confirmacao">
+                      Pagou, o horário é <em>seu.</em>
+                    </h1>
+                  ) : (
+                    <h1 className="titulo-confirmacao">Sua reserva</h1>
+                  )}
+                  <p className="confirmacao-linha">
+                    {quando} · {nomes}
+                    {computador && res.barbeiro ? ` com ${res.barbeiro.nomeExibicao}` : ""}
+                  </p>
+                  {!pago && (
+                    <p>
+                      Situação: <EtiquetaDeStatus status={res.status} />
+                    </p>
+                  )}
+                </div>
+
+                {sessao.autenticado ? (
+                  <div className="codigo-reserva">
+                    <p className="rotulo-secao">Reserva</p>
+                    <p className="codigo-reserva-texto">{res.id.slice(0, 8).toUpperCase()}</p>
+                  </div>
+                ) : (
+                  <div className="codigo-reserva">
+                    {codigo ? (
+                      <CopiarTexto id="codigo" rotulo="Código" texto={codigo} />
+                    ) : (
+                      <>
+                        <p className="rotulo-secao">Código da reserva</p>
+                        <p className="codigo-reserva-nota">
+                          {codigoLido ? "O código só aparece neste navegador, logo depois da reserva." : ""}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                )}
+                <p className="confirmacao-guarde">Guarde o código. O link da reserva foi para o seu e-mail.</p>
+
+                <div className="acoes confirmacao-acoes">
+                  <Botao onClick={() => baixarIcs({ ...res, servico: { nome: nomes } })}>Adicionar à minha agenda</Botao>
+                  {linkDoEduardo && (
                     <a
-                      className="botao botao-principal"
-                      href={linkAviso}
+                      className="botao botao-secundario"
+                      href={linkDoEduardo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Avisar pelo WhatsApp (abre o WhatsApp)"
+                      aria-label="Falar com o Eduardo (abre o WhatsApp)"
                     >
-                      Avisar pelo WhatsApp
+                      Falar com o Eduardo
                     </a>
                   )}
                 </div>
-              </section>
-              {sessao.autenticado ? (
-                <p>
-                  <Link href="/meus-agendamentos">Ver meus agendamentos</Link>
-                </p>
-              ) : (
-                <section aria-labelledby="codigo-reserva">
-                  <h2 id="codigo-reserva">Código da reserva</h2>
-                  <Aviso tipo="aviso">Guarde este código: ele é a única forma de ver esta reserva.</Aviso>
-                  {codigo ? (
-                    <>
-                      <CopiarTexto id="codigo" rotulo="Código" texto={codigo} />
-                      <CopiarTexto
-                        id="link-acompanhamento"
-                        rotulo="Link para acompanhar"
-                        texto={`${window.location.origin}/reserva#id=${r.id}&codigo=${codigo}`}
-                      />
-                      <p className="nota">
-                        O link fica guardado no histórico deste navegador. Quem tiver o link vê a reserva.
-                      </p>
-                    </>
-                  ) : (
-                    <p>O código só aparece neste navegador, logo depois da reserva.</p>
-                  )}
+
+                {!sessao.autenticado && codigo && (
+                  <section aria-labelledby="codigo-reserva" className="confirmacao-secao">
+                    <h2 id="codigo-reserva">Acompanhar a reserva</h2>
+                    <Aviso tipo="aviso">Guarde este código: ele é a única forma de ver esta reserva.</Aviso>
+                    <CopiarTexto
+                      id="link-acompanhamento"
+                      rotulo="Link para acompanhar"
+                      texto={`${window.location.origin}/reserva#id=${res.id}&codigo=${codigo}`}
+                    />
+                    <p className="nota">
+                      O link fica guardado no histórico deste navegador. Quem tiver o link vê a reserva.
+                    </p>
+                  </section>
+                )}
+
+                <section aria-labelledby="t-depois" className="confirmacao-secao">
+                  <h2 id="t-depois">E agora?</h2>
+                  <ul>
+                    <li>Chegue alguns minutos antes. O horário é só seu.</li>
+                    <li>Não há cancelamento nem remarcação pelo site, como você aceitou antes de pagar.</li>
+                    <li>
+                      {linkAviso && primeiroNome
+                        ? `Vai se atrasar? Avise o ${primeiroNome} pelo WhatsApp.`
+                        : "Vai se atrasar? Avise a barbearia."}
+                    </li>
+                  </ul>
+                  <div className="aviso-atraso-acao">
+                    {linkAviso && (
+                      <a
+                        className="botao botao-secundario"
+                        href={linkAviso}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Avisar pelo WhatsApp (abre o WhatsApp)"
+                      >
+                        Avisar pelo WhatsApp
+                      </a>
+                    )}
+                  </div>
+                  <p>
+                    <a
+                      href={linkDoWhatsapp(
+                        { ...res, servico: { nome: nomes } },
+                        `${diaLongo(res.inicio)}, às ${formatarHora(res.inicio)}`,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Mandar no WhatsApp
+                    </a>
+                  </p>
+                  {politica.dados && <p className="nota">{politica.dados.texto}</p>}
                 </section>
-              )}
-              {!sessao.autenticado && r.regiaoAutorizada && (
-                <section aria-labelledby="regiao-reserva">
-                  <h2 id="regiao-reserva">Sua região</h2>
-                  <RetirarRegiaoDoVisitante reservaId={r.id} />
-                </section>
-              )}
-              {!sessao.autenticado && (
-                <p className="acoes">
-                  <LinkBotao href="/cadastro">Criar conta para ver meus agendamentos</LinkBotao>
-                  <LinkBotao href="/">Voltar para o início</LinkBotao>
-                </p>
-              )}
-            </>
-          );
-        }}
-      </EstadoDaConsulta>
-    </>
+
+                {sessao.autenticado ? (
+                  <p>
+                    <Link href="/meus-agendamentos">Ver meus agendamentos</Link>
+                  </p>
+                ) : (
+                  <p className="acoes">
+                    <LinkBotao href="/cadastro">Criar conta para ver meus agendamentos</LinkBotao>
+                  </p>
+                )}
+                {!sessao.autenticado && res.regiaoAutorizada && (
+                  <section aria-labelledby="regiao-reserva" className="confirmacao-secao">
+                    <h2 id="regiao-reserva">Sua região</h2>
+                    <RetirarRegiaoDoVisitante reservaId={res.id} />
+                  </section>
+                )}
+              </>
+            );
+          }}
+        </EstadoDaConsulta>
+      </div>
+
+      <SeuAgendamento
+        pronto={revelado}
+        servicos={nomes}
+        duracaoMin={duracaoMin}
+        com={r?.barbeiro?.nomeExibicao}
+        inicio={r?.inicio}
+        total={r ? totalSemCentavos(r) : undefined}
+        pagamento={metodo && pago ? `${metodo} · pago` : undefined}
+        acao={
+          <LinkBotao href="/" variante="principal">
+            Voltar ao início
+          </LinkBotao>
+        }
+      />
+    </div>
   );
 }

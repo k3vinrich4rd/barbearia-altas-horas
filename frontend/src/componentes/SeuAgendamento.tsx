@@ -16,6 +16,9 @@ const anoDe = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "Ame
 /** "Ter, 15/12" e "Ter, 15/12 · 10:00" (fuso da barbearia); de outro ano que não o de hoje, com o ano ("Qua, 10/03/2027"). */
 export const diaCurto = (iso: string) =>
   `${capitalizar(formatarDiaDaSemana(iso).slice(0, 3))}, ${anoDe(iso) === anoDe(new Date().toISOString()) ? formatarDataCurta(iso) : formatarDataLonga(iso)}`;
+/** "Terça, 15/12" (confirmação, C09 e D06); de outro ano que não o de hoje, com o ano. */
+export const diaLongo = (iso: string) =>
+  `${capitalizar(formatarDiaDaSemana(iso))}, ${anoDe(iso) === anoDe(new Date().toISOString()) ? formatarDataCurta(iso) : formatarDataLonga(iso)}`;
 export const diaEHoraCurtos = (iso: string) => `${diaCurto(iso)} · ${formatarHora(iso)}`;
 
 interface ServicoResumo {
@@ -46,6 +49,7 @@ export function SeuAgendamento({
   com,
   inicio,
   total,
+  pagamento,
   acao,
   nota,
   pronto = true,
@@ -55,6 +59,8 @@ export function SeuAgendamento({
   com?: string;
   inicio?: string;
   total?: string;
+  /** "Pix · pago" (D06): só a confirmação e Meus agendamentos mostram a linha. */
+  pagamento?: string;
   /** O botão do passo (ex.: "Gerar Pix", "Copiar código Pix"). */
   acao?: ReactNode;
   nota?: ReactNode;
@@ -80,6 +86,12 @@ export function SeuAgendamento({
         <dd>{com ?? "-"}</dd>
         <dt>Dia</dt>
         <dd>{inicio ? diaEHoraCurtos(inicio) : "-"}</dd>
+        {pagamento && (
+          <>
+            <dt>Pagamento</dt>
+            <dd>{pagamento}</dd>
+          </>
+        )}
         <dt>Total</dt>
         <dd className="seu-agendamento-total">{total ?? "-"}</dd>
       </dl>
