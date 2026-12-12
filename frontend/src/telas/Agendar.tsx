@@ -1246,7 +1246,10 @@ export function Agendar() {
   // C10 e D07: o mesmo cartão "Seu agendamento" (rodapé fixo no celular, lateral no computador) com "Pedir este horário no WhatsApp".
   return (
     <div className="agendar-grade">
-      <div className="agendar-principal">{conteudo}</div>
+      {/* CLS: o título, o aviso e o botão do WhatsApp dependem dos barbeiros; a tela espera por eles invisível no lugar. */}
+      <div className="agendar-principal" data-pronto={revelado}>
+        {conteudo}
+      </div>
       <SeuAgendamento
         pronto={revelado}
         servicos={nomeDosServicos}
