@@ -25,12 +25,29 @@ export function guardarCobranca(reservaId: string, cobranca: Cobranca): void {
   }
 }
 
+const METODOS = new Set(["PIX", "CARTAO_CREDITO"]);
+const ehObjeto = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** O que vem do sessionStorage é só um palpite: confere o formato e se é da reserva desta rota antes de usar. */
+function formatoValido(reservaId: string, v: unknown): v is Cobranca {
+  if (!ehObjeto(v)) return false;
+  if (v.reservaId !== reservaId || typeof v.id !== "string" || typeof v.status !== "string") return false;
+  if (typeof v.metodo !== "string" || !METODOS.has(v.metodo) || typeof v.valorCentavos !== "number") return false;
+  if (v.pix != null && (!ehObjeto(v.pix) || typeof v.pix.copiaECola !== "string")) return false;
+  if (v.cartao != null && (!ehObjeto(v.cartao) || typeof v.cartao.urlCheckout !== "string")) return false;
+  return true;
+}
+
 export function lerCobranca(reservaId: string): Cobranca | undefined {
   const emMemoria = memoria.get(reservaId);
   if (emMemoria) return emMemoria;
   try {
     const bruto = sessionStorage.getItem(PREFIXO + reservaId);
-    return bruto ? (JSON.parse(bruto) as Cobranca) : undefined;
+    if (!bruto) return undefined;
+    const lido: unknown = JSON.parse(bruto);
+    if (formatoValido(reservaId, lido)) return lido;
+    sessionStorage.removeItem(PREFIXO + reservaId); // lixo ou de outra reserva: não vale
+    return undefined;
   } catch {
     return undefined;
   }

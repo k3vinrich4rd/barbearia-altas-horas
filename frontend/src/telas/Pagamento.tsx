@@ -108,6 +108,7 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
 
   // Chegou em CONFIRMADO: segue para a confirmação.
   useEffect(() => {
+    if (status === "EXPIRADO" || status === "CANCELADO") esquecerCobranca(reservaId); // o Pix guardado não vale mais
     if (status === "CONFIRMADO") {
       esquecerCobranca(reservaId);
       roteador.push(`/agendar/confirmacao/${reservaId}`);
@@ -134,6 +135,12 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
       clearTimeout(t);
     };
   }, [temReserva, status, expiraEm, atualizarStatus]);
+
+  /** Outro método é outro pedido: a chave de idempotência da tentativa anterior não vale. */
+  function trocarMetodo(novo: Metodo) {
+    chaveRef.current = null;
+    setMetodo(novo);
+  }
 
   // Quem chegou sem a cobrança e pede o pagamento de novo (o CPF vai de novo, só para gerar a cobrança).
   async function pagar(e: React.FormEvent) {
@@ -430,7 +437,7 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
                           value="PIX"
                           className="radio-do-chip"
                           checked={metodo === "PIX"}
-                          onChange={() => setMetodo("PIX")}
+                          onChange={() => trocarMetodo("PIX")}
                         />
                         Pix
                       </label>
@@ -441,7 +448,7 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
                           value="CARTAO_CREDITO"
                           className="radio-do-chip"
                           checked={metodo === "CARTAO_CREDITO"}
-                          onChange={() => setMetodo("CARTAO_CREDITO")}
+                          onChange={() => trocarMetodo("CARTAO_CREDITO")}
                         />
                         Cartão
                       </label>
