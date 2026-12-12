@@ -77,10 +77,10 @@ export function Cronometro({
     setFalado(anuncio(novo));
   }, [alvo]);
 
-  // Só os marcos entram na região falada: a cada minuto cheio enquanto falta 1 minuto ou mais. Do último minuto em diante
+  // Só os marcos entram na região falada: a cada minuto cheio enquanto falta 1 minuto ou mais, e uma vez aos 30 s. Do último minuto em diante
   // fala a caixa "O tempo está acabando"; no fim, o aviso de tempo esgotado.
   useEffect(() => {
-    if (restante >= 60 && restante % 60 === 0) setFalado(anuncio(restante));
+    if ((restante >= 60 && restante % 60 === 0) || restante === 30) setFalado(anuncio(restante));
   }, [restante]);
 
   useEffect(() => {
@@ -99,6 +99,8 @@ export function Cronometro({
     agora < new Date(prorrogacao.fechaEm).getTime();
   const maximo = prorrogacao?.maximo ?? 10;
   const sem = esgotada || (!!prorrogacao && !temPedidos(prorrogacao) && (prorrogacao.usadas ?? 0) >= 1);
+  // "Você já pediu mais tempo N vezes" só quando os pedidos chegaram mesmo ao máximo.
+  const noMaximo = esgotada || (!!prorrogacao && (prorrogacao.usadas ?? 0) >= maximo);
   const porcento = Math.min(100, Math.round((restante / total) * 100));
   // sem animação: a barra anda em degraus de 10 segundos
   const degrau = Math.min(100, Math.ceil(porcento / 10) * 10);
@@ -108,7 +110,12 @@ export function Cronometro({
     <div className="cronometro">
       <p className="rotulo-secao cronometro-rotulo">Seu horário fica guardado por</p>
       <p className="cronometro-linha">
-        <span role="timer" aria-label="Tempo para pagar" className="tipo-contador" data-ultimo={ultimoMinuto || undefined}>
+        <span
+          role="timer"
+          aria-label="Tempo para pagar"
+          className="tipo-contador"
+          data-ultimo={ultimoMinuto || undefined}
+        >
           {formatarContagem(restante)}
         </span>
       </p>
@@ -131,7 +138,7 @@ export function Cronometro({
             {janelaAberta && (prorrogacao?.usadas ?? 0) >= 1 && prorrogacao?.restantes !== undefined && (
               <p className="nota cronometro-pedidos">{TEXTOS.pedidosRestantes(prorrogacao.restantes)}</p>
             )}
-            {sem ? <p className="nota">Você já pediu mais tempo {maximo} vezes.</p> : dica}
+            {noMaximo ? <p className="nota">Você já pediu mais tempo {maximo} vezes.</p> : sem ? null : dica}
           </div>
         ) : (
           dica

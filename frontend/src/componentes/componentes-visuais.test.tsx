@@ -102,9 +102,9 @@ describe("V3 · contador do pagamento", () => {
     );
     expect(container.querySelector(".cronometro-barra")).toHaveAttribute("data-ultimo", "true");
 
-    // 30 s e fim: a região falada não repete nada (A57)
+    // aos 30 s a região falada avisa uma vez; depois, nada por segundo (A57)
     await passar(30);
-    expect(container.querySelector("[aria-live=polite]")).toHaveTextContent("Faltam 1 minuto para pagar.");
+    expect(container.querySelector("[aria-live=polite]")).toHaveTextContent("Faltam 30 segundos para pagar.");
     await passar(31);
     expect(screen.getByRole("timer")).toHaveTextContent("00:00");
     expect(aoZerar).toHaveBeenCalledTimes(1);
