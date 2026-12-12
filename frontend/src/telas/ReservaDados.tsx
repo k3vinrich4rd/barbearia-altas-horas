@@ -106,11 +106,15 @@ export function ReservaDados() {
     );
   }
 
-  // 25E: com dois ou três serviços a URL traz `servicoIds`; nome, duração e preço são a soma (id fora do catálogo sai da lista)
+  // 25E: com dois ou três serviços a URL traz `servicoIds`; nome, duração e preço são a soma
+  // Lista da URL torta (o primeiro não é o servicoId, ou há id fora do catálogo): nada é descartado em silêncio, o pagamento
+  // fica bloqueado e a pessoa volta para escolher de novo.
   const idsDaUrl = servicosDaUrl(busca.toString());
-  const idsPedidos = idsDaUrl.length > 1 && idsDaUrl[0] === servicoId ? idsDaUrl : [servicoId];
-  const escolhidos = idsPedidos.flatMap((id) => servicos.dados?.find((s) => s.id === id) ?? []);
-  const idsDaReserva = servicos.dados ? escolhidos.map((s) => s.id) : idsPedidos;
+  const idsDaReserva = idsDaUrl.length > 1 ? idsDaUrl : [servicoId];
+  const escolhidos = idsDaReserva.flatMap((id) => servicos.dados?.find((s) => s.id === id) ?? []);
+  const listaTorta =
+    (idsDaUrl.length > 1 && idsDaUrl[0] !== servicoId) ||
+    (Boolean(servicos.dados) && escolhidos.length !== idsDaReserva.length);
   const servico = escolhidos.length
     ? {
         nome: escolhidos.map((s) => s.nome).join(" + "),
@@ -178,9 +182,27 @@ export function ReservaDados() {
     </div>
   );
 
+  /** Outro método é outro pedido: a chave de idempotência da tentativa anterior não vale. */
+  function trocarMetodo(novo: Metodo) {
+    chaveRef.current = null;
+    setMetodo(novo);
+  }
+
+  /** Mudou nome, e-mail ou WhatsApp: é outra reserva (a anterior, sem cobrança, só vence sozinha) e outra chave. */
+  function mudarValor(campo: "nome" | "email" | "whatsapp", valor: string) {
+    if (reservaRef.current || chaveRef.current) {
+      reservaRef.current = null;
+      chaveRef.current = null;
+      setReservaFeita(false);
+    }
+    setValores((v) => ({ ...v, [campo]: valor }));
+  }
+
   async function reservar(): Promise<string> {
     const corpoCliente =
-      idsDaReserva.length > 1 ? { servicoIds: idsDaReserva, barbeiroId, inicio } : { servicoId, barbeiroId, inicio };
+      idsDaReserva.length > 1
+        ? { servicoIds: idsDaReserva, barbeiroId, inicio }
+        : { servicoId: idsDaReserva[0], barbeiroId, inicio };
     const chamarApi = () =>
       sessao.autenticado
         ? chamar(api().POST("/agendamentos", { body: corpoCliente }))
@@ -219,6 +241,8 @@ export function ReservaDados() {
         );
         chaveRef.current = null;
         setCpf("");
+        // guardada antes de olhar a URL: a cobrança existe, e a tela do pagamento a retoma (sem prender em COBRANCA_EM_ANDAMENTO)
+        guardarCobranca(reservaId, cobranca);
         if (metodo === "CARTAO_CREDITO") {
           // A51: o cartão é pago na página do provedor, na mesma aba. A volta é por /agendar/pagamento/[id].
           const url = cobranca.cartao?.urlCheckout;
@@ -226,17 +250,19 @@ export function ReservaDados() {
             setErroCartao(true);
             return;
           }
-          guardarCobranca(reservaId, cobranca); // para a volta mostrar o mesmo link, sem pedir o CPF de novo
           irParaForaDoSite(url);
           return;
         }
-        guardarCobranca(reservaId, cobranca);
         roteador.push(`/agendar/pagamento/${reservaId}`);
       } catch (erro) {
         setCpf(""); // o CPF não fica na tela depois do envio, nem quando dá erro (Fatia 26)
         if (erro instanceof ErroApi) {
           if (erro.code === "HORARIO_INDISPONIVEL") {
             roteador.replace(voltarParaEscolha({ ocupado: inicio }));
+            return;
+          }
+          if (erro.code === "COBRANCA_EM_ANDAMENTO" && reservaRef.current) {
+            roteador.push(`/agendar/pagamento/${reservaRef.current}`); // já há cobrança: a tela do pagamento acompanha
             return;
           }
           if (erro.code === "RESERVA_EXPIRADA") {
@@ -257,17 +283,19 @@ export function ReservaDados() {
   const bloqueado = envio.enviando || envio.esperando;
   const dadosOk =
     entrou || (valores.nome.trim().length >= 2 && emailPlausivel(valores.email) && whatsappPlausivel(valores.whatsapp));
-  const motivoDoBotao = !dadosOk
-    ? "Preencha nome, e-mail e WhatsApp para continuar."
-    : !cpfValido(cpf)
-      ? "Confira o CPF: são 11 números."
-      : !aceite
-        ? "Marque que leu e aceita a política de agendamento."
-        : dataDistante && !confirmouData
-          ? TEXTOS.reservarFaltaConfirmar
-          : !politica.dados
-            ? "Carregando a política…"
-            : undefined;
+  const motivoDoBotao = listaTorta
+    ? TEXTOS.servicoIndisponivel
+    : !dadosOk
+      ? "Preencha nome, e-mail e WhatsApp para continuar."
+      : !cpfValido(cpf)
+        ? "Confira o CPF: são 11 números."
+        : !aceite
+          ? "Marque que leu e aceita a política de agendamento."
+          : dataDistante && !confirmouData
+            ? TEXTOS.reservarFaltaConfirmar
+            : !politica.dados
+              ? "Carregando a política…"
+              : undefined;
   const rotuloDoBotao = envio.enviando ? "Gerando…" : metodo === "PIX" ? "Gerar Pix" : "Pagar com cartão";
   const prazo = TEXTOS.prazoDoPixPadraoMin;
 
@@ -288,6 +316,11 @@ export function ReservaDados() {
           </p>
         )}
 
+        {listaTorta && (
+          <Aviso tipo="erro" focar>
+            {TEXTOS.servicoIndisponivel} <Link href="/agendar">Escolher horário</Link>
+          </Aviso>
+        )}
         {expirou && (
           <Aviso tipo="aviso" focar>
             {TEXTOS.tempoAcabou} <Link href={voltarParaEscolha()}>Escolher horário de novo</Link>
@@ -296,8 +329,8 @@ export function ReservaDados() {
         {erro && !erro.acordando && !expirou && <ErroDaReserva erro={erro} voltar={voltarParaEscolha()} />}
         {erro?.acordando && reservaFeita && (
           <Aviso tipo="aviso" focar>
-            A agenda está acordando. Toque em {metodo === "PIX" ? "Gerar Pix" : "Pagar com cartão"} de novo em instantes e
-            digite o CPF outra vez: a reserva é a mesma e o pagamento não será cobrado duas vezes.
+            A agenda está acordando. Toque em {metodo === "PIX" ? "Gerar Pix" : "Pagar com cartão"} de novo em instantes
+            e digite o CPF outra vez: a reserva é a mesma e o pagamento não será cobrado duas vezes.
           </Aviso>
         )}
         {erro?.acordando && !reservaFeita && (
@@ -330,7 +363,7 @@ export function ReservaDados() {
               autoComplete="name"
               value={nome}
               readOnly={entrou}
-              onChange={(e) => setValores({ ...valores, nome: e.target.value })}
+              onChange={(e) => mudarValor("nome", e.target.value)}
               erro={camposComErro.nome}
             />
             <Campo
@@ -340,7 +373,7 @@ export function ReservaDados() {
               autoComplete="email"
               value={email}
               readOnly={entrou}
-              onChange={(e) => setValores({ ...valores, email: e.target.value })}
+              onChange={(e) => mudarValor("email", e.target.value)}
               erro={camposComErro.email}
             />
             <Campo
@@ -350,7 +383,7 @@ export function ReservaDados() {
               autoComplete="tel"
               value={whatsapp}
               readOnly={entrou}
-              onChange={(e) => setValores({ ...valores, whatsapp: e.target.value })}
+              onChange={(e) => mudarValor("whatsapp", e.target.value)}
               erro={camposComErro.whatsapp}
             />
             <CampoCpf
@@ -405,7 +438,7 @@ export function ReservaDados() {
                   value="PIX"
                   className="radio-do-chip"
                   checked={metodo === "PIX"}
-                  onChange={() => setMetodo("PIX")}
+                  onChange={() => trocarMetodo("PIX")}
                 />
                 Pix
               </label>
@@ -416,7 +449,7 @@ export function ReservaDados() {
                   value="CARTAO_CREDITO"
                   className="radio-do-chip"
                   checked={metodo === "CARTAO_CREDITO"}
-                  onChange={() => setMetodo("CARTAO_CREDITO")}
+                  onChange={() => trocarMetodo("CARTAO_CREDITO")}
                 />
                 Cartão
               </label>
@@ -434,7 +467,7 @@ export function ReservaDados() {
               </>
             )}
           </p>
-          <p id="gerar-ajuda" className="nota dados-ajuda">
+          <p id="gerar-ajuda" className="nota dados-ajuda" aria-live="polite">
             {motivoDoBotao}
           </p>
         </form>

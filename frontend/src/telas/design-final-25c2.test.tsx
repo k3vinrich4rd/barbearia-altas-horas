@@ -60,7 +60,12 @@ afterEach(() => {
 function usarApi(
   opcoes: { cobranca?: () => Response | Promise<Response>; reserva?: () => Response | Promise<Response> } = {},
 ) {
-  const chamadas = { reservas: 0, cobrancas: [] as Record<string, unknown>[], ordem: [] as string[], chaves: [] as string[] };
+  const chamadas = {
+    reservas: 0,
+    cobrancas: [] as Record<string, unknown>[],
+    ordem: [] as string[],
+    chaves: [] as string[],
+  };
   servidor.use(
     http.post(`${BFF}/agendamentos/guest`, () => {
       chamadas.reservas++;
@@ -218,7 +223,14 @@ describe("Fatia 25C-2: dados e pagamento num passo só (C05 e D03)", () => {
     expect(document.querySelectorAll("[aria-live]").length).toBeGreaterThanOrEqual(0);
     for (const regiao of Array.from(document.querySelectorAll("[aria-live], [role=status], [role=alert]")))
       expect(temCpf(regiao.textContent ?? "")).toBe(false);
-    expect(temCpf(consoles.flatMap((c) => c.mock.calls.flat()).map((a) => JSON.stringify(a) ?? String(a)).join(" "))).toBe(false);
+    expect(
+      temCpf(
+        consoles
+          .flatMap((c) => c.mock.calls.flat())
+          .map((a) => JSON.stringify(a) ?? String(a))
+          .join(" "),
+      ),
+    ).toBe(false);
     expect(chamadas.reservas).toBe(1);
     // os outros dados ficam
     expect(screen.getByLabelText("Nome")).toHaveValue("Fulano de Tal");
@@ -312,10 +324,35 @@ describe("Fatia 25C-2 com vários serviços (25E)", () => {
     expect(corpos.conta).not.toHaveProperty("servicoIds");
   });
 
-  test("A46: id fora do catálogo sai da lista; 'Alterar horário' devolve servicoId e servicoIds", async () => {
+  test("A46: lista torta (id fora do catálogo ou primeiro diferente do servicoId) mostra o aviso, bloqueia o pagamento e não manda nada", async () => {
+    const [CORTE, DEGRADE] = CINCO_SERVICOS;
+    const chamadas = usarApi();
+    const fora = "00000000-0000-4000-8000-0000000000ff";
+    for (const servicoIds of [`${CORTE.id},${fora},${DEGRADE.id}`, `${DEGRADE.id},${CORTE.id}`]) {
+      definirBusca(
+        `servicoId=${CORTE.id}&servicoIds=${servicoIds}&barbeiroId=${BARBEIRO.id}&inicio=${encodeURIComponent(INICIO)}`,
+      );
+      const { user, unmount } = renderizar(<ReservaDados />);
+      const aviso = await screen.findByText(
+        /Um dos serviços escolhidos não está mais disponível\. Volte e escolha de novo\./,
+        {
+          selector: "[role=alert] *, [role=alert]",
+        },
+      );
+      expect(
+        within(aviso.closest("[role=alert]") as HTMLElement).getByRole("link", { name: "Escolher horário" }),
+      ).toHaveAttribute("href", "/agendar");
+      await preencherDados(user);
+      expect(screen.getByRole("button", { name: "Gerar Pix" })).toBeDisabled();
+      unmount();
+    }
+    expect(chamadas.reservas).toBe(0);
+  });
+
+  test("A46: 'Alterar horário' devolve servicoId e servicoIds", async () => {
     const [CORTE, DEGRADE] = CINCO_SERVICOS;
     definirBusca(
-      `servicoId=${CORTE.id}&servicoIds=${CORTE.id},00000000-0000-4000-8000-0000000000ff,${DEGRADE.id}&barbeiroId=${BARBEIRO.id}&inicio=${encodeURIComponent(INICIO)}`,
+      `servicoId=${CORTE.id}&servicoIds=${CORTE.id},${DEGRADE.id}&barbeiroId=${BARBEIRO.id}&inicio=${encodeURIComponent(INICIO)}`,
     );
     renderizar(<ReservaDados />);
     const cartao = await screen.findByRole("complementary", { name: "Seu agendamento" });
@@ -327,11 +364,120 @@ describe("Fatia 25C-2 com vários serviços (25E)", () => {
   });
 });
 
+describe("Fatia 25C-2: chave de idempotência, cobrança em andamento e armazenamento da aba", () => {
+  test("A46: trocar Pix por cartão ou mudar nome, e-mail ou WhatsApp zera a chave; sem mudar nada a repetição usa a mesma", async () => {
+    const chaves: string[] = [];
+    let reservas = 0;
+    servidor.use(
+      http.post(`${BFF}/agendamentos/guest`, () => {
+        reservas++;
+        return HttpResponse.json({ ...reserva(), tokenGuest: "x" }, { status: 201 });
+      }),
+      http.post(`${BFF}/pagamentos/cobrancas`, ({ request }) => {
+        chaves.push(request.headers.get("x-idempotency-key") ?? "");
+        return erro(502, "PROVEDOR_INDISPONIVEL");
+      }),
+    );
+    const { user } = renderizar(<ReservaDados />);
+    await preencherDados(user);
+    const gerar = () => user.click(screen.getByRole("button", { name: /Gerar Pix|Pagar com cartão/ }));
+    const cpf = () => user.type(screen.getByLabelText(/^CPF/), CPF_DE_TESTE);
+    await gerar();
+    await waitFor(() => expect(chaves).toHaveLength(1));
+    await screen.findByRole("alert");
+    await cpf();
+    await gerar();
+    await waitFor(() => expect(chaves).toHaveLength(2));
+    expect(chaves[1]).toBe(chaves[0]); // repetição igual: mesma chave e mesma reserva
+    expect(reservas).toBe(1);
+
+    await screen.findByRole("alert");
+    await user.click(screen.getByRole("radio", { name: "Cartão" })); // outro método: outro pedido
+    await cpf();
+    await gerar();
+    await waitFor(() => expect(chaves).toHaveLength(3));
+    expect(chaves[2]).not.toBe(chaves[1]);
+    expect(reservas).toBe(1);
+
+    await screen.findByRole("alert");
+    await user.type(screen.getByLabelText("Nome"), "s"); // outro nome: outra reserva e outra chave
+    await cpf();
+    await gerar();
+    await waitFor(() => expect(chaves).toHaveLength(4));
+    expect(chaves[3]).not.toBe(chaves[2]);
+    expect(reservas).toBe(2);
+  });
+
+  test("A47: COBRANCA_EM_ANDAMENTO leva à tela do pagamento da mesma reserva, sem aviso de erro", async () => {
+    usarApi({ cobranca: () => erro(409, "COBRANCA_EM_ANDAMENTO") as never });
+    const { user } = renderizar(<ReservaDados />);
+    await preencherDados(user);
+    await user.click(screen.getByRole("button", { name: "Gerar Pix" }));
+    await waitFor(() => expect(roteador.push).toHaveBeenCalledWith(`/agendar/pagamento/${reserva().id}`));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  test("A51: o endereço do cartão que não vale não perde a cobrança: ela fica guardada na aba para a tela do pagamento", async () => {
+    usarApi({
+      cobranca: () =>
+        HttpResponse.json(
+          cobrancaPix({ metodo: "CARTAO_CREDITO", pix: null, cartao: { urlCheckout: "javascript:x" } }),
+          {
+            status: 201,
+          },
+        ),
+    });
+    const { user } = renderizar(<ReservaDados />);
+    await user.click(await screen.findByRole("radio", { name: "Cartão" }));
+    await preencherDados(user);
+    await user.click(screen.getByRole("button", { name: "Pagar com cartão" }));
+    expect(await screen.findByText(/não devolveu a página do cartão/)).toBeInTheDocument();
+    expect(lerCobranca(reserva().id)).toBeDefined();
+    expect(irParaForaDoSite).not.toHaveBeenCalled();
+  });
+
+  test("A51: o que está no sessionStorage só vale com o formato certo e da reserva da rota; EXPIRADO e CANCELADO apagam a entrada", async () => {
+    const chave = `altas-horas:cobranca:${reserva().id}`;
+    sessionStorage.setItem(chave, JSON.stringify({ ...cobrancaPix(), reservaId: "outra-reserva" }));
+    expect(lerCobranca(reserva().id)).toBeUndefined();
+    expect(sessionStorage.getItem(chave)).toBeNull();
+    for (const lixo of [
+      "não é json",
+      "[]",
+      JSON.stringify({ reservaId: reserva().id }),
+      JSON.stringify({ ...cobrancaPix(), metodo: "BOLETO" }),
+    ]) {
+      sessionStorage.setItem(chave, lixo);
+      expect(lerCobranca(reserva().id)).toBeUndefined();
+    }
+
+    for (const status of ["EXPIRADO", "CANCELADO"]) {
+      apiDoPagamento({ status: () => status });
+      montar({}, { pix: true });
+      await screen.findByRole("heading", { name: /O tempo para pagar acabou|Pagamento|Pagar/ });
+      await waitFor(() => expect(sessionStorage.getItem(chave)).toBeNull());
+      cleanup();
+    }
+  });
+});
+
+describe("Fatia 25C-2: ajuda do botão", () => {
+  test("A46: o motivo do botão desabilitado fica numa região aria-live=polite", async () => {
+    renderizar(<ReservaDados />);
+    const gerar = await screen.findByRole("button", { name: "Gerar Pix" });
+    const ajuda = document.getElementById(gerar.getAttribute("aria-describedby") ?? "")!;
+    expect(ajuda).toHaveAttribute("aria-live", "polite");
+    expect(ajuda).toHaveTextContent("Preencha nome, e-mail e WhatsApp para continuar.");
+  });
+});
+
 describe("Fatia 25C-2: tela do Pix (C06 e D04)", () => {
   test("A48: título, contador, QR, Recebedor e Valor, o código, Copiar código Pix e o texto de ajuda", async () => {
     apiDoPagamento();
     montar({}, { pix: true });
-    expect(await screen.findByRole("heading", { level: 1, name: "Pagar com Pix · Ter 24 · 10:00" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Pagar com Pix · Ter 24 · 10:00" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Seu horário fica guardado por")).toBeInTheDocument();
     expect(screen.getByRole("timer", { name: "Tempo para pagar" })).toHaveTextContent("03:00");
     expect(await screen.findByRole("img", { name: /QR Code do Pix/ })).toBeInTheDocument();
@@ -425,10 +571,20 @@ describe("Fatia 25C-2: último minuto (C07 e D05)", () => {
     expect(screen.getByText("Ainda não recebemos o seu Pix. Precisa de mais tempo?")).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Mais 2 minutos" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Acrescentar/ })).toBeNull();
-    expect(screen.getByText("Sempre que faltar 1 minuto, você pode pedir mais tempo, até 10 vezes.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Sempre que faltar 1 minuto, você pode pedir mais tempo, até 10 vezes."),
+    ).toBeInTheDocument();
     // o contador em si não é aria-live: quem anuncia é a caixa (A57)
     expect(screen.getByRole("timer")).not.toHaveAttribute("aria-live");
     expect(screen.getByText("O tempo está acabando").parentElement).toHaveAttribute("role", "status");
+  });
+
+  test("A49: com 3 de 10 pedidos feitos e a API sem restantes ('usada'), a caixa não diz 'já pediu 10 vezes'", async () => {
+    fixarRelogio("2026-12-01T10:02:10-03:00");
+    servir(janela({ usada: true, usadas: 3, restantes: 0 }));
+    montar({}, { pix: true });
+    await screen.findByText("O tempo está acabando");
+    expect(screen.queryByText(/Você já pediu mais tempo 10 vezes/)).toBeNull();
   });
 
   test("A49: antes do último minuto não há caixa nem botão, só a linha de dica", async () => {
@@ -570,7 +726,9 @@ describe("Fatia 25C-2: cartão (A51)", () => {
       cartao: { urlCheckout: URL_DO_CARTAO },
     });
     renderizar(<Pagamento reservaId={reserva().id} />, { autenticado: false });
-    expect(await screen.findByRole("heading", { level: 1, name: "Pagar com cartão · Ter 24 · 10:00" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Pagar com cartão · Ter 24 · 10:00" }),
+    ).toBeInTheDocument();
     const cartao = screen.getByRole("complementary", { name: "Seu agendamento" });
     expect(within(cartao).getByRole("link", { name: "Pagar com cartão" })).toHaveAttribute("href", URL_DO_CARTAO);
     expect(screen.getByText(/paga o cartão na página do provedor/)).toBeInTheDocument();
@@ -591,7 +749,9 @@ describe("Fatia 25C-2: cartão (A51)", () => {
   test("A51: sem o Pix guardado na aba (link do e-mail) e ainda aguardando, pede o CPF de novo com Gerar Pix e Pagar com cartão", async () => {
     apiDoPagamento({ status: () => "AGUARDANDO_PAGAMENTO" });
     const { user } = montar();
-    expect(await screen.findByRole("heading", { level: 1, name: "Pague para garantir seu horário" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Pague para garantir seu horário" }),
+    ).toBeInTheDocument();
     expect(await screen.findByLabelText(/^CPF/)).toHaveValue("");
     expect(screen.getByRole("button", { name: "Gerar Pix" })).toBeDisabled();
     await user.click(screen.getByRole("radio", { name: "Cartão" }));
