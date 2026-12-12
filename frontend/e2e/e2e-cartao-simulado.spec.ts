@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { CPF_DE_TESTE, emailUnico, escolherHorario, horarioLivre, statusDaReservaGuest } from "./apoio";
+import { emailUnico, enviarPagamento, escolherHorario, horarioLivre, preencherVisitante, statusDaReservaGuest } from "./apoio";
 
 async function conferirPasso(page: Page, atual: 1 | 2 | 3) {
   const nav = page.getByRole("navigation", { name: "Etapas do agendamento" });
@@ -27,25 +27,18 @@ test("A63: o cartão simulado abre /pagamento-simulado/{cobrancaId} de verdade, 
   // reserva de visitante pela tela
   await page.goto("/agendar");
   await escolherHorario(page, horario);
-  await page.getByRole("button", { name: "Continuar sem conta" }).click();
-  await page.getByLabel("Nome").fill("Visitante do Cartão");
-  await page.getByLabel("E-mail").fill(emailUnico("cartao"));
-  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000005");
-  await page.getByRole("button", { name: "Reservar" }).click();
-  await expect(page).toHaveURL(/\/agendar\/pagamento\//);
+  await preencherVisitante(page, { nome: "Visitante do Cartão", email: emailUnico("cartao"), whatsapp: "11900000005" });
   await conferirPasso(page, 2);
-  const reservaId = page.url().split("/").pop()!.split("?")[0];
 
-  // cartão de crédito: a API devolve o urlCheckout do GatewaySimulado
-  await page.getByLabel(/Li e aceito/).check();
-  await page.getByLabel("CPF").fill(CPF_DE_TESTE);
-  await page.getByLabel("Cartão de crédito").check();
-  await page.getByRole("button", { name: "Pagar" }).click();
-  const link = page.getByRole("link", { name: "Ir para o pagamento com cartão" });
-  await expect(link).toBeVisible();
-  const href = (await link.getAttribute("href"))!;
-  expect(href).toMatch(/\/pagamento-simulado\/[0-9a-f-]{36}$/);
-  const cobrancaId = href.split("/").pop()!;
+  // cartão de crédito: a API devolve o urlCheckout do GatewaySimulado e a tela vai até ele na mesma aba (A51)
+  const esperaReserva = page.waitForResponse(
+    (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/agendamentos/guest",
+  );
+  await enviarPagamento(page, "Cartão");
+  const reservaId = (await (await esperaReserva).json()).id as string;
+  await expect(page).toHaveURL(/\/pagamento-simulado\/[0-9a-f-]{36}$/);
+  const caminho = new URL(page.url()).pathname;
+  const cobrancaId = caminho.split("/").pop()!;
 
   // sem o cookie do visitante (outro navegador): erro na tela, sem redirecionar
   const semCookie = await browser.newContext();
@@ -56,8 +49,7 @@ test("A63: o cartão simulado abre /pagamento-simulado/{cobrancaId} de verdade, 
   await expect(outra).toHaveURL(new RegExp(`/pagamento-simulado/${cobrancaId}$`));
   await semCookie.close();
 
-  // o dono abre a rota de verdade, sem campo de cartão, e confirma
-  await link.click();
+  // o dono está na rota de verdade, sem campo de cartão, e confirma
   await expect(page).toHaveURL(new RegExp(`/pagamento-simulado/${cobrancaId}$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pagamento com cartão");
   await conferirPasso(page, 2);

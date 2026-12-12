@@ -61,11 +61,28 @@ export async function escolherHorario(page: Page, h: Horario) {
   await expect(page).toHaveURL(/\/agendar\/dados\?/);
 }
 
-export async function pagarComPixESimular(page: Page) {
+/** Nome, e-mail e WhatsApp do visitante em /agendar/dados (25C-2: o formulário já abre, sem "Continuar sem conta"). */
+export async function preencherVisitante(
+  page: Page,
+  dados: { nome?: string; email?: string; whatsapp?: string } = {},
+) {
+  await page.getByLabel("Nome").fill(dados.nome ?? "Visitante de Teste");
+  await page.getByLabel("E-mail").fill(dados.email ?? emailUnico("visitante"));
+  await page.getByRole("textbox", { name: "WhatsApp" }).fill(dados.whatsapp ?? "11900000003");
+}
+
+/** CPF de teste e aceite; em /agendar/dados e na retomada do pagamento. Escolhe o método e clica no botão dele. */
+export async function enviarPagamento(page: Page, metodo: "Pix" | "Cartão" = "Pix") {
+  await page.getByLabel(/^CPF/).fill(CPF_DE_TESTE);
   await page.getByLabel(/Li e aceito/).check();
-  await page.getByLabel("CPF").fill(CPF_DE_TESTE);
-  await page.getByLabel("Pix").check();
-  await page.getByRole("button", { name: "Pagar" }).click();
+  await page.getByRole("radio", { name: metodo, exact: true }).check();
+  await page.getByRole("button", { name: metodo === "Pix" ? "Gerar Pix" : "Pagar com cartão", exact: true }).click();
+}
+
+/** De /agendar/dados já preenchido: gera o Pix (reserva + cobrança num clique), simula o pagamento e espera a confirmação. */
+export async function pagarComPixESimular(page: Page) {
+  await enviarPagamento(page, "Pix");
+  await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   await expect(page.getByLabel("Pix copia e cola")).toBeVisible();
   await page.getByRole("button", { name: "Simular pagamento" }).click();
   await expect(page).toHaveURL(/\/agendar\/confirmacao\//, { timeout: 30_000 });
@@ -155,12 +172,7 @@ export async function entrarComoAdmin(page: Page): Promise<{ trocouASenha: boole
 export async function reservaPagaDeVisitante(page: Page, h: Horario) {
   const nome = `Painel E2E ${Date.now()}`;
   await escolherHorario(page, h);
-  await page.getByRole("button", { name: "Continuar sem conta" }).click();
-  await page.getByLabel("Nome").fill(nome);
-  await page.getByLabel("E-mail").fill(emailUnico("visitante-painel"));
-  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11977776655");
-  await page.getByRole("button", { name: "Reservar" }).click();
-  await expect(page).toHaveURL(/\/agendar\/pagamento\//);
+  await preencherVisitante(page, { nome, email: emailUnico("visitante-painel"), whatsapp: "11977776655" });
   await pagarComPixESimular(page);
   return nome;
 }

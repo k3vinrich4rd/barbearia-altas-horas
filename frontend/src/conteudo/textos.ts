@@ -20,6 +20,9 @@ export const TEXTOS = {
   ultimoMinutoComBotao: (rotuloDoBotao: string) => `Menos de 1 minuto. Se precisar, toque em ${rotuloDoBotao}.`,
   /** C1 (Fatia 15): abaixo do "Acrescentar 2 minutos", só a partir do 1º pedido; o número vem de `prorrogacao.restantes`. */
   pedidosRestantes: (n: number) => (n === 1 ? "Resta 1 pedido." : `Restam ${n} pedidos.`),
+  /** Fatia 25C-2: o prazo do Pix que o passo de dados anuncia. É o padrão da barbearia (V7, `expiracaoPagamentoMin` = 3); a API não expõe o valor configurado a quem não é da equipe, então depois da reserva quem vale é o `expiraEm`. */
+  prazoDoPixPadraoMin: 3,
+  servicoIndisponivel: "Um dos serviços escolhidos não está mais disponível. Volte e escolha de novo.",
   /** 17 · contador zerado. */
   prazoZerado: "Conferindo se o pagamento chegou…",
   /** 18 · o tempo para pagar acabou (Pagamento, RESERVA_EXPIRADA). */

@@ -3,10 +3,15 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { roteador, zerarNavegacao } from "@/testes/navegacao";
 import { fixarRelogio } from "@/testes/render";
+import { irParaForaDoSite } from "@/api/navegar";
 import { api, cobrancaPix, espiarConsole, montar, preencher } from "@/testes/pagamento";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
 vi.mock("qrcode", () => ({ default: { toDataURL: vi.fn(async () => "data:image/png;base64,QR") } }));
+vi.mock("@/api/navegar", async (original) => ({
+  ...(await original<typeof import("@/api/navegar")>()),
+  irParaForaDoSite: vi.fn(),
+}));
 ligarServidor();
 
 /** CPF sintético (Fatia 26, D-6): base de sequência óbvia de teste e os dois dígitos verificadores calculados aqui. */
@@ -60,7 +65,7 @@ describe("o CPF não fica no navegador depois do pagamento (Fatia 26)", () => {
   test("A7: depois de gerar o pagamento (Pix ou cartão), o CPF some do campo e não fica no texto da tela, em link de WhatsApp, no armazenamento nem no console", async () => {
     const casos = [
       ["PIX", "Pix copia e cola"],
-      ["CARTAO_CREDITO", "Ir para o pagamento com cartão"],
+      ["CARTAO_CREDITO", "Pagar com cartão"],
     ] as const;
     for (const [metodo, sinal] of casos) {
       cleanup();
@@ -90,16 +95,16 @@ describe("o CPF não fica no navegador depois do pagamento (Fatia 26)", () => {
       );
       const { user } = montar();
       await preencher(user, CPF);
-      if (metodo === "CARTAO_CREDITO") await user.click(screen.getByRole("radio", { name: /Cartão de crédito/ }));
-      await user.click(screen.getByRole("button", { name: "Pagar" }));
+      if (metodo === "CARTAO_CREDITO") await user.click(screen.getByRole("radio", { name: "Cartão" }));
+      await user.click(screen.getByRole("button", { name: metodo === "PIX" ? "Gerar Pix" : "Pagar com cartão" }));
       if (metodo === "PIX") expect(await screen.findByLabelText(sinal)).toHaveValue("SIMULADO-0001-ABCDEF");
-      else expect(await screen.findByRole("link", { name: sinal })).toBeInTheDocument();
+      else await vi.waitFor(() => expect(irParaForaDoSite).toHaveBeenCalled());
 
       // O CPF foi para a API (que repassa ao provedor de pagamento) e saiu do navegador.
       await waitFor(() => expect(enviado).toBeDefined());
       expect(enviado?.cpf === CPF).toBe(true);
       expect(enviado?.metodo).toBe(metodo);
-      const campo = screen.queryByLabelText("CPF") as HTMLInputElement | null;
+      const campo = screen.queryByLabelText(/^CPF/) as HTMLInputElement | null;
       expect(campo === null || campo.value === "").toBe(true);
       expect(temCpf(document.body.textContent ?? "")).toBe(false);
       expect(temCpf(document.body.innerHTML)).toBe(false);

@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { CPF_DE_TESTE, SENHA_DE_TESTE, emailUnico, escolherHorario, horarioLivre } from "./apoio";
+import {
+  CPF_DE_TESTE,
+  SENHA_DE_TESTE,
+  emailUnico,
+  enviarPagamento,
+  escolherHorario,
+  horarioLivre,
+  preencherVisitante,
+} from "./apoio";
 
 // A60: nenhum e-mail, WhatsApp, CPF, CEP, token ou código de visitante em console, URL, storages, cabeçalhos legíveis
 // nem no log do servidor do Next; os cookies ah_* não aparecem em document.cookie (R30, ADR 0006).
@@ -27,20 +35,12 @@ test("A60: nenhum dado pessoal vaza em console, URL, storage, cabeçalhos legív
     }),
   );
 
-  // visitante: reserva com WhatsApp e CEP, pagamento com CPF e confirmação com código
+  // visitante: reserva com WhatsApp (sem CEP, 25C-2), pagamento com CPF e confirmação com código
   const horario = await horarioLivre(request);
   await escolherHorario(page, horario);
-  await page.getByRole("button", { name: "Continuar sem conta" }).click();
-  await page.getByLabel("Nome").fill("Fulano Privacidade");
-  await page.getByLabel("E-mail").fill(email);
-  await page.getByRole("textbox", { name: "WhatsApp" }).fill(whatsapp);
-  await page.locator("#autoriza-regiao").check();
-  await page.locator("#cep").fill(cep);
-  await page.getByRole("button", { name: "Reservar" }).click();
+  await preencherVisitante(page, { nome: "Fulano Privacidade", email, whatsapp });
+  await enviarPagamento(page, "Pix");
   await expect(page).toHaveURL(/\/agendar\/pagamento\//);
-  await page.getByLabel(/Li e aceito/).check();
-  await page.getByLabel("CPF").fill(CPF_DE_TESTE);
-  await page.getByRole("button", { name: "Pagar" }).click();
   await page.getByRole("button", { name: "Simular pagamento" }).click();
   await expect(page).toHaveURL(/\/agendar\/confirmacao\//, { timeout: 30_000 });
   const codigo = await page.getByLabel("Código", { exact: true }).inputValue();

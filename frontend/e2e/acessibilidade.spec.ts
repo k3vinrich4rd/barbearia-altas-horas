@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { cadastrarCliente, entrarComoAdmin, horarioLivre, reservaDeVisitanteNaApi } from "./apoio";
+import { cadastrarCliente, enviarPagamento, entrarComoAdmin, horarioLivre, reservaDeVisitanteNaApi } from "./apoio";
 
 // A54: axe com WCAG 2.1 A e AA nas telas da 7A, nos dois temas e também em 375 x 812.
 // Zero violações serious e critical. As demais (moderate e minor) entram no relatório; exceção aceita só com motivo, aqui.
@@ -107,7 +107,7 @@ test("A54: zero violações serious ou critical nas telas da 7A, nos dois temas 
   await page.goto(
     `/agendar/dados?${new URLSearchParams({ servicoId: outro.servicoId, barbeiroId: outro.barbeiroId, inicio: outro.inicio })}`,
   );
-  await page.getByRole("button", { name: "Reservar" }).click();
+  await enviarPagamento(page, "Pix");
   await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   await expect(page.getByRole("timer")).toBeVisible();
   for (const tema of ["escuro", "claro"] as const) await conferir(page, "pagamento", tema);

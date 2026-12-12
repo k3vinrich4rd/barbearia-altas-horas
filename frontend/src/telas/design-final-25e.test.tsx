@@ -291,52 +291,7 @@ describe("Fatia 25E: somar serviços (C02, C03, D01)", () => {
     expect(destino.searchParams.has("servicoIds")).toBe(false);
   });
 
-  test("A66: no passo de dados, a reserva (visitante e conta) sai com servicoIds e sem servicoId; sem servicoIds na URL o corpo não muda", async () => {
-    const corpos: Record<string, Record<string, unknown>> = {};
-    servidor.use(
-      http.post(`${BFF}/agendamentos/guest`, async ({ request }) => {
-        corpos.guest = (await request.json()) as Record<string, unknown>;
-        return HttpResponse.json({ id: "r1" }, { status: 201 });
-      }),
-      http.post(`${BFF}/agendamentos`, async ({ request }) => {
-        corpos.conta = (await request.json()) as Record<string, unknown>;
-        return HttpResponse.json({ id: "r2" }, { status: 201 });
-      }),
-    );
-    const base = { servicoId: CORTE.id, barbeiroId: DONO.id, inicio: "2026-12-15T10:00:00-03:00" };
-
-    window.history.pushState({}, "", `/agendar/dados?servicoId=${CORTE.id}&servicoIds=${CORTE.id},${BARBA.id}`);
-    await api().POST("/agendamentos/guest", {
-      body: { ...base, nome: "Lúcia Teste", email: "l@exemplo.test", whatsapp: "11900000000" } as never,
-    });
-    await api().POST("/agendamentos", { body: base as never });
-    for (const corpo of [corpos.guest, corpos.conta]) {
-      expect(corpo.servicoIds).toEqual([CORTE.id, BARBA.id]);
-      expect(corpo).not.toHaveProperty("servicoId");
-      expect(corpo.inicio).toBe(base.inicio);
-    }
-    expect(corpos.guest.nome).toBe("Lúcia Teste");
-
-    window.history.pushState({}, "", `/agendar/dados?servicoId=${CORTE.id}`);
-    await api().POST("/agendamentos", { body: base as never });
-    expect(corpos.conta).toEqual(base);
-  });
-
-  test("A66: a troca só vale quando o servicoId do corpo é o primeiro da URL; corpo vazio ou que não é JSON segue sem mexer", async () => {
-    const corpos: unknown[] = [];
-    servidor.use(
-      http.post(`${BFF}/agendamentos`, async ({ request }) => {
-        corpos.push(await request.text());
-        return HttpResponse.json({ id: "r" }, { status: 201 });
-      }),
-    );
-    window.history.pushState({}, "", `/agendar/dados?servicoId=${CORTE.id}&servicoIds=${CORTE.id},${BARBA.id}`);
-    const outro = { servicoId: DEGRADE.id, barbeiroId: DONO.id, inicio: "2026-12-15T10:00:00-03:00" };
-    await api().POST("/agendamentos", { body: outro as never });
-    expect(JSON.parse(corpos[0] as string)).toEqual(outro);
-    await api().POST("/agendamentos", { body: undefined as never });
-    expect(corpos[1]).toBe("");
-  });
+  // O corpo da reserva com servicoIds é da tela de dados (ReservaDados): ver "A46" em design-final-25c2.test.tsx.
 });
 
 describe("Fatia 25E: lista da URL e modo WhatsApp", () => {
@@ -466,7 +421,7 @@ describe("Fatia 25E: erros e visual", () => {
     expect(bloco.length).toBeGreaterThan(500);
     expect(bloco).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);
     expect(bloco).not.toMatch(/:\s*-?\d*\.?\d+(px|rem|em)\b/);
-    for (const arquivo of ["src/telas/Agendar.tsx", "src/api/servicos-da-reserva.ts"])
+    for (const arquivo of ["src/telas/Agendar.tsx", "src/api/lista-de-servicos.ts"])
       expect(readFileSync(resolve(raiz, arquivo), "utf8")).not.toMatch(/\bstyle=/);
   });
 });
