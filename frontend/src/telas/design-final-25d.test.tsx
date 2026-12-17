@@ -346,7 +346,8 @@ describe("25D-1: agenda do dia (E01, F01)", () => {
   test("A82: a lista do dia mostra hora, cliente, 'Serviço (2 h) · barbeiro · estado' e a etiqueta PAGO ou MARCADO; o nome abre a reserva por teclado", async () => {
     agenda([colunaDoDia([MARCOS, LUCIA, SEU_ANTONIO])]);
     const { user } = renderizar(<PainelAgenda />, DONO);
-    const itens = (await screen.findAllByRole("listitem")).filter((i) => i.classList.contains("agenda-item"));
+    await screen.findByRole("button", { name: "Lúcia Teste" });
+    const itens = screen.getAllByRole("listitem").filter((i) => i.classList.contains("agenda-item"));
     expect(itens).toHaveLength(3);
     expect(itens[0]).toHaveTextContent("08:00");
     expect(itens[0]).toHaveTextContent("Marcos Teste");
