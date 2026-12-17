@@ -4,7 +4,7 @@ import { entrarComoAdmin, horarioLivre, reservaPagaDeVisitante } from "./apoio";
 
 // Fatia 14C, A53: a agenda nova do painel contra a API real, com axe (WCAG 2.1 A e AA) e só com o teclado.
 // Fechar como "Concluído" exige que o horário já tenha começado, e a API real não aceita reserva no passado (D197): o
-// teste aperta Concluído pelo teclado e confere a resposta da 7B ("depois do horário de início"), e fecha o atendimento
+// teste aperta "Atendimento feito" pelo teclado e confere a resposta da 7B ("depois do horário de início"), e fecha o atendimento
 // cancelando pela barbearia, também só pelo teclado.
 
 async function semViolacoes(page: Page, nome: string) {
@@ -62,8 +62,8 @@ test("A53: a agenda nova tem 0 violações do axe e dá para abrir um dia e fech
   await expect(page.getByRole("rowheader", { name: horario.hora })).toBeVisible();
   await semViolacoes(page, "dia com a reserva");
 
-  // Concluído pelo teclado: antes do início a API responde a mensagem da 7B
-  await tabAte(page, item.getByRole("button", { name: "Concluído" }));
+  // Atendimento feito (antes "Concluído") pelo teclado: antes do início a API responde a mensagem da 7B
+  await tabAte(page, item.getByRole("button", { name: "Atendimento feito" }));
   await page.keyboard.press("Enter");
   await expect(page.getByText("Só dá para fechar o atendimento depois do horário de início.")).toBeVisible();
 

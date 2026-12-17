@@ -131,7 +131,7 @@ describe("grade do dia do painel (Fatia 14C)", () => {
     const as0900 = await linhaDa("09:00");
     expect(as0900).toHaveTextContent("Maria Souza");
     expect(as0900).toHaveTextContent("Corte Degradê");
-    expect(as0900).toHaveTextContent("Confirmado");
+    expect(as0900).toHaveTextContent("pago"); // o estado em palavra (D-25D-5)
     expect(within(await linhaDa("09:30")).getByText("Maria Souza")).toBeInTheDocument();
     const as1500 = await linhaDa("15:00");
     expect(as1500).toHaveTextContent("Aguardando pagamento");
@@ -173,7 +173,7 @@ describe("grade do dia do painel (Fatia 14C)", () => {
     const barbeiro = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
     let item = (await screen.findByText(/Maria Souza/, { selector: "li *" })).closest("li") as HTMLElement;
     expect(within(item).queryByRole("button", { name: "Cancelar pela barbearia" })).toBeNull();
-    await barbeiro.user.click(within(item).getByRole("button", { name: "Concluído" }));
+    await barbeiro.user.click(within(item).getByRole("button", { name: "Atendimento feito" }));
     expect(await screen.findByText("Atendimento concluído.")).toBeInTheDocument();
     expect(corpos[0]).toEqual({ status: "CONCLUIDO", version: 2 });
     await vi.waitFor(() => expect(leituras.mes).toBe(2)); // a contagem do mês é lida de novo
@@ -213,7 +213,7 @@ describe("grade do dia do painel (Fatia 14C)", () => {
     servidor.use(http.patch(`${BFF}/admin/agendamentos/:id/status`, () => erro(422, "TRANSICAO_INVALIDA")));
     const outra = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
     item = (await screen.findByText(/Maria Souza/, { selector: "li *" })).closest("li") as HTMLElement;
-    await outra.user.click(within(item).getByRole("button", { name: "Concluído" }));
+    await outra.user.click(within(item).getByRole("button", { name: "Atendimento feito" }));
     expect(await screen.findByText("Só dá para fechar o atendimento depois do horário de início.")).toBeInTheDocument();
   });
 
@@ -229,9 +229,10 @@ describe("grade do dia do painel (Fatia 14C)", () => {
     );
     const { user, unmount } = renderizar(<PainelAgenda />, ADMIN);
 
-    const filtro = await screen.findByLabelText("Barbeiro");
-    expect(within(filtro).getByRole("option", { name: "Todos" })).toBeInTheDocument();
-    expect(filtro).toHaveValue("");
+    // 25D (D-25D-4): o seletor virou o grupo de botões "Profissional"
+    const filtro = await screen.findByRole("group", { name: "Profissional" });
+    expect(within(filtro).getByRole("button", { name: "Todos" })).toHaveAttribute("aria-pressed", "true");
+    expect(await within(filtro).findByRole("button", { name: "Bruno Teste" })).toHaveAttribute("aria-pressed", "false");
     expect(await screen.findByRole("columnheader", { name: "Bruno Teste" })).toHaveAttribute("data-visivel", "true");
     expect(screen.getByRole("columnheader", { name: "Eduardo Teste" })).not.toHaveAttribute("data-visivel");
     expect(screen.getByRole("table", { name: /Horários do dia/ })).toHaveAttribute("data-varias-colunas", "true");
@@ -244,7 +245,7 @@ describe("grade do dia do painel (Fatia 14C)", () => {
     agendaDe([colunaDoDia([RESERVA_0900])]);
     renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
     expect(await screen.findByRole("rowheader", { name: "09:00" })).toBeInTheDocument();
-    expect(screen.queryByLabelText("Barbeiro")).toBeNull();
+    expect(screen.queryByRole("group", { name: "Profissional" })).toBeNull();
     expect(screen.queryByLabelText("Ver a coluna de")).toBeNull();
     expect(screen.getByRole("table", { name: /Horários do dia/ })).not.toHaveAttribute("data-varias-colunas");
   });

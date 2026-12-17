@@ -25,6 +25,8 @@ test("FF-3, FF-4, FF-9 e FF-10: o ADMIN marca uma folga num dia com cliente, vê
 
   await page.setViewportSize({ width: 360, height: 800 });
   await entrarComoAdmin(page);
+  // no celular a barra de itens é a tela Menu (25D, A76)
+  await page.goto("/painel/menu");
   await expect(
     page.getByRole("navigation", { name: "Painel" }).getByRole("link", { name: "Férias e folgas" }),
   ).toHaveAttribute("href", "/painel/folgas");

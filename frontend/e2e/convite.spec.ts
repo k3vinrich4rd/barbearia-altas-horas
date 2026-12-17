@@ -69,7 +69,7 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   await expect(barbeiro).toHaveURL(/\/painel/);
   const menu = barbeiro.getByRole("navigation", { name: "Painel" });
   await expect(menu.getByText("Você entrou como Barbeiro")).toBeVisible();
-  await expect(menu.getByRole("link", { name: "Agenda" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Minha agenda" })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Cadastros" })).toHaveCount(0);
   // o barbeiro não lê o cadastro do dono: a API responde 403
   expect((await barbeiro.request.get("/api/admin/barbeiros")).status()).toBe(403);

@@ -34,7 +34,7 @@ test("A59: troca da senha inicial, agenda, cancelar com motivo, devolução, aud
   await page.getByRole("button", { name: "Confirmar cancelamento" }).click();
   await expect(item).toHaveAttribute("data-estado", "cancelado");
   await expect(item).toContainText("Motivo: Barbeiro com imprevisto (teste E2E)");
-  await expect(item.getByRole("button", { name: "Concluído" })).toHaveCount(0);
+  await expect(item.getByRole("button", { name: "Atendimento feito" })).toHaveCount(0);
   await expect(item.getByRole("button", { name: "Cancelar pela barbearia" })).toHaveCount(0);
 
   // 5. a pendência de devolução aparece (a cobrança foi para DEVOLUCAO_PENDENTE) e é resolvida

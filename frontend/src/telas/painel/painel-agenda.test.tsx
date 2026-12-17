@@ -91,7 +91,7 @@ describe("agenda do painel", () => {
     expect(consultas[0].has("visao")).toBe(false);
     expect(consultas[0].has("barbeiroId")).toBe(false);
     expect(reservas.map((i) => i.dataset.estado)).toEqual(["concluido", "confirmado", "aguardando", "confirmado"]);
-    expect(reservas[0]).toHaveTextContent("09:00–10:00");
+    expect(reservas[0]).toHaveTextContent("09:00");
     expect(reservas[0]).toHaveTextContent("Concluído");
     expect(reservas[0]).toHaveTextContent("Carlos M.");
     expect(reservas[1]).toHaveTextContent("Confirmado");
@@ -114,7 +114,7 @@ describe("agenda do painel", () => {
     await vi.waitFor(() => expect(consultas.at(-1)?.get("data")).toBe("2026-11-18"));
 
     // filtro de barbeiro (ADMIN) manda barbeiroId
-    await user.selectOptions(screen.getByLabelText("Barbeiro"), BARBEIRO.id);
+    await user.click(await screen.findByRole("button", { name: BARBEIRO.nomeExibicao }));
     await vi.waitFor(() => expect(consultas.at(-1)?.get("barbeiroId")).toBe(BARBEIRO.id));
     unmount();
   });
@@ -127,7 +127,7 @@ describe("agenda do painel", () => {
     const linha = (await screen.findByRole("rowheader", { name: "12:00" })).closest("tr")!;
     const almoco = within(linha).getByText("Almoço");
     expect(almoco).toHaveAttribute("data-estado", "almoco");
-    expect(screen.queryByLabelText("Barbeiro")).toBeNull();
+    expect(screen.queryByRole("group", { name: "Profissional" })).toBeNull();
     expect(consultas[0].has("barbeiroId")).toBe(false);
     unmount();
 

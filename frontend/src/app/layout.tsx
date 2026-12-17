@@ -5,6 +5,7 @@ import "@/estilos/tokens.css";
 import "@/estilos/globais.css";
 import "@/estilos/navegacao.css";
 import "@/estilos/design-final.css";
+import "@/estilos/design-final-painel.css";
 import { BarraAgendar } from "@/componentes/BarraAgendar";
 import { FocoNoTitulo } from "@/componentes/FocoNoTitulo";
 import { Menu } from "@/componentes/Menu";
