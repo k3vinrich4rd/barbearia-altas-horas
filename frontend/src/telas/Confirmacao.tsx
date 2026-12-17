@@ -41,10 +41,14 @@ export function Confirmacao({ reservaId }: { reservaId: string }) {
   const politica = useConsulta(() => chamar(api().GET("/politica-pagamento")), []);
   const [codigo, setCodigo] = useState<string | undefined>();
   const [codigoLido, setCodigoLido] = useState(false);
-  // CLS (A56): a tela fica invisível no lugar até a reserva, os barbeiros e (para o visitante) o código chegarem; quando
-  // um deles demora, abre em 3 s (useRevelado).
+  // CLS (A56): a tela fica invisível no lugar até a reserva, os barbeiros, a política (o texto da nota no fim) e (para o
+  // visitante) o código chegarem; quando um deles demora, abre em 3 s (useRevelado).
   const revelado = useRevelado(
-    !sessao.carregando && !reserva.carregando && !barbeiros.carregando && (sessao.autenticado || codigoLido),
+    !sessao.carregando &&
+      !reserva.carregando &&
+      !barbeiros.carregando &&
+      !politica.carregando &&
+      (sessao.autenticado || codigoLido),
   );
 
   useEffect(() => {
