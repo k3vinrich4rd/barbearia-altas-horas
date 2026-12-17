@@ -56,13 +56,16 @@ test("A57: o visitante vai da home à confirmação, consulta pelo código e o h
   await expect(page).toHaveURL(/\/agendar\/confirmacao\//, { timeout: 30_000 });
 
   // confirmação com o código
-  await expect(page.getByRole("heading", { name: "Agendado! Seu horário está garantido." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pagou, o horário é seu." })).toBeVisible();
   await conferirPasso(page, 3);
   // CA-1: aviso de atraso pelo WhatsApp do barbeiro, sem mensagem pronta
-  const resumo = await page.getByRole("region", { name: "Resumo" }).innerText();
-  const com = resumo.match(/com ([^\n]+)/);
-  expect(com, resumo).toBeTruthy();
-  const primeiroNome = com![1].trim().split(" ")[0];
+  const com = await page
+    .getByRole("complementary", { name: "Seu agendamento" })
+    .locator("dt", { hasText: /^Com$/ })
+    .locator("xpath=following-sibling::dd[1]")
+    .innerText();
+  expect(com).toBeTruthy();
+  const primeiroNome = com.trim().split(" ")[0];
   await expect(page.getByText(`Vai se atrasar? Avise o ${primeiroNome} pelo WhatsApp.`)).toBeVisible();
   expect(page.getByText(/Prefere combinar pelo WhatsApp/)).toHaveCount(0);
   const avisar = page.getByRole("link", { name: "Avisar pelo WhatsApp (abre o WhatsApp)" });

@@ -11,12 +11,13 @@ const ICONES: Record<string, NomeDeIcone | undefined> = {
   EXPIRADO: "relogio",
 };
 
-export function EtiquetaDeStatus({ status }: { status: string }) {
+/** `texto` troca a palavra da etiqueta sem mudar a forma (ex.: "Atendido" no histórico de Meus agendamentos, C11). */
+export function EtiquetaDeStatus({ status, texto }: { status: string; texto?: string }) {
   const icone = ICONES[status];
   return (
     <span className="etiqueta" data-status={status.toLowerCase()}>
       {icone && <Icone nome={icone} />}
-      {STATUS_DA_RESERVA[status] ?? status}
+      {texto ?? STATUS_DA_RESERVA[status] ?? status}
     </span>
   );
 }
