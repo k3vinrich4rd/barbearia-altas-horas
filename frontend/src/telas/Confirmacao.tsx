@@ -46,6 +46,9 @@ export function Confirmacao({ reservaId }: { reservaId: string }) {
   const revelado = useRevelado(
     !sessao.carregando &&
       !reserva.carregando &&
+      // logado: a consulta da reserva só liga depois da sessão e, no quadro entre as duas, ainda não está "carregando";
+      // sem este teste a tela abria vazia e o rodapé pulava quando a reserva chegava.
+      Boolean(reserva.dados || reserva.erro) &&
       !barbeiros.carregando &&
       !politica.carregando &&
       (sessao.autenticado || codigoLido),
