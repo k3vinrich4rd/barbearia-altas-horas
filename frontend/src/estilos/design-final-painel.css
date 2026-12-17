@@ -16,6 +16,7 @@
   --medida-filtros-celular: 6.5rem;
   --medida-filtros: 2.75rem;
   --medida-secao-cadastro: 32rem;
+  --medida-calendario: 28rem;
 }
 
 /* ---- Barra lateral e Menu (D-25D-1) ---- */
@@ -450,4 +451,15 @@ button.grade-cartao[data-aberta] {
 .cadastro-secao {
   min-height: var(--medida-secao-cadastro);
   align-content: start;
+}
+
+/* O calendário do mês chega depois da leitura: as seis semanas já têm lugar. */
+.agenda-mes .calendario-do-mes .tabela-rolavel {
+  min-height: var(--medida-calendario);
+}
+
+/* Enquanto a sessão carrega, a página já tem a altura de uma tela e o rodapé não desce depois. */
+.carregando-pagina {
+  min-height: var(--medida-pagina-painel);
+  margin: 0;
 }

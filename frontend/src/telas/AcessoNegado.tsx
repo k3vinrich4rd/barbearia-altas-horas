@@ -20,7 +20,12 @@ export function AcessoNegado() {
 /** Guarda de papel no navegador. A autorização de verdade continua na API (403). */
 export function ExigePapel({ papeis, children }: { papeis: string[]; children: ReactNode }) {
   const sessao = useSessao();
-  if (sessao.carregando) return <p role="status">{TEXTOS.carregando}</p>;
+  if (sessao.carregando)
+    return (
+      <p role="status" className="carregando-pagina">
+        {TEXTOS.carregando}
+      </p>
+    );
   if (!sessao.autenticado) {
     return (
       <p>
