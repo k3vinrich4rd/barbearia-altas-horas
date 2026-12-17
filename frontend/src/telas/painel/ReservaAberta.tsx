@@ -124,7 +124,7 @@ export function ReservaAberta({ reserva, admin, ocupado, aoFechar, aoConcluir, a
       {whatsapp && (
         <a
           className="botao botao-secundario reserva-aberta-falar"
-          href={`https://wa.me/55${whatsapp.replace(/^55/, "")}`}
+          href={`https://wa.me/${whatsapp.length >= 12 && whatsapp.startsWith("55") ? whatsapp : `55${whatsapp}`}`}
           target="_blank"
           rel="noopener noreferrer"
         >

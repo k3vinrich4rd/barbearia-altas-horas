@@ -92,7 +92,7 @@ function Reserva({ reserva, acoes }: { reserva: AgendamentoAdmin; acoes?: AcoesD
       type="button"
       className="grade-cartao"
       aria-expanded={acoes.abertaId === reserva.id}
-      aria-controls="reserva-aberta"
+      aria-controls={acoes.abertaId === reserva.id ? "reserva-aberta" : undefined}
       data-aberta={acoes.abertaId === reserva.id || undefined}
       onClick={(e) => acoes.aoAbrir(reserva, e.currentTarget)}
     >

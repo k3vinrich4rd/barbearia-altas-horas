@@ -95,7 +95,7 @@ export function PainelAgenda() {
   const [motivo, setMotivo] = useState("");
   const [abertaId, setAbertaId] = useState<string | null>(null);
   const gatilho = useRef<HTMLElement | null>(null);
-  const { total: pendencias } = usePendencias();
+  const { total: pendencias, recarregar: recarregarPendencias } = usePendencias();
   const envio = useEnvio();
   const tituloId = useId();
 
@@ -138,6 +138,7 @@ export function PainelAgenda() {
           }),
         );
         setSubstituidos((s) => ({ ...s, [novo.id]: novo }));
+        void recarregarPendencias(); // cancelar gera devolução: o selo e o número se atualizam
         resumo.recarregar(); // a contagem do mês muda (cancelar tira do dia); a grade muda aqui mesmo
         setMensagem(
           status === "CONCLUIDO"
@@ -194,7 +195,7 @@ export function PainelAgenda() {
             type="button"
             className="agenda-abrir"
             aria-expanded={abertaId === atual.id}
-            aria-controls="reserva-aberta"
+            aria-controls={abertaId === atual.id ? "reserva-aberta" : undefined}
             onClick={(e) => abrir(atual, e.currentTarget)}
           >
             {atual.cliente.nome}
