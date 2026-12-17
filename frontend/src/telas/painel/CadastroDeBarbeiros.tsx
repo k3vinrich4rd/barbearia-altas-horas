@@ -113,7 +113,7 @@ export function CadastroDeBarbeiros() {
   const erroDaJornada = envioDaJornada.erro;
 
   return (
-    <section aria-labelledby="t-barbeiros">
+    <section aria-labelledby="t-barbeiros" className="cadastro-secao">
       <div className="secao-cabecalho">
         <h2 id="t-barbeiros">Barbeiros</h2>
         <Botao onClick={() => abrir("novo")}>Novo barbeiro</Botao>

@@ -12,6 +12,10 @@
   --medida-painel-reserva: 22rem;
   --medida-hora-lista: 3.5rem;
   --medida-selo-menu: 1.5rem;
+  --medida-pagina-painel: 100svh;
+  --medida-filtros-celular: 6.5rem;
+  --medida-filtros: 2.75rem;
+  --medida-secao-cadastro: 32rem;
 }
 
 /* ---- Barra lateral e Menu (D-25D-1) ---- */
@@ -418,4 +422,32 @@ button.grade-cartao[data-aberta] {
 
 .chave input[role="switch"]:disabled {
   opacity: 0.6;
+}
+
+/* ---- Altura reservada (D-25D-8, A85) ---- */
+/* O rodapé nasce abaixo da primeira tela e não desce quando os dados chegam. */
+.painel-conteudo {
+  min-height: var(--medida-pagina-painel);
+  align-content: start;
+}
+
+.agenda-filtros {
+  align-content: start;
+  min-height: var(--medida-filtros-celular);
+}
+
+@media (min-width: 60rem) {
+  .agenda-filtros {
+    min-height: var(--medida-filtros);
+  }
+}
+
+.agenda-reserva {
+  min-height: var(--medida-corpo-agenda);
+}
+
+/* Serviços e barbeiros carregam cada um no seu tempo: cada seção já ocupa o lugar que terá. */
+.cadastro-secao {
+  min-height: var(--medida-secao-cadastro);
+  align-content: start;
 }

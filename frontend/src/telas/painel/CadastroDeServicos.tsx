@@ -109,7 +109,7 @@ export function CadastroDeServicos() {
     erroApi && erroApi.code !== "NOME_JA_EXISTE" && erroApi.code !== "VALIDACAO_INVALIDA" ? erroApi : undefined;
 
   return (
-    <section aria-labelledby="t-servicos">
+    <section aria-labelledby="t-servicos" className="cadastro-secao">
       <div className="secao-cabecalho">
         <h2 id="t-servicos">Serviços</h2>
         <Botao variante="principal" onClick={() => abrir("novo")}>

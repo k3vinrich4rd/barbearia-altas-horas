@@ -64,7 +64,9 @@ function comSubstituidos(grade: GradeDoDia, substituidos: Record<string, Agendam
 /** Os números do dia (D-25D-3), do que está na grade: o que não ocupa o horário (cancelada, expirada, aguardando) não conta. */
 export function numerosDoDia(grade: GradeDoDia) {
   const reservas = grade.colunas.flatMap((c) => c.agendamentos);
-  const contam = reservas.filter((a) => a.status === "CONFIRMADO" || a.status === "CONCLUIDO" || a.status === "NAO_COMPARECEU");
+  const contam = reservas.filter(
+    (a) => a.status === "CONFIRMADO" || a.status === "CONCLUIDO" || a.status === "NAO_COMPARECEU",
+  );
   return {
     atendimentos: contam.length,
     pagosCentavos: contam.filter(estaPaga).reduce((soma, a) => soma + a.precoCentavos, 0),
@@ -314,22 +316,23 @@ export function PainelAgenda() {
         />
         {admin && (
           <div role="group" aria-label="Profissional" className="agenda-filtros">
-            {[{ id: "", nome: "Todos" }, ...(barbeiros.dados ?? []).map((b) => ({ id: b.id, nome: b.nomeExibicao }))].map(
-              (f) => (
-                <button
-                  key={f.id || "todos"}
-                  type="button"
-                  className="botao botao-secundario agenda-filtro"
-                  aria-pressed={barbeiroId === f.id}
-                  onClick={() => {
-                    setBarbeiroId(f.id);
-                    irPara(data, f.id);
-                  }}
-                >
-                  {f.nome}
-                </button>
-              ),
-            )}
+            {[
+              { id: "", nome: "Todos" },
+              ...(barbeiros.dados ?? []).map((b) => ({ id: b.id, nome: b.nomeExibicao })),
+            ].map((f) => (
+              <button
+                key={f.id || "todos"}
+                type="button"
+                className="botao botao-secundario agenda-filtro"
+                aria-pressed={barbeiroId === f.id}
+                onClick={() => {
+                  setBarbeiroId(f.id);
+                  irPara(data, f.id);
+                }}
+              >
+                {f.nome}
+              </button>
+            ))}
           </div>
         )}
       </div>
@@ -353,49 +356,51 @@ export function PainelAgenda() {
         </Aviso>
       )}
 
-      <EstadoDaConsulta consulta={grade}>
-        {(dia) => {
-          const atual = comSubstituidos(dia, substituidos);
-          const itens = atual.colunas
-            .flatMap((c) => c.agendamentos)
-            .sort((a, b) => a.inicio.localeCompare(b.inicio) || a.id.localeCompare(b.id));
-          return (
-            <div className="agenda-corpo" data-reserva-aberta={reservaAberta ? "" : undefined}>
-              <div className="agenda-colunas">
-                <section aria-labelledby={`${tituloId}-dia`} className="agenda-grade">
-                  <GradeDoDiaPainel grade={atual} admin={admin} acoes={{ abertaId, aoAbrir: abrir }} />
-                </section>
-                <section aria-label="Agendamentos do dia">
-                  <h3>Agendamentos do dia</h3>
-                  {itens.length === 0 ? (
-                    <p>{TEXTOS.painelSemClientes}</p>
-                  ) : (
-                    <ul className="lista agenda-lista">{itens.map((item) => itemDaAgenda(item))}</ul>
-                  )}
-                </section>
+      <div className="agenda-reserva">
+        <EstadoDaConsulta consulta={grade}>
+          {(dia) => {
+            const atual = comSubstituidos(dia, substituidos);
+            const itens = atual.colunas
+              .flatMap((c) => c.agendamentos)
+              .sort((a, b) => a.inicio.localeCompare(b.inicio) || a.id.localeCompare(b.id));
+            return (
+              <div className="agenda-corpo" data-reserva-aberta={reservaAberta ? "" : undefined}>
+                <div className="agenda-colunas">
+                  <section aria-labelledby={`${tituloId}-dia`} className="agenda-grade">
+                    <GradeDoDiaPainel grade={atual} admin={admin} acoes={{ abertaId, aoAbrir: abrir }} />
+                  </section>
+                  <section aria-label="Agendamentos do dia">
+                    <h3>Agendamentos do dia</h3>
+                    {itens.length === 0 ? (
+                      <p>{TEXTOS.painelSemClientes}</p>
+                    ) : (
+                      <ul className="lista agenda-lista">{itens.map((item) => itemDaAgenda(item))}</ul>
+                    )}
+                  </section>
+                </div>
+                {reservaAberta && (
+                  <ReservaAberta
+                    reserva={reservaAberta}
+                    admin={admin}
+                    ocupado={envio.enviando}
+                    aoFechar={fecharReserva}
+                    aoConcluir={() => mudar(reservaAberta, "CONCLUIDO")}
+                    aoFaltar={() => {
+                      envio.limparErro();
+                      setConfirmandoFalta(reservaAberta);
+                    }}
+                    aoCancelar={() => {
+                      envio.limparErro();
+                      setMotivo("");
+                      setCancelando(reservaAberta);
+                    }}
+                  />
+                )}
               </div>
-              {reservaAberta && (
-                <ReservaAberta
-                  reserva={reservaAberta}
-                  admin={admin}
-                  ocupado={envio.enviando}
-                  aoFechar={fecharReserva}
-                  aoConcluir={() => mudar(reservaAberta, "CONCLUIDO")}
-                  aoFaltar={() => {
-                    envio.limparErro();
-                    setConfirmandoFalta(reservaAberta);
-                  }}
-                  aoCancelar={() => {
-                    envio.limparErro();
-                    setMotivo("");
-                    setCancelando(reservaAberta);
-                  }}
-                />
-              )}
-            </div>
-          );
-        }}
-      </EstadoDaConsulta>
+            );
+          }}
+        </EstadoDaConsulta>
+      </div>
 
       {confirmandoFalta && (
         <Dialogo titulo="Registrar que o cliente não compareceu" aoFechar={() => setConfirmandoFalta(null)}>

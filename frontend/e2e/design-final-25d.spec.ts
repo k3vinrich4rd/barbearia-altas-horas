@@ -184,8 +184,8 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await expect(linha).toBeVisible();
   await expect(linha).toContainText("1 hora");
   await expect(linha).toContainText("R$ 35");
-  await expect(linha.getByRole("cell").nth(3)).toHaveText("não");
-  await expect(linha.getByRole("cell").nth(4)).toHaveText("sim");
+  await expect(linha.getByRole("cell").nth(2)).toHaveText("não");
+  await expect(linha.getByRole("cell").nth(3)).toHaveText("sim");
 
   // não deixa o serviço de teste no cardápio: desativa (nenhum serviço é apagado)
   await page.getByRole("button", { name: `Editar ${nome}` }).click();
@@ -194,5 +194,5 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await ativo.focus();
   await page.keyboard.press("Space");
   await page.getByRole("button", { name: "Salvar serviço" }).click();
-  await expect(page.getByRole("row").filter({ hasText: nome }).getByRole("cell").nth(4)).toHaveText("não");
+  await expect(page.getByRole("row").filter({ hasText: nome }).getByRole("cell").nth(3)).toHaveText("não");
 });
