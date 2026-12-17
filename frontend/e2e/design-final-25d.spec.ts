@@ -70,7 +70,7 @@ async function aplicarTema(page: Page, t: (typeof TEMAS)[number]) {
 /** O corpo da página do painel já com os dados: sem esqueleto e sem rede pendente. */
 async function esperarPainel(page: Page, rota: string) {
   await page.goto(rota);
-  await expect(page.locator("main h1, main h2").first()).toBeVisible();
+  await expect(page.locator("main :is(h1, h2):visible").first()).toBeVisible();
   await page.locator("[aria-busy='true']").first().waitFor({ state: "detached", timeout: 30_000 }).catch(() => undefined);
   await page.waitForLoadState("networkidle");
 }
