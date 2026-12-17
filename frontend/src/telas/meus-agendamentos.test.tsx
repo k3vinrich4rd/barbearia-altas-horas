@@ -54,8 +54,8 @@ describe("meus agendamentos", () => {
     expect(within(itens[1]).queryByRole("link", { name: "Pagar" })).toBeNull();
     expect(itens[2]).toHaveTextContent("Cancelado");
     expect(itens[2]).toHaveTextContent("Motivo: Barbeiro doente");
-    expect(itens[0]).toHaveTextContent("terça, 24/11 às 10:00");
-    expect(itens[0]).toHaveTextContent("R$ 55,00");
+    expect(itens[0]).toHaveTextContent("Ter, 24/11 · 10:00");
+    expect(itens[0]).toHaveTextContent("R$ 55");
     expect(screen.queryByRole("button", { name: /cancelar|remarcar/i })).toBeNull();
     expect(screen.queryByRole("link", { name: /cancelar|remarcar/i })).toBeNull();
     expect(screen.getByText("Página 1 de 5")).toBeInTheDocument();

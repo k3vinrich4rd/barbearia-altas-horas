@@ -40,6 +40,8 @@
   /* Fatia 25C-2: altura reservada da caixa do último minuto (título, frase e botão), para o contador não empurrar o Pix. */
   --medida-ultimo-minuto: 14rem;
   --medida-qr: 17rem;
+  /* Fatia 25C-3 (C09): o código da reserva é monoespaçado, como no PDF; o design system não traz essa família. */
+  --font-mono: ui-monospace, "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
   /* 128px: teto da barra compacta no celular, sem A+. 176px: teto com A+ (zoom até 150%). */
   --resumo-fixo-altura: calc(var(--space-16) * 2);
   --resumo-fixo-altura-ampliada: calc((var(--space-16) * 2) + var(--space-12));
@@ -3046,5 +3048,183 @@ select[aria-invalid="true"] {
   .pix-tela > .dados-form,
   .pix-tela > .destaque {
     grid-column: 1 / -1;
+  }
+}
+
+/* ---- Fatia 25C-3: confirmação (C09 e D06), WhatsApp (C10 e D07) e Meus agendamentos (C11 e D08). Só tokens. ---- */
+.confirmacao-topo {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  text-align: center;
+}
+
+.confirmacao-topo h1,
+.confirmacao-topo p {
+  margin: 0;
+}
+
+.confirmacao-visto {
+  display: grid;
+  place-items: center;
+  width: var(--space-16);
+  height: var(--space-16);
+  border: var(--traco-2) solid var(--texto);
+  border-radius: 50%;
+}
+
+.confirmacao-linha {
+  color: var(--texto-suave);
+}
+
+/* C09: o código em caixa tracejada e monoespaçada */
+.codigo-reserva {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: var(--traco-1) dashed var(--borda-forte);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.codigo-reserva p {
+  margin: 0;
+}
+
+.codigo-reserva-texto,
+.codigo-reserva .copiar-texto {
+  font-family: var(--font-mono);
+  font-size: var(--tipo-subtitulo-tamanho);
+  font-weight: var(--tipo-titulo-secao-peso);
+  letter-spacing: var(--traco-2);
+  text-align: center;
+}
+
+.codigo-reserva .copiar {
+  justify-items: center;
+  width: 100%;
+}
+
+/* a regra global de campos fixa a família: a especificidade aqui é de propósito */
+.codigo-reserva .copiar input.copiar-texto {
+  font-family: var(--font-mono);
+}
+
+.codigo-reserva .copiar-texto {
+  width: 100%;
+  background: transparent;
+}
+
+.confirmacao-guarde {
+  margin: var(--space-3) 0 var(--space-4);
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+.confirmacao-acoes {
+  justify-content: center;
+}
+
+.confirmacao-acoes .botao {
+  flex: 1 1 100%;
+}
+
+.confirmacao-secao {
+  margin-top: var(--space-8);
+}
+
+/* C10: a caixa "Aqui você só consulta" e a "Mensagem que vai pronta" */
+.caixa-consulta,
+.mensagem-pronta {
+  padding: var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-sm);
+  background: var(--superficie);
+}
+
+.caixa-consulta {
+  margin: 0 0 var(--space-4);
+}
+
+.mensagem-pronta {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.mensagem-pronta p {
+  margin: 0;
+}
+
+.mensagem-pronta-texto {
+  white-space: pre-line;
+  font-weight: var(--tipo-rotulo-peso);
+}
+
+/* C11: o cartão do próximo horário e as linhas do histórico */
+.reserva-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.reserva-cabecalho h3 {
+  margin: 0;
+}
+
+.reserva-servico {
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--texto-suave);
+}
+
+.item-reserva[data-destaque] {
+  border: var(--traco-2) solid var(--texto);
+}
+
+.item-reserva .acoes {
+  margin-top: var(--space-3);
+}
+
+/* "Adicionar à agenda" do cartão Atalhos só aparece com o cartão lateral (60rem); no celular o rodapé tem só "Agendar de novo". */
+@media (max-width: 59.999rem) {
+  .atalho-so-computador {
+    display: none;
+  }
+}
+
+@media (min-width: 60rem) {
+  .confirmacao-acoes .botao {
+    flex: 1 1 0;
+  }
+}
+
+/* Fatia 25C-3 (A56): o cabeçalho tem a MESMA altura antes e depois da sessão chegar (CLS de 0,04 a 0,17 com conta, a 960 e a
+ * 1440 px). As seções da home nunca quebram de linha; com conta elas saem (os links da conta e o "Agendar" já enchem a linha) e,
+ * entre 60rem e 75rem, saem para todos (não cabem numa linha). Abaixo de 60rem o botão "Menu" continua guardando tudo. */
+@media (min-width: 60rem) {
+  .menu-principal ul,
+  .menu-conta ul {
+    flex-wrap: nowrap;
+  }
+
+  .menu-principal a,
+  .menu-conta a,
+  .menu-conta button {
+    white-space: nowrap;
+  }
+
+  .cabecalho-interno:has(.menu-conta) .menu-principal {
+    display: none;
+  }
+}
+
+@media (min-width: 60rem) and (max-width: 74.999rem) {
+  .menu-principal {
+    display: none;
   }
 }

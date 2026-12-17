@@ -71,7 +71,7 @@ describe("modo WhatsApp de /agendar (Fatia 17)", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Horários livres do Eduardo" })).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Aqui você só consulta. Escolha o serviço e o horário e mande o pedido pelo WhatsApp. O horário só fica seu quando o Eduardo confirmar, e o pagamento é combinado direto com ele.",
+        "Aqui você só consulta. O horário só fica seu quando o Eduardo confirmar.",
       ),
     ).toBeInTheDocument();
     const abrir = await screen.findByRole("link", { name: "Abrir o WhatsApp do Eduardo (abre o WhatsApp)" });

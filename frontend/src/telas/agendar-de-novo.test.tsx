@@ -38,7 +38,7 @@ afterEach(() => vi.useRealTimers());
 describe("agendar de novo (Fatia 14D, M8)", () => {
   test("A61: o agendamento concluído tem Agendar de novo, que leva a /agendar?servicoId=<id>&barbeiroId=<id> com os dois marcados", async () => {
     const { unmount } = renderizar(<MeusAgendamentos />, CLIENTE);
-    const item = (await screen.findByText(/Corte Degradê/, { selector: "h3" })).closest("li")!;
+    const item = (await screen.findByText(/Corte Degradê/, { selector: ".reserva-servico" })).closest("li")!;
     const link = within(item).getByRole("link", { name: /Agendar de novo/ });
     const destino = new URL(link.getAttribute("href")!, "http://localhost");
     expect(destino.pathname).toBe("/agendar");
