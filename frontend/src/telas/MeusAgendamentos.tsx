@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, chamar } from "@/api/cliente";
+import { BarraDoApp } from "@/componentes/BarraDoApp";
 import { baixarIcs } from "@/api/compartilhar";
 import { formatarHora } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
@@ -159,6 +160,7 @@ export function MeusAgendamentos() {
     <div className="agendar-grade">
       <div className="agendar-principal" data-pronto={revelado}>
         <AvisoDeEspera revelado={revelado} />
+        <BarraDoApp titulo="Meus agendamentos" contexto={sessao.usuario?.nome?.split(" ")[0]} />
         {sessao.usuario?.nome && <p className="sobretitulo">Olá, {sessao.usuario.nome.split(" ")[0]}</p>}
         <h1>Meus agendamentos</h1>
         <p>Próximos horários e histórico.</p>

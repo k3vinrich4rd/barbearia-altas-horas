@@ -28,6 +28,7 @@ import { Campo } from "@/componentes/Campo";
 import { EsqueletoDeOpcoes, EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { AvisoDeEspera } from "@/componentes/EsperaDoAgendar";
 import { Icone } from "@/componentes/Icone";
+import { BarraDoApp } from "@/componentes/BarraDoApp";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { buscarServicos, precoSemCentavos, type Servico } from "@/componentes/ListaDeServicos";
 import { SeuAgendamento } from "@/componentes/SeuAgendamento";
@@ -596,8 +597,27 @@ export function Agendar() {
     return () => clearTimeout(prazo);
   }, [chegou, revelado]);
 
+  // C03: com o painel "Adicionar serviço" aberto a linha do WhatsApp fica dentro dele; fora dele, abaixo dos serviços.
+  const linhaDoWhatsapp = !modoWhatsapp && hrefDoEduardo && (
+    <p className="linha-whatsapp">
+      Não achou o corte que quer?{" "}
+      <a
+        href={hrefDoEduardo}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Pergunte ao ${primeiroNomeDoEduardo} no WhatsApp (abre o WhatsApp)`}
+      >
+        Pergunte ao {primeiroNomeDoEduardo} no WhatsApp
+      </a>
+    </p>
+  );
+
   const conteudo = (
     <>
+      <BarraDoApp
+        titulo={modoWhatsapp ? "Horários livres" : "Agendar"}
+        contexto={modoWhatsapp ? (nomeNoTitulo ? `do ${nomeNoTitulo}` : undefined) : sessao.autenticado ? undefined : "Sem cadastro"}
+      />
       {!modoWhatsapp && <IndicadorDePassos passoAtual={1} />}
       {/* Fatia 25A (D234): sem a tesoura e sem os desenhos nos cartões de serviço, como no design final (D01) */}
       <p className="sobretitulo">Agenda · Eduardo Candido</p>
@@ -610,9 +630,11 @@ export function Agendar() {
           <p className="caixa-consulta">
             Aqui você só consulta. O horário só fica seu quando o {nomeNoTitulo ?? "barbeiro"} confirmar.
           </p>
-          <p>Escolha o serviço e o horário e mande o pedido pelo WhatsApp. O pagamento é combinado direto com ele.</p>
+          <p className="whatsapp-intro">
+            Escolha o serviço e o horário e mande o pedido pelo WhatsApp. O pagamento é combinado direto com ele.
+          </p>
           {contatoDoTopo?.whatsapp && (
-            <p>
+            <p className="whatsapp-abrir">
               <AbrirWhatsapp numero={contatoDoTopo.whatsapp} primeiroNome={contatoDoTopo.nomeExibicao.split(" ")[0]} />
             </p>
           )}
@@ -751,9 +773,10 @@ export function Agendar() {
               )}
               {somando && principalSoma && (
                 <fieldset id="painel-somar" className="painel-somar">
-                  <legend>Adicionar serviço</legend>
+                  <legend data-contexto={servico.nome.split(" ")[0]}>Adicionar serviço</legend>
                   <p className="nota">
-                    Dá para somar até {MAXIMO_DE_SERVICOS} serviços. Cada um ocupa horas seguidas na agenda.
+                    Some até {MAXIMO_DE_SERVICOS} serviços. Cada um ocupa 1 hora seguida na agenda do{" "}
+                    {primeiroNomeDoEduardo ?? "Eduardo"}.
                   </p>
                   <div className="lista opcoes">
                     {catalogo.map((s) => {
@@ -814,6 +837,7 @@ export function Agendar() {
                       })}
                     </ol>
                   </div>
+                  {linhaDoWhatsapp}
                   <div className="painel-somar-rodape">
                     <p className="painel-somar-total">
                       Total <strong>{precoDaSoma(somaCentavos)}</strong>
@@ -826,19 +850,7 @@ export function Agendar() {
               )}
             </div>
           )}
-          {!modoWhatsapp && hrefDoEduardo && (
-            <p className="linha-whatsapp">
-              Não achou o corte que quer?{" "}
-              <a
-                href={hrefDoEduardo}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Pergunte ao ${primeiroNomeDoEduardo} no WhatsApp (abre o WhatsApp)`}
-              >
-                Pergunte ao {primeiroNomeDoEduardo} no WhatsApp
-              </a>
-            </p>
-          )}
+          {!(somando && principalSoma) && linhaDoWhatsapp}
         </section>
 
         {barbeiros.dados && barbeiros.dados.length > 1 && (
@@ -1058,6 +1070,7 @@ export function Agendar() {
                             <div
                               key={b.barbeiroId}
                               role="group"
+                              className={equipeAberta ? "grupo-equipe" : "grupo-dono"}
                               aria-label={`Horários de ${b.nomeExibicao}, ${formatarDiaDaSemana(dia, d.fuso)} ${formatarDataCurta(dia, d.fuso)}`}
                             >
                               <h3>{b.nomeExibicao}</h3>
@@ -1203,7 +1216,7 @@ export function Agendar() {
       <div className="agendar-grade">
         <div className="agendar-principal">{conteudo}</div>
         {/* A43: UM só elemento, o cartão lateral (60rem em diante) e o rodapé fixo (abaixo disso), pelo CSS. */}
-        <aside aria-labelledby="t-seu-agendamento" className="resumo-fixo seu-agendamento" data-pronto={revelado}>
+        <aside aria-labelledby="t-seu-agendamento" className="resumo-fixo seu-agendamento" data-pronto={revelado} data-barra="linha">
           <h2 id="t-seu-agendamento" className="seu-agendamento-titulo">
             Seu agendamento
           </h2>
@@ -1255,6 +1268,7 @@ export function Agendar() {
       </div>
       <SeuAgendamento
         pronto={revelado}
+        barra="acao"
         servicos={nomeDosServicos}
         duracaoMin={servico ? (somaVarios ? somaDuracao : servico.duracaoMin) : undefined}
         com={barbeiroDoPedido?.nomeExibicao ?? barbeiroDoCartao}

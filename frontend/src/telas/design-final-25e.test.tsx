@@ -147,7 +147,7 @@ describe("Fatia 25E: somar serviços (C02, C03, D01)", () => {
 
     // com 3 serviços as demais caixas ficam desabilitadas e o painel diz o limite
     expect(caixa(painel, DEGRADE)).toBeDisabled();
-    expect(texto(painel)).toContain("Dá para somar até 3 serviços");
+    expect(texto(painel)).toContain("Some até 3 serviços");
     await user.keyboard(" ");
     expect(caixa(painel, ACABAMENTO)).not.toBeChecked();
     expect(caixa(painel, DEGRADE)).toBeEnabled();

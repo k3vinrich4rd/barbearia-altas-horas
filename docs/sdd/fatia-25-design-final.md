@@ -253,6 +253,14 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 | A212 | Pendências | Sem paginação com uma página só, sem a seção "Avisos do gateway em revisão" quando não há aviso, e "A DEVOLVER" só no celular. | `fidelidade-painel.test.tsx` |
 | A213 | Serviços e preços | A tela de Cadastros abre em "Serviços e preços" com a tabela Serviço, Duração, Preço, Soma com outro e Ativo, e o painel "Novo serviço" ao lado, sempre aberto. | `fidelidade-painel.test.tsx` |
 | A214 | Cabeçalho no celular | Nas telas do painel (menos a agenda) o topo "Altas Horas" some e o título vira a barra com o contexto; só a agenda tem "Altas Horas · Painel". | `fidelidade-painel.test.tsx` |
+| A265 | Barra do app (C01 a C11) | No celular, o agendamento tem no alto a barra do app (título à esquerda, contexto à direita) só como desenho: `aria-hidden`, textos nos atributos, sem repetir o título para o leitor de tela. | `fidelidade-agendar.test.tsx` |
+| A266 | Rotas do fluxo | Só `/agendar`, `/reserva` e `/meus-agendamentos` recebem o estilo de app (`main[data-fluxo]`); no celular o cabeçalho, o rodapé e a barra "Agendar horário" do site saem dessas telas. Home e painel não mudam. | `fidelidade-agendar.test.tsx` |
+| A267 | Barra de baixo | O cartão "Seu agendamento" diz o que a barra fixa mostra (`data-barra`: linha, total, ação ou Pix); o padrão é só a ação. | `fidelidade-agendar.test.tsx` |
+| A268 | Recebedor do Pix | "Recebedor … · Valor …" continua uma frase só para o leitor de tela; no celular as duas partes ficam em linhas centralizadas. | `fidelidade-agendar.test.tsx` |
+| A269 | Medidas | Cada medida nova da tela de app é um token nomeado em `fidelidade-agendar.css`; não há `px` solto. | `fidelidade-agendar.test.tsx` |
+| A270 | Ordem no celular | Serviço, dia e horários vêm na ordem do PDF, antes de "Outro dia" e dos avisos (`order`, sem mexer no DOM). | `fidelidade-agendar.test.tsx` |
+| A271 | Computador (D01 a D08) | A 960 px ou mais o cartão lateral é reto e sem fundo, o contador do Pix usa a fonte do corpo e o sobretítulo fica só para o leitor de tela. | `fidelidade-agendar.test.tsx` |
+| A272 | Site (A05 a A08, B02 a B08) | As fotos do salão são retas, com moldura fina, e a legenda é translúcida sobre a foto. | `fidelidade-agendar.test.tsx` |
 
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.

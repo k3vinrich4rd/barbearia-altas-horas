@@ -16,6 +16,7 @@ import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { AvisoDeEspera, useRevelado } from "@/componentes/EsperaDoAgendar";
 import { EtiquetaDeStatus } from "@/componentes/EtiquetaDeStatus";
 import { Icone } from "@/componentes/Icone";
+import { BarraDoApp } from "@/componentes/BarraDoApp";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { RetirarRegiaoDoVisitante } from "@/componentes/RetirarRegiaoDoVisitante";
 import { SeuAgendamento, diaLongo, servicosDaReserva, totalSemCentavos } from "@/componentes/SeuAgendamento";
@@ -103,6 +104,7 @@ export function Confirmacao({ reservaId }: { reservaId: string }) {
     <div className="agendar-grade">
       <div className="agendar-principal" data-pronto={revelado}>
         <AvisoDeEspera revelado={revelado} />
+        <BarraDoApp titulo="Altas Horas" contexto={pago ? "Confirmado" : undefined} />
         <IndicadorDePassos passoAtual={3} />
         <EstadoDaConsulta consulta={reserva}>
           {(res) => {
