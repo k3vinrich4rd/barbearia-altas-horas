@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · **25C** (agendamento com um serviço) com critérios A40 a A58 propostos em 11/12/2026 (A30 a A39 ficam para o contrato 1.15.0), à mesa antes do código, em três PRs empilhados na 25B · 25D a 25G planejadas |
+| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · **25C** (agendamento com um serviço) com critérios A40 a A58 propostos em 11/12/2026 (A30 a A39 ficam para o contrato 1.15.0), à mesa antes do código, em três PRs empilhados na 25B · 25D a 25F planejadas · **25G-1** (código curto da reserva, A215 a A221, contrato 1.16.0, D238) implementada no backend |
 | **Base** | `develop` em 13fc778 (merge do PR #208, que trouxe `frontend/design/telas-versao-final/`) |
 | **Origem** | pedido do Kevin de 10/12/2026: site e painel **exatamente** iguais às telas A a F do PDF de 07/12/2026 (`frontend/design/telas-versao-final/`), inclusive E13 e F7 |
 | **Decisão** | D234: o design final de 07/12/2026 prevalece; as cores e os desenhos da Fatia 23 que não estão no PDF saem |
@@ -247,6 +247,27 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 | A206 | `scripts/verificar-no-ar.sh` | A conferência do CORS (passo 3) compara o **nome** do cabeçalho sem diferenciar maiúsculas e o **valor** exato. | `fidelidade-pdf.test.tsx` (roda `scripts/testar-verificar-no-ar.sh`) |
 | A207 | Cabeçalho (E2E) | A 960, 1024, 1100 e 1200 px o menu está acessível (links direto ou pelo botão Menu) e a altura do cabeçalho não muda ao abrir. | `fidelidade-menu.spec.ts` |
 
+### 25G-1 · Código curto da reserva (C09, D06) · backend · 18/12/2026
+
+**Base:** `develop`. **Só o código curto.** Ficam para os PRs seguintes da 25G o "4º atendimento", o WhatsApp opcional na reserva manual, os nomes dos serviços por migração e o "próximo horário livre". O front (telas) não muda neste PR: a confirmação continua mostrando o código de hoje até o PR de tela ler `codigoCurto`.
+
+**Decisões da 25G-1** (D238):
+- **D-25G1-1 · O que é.** O código da caixa tracejada das telas C09 e D06 (`K7Q-29M`) é uma referência humana da reserva, para a pessoa guardar e falar na barbearia. Formato fixo: 3 caracteres, hífen, 3 caracteres, sempre maiúsculo. Alfabeto Crockford, sem as letras que se confundem ao ler em voz alta (sem I, L, O e U): `0123456789ABCDEFGHJKMNPQRSTVWXYZ`. O exemplo do PDF, `K7Q-29M`, cabe nesse alfabeto.
+- **D-25G1-2 · Não é segredo.** Não substitui o `tokenGuest` (mostrado uma vez, hash no banco) nem o id. Não autentica: mandar o código curto no `X-Guest-Token` continua `404`. Não há rota de consulta por código (evita enumerar reservas). Não entra em log.
+- **D-25G1-3 · Quando nasce.** Na criação, para cliente, visitante e reserva manual. Único, imutável (não muda com status, prorrogação nem anonimização). Colisão no índice único: a criação sorteia outro, até 8 vezes; outra unique (o hash do token) não dispara esse retry.
+- **D-25G1-4 · Reservas que já existem.** A V19 preenche um código para cada linha antiga, no mesmo formato, e a coluna fica `NOT NULL` com `DEFAULT`. O app anterior, num rollback, insere sem conhecer a coluna e o banco completa. O código novo sempre grava o valor.
+- **D-25G1-5 · Contrato 1.16.0.** `Agendamento.codigoCurto` (e, pelo `allOf`, o visitante e o painel) é obrigatório na resposta, com o pattern e o exemplo `K7Q-29M`. Só acrescenta campo de resposta. O `schema.d.ts` gerado acompanha o contrato; nenhuma tela muda.
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A215 | Contrato 1.16.0 | `Agendamento.codigoCurto` existe, é obrigatório, tem `pattern` `^[0-9A-HJKMNP-TV-Z]{3}-[0-9A-HJKMNP-TV-Z]{3}$`, exemplo `K7Q-29M` e `minLength`/`maxLength` 7; a versão do contrato é `1.16.0`; `AgendamentoAdmin` e `AgendamentoGuest` herdam o `Agendamento`. | `CodigoCurtoContratoTest` |
+| A216 | Formato | Todo código sorteado casa com o pattern, tem o hífen na 4ª posição e não usa I, L, O nem U; `K7Q-29M` é aceito; minúscula, letra ambígua, hífen no lugar errado ou tamanho diferente são recusados. | `CodigoCurtoTest` |
+| A217 | Criação | `POST /agendamentos`, `POST /agendamentos/guest` e `POST /admin/agendamentos` devolvem `codigoCurto` no formato, os três são diferentes, o valor no banco é o mesmo (em claro, não é hash) e o `tokenGuest` do visitante continua existindo, maior que 40 caracteres, diferente do código curto, com só o SHA-256 no banco. | `CodigoCurtoReservaIT` |
+| A218 | Leitura estável | O mesmo `codigoCurto` volta em `GET /agendamentos/{id}`, `GET /me/agendamentos` e `GET /agendamentos/guest/{id}` (com o token), e na agenda do painel (`GET /admin/agenda`). Cancelar a reserva não troca o código. | `CodigoCurtoReservaIT` |
+| A219 | Migração V19 | Partindo da V18, cada reserva antiga ganha um código único no formato; a coluna fica `NOT NULL`, com `CHECK`, `UNIQUE` e `DEFAULT`; inserir sem a coluna completa um código novo; repetir um código ou gravar `I0O-LU1` é recusado. | `V19MigracaoIT` |
+| A220 | Colisão | SQLSTATE `23505` na constraint `reserva_codigo_curto_uk` é colisão de código curto (a criação tenta de novo, até 8 sorteios); a unique do token do visitante e o `23P01` do horário ocupado não são. | `CodigoCurtoTest` |
+| A221 | Não autentica | `GET /agendamentos/guest/{id}` com o `X-Guest-Token` igual ao `codigoCurto` responde `404 RECURSO_NAO_ENCONTRADO`; corpo de reserva com o campo `codigoCurto` responde `400 CAMPO_DESCONHECIDO` e não cria reserva. | `CodigoCurtoReservaIT` |
+
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.
 - A guarda de montado do `Sessao.tsx` e o teste de regressão dela (sem mudança).
@@ -286,7 +307,8 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 
 ## 7. Testes e CI
 - Vitest `frontend/src/telas/design-final-25a.test.tsx` e E2E `frontend/e2e/design-final-25a.spec.ts` (390 e 1440, três temas, forced-colors claro e escuro, axe, LCP e CLS reais); a 25B tem `design-final-25b.test.tsx` e `design-final-25b.spec.ts`.
-- CI: `sh scripts/conferir-spec.sh 25 --exigir --ate 29` (25A e 25B); a passada de fidelidade sobe para 207; cada fatia seguinte sobe o `--ate` (25C-1 → 44, 25C-2 → 51, 25C-3 → 73 (A55 a A73 já têm teste); os A30 a A39 são do contrato 1.15.0, no PR #215).
+- CI do front: `sh scripts/conferir-spec.sh 25 --exigir --ate 207` (25A, 25B e a passada de fidelidade até A207; 25C-1 → 44, 25C-2 → 51, 25C-3 → 73; os A30 a A39 são do contrato 1.15.0, no PR #215). A208 a A214 não são deste PR.
+- CI do backend (25G-1): `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214` cobre A215 a A221.
 
 ## 8a. Prints da 25B (design × implementação)
 Design final à esquerda e a 25B à direita, a 1440 e 390 px, em [`fatia-25-prints/`](fatia-25-prints/), com um par por seção (A01 a A08 e B01 a B08): topo, números, Como marcar, serviços, O salão, Quem somos, pagamento e Onde estamos, final e rodapé (arquivos `25b-<seção>-<largura>.jpg`).
