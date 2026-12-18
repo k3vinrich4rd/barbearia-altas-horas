@@ -57,7 +57,7 @@ jobs:
           sh scripts/conferir-spec.sh 24 --exigir
           # Fatia 26: CPF só no Pix (A1 a A6 no CpfNoPixIT e no CpfNuncaGuardadoTest, A8 e A9 no backend; A7 e A10 no front).
           sh scripts/conferir-spec.sh 26 --exigir
-          # Fatia 25G-1 e 25G-2: código curto (A215 a A221) e 4º atendimento (A222 a A227).
+          # Fatia 25G-1 a 25G-4: A215 a A238 (código curto, 4º atendimento, WhatsApp opcional, nomes dos serviços).
           # A1 a A214 ficam no CI do front ou ainda não são deste PR.
           sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214
 

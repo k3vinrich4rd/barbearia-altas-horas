@@ -69,12 +69,12 @@ class V8CatalogoInicialIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(6))
                 .andExpect(jsonPath("$[?(@.duracaoMin != 60)]").isEmpty())
-                .andExpect(jsonPath("$[?(@.nome=='Corte Clássico / Social')].precoCentavos").value(4500))
-                .andExpect(jsonPath("$[?(@.nome=='Corte Degradê / Fade / Navalhado')].precoCentavos").value(5500))
-                .andExpect(jsonPath("$[?(@.nome=='Corte Moderno / Visagismo (tesoura)')].precoCentavos").value(6000))
-                .andExpect(jsonPath("$[?(@.nome=='Barba Completa / Desenhada')].precoCentavos").value(3000))
-                .andExpect(jsonPath("$[?(@.nome=='Acabamento (pezinho) / Sobrancelha')].precoCentavos").value(2000))
-                .andExpect(jsonPath("$[?(@.nome=='Corte Degradê / Fade / Navalhado')].precoFormatado").value("R$ 55,00"));
+                .andExpect(jsonPath("$[?(@.nome=='Corte clássico / social')].precoCentavos").value(4500))
+                .andExpect(jsonPath("$[?(@.nome=='Degradê / fade / navalhado')].precoCentavos").value(5500))
+                .andExpect(jsonPath("$[?(@.nome=='Moderno / visagismo')].precoCentavos").value(6000))
+                .andExpect(jsonPath("$[?(@.nome=='Barba completa / desenhada')].precoCentavos").value(3000))
+                .andExpect(jsonPath("$[?(@.nome=='Acabamento / sobrancelha')].precoCentavos").value(2000))
+                .andExpect(jsonPath("$[?(@.nome=='Degradê / fade / navalhado')].precoFormatado").value("R$ 55,00"));
     }
 
     @Test
@@ -122,16 +122,16 @@ class V8CatalogoInicialIT {
     @Transactional
     @DisplayName("A5: rodada de novo, a V8 não sobrescreve o que o admin mudou (preço, nome, jornada) nem recria o que ele desativou")
     void naoSobrescreveOPainel() {
-        jdbc.update("UPDATE servico SET preco_centavos = 5000 WHERE nome = 'Corte Clássico / Social'");
-        jdbc.update("UPDATE servico SET ativo = false WHERE nome = 'Barba Completa / Desenhada'");
+        jdbc.update("UPDATE servico SET preco_centavos = 5000 WHERE nome = 'Corte clássico / social'");
+        jdbc.update("UPDATE servico SET ativo = false WHERE nome = 'Barba completa / desenhada'");
         jdbc.update("UPDATE barbeiro SET nome_exibicao = 'Eduardo' WHERE id = ?", EDUARDO);
         jdbc.update("DELETE FROM jornada WHERE barbeiro_id = ? AND dia_semana = 6", EDUARDO);
 
         rodarV8DeNovo();
 
-        assertThat(jdbc.queryForObject("SELECT preco_centavos FROM servico WHERE nome = 'Corte Clássico / Social'",
+        assertThat(jdbc.queryForObject("SELECT preco_centavos FROM servico WHERE nome = 'Corte clássico / social'",
                 Long.class)).isEqualTo(5000L);
-        assertThat(jdbc.queryForObject("SELECT ativo FROM servico WHERE nome = 'Barba Completa / Desenhada'",
+        assertThat(jdbc.queryForObject("SELECT ativo FROM servico WHERE nome = 'Barba completa / desenhada'",
                 Boolean.class)).isFalse();
         assertThat(jdbc.queryForList("SELECT nome_exibicao FROM barbeiro", String.class)).containsExactly("Eduardo");
         assertThat(contar("servico")).isEqualTo(6); // 5 da V8 + 1 da V10

@@ -1578,3 +1578,22 @@ O `WhatsappOpcionalReservaManualIT` (PostgreSQL 18, MockMvc), na terça 01/12/20
 - log, auditoria e `GET /admin/alcance` não trouxeram o número nem a máscara.
 
 A retenção, no mesmo relógio de 90 dias (02/09/2026 09:30), zerou o WhatsApp de duas reservas (uma delas só com o número, sem nome) e deixou a que termina um minuto depois. A segunda passada, no mesmo instante, limpou 0 linhas.
+
+## 5l. Nomes dos serviços (Fatia 25G-4)
+
+**O que muda para quem usa a API:** `GET /servicos` passa a devolver os nomes das telas finais. Preço, duração, id e a chave "soma com outro" não mudam. O contrato continua 1.16.0. Reserva já feita guarda o nome antigo em `reserva_servico`. Nenhuma tela muda neste PR.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 776, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.421 de 29.632 instruções (96%) e 1.640 de 1.984 ramos (83%). `redocly lint`: válido (6 avisos já ignorados). `oasdiff` 1.41.0 contra a `main`: "No breaking changes to report, but the specs are different." (o `openapi.yaml` deste PR é o mesmo da 25G-3; a diferença é a 1.16.0 da pilha contra a `main` em 1.14.3). `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A238 com teste (24 critérios, 0 sem teste).
+
+A V21 (`V21__nomes_dos_servicos.sql`), partindo da V20 num PostgreSQL 18, deixou:
+
+| Id | Nome | Preço | Soma |
+|---|---|---|---|
+| …0001 | Corte clássico / social | R$ 45,00 | sim |
+| …0002 | Degradê / fade / navalhado | R$ 55,00 | sim |
+| …0003 | Moderno / visagismo | R$ 60,00 | não |
+| …0004 | Barba completa / desenhada | R$ 30,00 | sim |
+| …0005 | Acabamento / sobrancelha | R$ 20,00 | sim |
+| …0006 | Descoloração / platinado | R$ 80,00 | sim |
+
+Os seis continuam com 60 min. O nome congelado da reserva de teste ficou `Corte Clássico / Social`. Rodar o script de novo não mudou `version` nem `atualizado_em`. Nome que o admin já tinha trocado, nome de destino já ocupado por outro serviço e serviço de outro id ficaram como estavam; o moderno e o platinado, que ainda estavam no texto antigo e com o destino livre, foram renomeados.

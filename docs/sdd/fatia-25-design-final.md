@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · **25C** (agendamento com um serviço) com critérios A40 a A58 propostos em 11/12/2026 (A30 a A39 ficam para o contrato 1.15.0), à mesa antes do código, em três PRs empilhados na 25B · 25D a 25F planejadas · **25G-1** (código curto da reserva, A215 a A221, contrato 1.16.0, D238) implementada no backend · **25G-2** (4º atendimento, A222 a A227, D239) implementada no backend · **25G-3** (WhatsApp opcional na reserva manual, A228 a A234, D240) implementada no backend |
+| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · **25C** (agendamento com um serviço) com critérios A40 a A58 propostos em 11/12/2026 (A30 a A39 ficam para o contrato 1.15.0), à mesa antes do código, em três PRs empilhados na 25B · 25D a 25F planejadas · **25G-1** (código curto da reserva, A215 a A221, contrato 1.16.0, D238) implementada no backend · **25G-2** (4º atendimento, A222 a A227, D239) implementada no backend · **25G-3** (WhatsApp opcional na reserva manual, A228 a A234, D240) implementada no backend · **25G-4** (nomes dos serviços, A235 a A238, V21, D241) implementada no backend |
 | **Base** | `develop` em 13fc778 (merge do PR #208, que trouxe `frontend/design/telas-versao-final/`) |
 | **Origem** | pedido do Kevin de 10/12/2026: site e painel **exatamente** iguais às telas A a F do PDF de 07/12/2026 (`frontend/design/telas-versao-final/`), inclusive E13 e F7 |
 | **Decisão** | D234: o design final de 07/12/2026 prevalece; as cores e os desenhos da Fatia 23 que não estão no PDF saem |
@@ -24,7 +24,7 @@
 3. **Tema claro e alto contraste do site:** **ficam** (o PDF só mostra o tema escuro).
 4. **"Consultar reserva"** (caminho do visitante até a própria reserva): **fica no rodapé**, como diferença listada.
 5. **Rodapé:** o selo BETA e o crédito "Agenda online feita por Kevin Richard…" seguem o PDF (saem) na 25B, que refaz o rodapé.
-6. **Nomes dos serviços:** corrigidos por **migração no back**, na 25G. Até lá o front mostra o nome que vem da API.
+6. **Nomes dos serviços:** corrigidos pela migração V21 na 25G-4 (D241). O front continua mostrando o nome que vem da API.
 7. **Fotos de "O salão":** a escolha ainda está com o Kevin. Na 25B a seção fica pronta com as fotos atuais do salão, sem rosto de cliente, e a escolha vai marcada como pendente no PR.
 8. **Branch da 23C:** não é apagada; nada dela entra além do que a 25A reaproveita (forced-colors e a regra "sem efeitos que sobrevivam ao unmount").
 
@@ -321,6 +321,25 @@ O campo está no contrato desde a 1.15.0 (D235, A35). O backend ainda recusava o
 | A233 | Migração V20 | Partindo da V19, a coluna nasce nula nas reservas antigas; inserir sem a coluna deixa nulo; dígitos válidos cabem só na origem `MANUAL`; máscara, tamanho fora de 10 a 13 e o número numa reserva que não é manual são recusados; o índice da retenção passa a incluir `whatsapp_cliente`. | `V20MigracaoIT` |
 | A234 | Contrato 1.16.0 | A versão continua `1.16.0`. `whatsappCliente` segue opcional, `maxLength` 20, `pattern` `^[0-9()+ .-]+$`, fora do `required`. O cadastro e o visitante continuam com `whatsapp` obrigatório. | `WhatsappOpcionalContratoTest` |
 
+### 25G-4 · Nomes dos serviços (A04, B04, E06, F03) · backend · 18/12/2026
+
+**Base:** a branch da 25G-3 (PR #235). **Só a migração do nome dos seis serviços oficiais.** O "próximo horário livre" fica para o PR seguinte da 25G. O front não muda: a tabela de preços já mostra o `nome` que a API devolve.
+
+Os nomes gravados na V8 e na V10 não são os das telas finais. A home (A04 e B04) e o cadastro do painel (E06 e F03) escrevem o nome em caixa de frase, sem o prefixo "Corte " no degradê e no moderno, sem "(pezinho)" no acabamento, e sem "(tesoura)" nem "(química)" no nome. Essas duas palavras aparecem na home como anotação ao lado da duração; E06 e F03, que mostram o nome do catálogo, não as trazem.
+
+**Decisões da 25G-4** (D241):
+- **D-25G4-1 · Os seis nomes.** Pelo id fixo da V8 e da V10, e só quando o nome ainda é o oficial antigo, byte a byte: `Corte clássico / social`, `Degradê / fade / navalhado`, `Moderno / visagismo`, `Barba completa / desenhada`, `Acabamento / sobrancelha`, `Descoloração / platinado`.
+- **D-25G4-2 · O que não muda.** Id, duração (60 min), preço (R$ 45, R$ 55, R$ 60, R$ 30, R$ 20 e R$ 80), `ativo`, `soma_com_outro` (o moderno continua sem somar) e descrição. O nome que o admin já trocou fica, inclusive se ele já gravou o nome novo. Se outro serviço já ocupa o nome de destino (o índice único não diferencia maiúsculas), aquele oficial não é renomeado e a migração termina. Um serviço fora desses seis ids não é tocado, mesmo que o texto seja um nome antigo.
+- **D-25G4-3 · Reserva já feita.** `reserva_servico.nome` continua congelado na hora da reserva (V18). A V21 não reescreve reserva, cobrança nem aviso. `version` e `atualizado_em` só sobem na linha do catálogo cujo nome de fato muda. Rodar a V21 de novo não altera nada.
+- **D-25G4-4 · Contrato segue 1.16.0.** `Servico.nome` continua string livre, sem enum e sem campo novo. O `schema.d.ts` não muda. Nenhuma tela muda.
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A235 | Migração V21 | Partindo da V20, os seis ids oficiais passam aos nomes das telas. Id, duração, preço, ativo, descrição e `soma_com_outro` ficam (o moderno continua sem somar). O nome congelado em `reserva_servico` continua o antigo. Rodar o script de novo não muda nome, `version` nem `atualizado_em`. | `V21MigracaoIT` |
+| A236 | O que o admin já fez | Nome oficial que o admin trocou (para outro texto, ou já para o nome novo) não é reescrito. Se outro serviço já tem o nome de destino, o oficial fica com o nome antigo, o outro fica como está e a migração conclui. Um serviço de outro id, mesmo com o texto antigo, não vira o nome novo. Preço e duração desses não mudam. Os oficiais que ainda estão no nome antigo e com o destino livre são renomeados. | `V21MigracaoIT` |
+| A237 | Catálogo público | `GET /servicos` devolve os seis, ativos, com o id de sempre, 60 min e o preço de sempre: Corte clássico / social R$ 45, Degradê / fade / navalhado R$ 55, Moderno / visagismo R$ 60 com `somaComOutro` falso, Barba completa / desenhada R$ 30, Acabamento / sobrancelha R$ 20, Descoloração / platinado R$ 80. Os outros cinco somam. Nenhum nome antigo aparece. | `NomesServicoCatalogoIT` |
+| A238 | Contrato 1.16.0 | A versão continua `1.16.0`. `Servico.nome`, `ServicoDaReserva.nome` e `ServicoRequest.nome` seguem string livre, sem enum; o pedido continua de 2 a 80 caracteres. Nenhum campo novo. | `NomesServicoContratoTest` |
+
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.
 - A guarda de montado do `Sessao.tsx` e o teste de regressão dela (sem mudança).
@@ -340,7 +359,7 @@ O campo está no contrato desde a 1.15.0 (D235, A35). O backend ainda recusava o
 - **Menu do celular:** a 390 px o PDF não tem "Menu"; ele fica para guardar as seções, o Painel e o Sair, que sem ele ficariam sem caminho.
 - **Barra fixa "Agendar horário" do celular:** continua (o PDF não a tem); só some enquanto o herói ou "Como marcar" aparecem.
 - **"Próximo horário livre" (A01 e B01):** fica de fora. A API só responde por dia (`/disponibilidade`); calcular o próximo horário exigiria várias chamadas a cada visita, então depende de um campo novo no back (25G).
-- **Nomes dos serviços:** a tabela mostra o nome que vem da API ("Corte Moderno / Visagismo (Tesoura)"); a correção por migração é da 25G. A ordem dos seis segue o PDF.
+- **Nomes dos serviços:** a tabela mostra o nome que vem da API. A correção é a V21 (25G-4, D241): "Moderno / visagismo", sem o prefixo "Corte" e sem "(tesoura)". A ordem dos seis segue o PDF.
 - **Ícones dos serviços:** os desenhos de barbearia da Fatia 23, dentro do círculo; os glifos do PDF (por exemplo, a sobrancelha) são outros.
 - **FAQ "Antes de pagar" e alcance saem da home** (o PDF não os tem). Os textos continuam em `conteudo/historia.ts`; o destino deles (página própria?) é decisão do Kevin.
 - **Linha do tempo interativa com fotos por marco e o texto longo da história saem da home.** A narração em áudio continua a mesma, e por isso lê mais do que o texto da tela.
@@ -361,7 +380,7 @@ O campo está no contrato desde a 1.15.0 (D235, A35). O backend ainda recusava o
 ## 7. Testes e CI
 - Vitest `frontend/src/telas/design-final-25a.test.tsx` e E2E `frontend/e2e/design-final-25a.spec.ts` (390 e 1440, três temas, forced-colors claro e escuro, axe, LCP e CLS reais); a 25B tem `design-final-25b.test.tsx` e `design-final-25b.spec.ts`.
 - CI do front: `sh scripts/conferir-spec.sh 25 --exigir --ate 207` (25A, 25B e a passada de fidelidade até A207; 25C-1 → 44, 25C-2 → 51, 25C-3 → 73; os A30 a A39 são do contrato 1.15.0, no PR #215). A208 a A214 não são deste PR.
-- CI do backend (25G-1, 25G-2 e 25G-3): `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214` cobre A215 a A234.
+- CI do backend (25G-1 a 25G-4): `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214` cobre A215 a A238.
 
 ## 8a. Prints da 25B (design × implementação)
 Design final à esquerda e a 25B à direita, a 1440 e 390 px, em [`fatia-25-prints/`](fatia-25-prints/), com um par por seção (A01 a A08 e B01 a B08): topo, números, Como marcar, serviços, O salão, Quem somos, pagamento e Onde estamos, final e rodapé (arquivos `25b-<seção>-<largura>.jpg`).

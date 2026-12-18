@@ -49,6 +49,7 @@ Ordem fixa de toda entrega: **regra → spec → OK do Kevin → contrato → te
 | 18/12/2026 | **Fatia 25G-1** | código curto da reserva (`codigoCurto`, formato `K7Q-29M`), migração V19 e contrato 1.16.0; o token do visitante continua o segredo; **759 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D238](planejamento/decisoes.md) |
 | 18/12/2026 | **Fatia 25G-2** | 4º atendimento: posição da reserva entre as pagas da mesma conta (não é corte grátis); a grade do painel devolve o número; sem migração e sem mudança de contrato; **765 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D239](planejamento/decisoes.md) |
 | 18/12/2026 | **Fatia 25G-3** | WhatsApp opcional na reserva manual (`whatsappCliente`, só dígitos, V20); cadastro e visitante continuam exigindo o número; contrato segue 1.16.0; **772 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D240](planejamento/decisoes.md) |
+| 18/12/2026 | **Fatia 25G-4** | nomes dos seis serviços do catálogo (V21, telas A04/E06/F03); preço, duração e id ficam; reserva antiga guarda o nome congelado; contrato segue 1.16.0; **776 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D241](planejamento/decisoes.md) |
 
 ## 4. O que existe no código hoje (Fatia 1), arquivo por arquivo
 

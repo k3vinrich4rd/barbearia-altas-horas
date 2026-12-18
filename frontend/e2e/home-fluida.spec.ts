@@ -75,21 +75,21 @@ test("A15 (Fatia 16, F2): em /agendar, /entrar e /cadastro o topo não tem Agend
   }
 });
 
-test("A8: o cartão da Descoloração / Platinado (química) leva a /agendar com esse serviço já marcado", async ({
+test("A8: o cartão da Descoloração / platinado leva a /agendar com esse serviço já marcado", async ({
   page,
   request,
 }) => {
   const servicos: { id: string; nome: string }[] = await (await request.get(`${API_URL}/servicos`)).json();
-  const platinado = servicos.find((s) => s.nome === "Descoloração / Platinado (química)");
-  expect(platinado, "a API traz o serviço novo (V10)").toBeDefined();
+  const platinado = servicos.find((s) => s.nome === "Descoloração / platinado");
+  expect(platinado, "a API traz a descoloração (V10, nome da V21)").toBeDefined();
 
   await page.goto("/");
-  const cartao = page.locator("#servicos li", { hasText: "Descoloração / Platinado (química)" });
+  const cartao = page.locator("#servicos li", { hasText: "Descoloração / platinado" });
   await expect(page.locator("#servicos")).toContainText("Todos os atendimentos têm 60 minutos");
   await expect(cartao).toContainText("R$ 80");
   await cartao.getByRole("link").click(); // Fatia 16 (A9): a própria linha leva ao agendamento
   await expect(page).toHaveURL(new RegExp(`/agendar\\?servicoId=${platinado!.id}$`));
-  await expect(page.getByRole("radio", { name: /Descoloração \/ Platinado/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /Descoloração \/ platinado/ })).toBeChecked();
 });
 
 test("A26: no celular a home não baixa as 15 fotos novas de uma vez e o peso inicial de imagens fica em até 600 KB", async ({
