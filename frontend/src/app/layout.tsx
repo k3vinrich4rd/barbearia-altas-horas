@@ -9,6 +9,8 @@ import "@/estilos/design-final-painel.css";
 import "@/estilos/design-final-painel-2.css";
 import "@/estilos/fidelidade.css";
 import "@/estilos/fidelidade-painel.css";
+import "@/estilos/fidelidade-agendar.css";
+import "@/estilos/fidelidade-site.css";
 import { BarraAgendar } from "@/componentes/BarraAgendar";
 import { Principal, SoForaDoPainel } from "@/componentes/FimDoPainel";
 import { FocoNoTitulo } from "@/componentes/FocoNoTitulo";

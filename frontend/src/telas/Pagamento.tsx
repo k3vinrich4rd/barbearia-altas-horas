@@ -21,6 +21,7 @@ import { CampoCpf } from "@/componentes/CampoCpf";
 import { Cronometro, descreverTempo } from "@/componentes/Cronometro";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { Icone } from "@/componentes/Icone";
+import { BarraDoApp } from "@/componentes/BarraDoApp";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { QrPix } from "@/componentes/QrPix";
@@ -315,6 +316,10 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
     <div className="agendar-grade">
       <div className="agendar-principal" data-pronto={revelado}>
         <AvisoDeEspera revelado={revelado} />
+        <BarraDoApp
+          titulo={cobranca ? (ehCartao ? "Pagar com cartão" : "Pagar com Pix") : "Pagamento"}
+          contexto={cobranca && reserva ? tituloDoHorario(reserva.inicio) : undefined}
+        />
         <IndicadorDePassos passoAtual={2} />
         <h1>{titulo}</h1>
 
@@ -357,7 +362,13 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
               </div>
               <div className="pix-detalhes">
                 <p className="pix-recebedor">
-                  Recebedor <strong>Barbearia Altas Horas</strong> · Valor <strong>{valor}</strong>
+                  <span className="pix-linha">
+                    Recebedor <strong>Barbearia Altas Horas</strong>
+                  </span>
+                  <span className="pix-separador"> · </span>
+                  <span className="pix-linha">
+                    Valor <strong>{valor}</strong>
+                  </span>
                 </p>
                 <div className="campo">
                   <label htmlFor="pix">Pix copia e cola</label>
@@ -514,6 +525,7 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
 
       <SeuAgendamento
         pronto={revelado}
+        barra={cobranca?.pix?.copiaECola ? "pix" : "acao"}
         servicos={nomes}
         duracaoMin={duracaoMin}
         com={reserva?.barbeiro?.nomeExibicao}

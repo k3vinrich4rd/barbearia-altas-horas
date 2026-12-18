@@ -53,6 +53,7 @@ export function SeuAgendamento({
   acao,
   nota,
   pronto = true,
+  barra = "acao",
 }: {
   servicos?: string;
   duracaoMin?: number;
@@ -66,10 +67,12 @@ export function SeuAgendamento({
   nota?: ReactNode;
   /** false enquanto a tela espera os dados: o cartão fica invisível no lugar (CLS). */
   pronto?: boolean;
+  /** O que a barra fixa do celular mostra: "linha" (dia, hora e serviço), "total" (só o total) ou "acao" (só o botão) ou "pix" (só o botão, com a frase do Pix embaixo). */
+  barra?: "linha" | "total" | "acao" | "pix";
 }) {
   const linha = inicio ? `${diaEHoraCurtos(inicio)}${servicos ? ` · ${servicos}` : ""}` : "";
   return (
-    <aside aria-labelledby="t-seu-agendamento" className="resumo-fixo seu-agendamento" data-pronto={pronto}>
+    <aside aria-labelledby="t-seu-agendamento" className="resumo-fixo seu-agendamento" data-pronto={pronto} data-barra={barra}>
       <h2 id="t-seu-agendamento" className="seu-agendamento-titulo">
         Seu agendamento
       </h2>

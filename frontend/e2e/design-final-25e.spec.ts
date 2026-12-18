@@ -163,7 +163,7 @@ test("A60: '+ Adicionar outro serviço' abre o painel, as caixas se marcam pelo 
   await expect(painel.getByRole("checkbox", { checked: true })).toHaveCount(3);
   for (const restante of await painel.getByRole("checkbox", { checked: false }).all())
     await expect(restante).toBeDisabled();
-  await expect(painel).toContainText("Dá para somar até 3 serviços");
+  await expect(painel).toContainText("Some até 3 serviços");
   await expect(painel.getByRole("heading", { name: "Quanto tempo ocupa" })).toBeVisible();
   await expect(painel.locator(".painel-somar-total")).toContainText("Total");
 });

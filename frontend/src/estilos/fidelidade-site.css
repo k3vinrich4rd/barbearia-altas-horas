@@ -1,0 +1,24 @@
+/* Fidelidade ao PDF (A05 a A08 e B02 a B08): o salão com fotos retas, moldura fina e legenda translúcida. */
+.grade-salao img {
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: 0;
+}
+
+.grade-salao figcaption {
+  inset-inline: var(--traco-1);
+  bottom: var(--traco-1);
+  max-width: none;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--fundo) 72%, transparent);
+  color: var(--texto-suave);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+}
+
+@media (min-width: 60rem) {
+  .grade-salao figcaption {
+    inset-inline-end: auto;
+    max-width: calc(100% - var(--space-2));
+  }
+}
