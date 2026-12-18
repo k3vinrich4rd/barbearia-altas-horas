@@ -58,8 +58,10 @@ public class PainelDaAgenda {
      * imprime nada além do id e do status (R30). Desde a 1.15.0 (D235): {@code servicoId}, {@code servicoNome} e
      * {@code duracaoMin} são os do PRIMEIRO serviço (o {@code servico} deprecated); {@code servicos} traz todos,
      * congelados; {@code comConta} e {@code atendimentos} são do "cliente com conta · 4º atendimento" (E03, F02).
+     * {@code codigoCurto} (1.16.0, D238) é a referência humana, a mesma do cliente.
      */
-    public record Item(UUID id, String status, String origem, UUID servicoId, String servicoNome, int duracaoMin,
+    public record Item(UUID id, String codigoCurto, String status, String origem, UUID servicoId, String servicoNome,
+            int duracaoMin,
             UUID barbeiroId, String barbeiroNome, Instant inicio, Instant fim, long precoCentavos,
             @Nullable Instant expiraEm, @Nullable String motivoCancelamento, long version, @Nullable String clienteNome,
             @Nullable String clienteWhatsapp, @Nullable String observacao, int prorrogacoes,
@@ -199,7 +201,7 @@ public class PainelDaAgenda {
      * BARBEIRO da equipe só conta as reservas com ele mesmo; o ADMIN (dono) vê o total ({@link #selecionar}).
      */
     static final String SELECIONAR = """
-            SELECT r.id, r.status, r.origem, r.servico_id, s.nome AS servico_nome,
+            SELECT r.id, r.codigo_curto, r.status, r.origem, r.servico_id, s.nome AS servico_nome,
                    (EXTRACT(EPOCH FROM (r.fim - r.inicio)) / 60)::integer AS duracao_reserva,
                    r.barbeiro_id, b.nome_exibicao AS barbeiro_nome, r.inicio, r.fim, r.preco_centavos, r.expira_em,
                    r.motivo_cancelamento, r.version,
@@ -238,7 +240,7 @@ public class PainelDaAgenda {
         List<ServicoReservado> servicos = servicos(rs);
         ServicoReservado primeiro = servicos.getFirst();
         Long atendimentos = rs.getObject("atendimentos", Long.class);
-        return new Item(rs.getObject("id", UUID.class), status, rs.getString("origem"),
+        return new Item(rs.getObject("id", UUID.class), rs.getString("codigo_curto"), status, rs.getString("origem"),
                 primeiro.id(), primeiro.nome(), primeiro.duracaoMin(),
                 rs.getObject("barbeiro_id", UUID.class), rs.getString("barbeiro_nome"),
                 rs.getObject("inicio", OffsetDateTime.class).toInstant(),

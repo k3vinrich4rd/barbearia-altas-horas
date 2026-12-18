@@ -1527,3 +1527,24 @@ Os testes antigos que esperavam o :30 ou "sem limite" **mudaram de valor**: os q
 7. `/entrar`: abaixo do formulário, "Esqueceu a senha?" com os links "Consulte sua reserva" e "fale com o Eduardo no WhatsApp".
 8. `/agendar`: toque no domingo ou na segunda da tira: "Fechado aos domingos e segundas.".
 9. `/cadastro`: "Ao marcar, aparece o campo CEP." sob a caixa de região; ao marcar, o campo CEP aparece.
+
+## 5i. Código curto da reserva (Fatia 25G-1)
+
+**O que muda para quem usa a API:** toda reserva nasce com `codigoCurto`, no formato `K7Q-29M` (3 caracteres, hífen, 3 caracteres, sem I, L, O nem U). É a referência humana da confirmação. O `tokenGuest` do visitante continua sendo o segredo de acesso. O site ainda não mostra esse campo: a tela entra num PR seguinte.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 759, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.362 de 29.573 instruções (96%) e 1.631 de 1.974 ramos (83%). `redocly lint`: 0 erros (6 avisos já ignorados). `oasdiff` 1.41.0 contra a `main`: nenhuma quebra nova.
+
+Respostas reais do `CodigoCurtoReservaIT` (PostgreSQL 18, MockMvc):
+
+```json
+POST /agendamentos → 201
+{"codigoCurto":"A01-VVG","status":"AGUARDANDO_PAGAMENTO","origem":"CLIENTE"}
+
+POST /agendamentos/guest → 201
+{"codigoCurto":"S4N-EB9","origem":"GUEST","tokenGuest":"g1_…"}
+
+POST /admin/agendamentos → 201
+{"codigoCurto":"4YK-4RC","status":"CONFIRMADO","origem":"MANUAL"}
+```
+
+O código muda a cada reserva. Mandar o `codigoCurto` no `X-Guest-Token` responde `404 RECURSO_NAO_ENCONTRADO`. Corpo com `codigoCurto` responde `400 CAMPO_DESCONHECIDO`.
