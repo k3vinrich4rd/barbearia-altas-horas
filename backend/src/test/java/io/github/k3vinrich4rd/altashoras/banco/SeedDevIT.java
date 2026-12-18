@@ -47,7 +47,7 @@ class SeedDevIT {
         mvc.perform(get("/servicos"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(6))
-                .andExpect(jsonPath("$[?(@.nome=='Corte Degradê / Fade / Navalhado')].precoFormatado").value("R$ 55,00"));
+                .andExpect(jsonPath("$[?(@.nome=='Degradê / fade / navalhado')].precoFormatado").value("R$ 55,00"));
         mvc.perform(get("/barbeiros"))
                 .andExpect(jsonPath("$[0].nomeExibicao").value("Eduardo Candido"));
 
@@ -98,7 +98,7 @@ class SeedDevIT {
         assertThat(jdbc.queryForObject(
                 "SELECT nome FROM servico WHERE id = '6f1c2a8e-0000-4000-8000-000000000001'", String.class))
                 .isEqualTo("Nome alterado pelo admin");
-        jdbc.update("UPDATE servico SET nome = 'Corte Clássico / Social' "
+        jdbc.update("UPDATE servico SET nome = 'Corte clássico / social' "
                 + "WHERE id = '6f1c2a8e-0000-4000-8000-000000000001'");
     }
 

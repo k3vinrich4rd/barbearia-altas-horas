@@ -36,7 +36,10 @@ import io.github.k3vinrich4rd.altashoras.PostgresTestcontainers;
 class V10ServicoDescoloracaoPlatinadoIT {
 
     private static final String V10 = "db/migration/V10__servico_descoloracao_platinado.sql";
-    private static final String NOME = "Descoloração / Platinado (química)";
+    /** Nome que a V10 ainda insere. A V21 troca o da linha oficial; o teste de "mesmo nome" continua usando este. */
+    private static final String NOME_DA_V10 = "Descoloração / Platinado (química)";
+    private static final String NOME = "Descoloração / platinado";
+    private static final UUID ID = UUID.fromString("6f1c2a8e-0000-4000-8000-000000000006");
 
     @Autowired
     MockMvc mvc;
@@ -51,10 +54,6 @@ class V10ServicoDescoloracaoPlatinadoIT {
         ScriptUtils.executeSqlScript(DataSourceUtils.getConnection(dataSource), new ClassPathResource(V10));
     }
 
-    private int contarDoServico() {
-        return jdbc.queryForObject("SELECT count(*) FROM servico WHERE lower(nome) = lower(?)", Integer.class, NOME);
-    }
-
     @Test
     @DisplayName("A21: depois da V10, GET /servicos traz a Descoloração / Platinado (química) com 60 min e R$ 80,00 (8000 centavos), ao lado dos 5 da V8")
     void servicoNoCatalogoPublico() throws Exception {
@@ -64,7 +63,7 @@ class V10ServicoDescoloracaoPlatinadoIT {
                 .andExpect(jsonPath("$[?(@.nome=='" + NOME + "')].duracaoMin").value(60))
                 .andExpect(jsonPath("$[?(@.nome=='" + NOME + "')].precoCentavos").value(8000))
                 .andExpect(jsonPath("$[?(@.nome=='" + NOME + "')].precoFormatado").value("R$ 80,00"))
-                .andExpect(jsonPath("$[?(@.nome=='Corte Clássico / Social')].precoCentavos").value(4500));
+                .andExpect(jsonPath("$[?(@.nome=='Corte clássico / social')].precoCentavos").value(4500));
     }
 
     @Test
@@ -73,7 +72,7 @@ class V10ServicoDescoloracaoPlatinadoIT {
     void idempotente() {
         rodarV10DeNovo();
         rodarV10DeNovo();
-        assertThat(contarDoServico()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM servico WHERE id = ?", Integer.class, ID)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM servico", Integer.class)).isEqualTo(6);
     }
 
@@ -81,31 +80,31 @@ class V10ServicoDescoloracaoPlatinadoIT {
     @Transactional
     @DisplayName("A21: rodada de novo, a V10 não sobrescreve o preço nem recria o serviço que o admin desativou")
     void naoSobrescreveOPainel() {
-        jdbc.update("UPDATE servico SET preco_centavos = 9000, ativo = false WHERE lower(nome) = lower(?)", NOME);
+        jdbc.update("UPDATE servico SET preco_centavos = 9000, ativo = false WHERE id = ?", ID);
 
         rodarV10DeNovo();
 
-        assertThat(jdbc.queryForObject("SELECT preco_centavos FROM servico WHERE lower(nome) = lower(?)", Long.class,
-                NOME)).isEqualTo(9000L);
-        assertThat(jdbc.queryForObject("SELECT ativo FROM servico WHERE lower(nome) = lower(?)", Boolean.class, NOME))
-                .isFalse();
-        assertThat(contarDoServico()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT preco_centavos FROM servico WHERE id = ?", Long.class, ID)).isEqualTo(9000L);
+        assertThat(jdbc.queryForObject("SELECT ativo FROM servico WHERE id = ?", Boolean.class, ID)).isFalse();
+        assertThat(jdbc.queryForObject("SELECT nome FROM servico WHERE id = ?", String.class, ID)).isEqualTo(NOME);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM servico WHERE id = ?", Integer.class, ID)).isEqualTo(1);
     }
 
     @Test
     @Transactional
     @DisplayName("A21: se o admin já criou um serviço de mesmo nome (outra caixa, outro id), a V10 não cria cópia nem altera o dele")
     void naoDuplicaServicoDoPainel() {
-        jdbc.update("DELETE FROM servico WHERE lower(nome) = lower(?)", NOME);
+        jdbc.update("DELETE FROM servico WHERE id = ?", ID);
         jdbc.update("INSERT INTO servico (id, nome, duracao_min, preco_centavos) VALUES (?, 'DESCOLORAÇÃO / PLATINADO (QUÍMICA)', 90, 12000)",
                 UUID.randomUUID());
 
         rodarV10DeNovo();
 
-        assertThat(contarDoServico()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM servico WHERE lower(nome) = lower(?)", Integer.class, NOME_DA_V10))
+                .isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT preco_centavos FROM servico WHERE lower(nome) = lower(?)", Long.class,
-                NOME)).isEqualTo(12000L);
+                NOME_DA_V10)).isEqualTo(12000L);
         assertThat(jdbc.queryForObject("SELECT duracao_min FROM servico WHERE lower(nome) = lower(?)", Integer.class,
-                NOME)).isEqualTo(90);
+                NOME_DA_V10)).isEqualTo(90);
     }
 }
