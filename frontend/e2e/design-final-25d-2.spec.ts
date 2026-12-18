@@ -150,9 +150,9 @@ test("A96: o admin fecha um horário de 2 horas com dois serviços pela tela (a 
   await entrarEmTamanho(page, DESKTOP);
   await esperarPainel(page, "/painel/reserva-manual");
   const formulario = page.getByRole("main");
-  await formulario.getByRole("checkbox", { name: new RegExp(soma.servicos[0].nome) }).check();
+  await formulario.getByRole("checkbox", { name: soma.servicos[0].nome }).check();
   await formulario.getByRole("button", { name: "+ Adicionar outro serviço" }).click();
-  await formulario.getByRole("checkbox", { name: new RegExp(soma.servicos[1].nome) }).check();
+  await formulario.getByRole("checkbox", { name: soma.servicos[1].nome }).check();
   const barbeiro = formulario.getByLabel("Barbeiro");
   if ((await barbeiro.count()) > 0) await barbeiro.selectOption(soma.barbeiroId);
   await formulario.getByLabel("Dia").fill(soma.dia);

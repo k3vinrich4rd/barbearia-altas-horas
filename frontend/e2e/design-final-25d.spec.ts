@@ -167,7 +167,7 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   const servico = servicos.find((s) => s.id === horario.servicoId);
   await page.goto("/painel/reserva-manual");
   const formulario = page.getByRole("main");
-  await formulario.getByRole("checkbox", { name: new RegExp(servico?.nome ?? "") }).check();
+  await formulario.getByRole("checkbox", { name: servico?.nome ?? "" }).check();
   const barbeiro = formulario.getByLabel("Barbeiro");
   if ((await barbeiro.count()) > 0) await barbeiro.selectOption(horario.barbeiroId);
   await formulario.getByLabel("Dia").fill(horario.dia);
