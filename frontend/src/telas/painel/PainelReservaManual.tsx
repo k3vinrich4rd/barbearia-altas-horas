@@ -190,7 +190,7 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
             )}
             <Campo
               id="m-nome"
-              rotulo={admin ? "Nome do cliente (opcional)" : "Nome do cliente"}
+              rotulo={admin ? "Nome (opcional)" : "Nome do cliente"}
               maxLength={80}
               autoComplete="off"
               placeholder="Seu Antônio"
@@ -254,22 +254,6 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
               )}
             </fieldset>
 
-            {admin && barbeiros.length > 0 && (
-              <Selecao
-                id="m-barbeiro"
-                rotulo="Profissional"
-                value={barbeiroEscolhido}
-                onChange={(e) => setBarbeiroId(e.target.value)}
-                erro={texto("barbeiroId")}
-              >
-                {barbeiros.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.nome}
-                  </option>
-                ))}
-              </Selecao>
-            )}
-
             <div className="reserva-horario">
               <p className="reserva-horario-cartao">
                 <span className="reserva-rotulo-micro so-computador">Dia e hora</span>
@@ -312,6 +296,22 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
                 />
               </details>
             </div>
+
+            {admin && barbeiros.length > 0 && (
+              <Selecao
+                id="m-barbeiro"
+                rotulo="Profissional"
+                value={barbeiroEscolhido}
+                onChange={(e) => setBarbeiroId(e.target.value)}
+                erro={texto("barbeiroId")}
+              >
+                {barbeiros.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.nome}
+                  </option>
+                ))}
+              </Selecao>
+            )}
 
             <AreaDeTexto
               id="m-obs"

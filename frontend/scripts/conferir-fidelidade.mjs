@@ -30,6 +30,7 @@ for (const tela of TELAS) {
   const contexto = await navegador.newContext({
     viewport: { width: process.env.LARGURA ? Number(process.env.LARGURA) : tela.largura, height: tela.altura ?? 900 },
     locale: "pt-BR",
+    bypassCSP: true, // o `next start` tem CSP sem style inline; o script só injeta um estilo para esconder a barra de acessibilidade
     timezoneId: "America/Sao_Paulo",
     deviceScaleFactor: tela.grupo === "E" ? 565 / 390 : tela.largura < 600 ? 694 / 390 : 1,
   });

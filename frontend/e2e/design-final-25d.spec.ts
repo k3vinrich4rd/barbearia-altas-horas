@@ -173,7 +173,7 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await formulario.getByText("Outro dia ou horário").click();
   await formulario.getByLabel("Dia").fill(horario.dia);
   await formulario.getByLabel("Horário", { exact: true }).fill(horario.hora);
-  await formulario.getByLabel("Nome do cliente (opcional)").fill(`Reserva A86 ${Date.now()}`);
+  await formulario.getByLabel("Nome (opcional)").fill(`Reserva A86 ${Date.now()}`);
   await page.getByRole("button", { name: "Fechar horário" }).click();
   await expect(page).toHaveURL(new RegExp(`/painel\\?data=${horario.dia}`));
   const cartoes = page.locator("button.grade-cartao");

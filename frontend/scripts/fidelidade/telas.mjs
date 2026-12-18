@@ -54,7 +54,7 @@ export const PAINEL = [
   E("E03", "/painel", equipeDoDia, { preparar: abrirLucia }),
   E("E04", "/painel/reserva-manual?barbeiroId=b0000000-0000-4000-8000-000000000001&data=2026-12-16&hora=15:00", admin, {
     preparar: async (p) => {
-      await p.getByLabel(/Nome do cliente/).fill("Seu Antônio");
+      await p.getByLabel(/^Nome/).fill("Seu Antônio");
       await p.getByRole("checkbox", { name: /Corte Clássico/ }).check();
       await p.getByRole("button", { name: /Adicionar outro serviço/ }).click();
       await p.getByRole("checkbox", { name: /Acabamento/ }).check();
@@ -72,7 +72,7 @@ export const PAINEL = [
   F("F01", "/painel", equipeDoDia),
   F("F02", "/painel", equipeDoDia, { preparar: abrirLucia }),
   F("F03", "/painel/cadastros", admin),
-  { id: "F04", largura: 1440, altura: 858, grupo: "F", url: "/painel/pendencias?data=2026-12-16&hora=15:00", api: admin, preparar: async (p) => { await p.getByLabel(/Nome do cliente/).fill("Seu Antônio"); await p.getByRole("checkbox", { name: /Corte Clássico/ }).check(); await p.getByRole("button", { name: /Adicionar outro serviço/ }).click(); await p.getByRole("checkbox", { name: /Acabamento/ }).check(); await p.getByRole("button", { name: /Adicionar outro serviço/ }).click(); await p.getByLabel(/Observação/).fill("Prefere tesoura"); } },
+  { id: "F04", largura: 1440, altura: 858, grupo: "F", url: "/painel/pendencias?data=2026-12-16&hora=15:00", api: admin, preparar: async (p) => { await p.getByLabel(/^Nome/).fill("Seu Antônio"); await p.getByRole("checkbox", { name: /Corte Clássico/ }).check(); await p.getByRole("button", { name: /Adicionar outro serviço/ }).click(); await p.getByRole("checkbox", { name: /Acabamento/ }).check(); await p.getByRole("button", { name: /Adicionar outro serviço/ }).click(); await p.getByLabel(/Observação/).fill("Prefere tesoura"); await p.evaluate(() => document.activeElement?.blur()); } },
   F("F05", "/painel/folgas", admin),
   {
     id: "F06", largura: 1440, altura: 858, grupo: "F", url: "/painel/equipe", api: admin,

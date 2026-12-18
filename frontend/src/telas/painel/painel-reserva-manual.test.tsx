@@ -67,7 +67,7 @@ describe("reserva manual", () => {
     expect(screen.queryByLabelText(/e-mail/i)).toBeNull();
     expect(screen.queryByLabelText(/cpf/i)).toBeNull(); // a API não guarda contato do cliente
     await preencher(user, true);
-    await user.type(screen.getByLabelText("Nome do cliente (opcional)"), "Seu Jorge");
+    await user.type(screen.getByLabelText("Nome (opcional)"), "Seu Jorge");
     await user.type(screen.getByLabelText("Observação (opcional)"), "Combinado pelo WhatsApp.");
     await user.click(screen.getByRole("button", { name: "Fechar horário" }));
     await vi.waitFor(() =>

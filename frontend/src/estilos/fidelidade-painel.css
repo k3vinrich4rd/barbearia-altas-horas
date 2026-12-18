@@ -1494,3 +1494,50 @@ button.grade-cartao[data-aberta] {
 .cadastro-mais > * {
   min-width: 0;
 }
+
+/* ---- Cantos retos como no PDF (F04, E05): cartões, campos e botões do painel; cabeçalho da página sem linha e com o apoio colado ---- */
+.painel-conteudo .item,
+.painel-conteudo .pendencia-cartao,
+.painel-conteudo .campo,
+.painel-conteudo .campo input,
+.painel-conteudo .campo select,
+.painel-conteudo .campo textarea,
+.painel-conteudo .servico-cartao,
+.painel-conteudo .reserva-horario-cartao,
+.painel-conteudo .reserva-servicos-resumo,
+.painel-conteudo .botao,
+.painel-lateral .campo,
+.painel-lateral .campo input,
+.painel-lateral .campo select,
+.painel-lateral .campo textarea,
+.painel-lateral .servico-cartao,
+.painel-lateral .reserva-horario-cartao,
+.painel-lateral .reserva-servicos-resumo,
+.painel-lateral .botao {
+  border-radius: 0;
+}
+
+/* O foco no título ao trocar de rota não sublinha o h1 (E05): o foco segue programático, sem traço */
+.painel-conteudo h1:focus,
+.painel-conteudo h1:focus-visible {
+  text-decoration: none;
+}
+
+/* Celular: botões do cartão de pendência com o texto à esquerda (E05) */
+@media (max-width: 59.99rem) {
+  .pendencia-acoes .botao {
+    justify-content: flex-start;
+    text-align: start;
+  }
+}
+
+@media (min-width: 60rem) {
+  .painel-conteudo .tela-cabecalho {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  .painel-conteudo .tela-cabecalho + .tela-apoio {
+    margin-block-start: calc(var(--space-3) * -1);
+  }
+}

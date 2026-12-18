@@ -93,7 +93,7 @@ test("A59: reserva manual do painel trava o horário, aparece na agenda com a et
   await formulario.getByLabel("Dia").fill(horario.dia);
   await formulario.getByLabel("Horário", { exact: true }).fill(horario.hora);
   const nome = `Manual E2E ${Date.now()}`;
-  await formulario.getByLabel("Nome do cliente (opcional)").fill(nome);
+  await formulario.getByLabel("Nome (opcional)").fill(nome);
   await formulario.getByLabel("Observação (opcional)").fill("Combinado pelo WhatsApp.");
   await expect(page).toHaveTitle(/Fechar horário do WhatsApp/);
   await page.getByRole("button", { name: "Fechar horário" }).click();
@@ -105,7 +105,10 @@ test("A59: reserva manual do painel trava o horário, aparece na agenda com a et
   await celula.click();
   const reserva = page.getByRole("complementary", { name: "Reserva" });
   await expect(reserva).toContainText("Combinado pelo WhatsApp.");
-  await expect(reserva).not.toContainText(/Pago com|Pagamento/i); // sem cobrança nem pagamento
+  // sem cobrança nem pagamento: nenhum bloco de pagamento (nem o selo PAGO) na reserva. A nota fixa do "Cancelar pela barbearia"
+  // ("A devolução do Pix aparece em Pendências de pagamento") é do botão e não conta como pagamento da reserva.
+  await expect(reserva.locator(".rv-pagamento")).toHaveCount(0);
+  await expect(reserva).not.toContainText(/Pago com|PAGO/);
   // o app deixa de oferecer o horário
   const d = await (
     await request.get(`${process.env.API_URL ?? "http://localhost:8080"}/disponibilidade`, {

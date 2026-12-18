@@ -160,7 +160,7 @@ test("A96: o admin fecha um horário de 2 horas com dois serviços pela tela (a 
   await formulario.getByLabel("Horário", { exact: true }).fill(soma.hora);
   await expect(formulario.locator(".reserva-rodape-horas")).toHaveText("2 h");
   const nome = `Soma E2E ${Date.now()}`;
-  await formulario.getByLabel("Nome do cliente (opcional)").fill(nome);
+  await formulario.getByLabel("Nome (opcional)").fill(nome);
   await page.getByRole("button", { name: "Fechar horário" }).click();
   await expect(page).toHaveURL(new RegExp(`/painel\\?data=${soma.dia}`));
 
