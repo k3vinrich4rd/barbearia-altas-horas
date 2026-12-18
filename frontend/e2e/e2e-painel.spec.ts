@@ -98,10 +98,10 @@ test("A59: reserva manual do painel trava o horário, aparece na agenda com a et
   await expect(page).toHaveTitle(/Fechar horário do WhatsApp/);
   await page.getByRole("button", { name: "Fechar horário" }).click();
   await expect(page).toHaveURL(new RegExp(`/painel\\?data=${horario.dia}`));
-  // a grade mostra o cliente com a etiqueta MARCADO; a observação e a ausência de cobrança estão na reserva aberta
+  // a grade mostra o cliente com "marcado pelo ..."; a observação e a ausência de cobrança estão na reserva aberta
   const celula = page.getByRole("table").getByRole("button", { name: nome });
   await expect(celula).toBeVisible();
-  await expect(celula.locator("xpath=ancestor::tr")).toContainText("MARCADO");
+  await expect(celula.locator("xpath=ancestor::tr")).toContainText("marcado pelo");
   await celula.click();
   const reserva = page.getByRole("complementary", { name: "Reserva" });
   await expect(reserva).toContainText("Combinado pelo WhatsApp.");
