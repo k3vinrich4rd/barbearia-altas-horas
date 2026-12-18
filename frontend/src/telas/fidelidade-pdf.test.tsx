@@ -43,7 +43,7 @@ afterEach(() => vi.useRealTimers());
 describe("Fatia 25, passada de fidelidade: fontes", () => {
   test("A200: o Inter vem do next/font (sem CLS) e é a fonte do corpo; o mono é um token e vale no link do convite", () => {
     const layout = lerFront("src/app/layout.tsx");
-    expect(layout).toMatch(/Inter\(\{[^}]*display: "swap"[^}]*variable: "--fonte-inter"/s);
+    expect(layout).toMatch(/Inter\(\{[^}]*display: "optional"[^}]*variable: "--fonte-inter"/s);
     expect(layout).toMatch(/JetBrains_Mono\(\{[^}]*variable: "--fonte-mono"/s);
     // a Inter entra depois do evento load (não disputa a banda com a Playfair do LCP: orçamento do Lighthouse de 2,7 s)
     expect(layout).toMatch(/<FonteDoCorpo classe=\{inter\.variable\}/);
