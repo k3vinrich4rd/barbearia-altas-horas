@@ -65,7 +65,7 @@ class SemDadoPessoalNoLogCepIT extends CepTesteBase {
     private static String cadastro(String cep) {
         return """
                 { "nome": "Cliente Teste", "email": "%s", "whatsapp": "(11) 90000-0001", "senha": "%s", "cep": "%s",
-                  "autorizaRegiao": true, "versaoTextoRegiao": "1.3" }
+                  "autorizaRegiao": true, "versaoTextoRegiao": "1.4" }
                 """.formatted(emailNovo(), SENHA, cep);
     }
 }

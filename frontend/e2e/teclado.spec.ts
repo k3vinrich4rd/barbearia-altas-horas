@@ -49,7 +49,7 @@ test("A55: o fluxo do visitante se faz só com o teclado, com foco visível, lin
     .catch(() => undefined);
 
   // Enter no link principal da home: a rota muda e o foco vai para o h1
-  await tabAte(page, page.getByRole("main").getByRole("link", { name: "Agendar horário" }).first());
+  await tabAte(page, page.getByRole("main").getByRole("link", { name: "Agendar sem cadastro" }).first());
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/agendar$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
@@ -61,43 +61,41 @@ test("A55: o fluxo do visitante se faz só com o teclado, com foco visível, lin
   await expect(page.getByRole("radio").first()).toBeChecked();
   await tabAte(page, page.locator("#data"));
   await page.locator("#data").fill(horario.dia); // data nativa: entrada de texto pelo teclado
-  const botaoHora = page.getByRole("button", { name: horario.hora, exact: true }).first();
-  await tabAte(page, botaoHora);
-  await page.keyboard.press("Enter");
+  // horários são um grupo de rádio (um só Tab): entra no grupo e as setas andam até a hora, que fica marcada
+  const radioHora = page.getByRole("radio", { name: horario.hora, exact: true }).first();
+  await tabAte(page, page.locator('input[name="horario"]:not([disabled])').first());
+  for (let i = 0; i < 40 && !(await radioHora.evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press("ArrowRight");
+  }
+  await expect(radioHora).toBeFocused();
+  await expect(radioHora).toBeChecked();
   await tabAte(page, page.getByRole("button", { name: "Continuar", exact: true })); // resumo fixo (Fatia 12C)
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/agendar\/dados\?/);
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 
-  // dados do visitante
-  await tabAte(page, page.getByRole("button", { name: "Continuar sem conta" }));
-  await page.keyboard.press("Space");
+  // dados e pagamento no mesmo passo (25C-2): campos, CPF, aceite com Espaço e Gerar Pix com Enter
   for (const [rotulo, valor] of [
-    ["Nome", "Visitante Teclado"],
-    ["E-mail", emailUnico("teclado")],
-    ["WhatsApp", "11900000005"],
+    [/^Nome$/, "Visitante Teclado"],
+    [/^E-mail$/, emailUnico("teclado")],
+    [/^WhatsApp$/, "11900000005"],
+    [/^CPF/, CPF_DE_TESTE],
   ] as const) {
-    await tabAte(page, page.getByLabel(rotulo, { exact: true }));
+    await tabAte(page, page.getByLabel(rotulo));
     await page.keyboard.type(valor);
   }
-  await tabAte(page, page.getByRole("button", { name: "Reservar" }));
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/agendar\/pagamento\//);
-
-  // pagamento: caixa com Espaço, CPF, método com setas, Pagar com Enter
   await tabAte(page, page.getByLabel(/Li e aceito/));
   await page.keyboard.press("Space");
   await expect(page.getByLabel(/Li e aceito/)).toBeChecked();
-  await tabAte(page, page.getByLabel("CPF"));
-  await page.keyboard.type(CPF_DE_TESTE);
-  await tabAte(page, page.getByRole("button", { name: "Pagar" }));
+  await tabAte(page, page.getByRole("button", { name: "Gerar Pix" }));
   await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   await expect(page.getByLabel("Pix copia e cola")).toBeVisible();
   await tabAte(page, page.getByRole("button", { name: "Copiar" }));
   await tabAte(page, page.getByRole("button", { name: "Simular pagamento" }));
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/agendar\/confirmacao\//, { timeout: 30_000 });
-  await expect(page.getByRole("heading", { level: 1, name: "Agendado! Seu horário está garantido." })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1, name: "Pagou, o horário é seu." })).toBeFocused();
   await expect(page.getByLabel("Código", { exact: true })).toBeVisible();
 });
 
@@ -170,7 +168,7 @@ test.describe("resumo fixo não cobre o foco", () => {
     await page.goto("/agendar");
     await page.getByRole("radio").first().click();
     await page.locator("#data").fill(horario.dia);
-    await page.getByRole("button", { name: horario.hora, exact: true }).first().click();
+    await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
 
     const altura = await page.locator("aside.resumo-fixo").evaluate((el) => el.getBoundingClientRect().height);
     expect(altura, `altura sem A+: ${altura}`).toBeLessThanOrEqual(128);
@@ -194,19 +192,19 @@ test.describe("resumo fixo não cobre o foco", () => {
     await page.goto("/agendar");
     await page.getByRole("radio").first().click();
     await page.locator("#data").fill(horario.dia);
-    await page.getByRole("button", { name: horario.hora, exact: true }).first().click();
+    await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await expect(page).toHaveURL(/\/agendar\/dados\?/);
-    await page.getByRole("button", { name: "Continuar sem conta" }).click();
 
-    // Desde a Fatia 19 (D223, decisão 7) o Reservar fica desabilitado até nome, e-mail e WhatsApp estarem preenchidos;
-    // quem usa o teclado preenche os campos antes de chegar nele. O que este teste prova continua o mesmo: o resumo fixo
-    // não esconde o foco em nenhum campo até o Reservar.
+    // O Gerar Pix fica desabilitado até tudo estar preenchido e o aceite marcado; quem usa o teclado preenche os campos
+    // antes de chegar nele. O que este teste prova continua o mesmo: o resumo fixo não esconde o foco em nenhum campo.
     await page.getByLabel("Nome", { exact: true }).fill("Lúcia Teste");
     await page.getByLabel("E-mail", { exact: true }).fill("lucia.teste@example.com");
     await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000000");
+    await page.getByLabel(/^CPF/).fill(CPF_DE_TESTE);
+    await page.getByLabel(/Li e aceito/).check();
     await page.getByLabel("Nome", { exact: true }).focus();
-    const reservar = page.getByRole("button", { name: "Reservar" });
+    const reservar = page.getByRole("button", { name: "Gerar Pix" });
     const handle = await reservar.elementHandle();
     for (let i = 0; i < 40; i++) {
       const escondido = await caixaDoFocoEscondidaPeloResumo(page);
@@ -214,7 +212,7 @@ test.describe("resumo fixo não cobre o foco", () => {
       if (await handle!.evaluate((el) => el === document.activeElement)) return;
       await page.keyboard.press("Tab");
     }
-    throw new Error("o foco não chegou em Reservar");
+    throw new Error("o foco não chegou em Gerar Pix");
   });
 
   test("RF-5: axe (WCAG 2.2 AA) em /agendar e /agendar/dados, em 360×800 e em 1280×800", async ({ page, request }) => {
@@ -232,7 +230,7 @@ test.describe("resumo fixo não cobre o foco", () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.getByRole("radio").first().click();
     await page.locator("#data").fill(horario.dia);
-    await page.getByRole("button", { name: horario.hora, exact: true }).first().click();
+    await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await expect(page).toHaveURL(/\/agendar\/dados\?/);
     await axeNaRota(360, 800);
@@ -279,13 +277,8 @@ test.describe("resumo fixo não cobre o foco", () => {
 
     await page.getByRole("radio").first().click();
     await page.locator("#data").fill(horario.dia);
-    await expect(
-      page
-        .locator(".dias-tira .dia-chip-nota")
-        .filter({ hasText: /livre|Fechado|sem horário/ })
-        .first(),
-    ).toBeVisible();
-    await page.getByRole("button", { name: horario.hora, exact: true }).first().click();
+    await expect(page.locator(".fila-dias .dia-chip").first()).toBeVisible();
+    await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
     await expect(page.locator(".resumo-fixo")).toContainText(horario.hora);
 
     const depois = await medir();
@@ -296,12 +289,12 @@ test.describe("resumo fixo não cobre o foco", () => {
   });
 });
 
-test("RF-4: em 1280×800 o resumo continua sticky, com Serviço, Quando e Total visíveis", async ({ page }) => {
+test("RF-4: em 1280×800 o resumo continua sticky, com Serviço, Dia e Total visíveis", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/agendar");
   const resumo = page.locator("aside.resumo-fixo");
   await expect(resumo.getByText("Serviço", { exact: true })).toBeVisible();
-  await expect(resumo.getByText("Quando", { exact: true })).toBeVisible();
+  await expect(resumo.getByText("Dia", { exact: true })).toBeVisible();
   await expect(resumo.getByText("Total", { exact: true })).toBeVisible();
   await expect(resumo).toHaveCSS("position", "sticky");
 });

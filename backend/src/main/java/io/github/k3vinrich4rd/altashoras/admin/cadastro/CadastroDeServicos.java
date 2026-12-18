@@ -38,9 +38,10 @@ class CadastroDeServicos {
     @Transactional
     ServicoAdmin criar(Ator ator, ServicoRequest pedido) {
         ServicoCadastrado criado = agenda.criarServico(
-                new NovoServico(pedido.nome(), pedido.descricao(), pedido.duracaoMin(), pedido.precoCentavos()));
+                new NovoServico(pedido.nome(), pedido.descricao(), pedido.duracaoMin(), pedido.precoCentavos(),
+                        !Boolean.FALSE.equals(pedido.somaComOutro())));
         auditor.registrar(ator, "SERVICO_CRIADO", "servico", criado.id(),
-                Map.of("campos", "nome,descricao,duracaoMin,precoCentavos"));
+                Map.of("campos", "nome,descricao,duracaoMin,precoCentavos,somaComOutro"));
         return ServicoAdmin.de(criado);
     }
 
@@ -48,7 +49,7 @@ class CadastroDeServicos {
     ServicoAdmin alterar(Ator ator, UUID id, ServicoAlteracaoRequest pedido) {
         PainelDaAgenda.Alterado<ServicoCadastrado> alterado = agenda.alterarServico(id,
                 new AlteracaoDeServico(pedido.nome(), pedido.descricao(), pedido.duracaoMin(), pedido.precoCentavos(),
-                        pedido.ativo(), pedido.version()));
+                        pedido.ativo(), pedido.version(), pedido.somaComOutro()));
         auditor.registrar(ator, "SERVICO_ALTERADO", "servico", id, Map.of("campos", String.join(",", alterado.campos())));
         return ServicoAdmin.de(alterado.item());
     }

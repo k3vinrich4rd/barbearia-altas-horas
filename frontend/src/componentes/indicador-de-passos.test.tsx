@@ -51,12 +51,12 @@ describe("indicador de passos do agendamento", () => {
       http.get(`${BFF}/barbeiros`, () => HttpResponse.json([BARBEIRO])),
     );
     renderizar(<Agendar />);
-    await screen.findByRole("heading", { level: 1, name: "Agende seu horário" });
+    await screen.findByRole("heading", { level: 1, name: "Escolha o serviço e o horário" });
     conferirPassos(1);
     expect(screen.getByText("Agenda · Eduardo Candido")).toBeInTheDocument();
   });
 
-  test("IP-2: em /agendar/dados o passo atual continua 1 · Horário", async () => {
+  test("IP-2: em /agendar/dados (dados e pagamento num passo só, 25C-2) o passo atual é 2 · Pagamento", async () => {
     definirBusca(
       new URLSearchParams({ servicoId: CINCO_SERVICOS[1].id, barbeiroId: BARBEIRO.id, inicio: INICIO }).toString(),
     );
@@ -65,8 +65,8 @@ describe("indicador de passos do agendamento", () => {
       http.get(`${BFF}/barbeiros`, () => HttpResponse.json([BARBEIRO])),
     );
     renderizar(<ReservaDados />, ANONIMO);
-    expect(await screen.findByRole("heading", { level: 1, name: "Confirmar horário" })).toBeInTheDocument();
-    conferirPassos(1);
+    expect(await screen.findByRole("heading", { level: 1, name: "Seus dados" })).toBeInTheDocument();
+    conferirPassos(2);
   });
 
   test("IP-3: no pagamento o passo 1 está concluído, 2 é o atual e o sobretítulo Pagamento não aparece", async () => {

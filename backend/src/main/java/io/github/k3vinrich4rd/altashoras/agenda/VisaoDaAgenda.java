@@ -128,7 +128,7 @@ class VisaoDaAgenda {
 
         // 3. folgas e 4. reservas que ocupam (com o fim da ocupação, para o intervalo entre atendimentos)
         List<Periodo> folgas = folgas(alvo, de, ate);
-        String consulta = PainelDaAgenda.SELECIONAR.replaceFirst("SELECT ", "SELECT r.fim_ocupacao, ")
+        String consulta = PainelDaAgenda.selecionar(escopo).replaceFirst("SELECT ", "SELECT r.fim_ocupacao, ")
                 + " WHERE r.inicio >= :de AND r.inicio < :ate AND " + OCUPA + filtro("r.barbeiro_id", alvo) + " ORDER BY r.inicio, r.id";
         List<Ocupacao> reservas = comAlvo(jdbc.sql(consulta).param("de", de).param("ate", ate)
                 .param("agora", utc(clock.instant())), alvo)

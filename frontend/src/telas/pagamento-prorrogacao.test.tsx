@@ -13,7 +13,7 @@ vi.mock("qrcode", () => ({
 }));
 ligarServidor();
 
-// Fatia 14A (E13) com a regra da Fatia 15 (ADR 0015, E20 a E23): "Acrescentar 2 minutos" no último minuto do contador, até
+// Fatia 14A (E13) com a regra da Fatia 15 (ADR 0015, E20 a E23): "Mais 2 minutos" no último minuto do contador, até
 // 10 pedidos. Reserva criada às 10:00:00 de ter 01/12/2026, expiraEm 10:03:00; a janela (abreEm 10:02:00, fechaEm 10:03:00)
 // vem da API, e quem decide é ela. Depois de um pedido, expiraEm 10:05:00 e a janela passa a ser 10:04:00 a 10:05:00.
 const PRAZO = "2026-12-01T10:03:00-03:00";
@@ -36,10 +36,13 @@ const depoisDeProrrogar = (usadas = 1) =>
     prorrogacao: janela({ ...usadasAte(usadas), abreEm: "2026-12-01T10:04:00-03:00", fechaEm: NOVO_PRAZO }),
   });
 
-beforeEach(() => zerarNavegacao());
+beforeEach(() => {
+  zerarNavegacao();
+  vi.mocked(QRCode.toDataURL).mockClear();
+});
 afterEach(() => vi.useRealTimers());
 
-/** A API da reserva do visitante; `posts` conta os "Acrescentar 2 minutos" que chegaram e `chaves` guarda a X-Idempotency-Key de cada um. */
+/** A API da reserva do visitante; `posts` conta os "Mais 2 minutos" que chegaram e `chaves` guarda a X-Idempotency-Key de cada um. */
 function servir(opcoes: { prorrogacao: object | null; resposta?: () => Response | Promise<Response> }) {
   const chamadas = { posts: 0, chaves: [] as (string | null)[] };
   servidor.use(
@@ -57,7 +60,7 @@ function servir(opcoes: { prorrogacao: object | null; resposta?: () => Response 
   return chamadas;
 }
 
-const ACRESCENTAR = "Acrescentar 2 minutos";
+const ACRESCENTAR = "Mais 2 minutos";
 const botao = () => screen.queryByRole("button", { name: ACRESCENTAR });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -75,7 +78,7 @@ describe("acrescentar 2 minutos", () => {
     for (const [agora, prorrogacao, aparece] of casos) {
       fixarRelogio(agora);
       servir({ prorrogacao });
-      const { unmount } = montar();
+      const { unmount } = montar({}, { pix: true });
       await screen.findByRole("timer");
       if (aparece) expect(await screen.findByRole("button", { name: ACRESCENTAR })).toBeInTheDocument();
       else expect(botao()).toBeNull();
@@ -97,7 +100,7 @@ describe("acrescentar 2 minutos", () => {
     });
     const { user } = montar();
     await preencher(user);
-    await user.click(screen.getByRole("button", { name: "Pagar" }));
+    await user.click(screen.getByRole("button", { name: "Gerar Pix" }));
     const pix = await screen.findByLabelText("Pix copia e cola");
     expect(pix).toHaveValue("SIMULADO-0001-ABCDEF");
     const imagemAntes = (await screen.findByRole("img", { name: /QR Code do Pix/ })).getAttribute("src");
@@ -126,7 +129,7 @@ describe("acrescentar 2 minutos", () => {
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
     vi.setSystemTime(new Date("2026-12-01T10:02:30-03:00"));
     servir({ prorrogacao: janela() });
-    const { user } = montar();
+    const { user } = montar({}, { pix: true });
     const contador = await screen.findByRole("timer");
     expect(contador).toHaveTextContent("00:30");
 
@@ -144,16 +147,19 @@ describe("acrescentar 2 minutos", () => {
   test("A25: 422 RESERVA_EXPIRADA mostra o texto de expirado com 'Escolher outro horário'; 422 PRORROGACAO_FORA_DA_JANELA faz o botão sumir", async () => {
     fixarRelogio("2026-12-01T10:02:59-03:00");
     servir({ prorrogacao: janela(), resposta: () => erro(422, "RESERVA_EXPIRADA") });
-    let tela = montar();
+    let tela = montar({}, { pix: true });
     await tela.user.click(await screen.findByRole("button", { name: ACRESCENTAR }));
-    expect(await screen.findByText(/O tempo para pagar acabou e o horário voltou para a agenda/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Escolher outro horário" })).toHaveAttribute("href", "/agendar");
+    expect(await screen.findByRole("heading", { name: "O tempo para pagar acabou" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Escolher horário de novo" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/agendar\?servicoId=/),
+    );
     expect(botao()).toBeNull();
     tela.unmount();
 
     fixarRelogio("2026-12-01T10:02:10-03:00");
     servir({ prorrogacao: janela(), resposta: () => erro(422, "PRORROGACAO_FORA_DA_JANELA") });
-    tela = montar();
+    tela = montar({}, { pix: true });
     await tela.user.click(await screen.findByRole("button", { name: ACRESCENTAR }));
     await vi.waitFor(() => expect(botao()).toBeNull());
     // o contador segue e a página não mostra erro: o botão volta quando a janela da API valer (aqui, depois de um tempo)
@@ -175,7 +181,7 @@ describe("até 10 pedidos de mais tempo (Fatia 15)", () => {
     for (const [prorrogacao, linha] of casos) {
       fixarRelogio("2026-12-01T10:02:10-03:00");
       servir({ prorrogacao });
-      const { unmount } = montar();
+      const { unmount } = montar({}, { pix: true });
       expect(await screen.findByRole("button", { name: ACRESCENTAR })).toBeInTheDocument();
       if (linha === null) expect(screen.queryByText(/^Resta(m)? \d+ pedidos?\.$/)).toBeNull();
       else expect(screen.getByText(linha)).toHaveClass("nota");
@@ -190,31 +196,24 @@ describe("até 10 pedidos de mais tempo (Fatia 15)", () => {
       prorrogacao: janela(usadasAte(9)),
       resposta: () => HttpResponse.json(depoisDeProrrogar(10), { status: 201 }),
     });
-    const { user } = montar();
+    const { user } = montar({}, { pix: true });
     await user.click(await screen.findByRole("button", { name: ACRESCENTAR }));
     expect(await screen.findByText("Pronto, mais 2 minutos no contador.")).toBeInTheDocument();
     expect(chamadas.posts).toBe(1);
 
     vi.setSystemTime(new Date(segundaJanela));
-    expect(await screen.findByText("Menos de 1 minuto para pagar.", {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByText("O tempo está acabando", {}, { timeout: 3000 })).toBeInTheDocument();
     expect(botao()).toBeNull();
     expect(screen.queryByText(/pedidos?\.$/)).toBeNull();
   });
 
-  test("MT-4c: 422 PRORROGACAO_ESGOTADA mostra 'Você já usou todo o tempo extra. Conclua o pagamento agora ou escolha outro horário.' como aviso, sem 'Erro:' nem código de suporte, e o botão some", async () => {
+  test("MT-4c: 422 PRORROGACAO_ESGOTADA mostra 'Você já pediu mais tempo 10 vezes' na caixa do último minuto, sem 'Erro:' nem código de suporte, e o botão some", async () => {
     fixarRelogio("2026-12-01T10:02:10-03:00");
     servir({ prorrogacao: janela(usadasAte(9)), resposta: () => erro(422, "PRORROGACAO_ESGOTADA") });
-    const { user } = montar();
+    const { user } = montar({}, { pix: true });
     await user.click(await screen.findByRole("button", { name: ACRESCENTAR }));
-    expect(
-      await screen.findByText("Você já usou todo o tempo extra. Conclua o pagamento agora ou escolha outro horário."),
-    ).toBeInTheDocument();
-    const aviso = screen
-      .getAllByRole("status")
-      .find((n) => n.textContent?.includes("Você já usou todo o tempo extra."));
-    expect(aviso).toHaveTextContent(
-      /^Você já usou todo o tempo extra\. Conclua o pagamento agora ou escolha outro horário\.$/,
-    );
+    expect(await screen.findByText("Você já pediu mais tempo 10 vezes.")).toBeInTheDocument();
+    expect(screen.queryByText(/Erro:/)).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(botao()).toBeNull();
     expect(screen.getByRole("timer")).toBeInTheDocument();
@@ -233,7 +232,7 @@ describe("até 10 pedidos de mais tempo (Fatia 15)", () => {
         return HttpResponse.json(depoisDeProrrogar(chamadas.posts > 2 ? 2 : 1), { status: 201 });
       },
     });
-    const { user } = montar();
+    const { user } = montar({}, { pix: true });
     await user.click(await screen.findByRole("button", { name: ACRESCENTAR }));
     expect(await screen.findByText("Pronto, mais 2 minutos no contador.")).toBeInTheDocument();
     expect(chamadas.posts).toBe(2);

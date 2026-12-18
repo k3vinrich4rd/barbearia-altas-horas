@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { emailUnico } from "./apoio";
+import { emailUnico, enviarPagamento, preencherVisitante } from "./apoio";
 
 // Fluxo de agendar em poucos toques (Fatia 12C). A reserva até a confirmação, com Pix e consulta, continua provada no
 // A57 de e2e-visitante.spec.ts e nos de cliente e cartão: aqui o que a 12C mudou.
@@ -13,11 +13,11 @@ test("A23: no celular, da home ao formulário de dados são no máximo 4 toques 
   let toques = 0;
 
   // Fatia 16, F2: no topo da home a barra fica escondida (o herói já tem o botão)
-  await page.getByRole("main").getByRole("link", { name: "Agendar horário" }).first().click();
+  await page.getByRole("main").getByRole("link", { name: "Agendar sem cadastro" }).first().click();
   toques++;
   await expect(page).toHaveURL(/\/agendar$/);
 
-  await page.getByRole("radio").first().check();
+  await page.getByRole("radio").first().click();
   toques++;
 
   // o próximo dia livre e, com um só barbeiro, o barbeiro já vêm escolhidos: nada a tocar além do horário
@@ -39,23 +39,20 @@ test("A22: da home ao pagamento, as formas de reservar e o prazo vindo do expira
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/agendar");
   // WhatsApp com reserva manual (6D), as contas e o visitante
-  await expect(page.getByText("Prefere combinar pelo WhatsApp?")).toBeVisible();
+  await expect(page.getByText("Não achou o corte que quer?")).toBeVisible(); // a linha do WhatsApp da 25C-1 (D01) é o único contato
   await page.getByRole("button", { name: "Menu", exact: true }).click(); // no celular o menu fica recolhido
-  await expect(page.getByRole("link", { name: "Entrar ou criar conta" })).toHaveAttribute("href", "/entrar");
+  await expect(page.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/entrar");
   await page.getByRole("button", { name: "Fechar menu" }).click();
 
-  await page.getByRole("radio").first().check();
+  await page.getByRole("radio").first().click();
   const chip = page.locator(".chip-horario:not(.chip-indisponivel)").first();
   await chip.click();
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
   await expect(page).toHaveURL(/\/agendar\/dados\?/);
 
   await expect(page.getByRole("link", { name: "Entrar" }).last()).toBeVisible();
-  await page.getByRole("button", { name: "Continuar sem conta" }).click();
-  await page.getByLabel("Nome").fill("Visitante Fluido");
-  await page.getByLabel("E-mail").fill(emailUnico("fluido"));
-  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000007");
-  await page.getByRole("button", { name: "Reservar" }).click();
+  await preencherVisitante(page, { nome: "Visitante Fluido", email: emailUnico("fluido"), whatsapp: "11900000007" });
+  await enviarPagamento(page, "Pix");
 
   await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   // o prazo é um cronômetro (expiraEm), com tempo restante até 60 min (D121), e não um número escrito na tela de agendar
@@ -83,7 +80,7 @@ test("WA-3 e WA-7: pedir o horário pelo WhatsApp não cria reserva, mostra a no
 
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/agendar");
-  await page.getByRole("radio").first().check();
+  await page.getByRole("radio").first().click();
   await page.locator(".chip-horario:not(.chip-indisponivel)").first().click();
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
   await expect(page).toHaveURL(/\/agendar\/dados\?/);

@@ -29,10 +29,10 @@ class AuditoriaCadastrosIT extends CadastrosBase {
         OffsetDateTime inicio = as(14, 0);
 
         String servico = idDe(postJson("/admin/servicos", admin, """
-                { "nome": "%s", "duracaoMin": 30, "precoCentavos": 3500 }
+                { "nome": "%s", "duracaoMin": 60, "precoCentavos": 3500 }
                 """.formatted(NOME_DO_SERVICO)).andExpect(status().isCreated()));
         put("/admin/servicos/" + servico, admin, """
-                { "nome": "%s", "duracaoMin": 30, "precoCentavos": 4000, "ativo": true, "version": 0 }
+                { "nome": "%s", "duracaoMin": 60, "precoCentavos": 4000, "ativo": true, "version": 0 }
                 """.formatted(NOME_DO_SERVICO)).andExpect(status().isOk());
         String barbeiro = idDe(postJson("/admin/barbeiros", admin, """
                 { "nomeExibicao": "%s" }
@@ -97,12 +97,12 @@ class AuditoriaCadastrosIT extends CadastrosBase {
     void recusadaNaoAudita() throws Exception {
         Conta admin = admin();
         postJson("/admin/servicos", admin, """
-                { "nome": "Corte", "duracaoMin": 30, "precoCentavos": 3500 }
+                { "nome": "Corte", "duracaoMin": 60, "precoCentavos": 3500 }
                 """).andExpect(status().isCreated());
         assertThat(linhasDeAuditoria()).isEqualTo(1);
 
         postJson("/admin/servicos", admin, """
-                { "nome": "corte", "duracaoMin": 30, "precoCentavos": 3500 }
+                { "nome": "corte", "duracaoMin": 60, "precoCentavos": 3500 }
                 """).andExpect(status().isConflict());
         put("/admin/barbeiros/" + UUID.randomUUID() + "/jornada", admin, "[]").andExpect(status().isNotFound());
         put("/admin/configuracao", admin, """

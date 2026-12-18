@@ -12,7 +12,8 @@ function base(): string {
 
 export function criarCliente(baseUrl: string = base()) {
   // `fetch` resolvido na hora da chamada (e não na criação) para os testes poderem interceptar.
-  return createClient<paths>({ baseUrl, fetch: (req) => globalThis.fetch(req) });
+  const cliente = createClient<paths>({ baseUrl, fetch: (req) => globalThis.fetch(req) });
+  return cliente;
 }
 
 let instancia: ReturnType<typeof criarCliente> | undefined;

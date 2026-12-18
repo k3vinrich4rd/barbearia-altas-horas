@@ -83,10 +83,10 @@ class AcessoAdminIT extends PainelBase {
         UUID barbeiro = UUID.randomUUID();
         UUID folga = UUID.randomUUID();
         String servico = """
-                { "nome": "Corte", "duracaoMin": 30, "precoCentavos": 4500 }
+                { "nome": "Corte", "duracaoMin": 60, "precoCentavos": 4500 }
                 """;
         String servicoAlterado = """
-                { "nome": "Corte", "duracaoMin": 30, "precoCentavos": 4500, "ativo": true, "version": 0 }
+                { "nome": "Corte", "duracaoMin": 60, "precoCentavos": 4500, "ativo": true, "version": 0 }
                 """;
         String barbeiroNovo = """
                 { "nomeExibicao": "Bruno" }

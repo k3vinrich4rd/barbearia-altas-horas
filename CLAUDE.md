@@ -16,7 +16,7 @@ Nenhuma linha de código de produção sem **spec aprovada** em `docs/sdd/fatia-
 | schema do banco | `backend/src/main/resources/db/migration/` (a verdade) |
 | critérios de aceite da fatia atual | `docs/sdd/fatia-N-*.md` |
 | roteiro de teste para visitantes | `docs/guia-testes.md` |
-| identidade visual do frontend (cores, tipografia, espaçamento, componentes, telas) | design system da Barbearia: https://claude.ai/code/artifact/61cecde3-94bd-40d0-88df-c2497b69a29a (ler o `project/README.md` dele e seguir os tokens; não decidir visual por conta própria; `docs/assets/` não muda de nome) |
+| identidade visual do frontend (cores, tipografia, espaçamento, componentes, telas) | design system da Barbearia: https://claude.ai/code/artifact/61cecde3-94bd-40d0-88df-c2497b69a29a (ler o `project/README.md` dele e seguir os tokens; não decidir visual por conta própria; `docs/assets/` não muda de nome). **As telas finais de 07/12/2026 estão em `frontend/design/telas-versao-final/` (PDF + imagens + índice com textos) e prevalecem em layout e conteúdo sobre o artifact e sobre a tabela "Telas da Fatia 7"; o front só está pronto quando cada tela bate com a imagem (diferenças só com aprovação do Kevin)** |
 
 Pergunta em linguagem natural sobre a documentação: RAG em `ferramentas/rag` (`docs/ia/rag-vetorial.md`), se o banco `rag-db` estiver no ar.
 

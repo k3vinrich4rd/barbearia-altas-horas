@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | aprovada pelo Kevin em 05/12/2026 (9h20 BRT), com a decisão 1 mudada às 9h23 e o acréscimo das 9h22 · **23A** implementada na branch `feature/ux-ilustracoes-icones-23a` · **23B** implementada na branch `feature/ux-ilustracoes-23b` (sai da `develop`, que já tem a 23A) · 23C planejada |
+| **Status** | aprovada pelo Kevin em 05/12/2026 (9h20 BRT), com a decisão 1 mudada às 9h23 e o acréscimo das 9h22 · **23A** implementada na branch `feature/ux-ilustracoes-icones-23a` · **23B** implementada na branch `feature/ux-ilustracoes-23b` (sai da `develop`, que já tem a 23A) · 23C **não será feita** (D234: o design final de 07/12/2026 prevalece; a Fatia 25 tira as cores e os desenhos que não estão no PDF) |
 | **Base** | 23A: `develop` em cce48d3 (com a Fatia 22, PR #199, e o PR #176) · 23B: sai da `develop` em 071c089, que já tem a 23A (merge do PR #201) |
 | **Origem** | proposta “fatia 23 ilustrações de barbearia” (Drive, 05/12/2026): o Kevin achou o site vazio e pediu mais cara de barbearia e de agenda, com desenhos |
 | **Decisão** | D232: desenhos próprios em SVG no código; cor só em dois tons novos de desenho (vermelho e azul do poste); poste estático; ícone pelo nome do serviço; 3 PRs; poste e cadeira a partir do tablet; textura só em faixas |
@@ -54,12 +54,12 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 
 | # | Onde | Critério | Teste |
 |---|---|---|---|
-| A1 | Home e /agendar | Cada serviço tem 1 desenho, escolhido pelo nome (mapa da seção 2, item 3); um serviço desconhecido fica com a tesoura. No /agendar o sobretítulo ganha a tesoura. | `ilustracoes-23a.test.tsx` |
+| A1 | Home e /agendar | Cada serviço tem 1 desenho, escolhido pelo nome (mapa da seção 2, item 3); um serviço desconhecido fica com a tesoura. No /agendar o sobretítulo ganha a tesoura. **substituído pela Fatia 25 (A8)** (D234). | `ilustracoes-23a.test.tsx` |
 | A2 | Todos os desenhos | Decorativos: `aria-hidden="true"`, `focusable="false"`, sem `title`, `desc`, `role` ou `alt`. Os nomes acessíveis dos rádios, links e títulos não mudam. | `ilustracoes-23a.test.tsx` · `ilustracoes-23a.spec.ts` |
 | A3 | Peso | Cada desenho tem até 3 KB; todos os `<svg>` da home, juntos e com gzip, cabem em 1,5 KB (1.536 bytes). | `ilustracoes-23a.test.tsx` · `ilustracoes-23a.spec.ts` |
-| A4 | Tokens | A cor dos desenhos vem só de `var(--desenho-destaque)` e `var(--desenho-agenda)`; os primitivos `vermelho-poste` e `azul-poste` estão em `design/tokens.json` com a D232 no uso; nenhum hex solto no CSS; no alto contraste os dois viram `currentColor`. | `ilustracoes-23a.test.tsx` |
-| A5 | Contraste | Os dois tons passam de 3:1 contra o fundo e a superfície dos dois temas e contra o cartão marcado; na página real, todo desenho da home e do /agendar passa de 3:1 contra o fundo atrás dele, nos temas escuro, claro e alto contraste. | `ilustracoes-23a.test.tsx` · `ilustracoes-23a.spec.ts` |
-| A6 | /agendar, cartão marcado | O desenho do serviço marcado continua visível, a 3:1 ou mais contra o fundo invertido do cartão, nos três temas. | `ilustracoes-23a.spec.ts` |
+| A4 | Tokens | A cor dos desenhos vem só de `var(--desenho-destaque)` e `var(--desenho-agenda)`; os primitivos `vermelho-poste` e `azul-poste` estão em `design/tokens.json` com a D232 no uso; nenhum hex solto no CSS; no alto contraste os dois viram `currentColor`. **substituído pela Fatia 25 (A7)** (D234). | `ilustracoes-23a.test.tsx` |
+| A5 | Contraste | Os dois tons passam de 3:1 contra o fundo e a superfície dos dois temas e contra o cartão marcado; na página real, todo desenho da home e do /agendar passa de 3:1 contra o fundo atrás dele, nos temas escuro, claro e alto contraste. **substituído pela Fatia 25 (A1)** (D234). | `ilustracoes-23a.test.tsx` · `ilustracoes-23a.spec.ts` |
+| A6 | /agendar, cartão marcado | O desenho do serviço marcado continua visível, a 3:1 ou mais contra o fundo invertido do cartão, nos três temas. **substituído pela Fatia 25 (A8)** (D234). | `ilustracoes-23a.spec.ts` |
 | A7 | Home e /agendar, 360 e 1280 | Sem rolagem horizontal; cada desenho tem 32 × 32 px fixos (sem CLS), não recebe clique e não cobre nenhum texto do seu bloco. | `ilustracoes-23a.spec.ts` |
 | A8 | Home e /agendar, 360 e 1280 | Axe WCAG 2.2 AA (`wcag22aa`) com 0 violações. | `ilustracoes-23a.spec.ts` |
 | A9 | Home a 360 | O LCP continua sendo o título do herói (`h1`), e nenhum desenho fica acima dele. Medição real no navegador do E2E (`PerformanceObserver` de `largest-contentful-paint`), não pelo Lighthouse. | `ilustracoes-23a.spec.ts` |
@@ -69,12 +69,12 @@ O cartão de serviço marcado tem fundo branco (tema escuro) ou preto (tema clar
 
 | # | Onde | Critério | Teste |
 |---|---|---|---|
-| A11 | Quem somos | Poste (faixas em `vermelho-poste`, branco e `azul-poste`, estático) e cadeira aparecem só a partir de 48rem; no celular não existem na tela. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
+| A11 | Quem somos | Poste (faixas em `vermelho-poste`, branco e `azul-poste`, estático) e cadeira aparecem só a partir de 48rem; no celular não existem na tela. **substituído pela Fatia 25 (A8)** (D234). | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
 | A12 | Onde estamos | A foto da fachada dá lugar à ilustração SVG da barbearia (porta de vidro, logo de 1997, 313, parede e calçada), sem canos e sem pessoas, com `role="img"` e o alt descritivo da Fatia 21 adaptado; ocupa a caixa sem faixa vazia. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
 | A13 | Peso | Cada desenho até 3 KB (a fachada até 6 KB); todos os `<svg>` da home, com gzip, cabem em 6 KB; nenhuma requisição de imagem nova. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
-| A14 | Contraste e tokens | Faixas e destaques passam de 3:1 nos três temas; só tokens. No alto contraste do sistema (`@media (forced-colors: active)`), todos os desenhos usam `currentColor`. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
-| A15 | Layout | Divisor, kit, faixa e cantos não cobrem texto; sem rolagem horizontal a 360 e 1280; textura só em faixa. | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
-| A16 | Desempenho | LCP a 360 continua o título e CLS 0, medidos no navegador do E2E (`PerformanceObserver` de `largest-contentful-paint` e `layout-shift`), não pelo Lighthouse; desenhos abaixo da dobra em seção com `content-visibility: auto` e tamanho reservado. No `/agendar` a 1280, a lista de serviços reserva a altura de 2 linhas de cartões e não empurra mais o “Dia” (CLS 0,023 medido na QA do PR #201, anterior a esta fatia; agora abaixo de 0,01). | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
+| A14 | Contraste e tokens | Faixas e destaques passam de 3:1 nos três temas; só tokens. No alto contraste do sistema (`@media (forced-colors: active)`), todos os desenhos usam `currentColor`. **substituído pela Fatia 25 (A6)** (D234). | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
+| A15 | Layout | Divisor, kit, faixa e cantos não cobrem texto; sem rolagem horizontal a 360 e 1280; textura só em faixa. **substituído pela Fatia 25 (A4)** (D234). | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
+| A16 | Desempenho | LCP a 360 continua o título e CLS 0, medidos no navegador do E2E (`PerformanceObserver` de `largest-contentful-paint` e `layout-shift`), não pelo Lighthouse; desenhos abaixo da dobra em seção com `content-visibility: auto` e tamanho reservado. No `/agendar` a 1280, a lista de serviços reserva a altura de 2 linhas de cartões e não empurra mais o “Dia” (CLS 0,023 medido na QA do PR #201, anterior a esta fatia; agora abaixo de 0,01). **substituído pela Fatia 25 (A9)** (D234). | `ilustracoes-23b.test.tsx` · `ilustracoes-23b.spec.ts` |
 | A17 | Acessibilidade | Axe `wcag22aa` 0 na home a 360 e 1280. | `ilustracoes-23b.spec.ts` |
 | A18 | Sem fotos de clientes | A home não carrega nenhuma foto além das já aprovadas (a fachada do herói e as fotos do Eduardo sozinho: retrato e trajetória); nenhuma imagem nova entra em `docs/assets` (de onde o build copia `frontend/public/assets`). | `ilustracoes-23b.test.tsx` |
 

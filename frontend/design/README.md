@@ -1,5 +1,7 @@
 # Barbearia Altas Horas
 
+> **⚠️ Referência final de layout e conteúdo: [`telas-versao-final/`](telas-versao-final/README.md) (07/12/2026).** As 55 telas do PDF "Barbearia Altas Horas · site e painel · versão final" (site no computador e no celular, agendamento, painel do Eduardo) são a referência oficial. Em caso de conflito, **elas prevalecem sobre a tabela "Telas da Fatia 7" e sobre o canvas/artifact antigo**. O front só está pronto quando cada tela bate com a imagem, com o critério de pronto do [índice das telas](telas-versao-final/README.md#-critério-de-pronto-para-quem-implementar-grok-claude-copilot-ou-pessoa). Os **tokens** (cores, fontes, espaço, raios) continuam valendo; o que este arquivo diz sobre tokens, acessibilidade e estados continua válido, **exceto** onde a seção "Ajustes pela versão final" abaixo corrige.
+
 A identidade visual da **Barbearia Altas Horas**, de Eduardo Candido, no Jardim Bonança, em Osasco, desde 1997. Este design system é a fonte da verdade visual da agenda online e do site (Next.js, Fatia 7 do projeto). Ele foi tirado do repositório [`k3vinrich4rd/barbearia-altas-horas`](https://github.com/k3vinrich4rd/barbearia-altas-horas) (`main@3f259ff`): os grafismos de `docs/assets/`, o logo, as fotos e o README. A barbearia real (fachada, adesivos no vidro, parede xadrez) serviu de referência.
 
 > **Para quem vai implementar (pessoa ou IA):** leia este arquivo inteiro antes de escrever qualquer CSS. Use os tokens pelo nome (`var(--acao-fundo)`), nunca o valor solto. O que estiver marcado **PROPOSTA** ainda não está no código e pode mudar.
@@ -16,8 +18,9 @@ Preto e branco, xadrez e serifa: o adesivo redondo do vidro, a parede xadrez atr
 - **Tom.** Direto, caloroso, de bairro. Frases curtas e concretas: "cadeira vazia é tempo perdido", "horário garantido, pago antes". Nada de jargão de startup ("revolucione", "experiência única").
 - **Números reais.** Datas, prêmios, horários e preços saem do código ou do README, nunca de estimativa: desde **1997**, dois prêmios em **2017**, terça a sábado das **7h às 20h**, almoço das **12h às 13h**.
 - **O prazo para pagar vem da API** (`expiraEm`; hoje são 3 minutos). Nunca escreva os minutos fixos no layout: mostre o contador e, em textos de ajuda, "no prazo mostrado na tela".
-- **Grade e duração são coisas diferentes.** A **grade** da agenda é de 30 em 30 min: são os horários de início possíveis. A **duração** de todos os serviços é **60 min**, então cada atendimento ocupa **2 casas** da grade, e a terça tem **22 horários** de início. Escreva "horários a cada 30 min" para a grade e "60 min" para o serviço; nunca "serviço de 30 min".
-- **Nomes dos serviços** como estão no catálogo: Corte Clássico / Social, Corte Degradê / Fade / Navalhado, Corte Moderno / Visagismo (tesoura), Barba Completa / Desenhada, Acabamento (pezinho) / Sobrancelha, todos com 60 min. Preço sempre em `R$ 45,00` (com vírgula e espaço).
+- **Horários de 1 em 1 hora (versão final, 07/12/2026).** Cada serviço dura **1 hora** e começa sempre em **hora cheia** (9h, 10h, 11h...). Não existe grade de 30 em 30 min. Atendimento de terça a sábado, 7h às 20h, com almoço das 12h às 13h; domingo e segunda fechado.
+- **Até 3 serviços juntos.** Cada serviço ocupa 1 hora seguida: corte + barba = 2 horas (R$ 75); corte + barba + sobrancelha = 3 horas (R$ 95). Na tela, o cliente só vê horários em que cabem todas as horas somadas ("só aparecem horários com 2 horas livres seguidas").
+- **Nomes dos serviços** como aparecem nas telas finais (A04, B04, E06, F03): Corte clássico / social R$ 45, Degradê / fade / navalhado R$ 55, Moderno / visagismo R$ 60 (tesoura), Barba completa / desenhada R$ 30, Acabamento / sobrancelha R$ 20, **Descoloração / platinado R$ 80 (química)**, todos com 60 min. Preço na lista do site como `R$ 45`; no Pix como `R$ 45,00`.
 - **Caixa alta** só em rótulos curtos (dias da semana, "AGENDA · ALTAS HORAS", botões). Títulos e frases vão em caixa normal.
 - **Português do Brasil**, com acentos ("Clássico", "Bonança", "degradê").
 - **Emoji:** o README do GitHub usa emoji (✂️ 💳 🔒), mas **a interface não usa**. No site, os únicos símbolos são os do logo: ★ e ✂.
@@ -70,8 +73,8 @@ A agenda é o coração do produto. O estado de cada horário tem uma forma, nã
 
 | Estado | Forma | Tokens |
 | --- | --- | --- |
-| Livre | célula vazia em `superficie`, contorno `borda`, linha tracejada (3 5) no meio | `superficie`, `borda` |
-| Confirmado (pago) | bloco sólido arredondado, ocupando as 2 casas do serviço, texto `micro` | `status-confirmado`, `status-confirmado-texto`, `radius-sm` |
+| Livre | célula vazia em `superficie`, contorno `borda`, linha tracejada (3 5) no meio (na grade do painel, o texto cinza "livre") | `superficie`, `borda` |
+| Confirmado (pago) | bloco sólido arredondado, ocupando as horas do serviço (1 hora por serviço somado), texto `micro` | `status-confirmado`, `status-confirmado-texto`, `radius-sm` |
 | Aguardando pagamento | só contorno tracejado (5 4), texto na mesma cor; no painel, com o tempo que falta ("2 min") | `status-aguardando`, `radius-sm` |
 | Almoço (12h–13h) | listras diagonais a 45°, rótulo em CAIXA ALTA espaçada | `almoco-fundo`, `almoco-listra`, `almoco-texto` |
 | Fechado (domingo e segunda) | o dia não aparece na grade | — |
@@ -117,12 +120,13 @@ O checkout mostra um contador regressivo grande e sempre visível, no topo do re
 - Algarismos em `contador` (mm:ss) com "para pagar" ao lado, e uma barra horizontal que esvazia (`texto` sobre `borda`). O tempo é calculado a partir de `expiraEm`, que vem da API.
 - **Leitor de tela:** o contador tem `role="timer"` e não fala a cada segundo. Uma região `aria-live="polite"` à parte avisa a cada minuto e aos 30 segundos ("Faltam 2 minutos para pagar").
 - **Último minuto:** a barra passa a listrada (as listras do almoço) e aparece o texto "Falta menos de 1 minuto". A mudança é de forma e de texto, não de cor.
-- **Tempo esgotado:** o contador some e entra o aviso "O tempo acabou e o horário voltou para a agenda." com o botão principal "Escolher outro horário".
+- **Tempo esgotado (C08):** a tela de Pix esmaece e entra um ícone de relógio, o título "O tempo para pagar acabou", o texto "Este Pix não vale mais e o horário foi liberado. Se ainda estiver livre, é só escolher de novo.", o botão principal "Escolher horário de novo" e o secundário "Falar com o Eduardo".
+- **Mais tempo (C07, D05):** com menos de 1 minuto, aparece a caixa "O tempo está acabando / Ainda não recebemos o seu Pix. Precisa de mais tempo?" e o botão "Mais 2 minutos"; "Sempre que faltar 1 minuto, você pode pedir mais tempo, até 10 vezes." O tempo inicial é de 3 minutos.
 - Com "Sem animação", a barra muda em degraus de 10 segundos, sem transição.
 
 ## WhatsApp do barbeiro
 
-Para quem não quer marcar pelo app, a home e a tela de serviço e horário têm uma saída **"Prefere combinar pelo WhatsApp?"**: botão secundário com ícone de balão de conversa e o texto "Falar com o Eduardo no WhatsApp". O link é `https://wa.me/55` + o número público do barbeiro, que vem da API; se o barbeiro não tiver número, o bloco não aparece. O `aria-label` avisa que o link abre o WhatsApp. Nunca é o botão principal da tela: o principal continua sendo agendar.
+Para quem não quer marcar pelo app, a home tem o botão secundário **"Combinar pelo WhatsApp"** (ícone de balão de conversa), e a tela de horário traz a linha "Não achou o corte que quer? Pergunte ao Eduardo no WhatsApp" (link sublinhado). Na tela de horários livres do Eduardo (C10, D07) o botão é "Pedir este horário no WhatsApp" / "Pedir no WhatsApp", com a mensagem pronta. O link é `https://wa.me/55` + o número público do barbeiro, que vem da API; se o barbeiro não tiver número, o bloco não aparece. O `aria-label` avisa que o link abre o WhatsApp. Nunca é o botão principal da tela: o principal continua sendo agendar.
 
 ## Formulários
 
@@ -146,6 +150,8 @@ Para quem não quer marcar pelo app, a home e a tela de serviço e horário têm
 - **Painel, tela "Alcance":** uma tabela de verdade (`<table>` com `<caption>`), cidade e seus bairros abaixo, com o percentual em texto e uma barra horizontal monocromática (`texto` sobre `superficie`, `aria-hidden`). Grupo com menos de 5 atendimentos mostra "menos de 5" em `texto-suave`, sem barra e sem número. "Outras cidades" e "Outros bairros" sempre por último. Estado vazio: "Ainda não há atendimentos suficientes para mostrar o alcance."
 
 ## Telas da Fatia 7
+
+> **Esta tabela é histórica.** O layout e o conteúdo oficiais de cada tela estão nas [telas da versão final](telas-versao-final/README.md); onde o canvas (`*.dc.html`) e as telas finais divergirem, valem as telas finais. Telas que existem no canvas mas **não** estão no PDF final (política de privacidade, meus dados, alcance com tabela, auditoria, troca de senha, estados) seguem o canvas e os tokens até haver tela nova.
 
 O design de cada tela fica no canvas "Site · Barbearia Altas Horas". A spec da Fatia 7 marca o acabamento das telas sem design como "aguarda design".
 
@@ -187,6 +193,19 @@ A meta é **WCAG 2.2 nível AA** e a **ABNT NBR 17225**, a norma brasileira de a
 - **Agendamento.** Grupos de opções com rótulo (`role="group"` + `aria-labelledby`), escolha marcada por forma (bloco invertido) e por `aria-pressed`, contagem de horários livres, e a política de não cancelamento num checkbox obrigatório antes de pagar, como exige a regra R18 do projeto.
 
 **Interações da página** (todas funcionam por teclado): linha do tempo clicável (1994, 1997, 2017, hoje), galeria com miniaturas e setas anterior/próxima, perguntas frequentes em `<details>` e cartões de serviço com botão de agendar. O estilo segue as tendências atuais sem trair a marca: tipografia grande, blocos em grade e microinterações, sem 3D, gradientes ou cores novas.
+
+## Ajustes pela versão final (07/12/2026)
+
+O PDF final mudou ou acrescentou o seguinte em relação ao que este arquivo dizia antes. **Vale o PDF.**
+
+- **Grade:** de hora em hora, em hora cheia (antes: 30 em 30 min, 22 horários por dia).
+- **Serviços:** são 6, com **Descoloração / platinado (R$ 80, 60 min · química)**; "Acabamento (pezinho) / Sobrancelha" virou **Acabamento / sobrancelha**; nomes sem o prefixo "Corte" (Degradê / fade / navalhado, Moderno / visagismo).
+- **Soma de serviços:** até 3 serviços juntos, 1 hora cada, escolhidos na própria tela de horário ("Adicionar outro serviço"); o resumo mostra duração e total.
+- **Equipe:** quando o dia do Eduardo está completo, a tela avisa e mostra os horários dos barbeiros da equipe (C04, D02). O barbeiro da equipe vê só a própria agenda e marca os próprios clientes (E12, E13, F07).
+- **Pagamento:** o formulário do visitante pede **nome, e-mail, WhatsApp e CPF** (o banco pede o CPF para o Pix; o campo aparece mascarado), mais a caixa "Li e aceito a política de agendamento". A tela final **não mostra CEP** no agendamento do visitante.
+- **Pix:** 3 minutos para pagar, "Mais 2 minutos" até 10 vezes; código `K7Q-29M` (exemplo) na confirmação e "Adicionar à minha agenda".
+- **Painel do Eduardo:** menu com Agenda, Reserva manual (fechar horário do WhatsApp), Pendências de pagamento, Cadastros (serviços, equipe, horários), Férias e folgas, Alcance, Novidades, Notificações e Auditoria; convite de profissional por link de uso único de 48 horas com QR; férias e folgas em calendário.
+- **Home:** nova ordem (topo, números e frase, Como marcar com três jeitos i/ii/iii, Serviços, O salão, Quem somos com linha do tempo e prêmios, Pagamento e Onde estamos, chamada final). A seção "De onde vêm nossos clientes" **não aparece** na home final.
 
 ## Logo
 

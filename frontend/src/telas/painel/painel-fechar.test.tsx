@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { BFF, delay, erro, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { definirBusca, zerarNavegacao } from "@/testes/navegacao";
 import { agendamentoAdmin, colunaDoDia, gradeDoDia, resumoDoMes, SESSAO_BARBEIRO } from "@/testes/painel";
-import { fixarRelogio, renderizar } from "@/testes/render";
+import { fixarRelogio, renderizar, abrirReserva, itemDaLista } from "@/testes/render";
 import { PainelAgenda } from "./PainelAgenda";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
@@ -46,24 +46,24 @@ describe("fechar atendimento", () => {
       }),
     );
     const { user, unmount } = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
-    const item = (await screen.findByText(/Rafael Souza/, { selector: "li *" })).closest("li") as HTMLElement;
+    const item = await abrirReserva(/Rafael Souza/);
 
     // sucesso: PATCH com status e version = 3; durante o envio os botões ficam desabilitados
-    await user.click(within(item).getByRole("button", { name: "Concluído" }));
+    await user.click(within(item).getByRole("button", { name: "Atendimento feito" }));
     expect(within(item).getByRole("button", { name: "Não compareceu" })).toBeDisabled();
     expect(await screen.findByText("Atendimento concluído.")).toBeInTheDocument();
     expect(screen.getByText("Atendimento concluído.").closest("[role=status]")).not.toBeNull();
     expect(corpos[0]).toEqual({ status: "CONCLUIDO", version: 3 });
-    await vi.waitFor(() => expect(item).toHaveAttribute("data-estado", "concluido"));
-    expect(within(item).queryByRole("button", { name: "Concluído" })).toBeNull();
+    await vi.waitFor(() => expect(itemDaLista(/Rafael Souza/)).toHaveAttribute("data-estado", "concluido"));
+    expect(within(itemDaLista(/Rafael Souza/)).queryByRole("button", { name: "Atendimento feito" })).toBeNull();
     expect(leituras.n).toBe(1); // só o item mudou: a agenda não foi lida de novo
     unmount();
 
     // antes do início: 422 TRANSICAO_INVALIDA vira texto claro
     servidor.use(http.patch(`${BFF}/admin/agendamentos/:id/status`, () => erro(422, "TRANSICAO_INVALIDA")));
     const segundo = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
-    const item2 = (await screen.findByText(/Rafael Souza/, { selector: "li *" })).closest("li") as HTMLElement;
-    await segundo.user.click(within(item2).getByRole("button", { name: "Concluído" }));
+    const item2 = await abrirReserva(/Rafael Souza/);
+    await segundo.user.click(within(item2).getByRole("button", { name: "Atendimento feito" }));
     expect(await screen.findByText("Só dá para fechar o atendimento depois do horário de início.")).toBeInTheDocument();
     segundo.unmount();
 
@@ -72,8 +72,8 @@ describe("fechar atendimento", () => {
     agenda(leiturasConflito);
     servidor.use(http.patch(`${BFF}/admin/agendamentos/:id/status`, () => erro(409, "CONFLITO_DE_VERSAO")));
     const terceiro = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
-    const item3 = (await screen.findByText(/Rafael Souza/, { selector: "li *" })).closest("li") as HTMLElement;
-    await terceiro.user.click(within(item3).getByRole("button", { name: "Concluído" }));
+    const item3 = await abrirReserva(/Rafael Souza/);
+    await terceiro.user.click(within(item3).getByRole("button", { name: "Atendimento feito" }));
     expect(await screen.findByText(/Alguém mexeu neste agendamento antes de você/)).toBeInTheDocument();
     await vi.waitFor(() => expect(leiturasConflito.n).toBe(2));
     terceiro.unmount();
@@ -88,14 +88,14 @@ describe("fechar atendimento", () => {
       }),
     );
     const quarto = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
-    const item4 = (await screen.findByText(/Rafael Souza/, { selector: "li *" })).closest("li") as HTMLElement;
+    const item4 = await abrirReserva(/Rafael Souza/);
     await quarto.user.click(within(item4).getByRole("button", { name: "Não compareceu" }));
     const dialogo = screen.getByRole("dialog");
     expect(dialogo).toHaveTextContent("O valor pago fica retido");
     expect(faltas).toHaveLength(0);
     await quarto.user.click(within(dialogo).getByRole("button", { name: "Confirmar falta" }));
     await vi.waitFor(() => expect(faltas[0]).toEqual({ status: "NAO_COMPARECEU", version: 3 }));
-    await vi.waitFor(() => expect(item4).toHaveAttribute("data-estado", "nao-compareceu"));
-    expect(item4).toHaveTextContent("Não compareceu");
+    await vi.waitFor(() => expect(itemDaLista(/Rafael Souza/)).toHaveAttribute("data-estado", "nao-compareceu"));
+    expect(itemDaLista(/Rafael Souza/)).toHaveTextContent("Não compareceu");
   });
 });

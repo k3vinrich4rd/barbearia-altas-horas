@@ -32,3 +32,7 @@ Confira, nesta ordem: o diff cumpre os critérios da spec citada; há teste para
 
 ## Git
 Branch a partir da `develop`; commits semânticos em português; PR para a `develop`. Nunca para a `main`.
+
+## Visual do front (obrigatório)
+- As telas finais de 07/12/2026 em `frontend/design/telas-versao-final/` (PDF, imagens e índice com os textos) são a **referência oficial** de layout e conteúdo do site e do painel. Entregue **exatamente** igual, em 1440 px e 390 px; diferença só com aprovação do Kevin, listada na PR. Tokens em `frontend/design/tokens.json` (sem cor de destaque; botão principal branco; títulos Playfair Display com trecho em itálico).
+- Horários de 1 em 1 hora, em hora cheia; até 3 serviços juntos (1 hora cada).

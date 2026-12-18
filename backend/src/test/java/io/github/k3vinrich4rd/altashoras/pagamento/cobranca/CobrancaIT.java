@@ -1,5 +1,10 @@
 package io.github.k3vinrich4rd.altashoras.pagamento.cobranca;
 
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.MASCARADO;
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.DIGITOS;
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.INICIO;
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.COM_DIGITO_ERRADO;
+
 import static io.github.k3vinrich4rd.altashoras.pagamento.PagamentosDeTeste.CPF;
 import static io.github.k3vinrich4rd.altashoras.pagamento.PagamentosDeTeste.as;
 import static io.github.k3vinrich4rd.altashoras.pagamento.PagamentosDeTeste.chaveNova;
@@ -96,17 +101,17 @@ class CobrancaIT {
                 .andExpect(jsonPath("$.pix.qrCodeBase64").value("UVJDT0RFLUZBTFNP"))
                 .andExpect(jsonPath("$.pix.expiraEm").value("2026-11-17T08:03:00-03:00"))
                 .andExpect(jsonPath("$.cartao").doesNotExist())
-                .andExpect(jsonPath("$.cpfMascarado").value("***.***.***-25"));
+                .andExpect(jsonPath("$.cpfMascarado").value(MASCARADO));
 
         assertThat(gateway.chamadasDeCriar.get()).isEqualTo(1);
         // O CPF só passa pela API: nenhuma coluna da cobrança (nem do resto do banco que a toca) o guarda.
         String linha = jdbc.queryForObject("SELECT row_to_json(c)::text FROM cobranca c WHERE reserva_id = ?::uuid",
                 String.class, reserva.id());
-        assertThat(linha).doesNotContain("52998224725").doesNotContain("529.982").contains("PENDENTE");
+        assertThat(linha).doesNotContain(DIGITOS).doesNotContain(INICIO).contains("PENDENTE");
         String reservaNoBanco = jdbc.queryForObject(
                 "SELECT row_to_json(r)::text || coalesce((SELECT row_to_json(g)::text FROM reserva_guest g WHERE g.reserva_id = r.id), '') "
                         + "FROM reserva r WHERE r.id = ?::uuid", String.class, reserva.id());
-        assertThat(reservaNoBanco).doesNotContain("52998224725").doesNotContain("529.982");
+        assertThat(reservaNoBanco).doesNotContain(DIGITOS).doesNotContain(INICIO);
     }
 
     @Test
@@ -157,7 +162,7 @@ class CobrancaIT {
     void cpfEChave() throws Exception {
         ReservaGuest reserva = reservarComoVisitante(mvc, barbeiro, servico, as(11, 30));
 
-        cobrarComoVisitante(mvc, reserva, chaveNova(), corpoDaCobranca(reserva.id(), "PIX", "529.982.247-24", versao))
+        cobrarComoVisitante(mvc, reserva, chaveNova(), corpoDaCobranca(reserva.id(), "PIX", COM_DIGITO_ERRADO, versao))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("CPF_INVALIDO"));
         mvc.perform(post("/pagamentos/cobrancas").contentType(MediaType.APPLICATION_JSON)

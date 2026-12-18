@@ -61,7 +61,7 @@ class CepDegradacaoIT extends CepTesteBase {
     private org.springframework.test.web.servlet.ResultActions mvcCadastro(String email) throws Exception {
         return mvc.perform(json(post("/auth/cadastro"), """
                 { "nome": "Cliente Teste", "email": "%s", "whatsapp": "(11) 90000-0001", "senha": "%s", "cep": "01001-000",
-                  "autorizaRegiao": true, "versaoTextoRegiao": "1.3" }
+                  "autorizaRegiao": true, "versaoTextoRegiao": "1.4" }
                 """.formatted(email, ContaDeTeste.SENHA)));
     }
 }

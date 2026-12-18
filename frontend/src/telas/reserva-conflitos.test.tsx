@@ -5,6 +5,8 @@ import { BFF, erro, http, HttpResponse, ligarServidor, servidor } from "@/testes
 import { definirBusca, roteador, zerarNavegacao } from "@/testes/navegacao";
 import { fixarRelogio, renderizar } from "@/testes/render";
 import { Agendar } from "./Agendar";
+import { cobrancaPix } from "@/testes/pagamento";
+import { preencherDados } from "@/testes/reserva-dados";
 import { ReservaDados } from "./ReservaDados";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
@@ -24,17 +26,15 @@ beforeEach(() => {
   servidor.use(
     http.get(`${BFF}/servicos`, () => HttpResponse.json(CINCO_SERVICOS)),
     http.get(`${BFF}/barbeiros`, () => HttpResponse.json([BARBEIRO])),
+    http.post(`${BFF}/pagamentos/cobrancas`, () => HttpResponse.json(cobrancaPix(), { status: 201 })),
   );
 });
 afterEach(() => vi.useRealTimers());
 
 async function reservar() {
   const r = renderizar(<ReservaDados />);
-  await r.user.click(await screen.findByRole("button", { name: "Continuar sem conta" }));
-  await r.user.type(screen.getByLabelText("Nome"), "Fulano");
-  await r.user.type(screen.getByLabelText("E-mail"), "fulano@exemplo.test");
-  await r.user.type(screen.getByLabelText("WhatsApp"), "11900000001");
-  await r.user.click(screen.getByRole("button", { name: "Reservar" }));
+  await preencherDados(r.user, { nome: "Fulano" });
+  await r.user.click(screen.getByRole("button", { name: "Gerar Pix" }));
   return r;
 }
 
@@ -73,8 +73,8 @@ describe("conflitos de reserva", () => {
     );
     definirBusca(volta.searchParams.toString());
     renderizar(<Agendar />);
-    expect(await screen.findByRole("button", { name: "11:00" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "10:00" })).toBeNull();
+    expect(await screen.findByRole("radio", { name: "11:00" })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "10:00" })).toBeNull();
     expect(screen.getByText(/Alguém pegou esse horário agorinha. Escolha outro logo abaixo./)).toBeInTheDocument();
     expect(leituras).toBeGreaterThanOrEqual(1); // o dia escolhido e a tira de 7 dias (Fatia 12C) consultam a disponibilidade
     (await import("@testing-library/react")).cleanup();

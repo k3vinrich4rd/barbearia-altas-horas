@@ -36,6 +36,10 @@ public class Servico {
     @Column(nullable = false)
     private boolean ativo;
 
+    /** 1.15.0 (D235): false = o serviço só entra sozinho numa reserva (422 SERVICO_NAO_SOMA numa lista de 2 ou 3). */
+    @Column(name = "soma_com_outro", nullable = false)
+    private boolean somaComOutro = true;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
 
@@ -51,6 +55,11 @@ public class Servico {
 
     public static Servico novo(String nome, @Nullable String descricao, int duracaoMin, long precoCentavos,
             Instant agora) {
+        return novo(nome, descricao, duracaoMin, precoCentavos, true, agora);
+    }
+
+    public static Servico novo(String nome, @Nullable String descricao, int duracaoMin, long precoCentavos,
+            boolean somaComOutro, Instant agora) {
         Servico servico = new Servico();
         servico.id = UUID.randomUUID();
         servico.nome = nome;
@@ -58,13 +67,18 @@ public class Servico {
         servico.duracaoMin = duracaoMin;
         servico.precoCentavos = precoCentavos;
         servico.ativo = true;
+        servico.somaComOutro = somaComOutro;
         servico.criadoEm = agora;
         servico.atualizadoEm = agora;
         return servico;
     }
 
+    /** {@code somaComOutro} nulo mantém o valor de hoje (o PUT sem o campo não muda o serviço sem querer, D235). */
     public void alterar(String nome, @Nullable String descricao, int duracaoMin, long precoCentavos, boolean ativo,
-            Instant agora) {
+            @Nullable Boolean somaComOutro, Instant agora) {
+        if (somaComOutro != null) {
+            this.somaComOutro = somaComOutro;
+        }
         this.nome = nome;
         this.descricao = descricao;
         this.duracaoMin = duracaoMin;
@@ -95,6 +109,10 @@ public class Servico {
 
     public boolean isAtivo() {
         return ativo;
+    }
+
+    public boolean isSomaComOutro() {
+        return somaComOutro;
     }
 
     public long getVersion() {

@@ -24,6 +24,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
     @Query("SELECT DISTINCT u.id FROM Usuario u JOIN u.papeis p WHERE u.id IN :ids AND u.ativo = true AND p = :papel")
     java.util.List<UUID> ativasComPapel(java.util.Collection<UUID> ids, String papel);
 
+    /** Todas as contas ativas com o papel (as do ADMIN são poucas): a regra da equipe (D235) acha o dono por aqui. */
+    @Query("SELECT DISTINCT u.id FROM Usuario u JOIN u.papeis p WHERE u.ativo = true AND p = :papel")
+    java.util.List<UUID> todasAtivasComPapel(String papel);
+
     /** O desligamento apaga a identidade social da conta de equipe (H33): nativo porque não há entidade. */
     @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = "DELETE FROM identidade_social WHERE usuario_id = :usuario", nativeQuery = true)

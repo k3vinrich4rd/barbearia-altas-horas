@@ -129,15 +129,15 @@ Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi
 
 <table>
 <tr><th align="left">Serviço</th><th>Tempo</th><th align="right">Valor</th></tr>
-<tr><td>✂️ Corte Clássico / Social</td><td align="center">60 min</td><td align="right"><kbd>R$ 45,00</kbd></td></tr>
-<tr><td>✂️ Corte Degradê / Fade / Navalhado</td><td align="center">60 min</td><td align="right"><kbd>R$ 55,00</kbd></td></tr>
-<tr><td>✂️ Corte Moderno / Visagismo (tesoura)</td><td align="center">60 min</td><td align="right"><kbd>R$ 60,00</kbd></td></tr>
-<tr><td>🪒 Barba Completa / Desenhada</td><td align="center">60 min</td><td align="right"><kbd>R$ 30,00</kbd></td></tr>
-<tr><td>🪒 Acabamento (pezinho) / Sobrancelha</td><td align="center">60 min</td><td align="right"><kbd>R$ 20,00</kbd></td></tr>
-<tr><td>✂️ Descoloração / Platinado (química)</td><td align="center">60 min</td><td align="right"><kbd>R$ 80,00</kbd></td></tr>
+<tr><td>✂️ Corte clássico / social</td><td align="center">60 min</td><td align="right"><kbd>R$ 45,00</kbd></td></tr>
+<tr><td>✂️ Degradê / fade / navalhado</td><td align="center">60 min</td><td align="right"><kbd>R$ 55,00</kbd></td></tr>
+<tr><td>✂️ Moderno / visagismo</td><td align="center">60 min</td><td align="right"><kbd>R$ 60,00</kbd></td></tr>
+<tr><td>🪒 Barba completa / desenhada</td><td align="center">60 min</td><td align="right"><kbd>R$ 30,00</kbd></td></tr>
+<tr><td>🪒 Acabamento / sobrancelha</td><td align="center">60 min</td><td align="right"><kbd>R$ 20,00</kbd></td></tr>
+<tr><td>✂️ Descoloração / platinado</td><td align="center">60 min</td><td align="right"><kbd>R$ 80,00</kbd></td></tr>
 </table>
 
-<sub>Sem combos. Preços, horários e regras são dados que o Eduardo muda no painel, sem mexer no código. Os cinco primeiros entram na migração V8 (20/11/2026); a descoloração/platinado entra na V10.</sub>
+<sub>Sem combos. Preços, horários e regras são dados que o Eduardo muda no painel, sem mexer no código. Os cinco primeiros entram na migração V8 (20/11/2026); a descoloração/platinado entra na V10; os nomes das telas finais entram na V21 (18/12/2026).</sub>
 
 <img src="docs/assets/agenda-semana.svg" width="100%" alt="Página da agenda: terça a sábado, das 7h às 20h, com a faixa do almoço das 12h às 13h e exemplos de horários confirmados e aguardando pagamento; todos em hora cheia (7h às 11h e 13h às 19h), com serviços de 60 minutos"/>
 
@@ -221,10 +221,10 @@ flowchart LR
 
 | 👤 Com cadastro | 🙋 Sem cadastro | 💬 WhatsApp |
 |:-:|:-:|:-:|
-| <img src="docs/midia/prints/fluxo-agendar-horarios.png" width="260" alt="Tela de agendar com o serviço escolhido, o dia e os horários livres"/> | <img src="docs/midia/prints/fluxo-agendar-dados.png" width="260" alt="Tela de dados do visitante: nome, e-mail e WhatsApp"/> | o cliente vê os horários livres e pede o horário com a mensagem pronta; o Eduardo trava no painel, e a vaga some da agenda |
+| <img src="frontend/design/telas-versao-final/C02-horario-com-servico-adicional.jpg" width="200" alt="Tela final de agendar: serviço, dias e horários de hora em hora"/> | <img src="frontend/design/telas-versao-final/C05-dados-e-forma-de-pagamento.jpg" width="200" alt="Tela final de dados e forma de pagamento: nome, e-mail, WhatsApp, CPF, Pix ou cartão"/> | o cliente vê os horários livres e pede o horário com a mensagem pronta; o Eduardo trava no painel, e a vaga some da agenda |
 | login e **Meus agendamentos** | nome, e-mail, WhatsApp e o código da reserva | **reserva manual**: confirmada, sem cobrança |
 
-<sub>Os prints do fluxo (horário e dados) foram tirados do front na máquina, contra a API no perfil `dev`, com dados fictícios e pagamento simulado (20/11/2026).</sub>
+<sub>As telas do fluxo (horário e dados) são do [design final de 07/12/2026](frontend/design/telas-versao-final/README.md), com dados de exemplo.</sub>
 
 <details>
 <summary><b>💬 O terceiro jeito, por dentro</b> (Ver horários livres, mensagem pronta e Abrir o WhatsApp)</summary>
@@ -314,7 +314,23 @@ Quando quiser: para hoje mesmo, desde que o horário ainda não tenha passado, o
 </div>
 
 
+## 🖼 Como o site vai ficar
+
+Estas são as **telas finais de 07/12/2026**, a referência oficial do site e do painel (o front é entregue igual a elas). São imagens de design, com dados de exemplo; os prints reais do beta estão mais abaixo. Índice completo, com os textos de cada uma das 55 telas e o critério de pronto: **[frontend/design/telas-versao-final](frontend/design/telas-versao-final/README.md)** · [PDF original](frontend/design/telas-versao-final/barbearia-telas-versao-final-2026-12-07.pdf).
+
+| Site no computador | Site no celular |
+|:-:|:-:|
+| <img src="frontend/design/telas-versao-final/A01-topo-computador.jpg" width="420" alt="Topo do site no computador: faixa tracejada, menu, título Seu horário com o Eduardo, garantido, botões Agendar sem cadastro e Combinar pelo WhatsApp, foto da porta com o logo e o selo EST. 1997"/> | <img src="frontend/design/telas-versao-final/B01-topo-celular.jpg" width="200" alt="Topo do site no celular: logo, botão Entrar, título Seu horário com o Eduardo, garantido, botões empilhados e a foto da porta com o selo 1997"/> |
+| **A01** · topo da página inicial (1440 px) | **B01** · a mesma página no celular (390 px) |
+
+| Agendamento (celular) | Painel do Eduardo (computador) |
+|:-:|:-:|
+| <img src="frontend/design/telas-versao-final/C02-horario-com-servico-adicional.jpg" width="260" alt="Tela de agendar no celular: serviço Corte clássico, botão para adicionar outro serviço, dias e horários de hora em hora, total R$ 45 e botão Continuar"/> | <img src="frontend/design/telas-versao-final/F01-agenda-do-dia-com-a-equipe-computador.jpg" width="420" alt="Painel do Eduardo no computador: agenda de terça, 15 de dezembro, com as colunas Eduardo, Rafael e Bianca, números do dia e o botão Fechar horário do WhatsApp"/> |
+| **C02** · horário com serviço adicional | **F01** · agenda do dia com a equipe |
+
 ## 🎬 O site no ar (beta)
+
+> **Beta atual.** Os prints abaixo são do site publicado hoje, antes do redesenho; ele será trocado para ficar igual às telas finais acima. Em caso de diferença, vale o [design final](frontend/design/telas-versao-final/README.md).
 
 Prints reais de [barbearia-altas-horas.vercel.app](https://barbearia-altas-horas.vercel.app), tirados com Playwright em 20/11/2026. O tema segue o do seu GitHub: escuro por padrão, claro com a marca invertida. **O pagamento, no beta, continua simulado.**
 
@@ -915,6 +931,7 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | **18 · Hora cheia e limite de datas** | ✅ | horários de hora em hora (7h às 11h, 13h às 19h), até 365 dias à frente (ajustável no painel) e aviso "Confira a data" acima de 30 dias ([spec](docs/sdd/fatia-18-hora-cheia-e-limite-de-datas.md)) |
 | **19 · Acabamento do beta** | ✅ | manifesto do cliente e do painel, ícones, prévia no WhatsApp, SEO local, política legível, regra do pagamento antes do Reservar e preferências de acessibilidade lembradas ([spec](docs/sdd/fatia-19-acabamento-do-beta.md)) |
 | **20 · Correções de UX e front do beta** | 📝 | envio com “Criando conta…” / “Entrando…”, dados da sessão em `/agendar/dados`, barras fixas sem cobrir texto, data em dd/mm/aaaa, lista de serviços na primeira carga, links `wa.me` com mensagem pronta (no modo WhatsApp, também com o nome da pessoa) e aviso de beta da política (D228) ([spec](docs/sdd/fatia-20-correcoes-ux-do-beta.md); D227 e D228; WhatsApp em Meus dados: D226 / #184) |
+| **26 · CPF só no pagamento** | 📝 | o CPF de quem paga vai só ao provedor de pagamento e não fica no banco, no log, nos avisos nem no painel; política 1.4 ([spec](docs/sdd/fatia-26-cpf-no-pix.md)) |
 | **9 · Assistente de dúvidas** | 📝 | RAG para o cliente, desligado por padrão; **depois do beta** ([spec](docs/sdd/fatia-9-assistente-de-duvidas.md)) |
 
 </details>
@@ -936,6 +953,7 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | [ADRs](docs/adr/README.md) | as decisões de arquitetura, uma por arquivo |
 | [Painel admin](docs/admin/painel-admin.md) | matriz de acesso |
 | [Guia de testes](docs/guia-testes.md) | teste você mesmo, à mão: o banco, os erros e os cenários de visitante, cliente e admin |
+| [Roteiro do visitante no beta](docs/testes-manuais-beta.md) | passo a passo no site publicado, com a persona Lúcia Teste |
 | [Como foi construído](docs/como-foi-construido.md) | o projeto de ponta a ponta: método, linha do tempo, skills e o papel de cada IA |
 | [SDD](docs/sdd/README.md) | o processo, o modelo de spec e a spec de cada fatia |
 | [Automação](docs/automacao.md) | por que cada Action existe, o papel do Copilot e a regra de recuperação de contexto |

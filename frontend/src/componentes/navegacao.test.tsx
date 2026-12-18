@@ -6,7 +6,7 @@ import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { definirCaminho, zerarNavegacao } from "@/testes/navegacao";
 import { ANONIMO, CLIENTE, renderizar } from "@/testes/render";
 import { BarraAgendar } from "./BarraAgendar";
-import { Menu, SECOES_DA_HOME } from "./Menu";
+import { Menu } from "./Menu";
 import { PainelDeAcessibilidade } from "./PainelDeAcessibilidade";
 import NaoEncontrada from "@/app/not-found";
 import Home from "@/app/page";
@@ -23,36 +23,7 @@ beforeEach(() => {
 });
 
 describe("menu do site", () => {
-  test("A13 (Fatia 16, F2): as 4 seções sem número na ordem da home, a conta agrupada e um único Agendar horário no fim", () => {
-    renderizar(<Menu />, ANONIMO);
-    const principal = screen.getByRole("navigation", { name: "Principal" });
-    const links = within(principal).getAllByRole("link");
-    // A2 (Fatia 17): sem número nos itens do menu
-    expect(links.map((l) => l.textContent)).toEqual(["Quem somos", "O que fazemos", "Como marcar", "Onde estamos"]);
-    expect(within(principal).getByRole("link", { name: "Quem somos" })).toHaveAttribute("href", "/#quem-somos");
-    expect(within(principal).getByRole("link", { name: "Como marcar" })).toHaveAttribute("href", "/#como-marcar");
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(SECOES_DA_HOME.map((s) => s.href));
-    for (const fora of ["Serviços", "Barbeiro", "Galeria", "Trajetória", "Dúvidas", "Como funciona", "A história"]) {
-      expect(within(principal).queryByRole("link", { name: fora }), fora).toBeNull();
-    }
-    const conta = screen.getByRole("navigation", { name: "Conta" });
-    expect(
-      within(conta)
-        .getAllByRole("link")
-        .map((l) => l.textContent),
-    ).toEqual(["Consultar reserva", "Entrar ou criar conta"]);
-    expect(within(conta).getByRole("link", { name: "Entrar ou criar conta" })).toHaveAttribute("href", "/entrar");
-    const agendar = screen.getAllByRole("link", { name: "Agendar horário" });
-    expect(agendar).toHaveLength(1);
-    // dentro do painel do menu, depois das seções (no celular, o último item)
-    expect(document.getElementById("menu-do-site")!.lastElementChild).toBe(agendar[0]);
-  });
-
-  test("A3 e A15 (Fatia 16, F2): na home o Agendar do topo fica só no menu do celular; nas telas de tarefa ele não existe", () => {
-    definirCaminho("/");
-    const home = renderizar(<Menu />, ANONIMO);
-    expect(screen.getByRole("link", { name: "Agendar horário" })).toHaveClass("so-no-menu");
-    home.unmount();
+  test("A15 (Fatia 16, F2): nas telas de tarefa o Agendar do topo não existe; nas outras páginas ele aparece", () => {
     for (const caminho of [
       "/agendar",
       "/agendar/dados",
@@ -63,12 +34,12 @@ describe("menu do site", () => {
     ]) {
       definirCaminho(caminho);
       const r = renderizar(<Menu />, ANONIMO);
-      expect(screen.queryByRole("link", { name: "Agendar horário" }), caminho).toBeNull();
+      expect(screen.queryByRole("link", { name: "Agendar" }), caminho).toBeNull();
       r.unmount();
     }
     definirCaminho("/privacidade");
     renderizar(<Menu />, ANONIMO);
-    expect(screen.getByRole("link", { name: "Agendar horário" })).not.toHaveClass("so-no-menu");
+    expect(screen.getByRole("link", { name: "Agendar" })).toHaveAttribute("href", "/agendar");
   });
 
   test("o botão Menu é um Disclosure: aria-expanded alterna, Esc fecha e devolve o foco ao botão", async () => {
@@ -197,30 +168,27 @@ describe("painel de acessibilidade", () => {
 });
 
 describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
-  test('A20: "Onde estamos" (Fatia 16, A5) tem endereço, horário de terça a sábado, o mapa em nova aba (sem iframe), os Instagrams e o WhatsApp da API, formatado', async () => {
+  test('A20: "Onde estamos" (Fatia 16, A5) tem endereço, horário de terça a sábado, o mapa em nova aba (sem iframe) e o WhatsApp da API', async () => {
     servidor.use(
       http.get(`${BFF}/barbeiros`, () =>
         HttpResponse.json([{ id: "b1", nomeExibicao: "Eduardo Candido", whatsapp: "11900000000" }]),
       ),
     );
     const { container } = render(<OndeEstamos />);
-    const onde = screen.getByRole("region", { name: "A porta da barbearia." });
+    const onde = screen.getByRole("region", { name: "Jardim Bonança, Osasco" });
     expect(onde).toHaveAttribute("id", "onde-estamos");
     expect(within(onde).getByText("Onde estamos")).toBeInTheDocument();
-    expect(onde).toHaveTextContent("R. São Judas Tadeu, 313");
-    expect(onde).toHaveTextContent("Osasco/SP");
-    expect(onde).toHaveTextContent(/Terça a sábado, das 7h às 20h/);
+    expect(onde).toHaveTextContent("Rua São Judas Tadeu, 313");
+    expect(onde).toHaveTextContent("Osasco · SP");
+    expect(onde).toHaveTextContent(/Terça a sábado 7h às 20h/);
     const mapa = within(onde).getByRole("link", { name: /Abrir no mapa/ });
     expect(mapa).toHaveAttribute("target", "_blank");
     expect(mapa).toHaveAttribute("rel", "noopener noreferrer");
     expect(mapa.getAttribute("href")).toContain("google.com/maps");
     expect(container.querySelector("iframe")).toBeNull();
-    expect(screen.getByRole("link", { name: "@altashorascabeleireiros" })).toHaveAttribute(
-      "href",
-      "https://www.instagram.com/altashorascabeleireiros/",
-    );
-    expect(screen.getByRole("link", { name: "@eduardo_candido_barber" })).toBeInTheDocument();
-    const whats = await screen.findByRole("link", { name: /\(11\) 90000-0000 \(abre o WhatsApp\)/ });
+    // Fatia 25B: sem Instagram na tela (o design final só tem o WhatsApp do Eduardo)
+    expect(screen.queryByRole("link", { name: /@/ })).toBeNull();
+    const whats = await screen.findByRole("link", { name: /Chamar no WhatsApp \(abre o WhatsApp\)/ });
     expect(whats.getAttribute("href") ?? "").toMatch(/^https:\/\/wa\.me\/5511900000000\?text=/);
   });
 
@@ -228,22 +196,23 @@ describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
   test("A7: a porta fica em Onde estamos, desenhada no lugar da foto da rua (Fatia 23, A12)", () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     render(<OndeEstamos />);
-    const desenho = within(screen.getByRole("region", { name: "A porta da barbearia." })).getByRole("img", {
+    const desenho = within(screen.getByRole("region", { name: "Jardim Bonança, Osasco" })).getByRole("img", {
       name: ALT_DA_FACHADA_ILUSTRADA,
     });
     expect(desenho.tagName.toLowerCase()).toBe("svg");
     expect(desenho).toHaveAttribute("viewBox", "0 0 480 360");
   });
 
-  test("sem número na API, a linha do WhatsApp some e o título do contato não muda", async () => {
+  test("sem número na API, o botão do WhatsApp some e o título do contato não muda", async () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([])));
     render(<OndeEstamos />);
-    expect(await screen.findByRole("heading", { name: "Contato" })).toBeInTheDocument();
+    expect(await screen.findByText("Contato", { selector: "dt" })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByRole("link", { name: /abre o WhatsApp/ })).toBeNull();
     expect(screen.queryByText(/\(11\)/)).toBeNull();
   });
 
-  test("F6: na home o rodapé é enxuto: Consultar reserva, privacidade, voltar ao topo e o crédito; sem endereço, horário nem WhatsApp", () => {
+  test("F6: na home o rodapé é enxuto: Consultar reserva, Privacidade, Meus agendamentos e Entrar; sem endereço em linha própria, horário nem WhatsApp", () => {
     definirCaminho("/");
     const { container } = renderizar(<Rodape />, ANONIMO);
     const rodape = container.querySelector("footer")!;
@@ -253,21 +222,14 @@ describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
         .map((l) => [l.textContent, l.getAttribute("href")]),
     ).toEqual([
       ["Consultar reserva", "/reserva"],
-      ["Política de privacidade", "/privacidade"],
-      ["Voltar ao topo", "#conteudo"],
+      ["Privacidade", "/privacidade"],
+      ["Meus agendamentos", "/meus-agendamentos"],
+      ["Entrar", "/entrar"],
     ]);
-    expect(rodape).toHaveTextContent(/Agenda online feita por Kevin Richard, filho do Eduardo\./);
-    expect(rodape).not.toHaveTextContent(/São Judas Tadeu|Terça a sábado/);
+    expect(rodape).not.toHaveTextContent(/Agenda online feita por|Beta|Voltar ao topo/);
+    expect(rodape).not.toHaveTextContent(/Terça a sábado/);
     expect(rodape.querySelector('a[href^="https://wa.me/"]')).toBeNull();
     expect(rodape.querySelector("section")).toBeNull();
-  });
-
-  test("F6: fora da home (e fora das telas de tarefa), o rodapé começa com o link Onde estamos", () => {
-    definirCaminho("/privacidade");
-    const { container } = renderizar(<Rodape />, ANONIMO);
-    const links = within(container.querySelector("footer")!).getAllByRole("link");
-    expect(links[0]).toHaveTextContent("Onde estamos");
-    expect(links[0]).toHaveAttribute("href", "/#onde-estamos");
   });
 
   test("formata o número público para exibição", () => {
@@ -311,7 +273,7 @@ describe("regiões da home", () => {
     const todos = [...nomes, ...porTitulo].filter(Boolean);
     expect(todos.length).toBeGreaterThan(6);
     expect(new Set(todos).size).toBe(todos.length);
-    expect(screen.getAllByRole("region", { name: "A porta da barbearia." })).toHaveLength(1);
-    expect(screen.getAllByText("Horário de funcionamento")).toHaveLength(1);
+    expect(screen.getAllByRole("region", { name: "Jardim Bonança, Osasco" })).toHaveLength(1);
+    expect(screen.getAllByText("Horário", { selector: "dt" })).toHaveLength(1);
   });
 });

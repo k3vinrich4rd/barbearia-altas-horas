@@ -1,21 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display } from "next/font/google";
+import { Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import type { ReactNode } from "react";
 import "@/estilos/tokens.css";
 import "@/estilos/globais.css";
 import "@/estilos/navegacao.css";
+import "@/estilos/design-final.css";
+import "@/estilos/design-final-painel.css";
+import "@/estilos/design-final-painel-2.css";
+import "@/estilos/fidelidade.css";
+import "@/estilos/fidelidade-painel.css";
 import { BarraAgendar } from "@/componentes/BarraAgendar";
+import { Principal, SoForaDoPainel } from "@/componentes/FimDoPainel";
 import { FocoNoTitulo } from "@/componentes/FocoNoTitulo";
 import { Menu } from "@/componentes/Menu";
 import { NavegacaoPorAncora } from "@/componentes/NavegacaoPorAncora";
 import { PainelDeAcessibilidade } from "@/componentes/PainelDeAcessibilidade";
 import { Rodape } from "@/componentes/Rodape";
 import { SessaoProvider } from "@/componentes/Sessao";
+import { FonteDoCorpo } from "@/componentes/FonteDoCorpo";
 import { COR_DA_MARCA, DESCRICAO_DO_SITE, IMAGEM_DE_PREVIA, NOME_DO_APP, URL_DO_SITE } from "@/conteudo/app";
 
 // D-1 (design system v2, 18/11/2026): Playfair Display 700, servida pelo nosso domínio no build (nenhum pedido ao Google
 // em tempo de execução), com display: swap. A variável alimenta `--font-display` em globais.css; Georgia é a reserva.
-const playfair = Playfair_Display({ weight: "700", subsets: ["latin"], display: "swap", variable: "--fonte-playfair" });
+// Fatia 25A (D234): também o itálico, para o trecho em itálico dos títulos do design final.
+const playfair = Playfair_Display({
+  weight: "700",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--fonte-playfair",
+});
+
+// Fidelidade ao PDF: o texto do site e do painel é Inter (variável --fonte-inter, que alimenta --font-sans) e o link do
+// convite usa a mono (--fonte-mono, que alimenta --font-mono). As duas vêm do build (next/font), com display: swap e
+// ajuste de métrica da fonte de reserva (adjustFontFallback, padrão do next/font), que mantém o CLS abaixo de 0,01.
+const inter = Inter({ subsets: ["latin"], display: "optional", preload: false, variable: "--fonte-inter" });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], display: "swap", preload: false, variable: "--fonte-mono" });
 
 // Fatia 19 (D223, decisão 3): prévia ao compartilhar (WhatsApp, LinkedIn), ícones e cor do navegador. Cada página
 // acrescenta o seu `title`, a sua `description` e o seu `alternates.canonical` (relativo a `metadataBase`).
@@ -55,20 +75,27 @@ export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" data-theme="escuro" className={playfair.variable}>
+    <html lang="pt-BR" data-theme="escuro" className={`${playfair.variable} ${jetbrainsMono.variable}`}>
       <body>
+        <FonteDoCorpo classe={inter.variable} />
         <a href="#conteudo" className="pular-conteudo">
           Pular para o conteúdo
         </a>
-        <div className="xadrez" aria-hidden="true" />
+        {/* Fatia 25A (D234): faixa tracejada no topo e no fim de toda página, como no design final */}
+        <div className="faixa-tracejada" aria-hidden="true" />
         <SessaoProvider>
           <PainelDeAcessibilidade />
-          <Menu />
+          <SoForaDoPainel>
+            <Menu />
+          </SoForaDoPainel>
           <FocoNoTitulo />
           <NavegacaoPorAncora />
-          <main id="conteudo">{children}</main>
+          <Principal>{children}</Principal>
+          <SoForaDoPainel>
+            <Rodape />
+          </SoForaDoPainel>
         </SessaoProvider>
-        <Rodape />
+        <div className="faixa-tracejada" aria-hidden="true" />
         <BarraAgendar />
       </body>
     </html>

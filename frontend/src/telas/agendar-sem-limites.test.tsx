@@ -102,7 +102,7 @@ describe("agenda sem limites", () => {
     await user.click(await screen.findByRole("button", { name: "Ver o próximo dia com horário" }));
 
     // 30 dias a partir de 01/12 vão até 31/12: o dia 31 tem horário e a busca para nele
-    await screen.findByRole("button", { name: "10:00" });
+    await screen.findByRole("radio", { name: "10:00" });
     expect(datas).toContain("2026-12-31");
     expect(screen.queryByText(/Procurar mais 30 dias/)).toBeNull();
   });

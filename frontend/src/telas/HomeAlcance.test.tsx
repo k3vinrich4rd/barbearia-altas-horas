@@ -1,7 +1,6 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
-import Home from "@/app/page";
-import { CINCO_SERVICOS } from "@/testes/dados";
+import { AlcanceDaHome } from "@/componentes/ListaDeServicos";
 import { BFF, erro, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { renderizar } from "@/testes/render";
 
@@ -37,13 +36,11 @@ const ALCANCE = {
   ],
 };
 
+// Fatia 25B (D237): o alcance saiu da home (o PDF não o tem); o componente segue pronto e é testado sozinho.
 describe("alcance na home", () => {
   test('A50: lista os municípios sem número; ao clicar mostra os bairros com "cerca de 15%", "menos de 5%" ou só o nome (município com menos de 20); nenhum número de pessoas', async () => {
-    servidor.use(
-      http.get(`${BFF}/servicos`, () => HttpResponse.json(CINCO_SERVICOS)),
-      http.get(`${BFF}/alcance`, () => HttpResponse.json(ALCANCE)),
-    );
-    const { user } = renderizar(<Home />);
+    servidor.use(http.get(`${BFF}/alcance`, () => HttpResponse.json(ALCANCE)));
+    const { user } = renderizar(<AlcanceDaHome />);
     const bloco = (await screen.findByRole("heading", { name: "De onde vêm nossos clientes" })).closest("section")!;
     expect(within(bloco).getByRole("button", { name: "Osasco - SP" })).toHaveAttribute("aria-expanded", "false");
     expect(bloco.textContent).not.toMatch(/\d/);
@@ -72,12 +69,8 @@ describe("alcance na home", () => {
       rede: () => HttpResponse.error(),
     };
     for (const [nome, resposta] of Object.entries(respostas)) {
-      servidor.use(
-        http.get(`${BFF}/servicos`, () => HttpResponse.json(CINCO_SERVICOS)),
-        http.get(`${BFF}/alcance`, resposta),
-      );
-      renderizar(<Home />);
-      expect(await screen.findByText("Corte Clássico / Social"), nome).toBeInTheDocument();
+      servidor.use(http.get(`${BFF}/alcance`, resposta));
+      renderizar(<AlcanceDaHome />);
       await new Promise((r) => setTimeout(r, 50));
       expect(screen.queryByRole("heading", { name: "De onde vêm nossos clientes" }), nome).toBeNull();
       expect(screen.queryByText(/Em breve/), nome).toBeNull();

@@ -1,3 +1,5 @@
+import { CPF_SINTETICO } from "./cpf-sintetico";
+
 // Dados de exemplo (fictícios) no formato do contrato.
 export const servico = (n: number, extra: Record<string, unknown> = {}) => ({
   id: `6f1c2a8e-0000-4000-8000-00000000000${n}`,
@@ -53,5 +55,6 @@ export const POLITICA_PRIVACIDADE = {
   atualizadaEm: "2026-11-10T12:00:00-03:00",
 };
 
-/** CPF válido só para teste (dígitos verificadores corretos, não é de ninguém). */
-export const CPF_DE_TESTE = "529.982.247-25";
+/** CPF sintético só para teste (vem de ./cpf-sintetico; não é de ninguém). */
+
+export const CPF_DE_TESTE = CPF_SINTETICO;

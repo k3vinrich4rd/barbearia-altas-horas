@@ -47,9 +47,14 @@ class ConsultarAgendaDoPainel {
     List<AgendamentoAdmin> consultar(Ator ator, LocalDate data, PainelDaAgenda.Visao visao, @Nullable UUID barbeiroId) {
         List<PainelDaAgenda.Item> itens = agenda.agenda(new PainelDaAgenda.Escopo(ator.id(), ator.admin()), data, visao,
                 barbeiroId);
-        Map<UUID, String> cobrancas = pagamentos.statusPorReserva(itens.stream().map(PainelDaAgenda.Item::id).toList());
-        return itens.stream().map(item -> AgendamentoAdmin.de(item, cobrancas.get(item.id()), fuso, clock.instant(), prorrogacao,
-                maximoDeProrrogacoes)).toList();
+        List<UUID> ids = itens.stream().map(PainelDaAgenda.Item::id).toList();
+        Map<UUID, PendenciasDePagamento.Situacao> cobrancas = pagamentos.situacaoPorReserva(ids);
+        return itens.stream().map(item -> de(item, cobrancas.get(item.id()))).toList();
+    }
+
+    private AgendamentoAdmin de(PainelDaAgenda.Item item, PendenciasDePagamento.@Nullable Situacao cobranca) {
+        return AgendamentoAdmin.de(item, cobranca == null ? null : cobranca.status(),
+                cobranca == null ? null : cobranca.pagamento(), fuso, clock.instant(), prorrogacao, maximoDeProrrogacoes);
     }
 
     /** O calendário do mês (14C). */
@@ -61,15 +66,15 @@ class ConsultarAgendaDoPainel {
     GradeDoDia dia(Ator ator, LocalDate data, @Nullable UUID barbeiroId) {
         PainelDaAgenda.GradeDoDia grade = agenda.gradeDoDia(new PainelDaAgenda.Escopo(ator.id(), ator.admin()), data,
                 barbeiroId);
-        Map<UUID, String> cobrancas = pagamentos.statusPorReserva(grade.colunas().stream()
-                .flatMap(c -> c.agendamentos().stream()).map(PainelDaAgenda.Item::id).toList());
+        List<UUID> ids = grade.colunas().stream().flatMap(c -> c.agendamentos().stream()).map(PainelDaAgenda.Item::id)
+                .toList();
+        Map<UUID, PendenciasDePagamento.Situacao> cobrancas = pagamentos.situacaoPorReserva(ids);
         DateTimeFormatter hora = DateTimeFormatter.ofPattern("HH:mm");
         return new GradeDoDia(grade.data().toString(), grade.granularidadeMin(), grade.colunas().stream()
                 .map(c -> new GradeDoDia.Coluna(c.barbeiroId(), c.nomeExibicao(),
                         c.horarios().stream().map(h -> new GradeDoDia.Horario(h.inicio().format(hora), h.situacao(),
                                 h.agendamentoId())).toList(),
-                        c.agendamentos().stream().map(item -> AgendamentoAdmin.de(item, cobrancas.get(item.id()), fuso,
-                                clock.instant(), prorrogacao, maximoDeProrrogacoes)).toList()))
+                        c.agendamentos().stream().map(item -> de(item, cobrancas.get(item.id()))).toList()))
                 .toList());
     }
 }

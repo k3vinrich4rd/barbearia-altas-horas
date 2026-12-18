@@ -47,17 +47,10 @@ function usarApi() {
 }
 
 describe("fotos retrato preenchem a caixa (Fatia 22)", () => {
-  test("A1: a foto do Eduardo na moto permanece 600×750 (4:5) e o CSS faz a caixa seguir essa proporção, sem recortar", async () => {
-    usarApi();
-    const { container } = renderizar(<Home />);
-    await screen.findByText("Descoloração / Platinado (química)");
-    const foto = within(container.querySelector("#quem-somos") as HTMLElement).getByRole("img", {
-      name: FOTO_SEM_DATA.alt,
-    });
-    expect(foto.getAttribute("src")).toContain("eduardo-no-salao-antigo.jpg");
-    expect(foto).toHaveAttribute("width", "600");
-    expect(foto).toHaveAttribute("height", "750");
+  test("A1: a foto do Eduardo na moto permanece 600×750 (4:5) e o CSS faz a caixa seguir essa proporção, sem recortar", () => {
+    // Fatia 25B: a foto saiu da home (o design final não a tem); o arquivo, os dados e a regra de CSS continuam prontos
     expect([FOTO_SEM_DATA.largura, FOTO_SEM_DATA.altura]).toEqual([600, 750]);
+    expect(FOTO_SEM_DATA.src).toContain("eduardo-no-salao-antigo.jpg");
     const css = readFileSync(join(__dirname, "..", "estilos", "globais.css"), "utf8");
     const regras = [...css.matchAll(/\.foto-inteira[^{]*\{([^}]*)\}/g)].map((m) => m[1]).join("\n");
     expect(regras).toMatch(/width:\s*min\(100%, var\(--medida-foto-retrato\)\)/);
@@ -84,15 +77,14 @@ describe("fotos retrato preenchem a caixa (Fatia 22)", () => {
     usarApi();
     const { container } = renderizar(<Home />);
     await screen.findByText("Descoloração / Platinado (química)");
-    const eduardo = within(container.querySelector("#quem-somos") as HTMLElement).getByRole("img", {
-      name: FOTO_SEM_DATA.alt,
-    });
+    // Fatia 25B: o retrato do Eduardo é o de "Quem somos" (480×480, quadrado)
+    const eduardo = container.querySelector("#quem-somos figure.retrato-eduardo img")!;
     // Fatia 23 (A12): a fachada desenhada tem viewBox fixo e aspect-ratio no CSS, então também não gera CLS.
     const rua = within(container.querySelector("#onde-estamos") as HTMLElement).getByRole("img", {
       name: ALT_DA_FACHADA_ILUSTRADA,
     });
-    expect(eduardo).toHaveAttribute("width", String(FOTO_SEM_DATA.largura));
-    expect(eduardo).toHaveAttribute("height", String(FOTO_SEM_DATA.altura));
+    expect(eduardo).toHaveAttribute("width", "480");
+    expect(eduardo).toHaveAttribute("height", "480");
     expect(rua).toHaveAttribute("viewBox", "0 0 480 360");
     expect(container.innerHTML).not.toMatch(/style="[^"]*object-fit:\s*cover/);
   });

@@ -51,7 +51,7 @@ const TELAS = [
       window.history.replaceState(null, "", `/convite#${CODIGO}`);
       return renderizar(<Convite />, ANONIMO);
     },
-    campos: { Senha: "new-password", "Repita a senha": "new-password" },
+    campos: { "Crie sua senha": "new-password" },
   },
 ] as const;
 
@@ -75,7 +75,7 @@ function Formulario({ aoEnviar }: { aoEnviar: (tipoNoEnvio: string | null) => vo
 }
 
 describe("CampoSenha: o olhinho em todo campo de senha (Fatia 14B)", () => {
-  test("A28: Entrar (1), Cadastro (1), Trocar senha (2) e Convite (2): cada campo de senha tem o seu botão Mostrar a senha, type=button, aria-pressed=false e aria-controls = id do campo", async () => {
+  test("A28: Entrar (1), Cadastro (1), Trocar senha (2) e Convite (1): cada campo de senha tem o seu botão Mostrar a senha, type=button, aria-pressed=false e aria-controls = id do campo", async () => {
     for (const tela of TELAS) {
       const { unmount } = tela.abrir();
       const rotulos = Object.keys(tela.campos);

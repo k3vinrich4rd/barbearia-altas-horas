@@ -22,10 +22,10 @@ test("A13: home a 390 px sem violação de acessibilidade; botões do cartão 3 
     .getByRole("article")
     .filter({ has: page.getByRole("heading", { name: "Combinar com o Eduardo" }) });
   const horarios = cartao.getByRole("link", { name: "Ver horários livres" });
-  const whatsapp = cartao.getByRole("link", { name: /Abrir o WhatsApp/ });
   await expect(horarios).toBeVisible();
-  await expect(whatsapp).toBeVisible();
-  for (const botao of [horarios, whatsapp]) {
+  // Fatia 25B: o cartão 3 tem só "Ver horários livres"; o botão "Abrir o WhatsApp" saiu (o herói e "Onde estamos" têm o do Eduardo)
+  await expect(cartao.getByRole("link", { name: /Abrir o WhatsApp/ })).toHaveCount(0);
+  for (const botao of [horarios]) {
     const caixa = await botao.boundingBox();
     expect(caixa!.height).toBeGreaterThanOrEqual(44);
   }

@@ -41,6 +41,7 @@ test("painel de cadastros a 360 e 1280: sem corte à direita nem rolagem lateral
     await page.setViewportSize(tamanho);
     await page.goto("/painel/cadastros");
     await page.waitForLoadState("networkidle");
+    await page.getByText("Barbeiros, jornada e folgas").click(); // recolhido (PDF, F03)
     const rotulo = `${tamanho.width} px`;
 
     const larguras = await page.evaluate(() => ({

@@ -5,9 +5,9 @@ import { API_URL } from "./apoio";
 test("A4: o link antigo /#historia leva à Trajetória", async ({ page }) => {
   await page.goto("/#historia");
   await expect(page).toHaveURL(/#quem-somos$/); // Fatia 16 (A28): a Trajetória mora em "Quem somos"
-  const trajetoria = page.locator("#trajetoria");
+  const trajetoria = page.locator("#quem-somos"); // Fatia 25B: "Quem somos" com o título novo
   await expect(trajetoria).toBeVisible();
-  await expect(trajetoria.getByRole("heading", { level: 2 })).toHaveText("Quase três décadas na mesma cadeira");
+  await expect(trajetoria.getByRole("heading", { level: 2 })).toHaveText("Mais de 30 anos de tesoura e navalha");
   await expect(page.locator("#historia")).toHaveCount(0);
   // a janela rolou até o bloco: o título está dentro da área visível
   await expect(trajetoria.getByRole("heading", { level: 2 })).toBeInViewport();
@@ -28,8 +28,8 @@ test("A5 e A2 (Fatia 16, F2): no celular a barra começa escondida e inert com o
   await expect(page.locator("#onde-estamos")).toBeInViewport();
   await expect(aside).toHaveAttribute("data-escondida", "false");
   await expect(barra).toBeVisible();
-  // a barra não cobre o último conteúdo do rodapé: o link "Voltar ao topo" fica acima dela
-  const voltar = page.getByRole("link", { name: "Voltar ao topo" });
+  // a barra não cobre o último conteúdo do rodapé: o último link do rodapé fica acima dela
+  const voltar = page.locator("footer").getByRole("link").last();
   await expect
     .poll(async () => {
       const topo = await voltar.boundingBox();
@@ -75,21 +75,21 @@ test("A15 (Fatia 16, F2): em /agendar, /entrar e /cadastro o topo não tem Agend
   }
 });
 
-test("A8: o cartão da Descoloração / Platinado (química) leva a /agendar com esse serviço já marcado", async ({
+test("A8: o cartão da Descoloração / platinado leva a /agendar com esse serviço já marcado", async ({
   page,
   request,
 }) => {
   const servicos: { id: string; nome: string }[] = await (await request.get(`${API_URL}/servicos`)).json();
-  const platinado = servicos.find((s) => s.nome === "Descoloração / Platinado (química)");
-  expect(platinado, "a API traz o serviço novo (V10)").toBeDefined();
+  const platinado = servicos.find((s) => s.nome === "Descoloração / platinado");
+  expect(platinado, "a API traz a descoloração (V10, nome da V21)").toBeDefined();
 
   await page.goto("/");
-  const cartao = page.locator("#servicos li", { hasText: "Descoloração / Platinado (química)" });
-  await expect(page.locator("#servicos")).toContainText("Cada serviço dura 60 min");
-  await expect(cartao).toContainText("R$ 80,00");
+  const cartao = page.locator("#servicos li", { hasText: "Descoloração / platinado" });
+  await expect(page.locator("#servicos")).toContainText("Todos os atendimentos têm 60 minutos");
+  await expect(cartao).toContainText("R$ 80");
   await cartao.getByRole("link").click(); // Fatia 16 (A9): a própria linha leva ao agendamento
   await expect(page).toHaveURL(new RegExp(`/agendar\\?servicoId=${platinado!.id}$`));
-  await expect(page.getByRole("radio", { name: /Descoloração \/ Platinado/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /Descoloração \/ platinado/ })).toBeChecked();
 });
 
 test("A26: no celular a home não baixa as 15 fotos novas de uma vez e o peso inicial de imagens fica em até 600 KB", async ({

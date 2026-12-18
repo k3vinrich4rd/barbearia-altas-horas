@@ -1,9 +1,11 @@
 // Apoio dos E2E: dados únicos por teste, escolha de horário pela própria API e conferências direto na API real.
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { CPF_SINTETICO } from "../src/testes/cpf-sintetico";
 
 export const API_URL = process.env.API_URL ?? "http://localhost:8080";
-/** CPF só de teste (dígitos verificadores corretos, não é de ninguém). */
-export const CPF_DE_TESTE = "529.982.247-25";
+/** CPF sintético só de teste (vem de ../src/testes/cpf-sintetico; não é de ninguém). */
+
+export const CPF_DE_TESTE = CPF_SINTETICO;
 export const SENHA_DE_TESTE = "senha-e2e-bem-longa-2026";
 
 let contador = 0;
@@ -29,10 +31,13 @@ function somar(dias: number): string {
 }
 
 /** Primeiro dia (a partir de amanhã) com horário livre, escolhido pela própria API, e um horário dele (sem data fixa). */
-export async function horarioLivre(request: APIRequestContext, opcoes: { ignorar?: string[] } = {}): Promise<Horario> {
+export async function horarioLivre(
+  request: APIRequestContext,
+  opcoes: { ignorar?: string[]; aPartirDeDias?: number; ultimo?: boolean } = {},
+): Promise<Horario> {
   const servicos = await (await request.get(`${API_URL}/servicos`)).json();
   const servicoId: string = servicos[0].id;
-  for (let n = 1; n <= 28; n++) {
+  for (let n = opcoes.aPartirDeDias ?? 1; n <= 28; n++) {
     const dia = somar(n);
     const r = await request.get(`${API_URL}/disponibilidade`, { params: { servicoId, data: dia } });
     if (!r.ok()) continue;
@@ -43,7 +48,8 @@ export async function horarioLivre(request: APIRequestContext, opcoes: { ignorar
     if (!barbeiro) continue;
     const livres: string[] = barbeiro.horarios.filter((h: string) => !opcoes.ignorar?.includes(h));
     // um horário do meio do dia, para não colidir com outros testes sempre no primeiro
-    const inicio = livres[Math.floor(livres.length / 2)];
+    // quem cria reserva de verdade (E2E do painel) pede `ultimo` e dias mais à frente, para não tomar o horário dos outros testes
+    const inicio = opcoes.ultimo ? livres[livres.length - 1] : livres[Math.floor(livres.length / 2)];
     return { servicoId, barbeiroId: barbeiro.barbeiroId, dia, inicio, hora: inicio.slice(11, 16) };
   }
   throw new Error("a API não tem nenhum horário livre nos próximos 28 dias");
@@ -52,18 +58,32 @@ export async function horarioLivre(request: APIRequestContext, opcoes: { ignorar
 /** Escolhe serviço, dia e horário na tela /agendar. */
 export async function escolherHorario(page: Page, h: Horario) {
   await page.goto("/agendar");
-  await page.getByRole("radio").first().check();
+  await page.getByRole("radio").first().click();
   await page.locator("#data").fill(h.dia);
-  await page.getByRole("button", { name: h.hora, exact: true }).first().click();
+  await page.getByRole("radio", { name: h.hora, exact: true }).first().click();
   await page.getByRole("button", { name: "Continuar", exact: true }).click(); // o chip escolhe; o resumo fixo continua (Fatia 12C)
   await expect(page).toHaveURL(/\/agendar\/dados\?/);
 }
 
-export async function pagarComPixESimular(page: Page) {
+/** Nome, e-mail e WhatsApp do visitante em /agendar/dados (25C-2: o formulário já abre, sem "Continuar sem conta"). */
+export async function preencherVisitante(page: Page, dados: { nome?: string; email?: string; whatsapp?: string } = {}) {
+  await page.getByLabel("Nome").fill(dados.nome ?? "Visitante de Teste");
+  await page.getByLabel("E-mail").fill(dados.email ?? emailUnico("visitante"));
+  await page.getByRole("textbox", { name: "WhatsApp" }).fill(dados.whatsapp ?? "11900000003");
+}
+
+/** CPF de teste e aceite; em /agendar/dados e na retomada do pagamento. Escolhe o método e clica no botão dele. */
+export async function enviarPagamento(page: Page, metodo: "Pix" | "Cartão" = "Pix") {
+  await page.getByLabel(/^CPF/).fill(CPF_DE_TESTE);
   await page.getByLabel(/Li e aceito/).check();
-  await page.getByLabel("CPF").fill(CPF_DE_TESTE);
-  await page.getByLabel("Pix").check();
-  await page.getByRole("button", { name: "Pagar" }).click();
+  await page.getByRole("radio", { name: metodo, exact: true }).check();
+  await page.getByRole("button", { name: metodo === "Pix" ? "Gerar Pix" : "Pagar com cartão", exact: true }).click();
+}
+
+/** De /agendar/dados já preenchido: gera o Pix (reserva + cobrança num clique), simula o pagamento e espera a confirmação. */
+export async function pagarComPixESimular(page: Page) {
+  await enviarPagamento(page, "Pix");
+  await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   await expect(page.getByLabel("Pix copia e cola")).toBeVisible();
   await page.getByRole("button", { name: "Simular pagamento" }).click();
   await expect(page).toHaveURL(/\/agendar\/confirmacao\//, { timeout: 30_000 });
@@ -153,12 +173,7 @@ export async function entrarComoAdmin(page: Page): Promise<{ trocouASenha: boole
 export async function reservaPagaDeVisitante(page: Page, h: Horario) {
   const nome = `Painel E2E ${Date.now()}`;
   await escolherHorario(page, h);
-  await page.getByRole("button", { name: "Continuar sem conta" }).click();
-  await page.getByLabel("Nome").fill(nome);
-  await page.getByLabel("E-mail").fill(emailUnico("visitante-painel"));
-  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11977776655");
-  await page.getByRole("button", { name: "Reservar" }).click();
-  await expect(page).toHaveURL(/\/agendar\/pagamento\//);
+  await preencherVisitante(page, { nome, email: emailUnico("visitante-painel"), whatsapp: "11977776655" });
   await pagarComPixESimular(page);
   return nome;
 }

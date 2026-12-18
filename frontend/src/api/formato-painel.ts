@@ -113,9 +113,10 @@ function ehNacional(n: string): boolean {
  * - nacional de 10 ou 11 dígitos: (DD) NNNN-NNNN ou (DD) NNNNN-NNNN;
  * - 12 ou 13 dígitos começando com 55: +55 (DD) NNNN-NNNN ou +55 (DD) NNNNN-NNNN;
  * - qualquer outro número de 10 a 13 dígitos: só "+" e os dígitos, sem máscara (não supõe o tamanho do DDI).
- * Fora dessa faixa devolve só os dígitos.
+ * Fora dessa faixa devolve só os dígitos. Sem número (`null` ou `undefined`), devolve texto vazio.
  */
-export function formatarWhatsapp(numero: string): string {
+export function formatarWhatsapp(numero: string | null | undefined): string {
+  if (numero == null) return "";
   const n = soNumeros(numero);
   if (n.length < WHATSAPP_MINIMO || n.length > WHATSAPP_MAXIMO) return n;
   if (ehNacional(n)) return mascaraNacional(n);

@@ -29,3 +29,19 @@ export const MENSAGEM_SENHA = "A senha precisa ter de 10 a 72 caracteres (acento
 export function cepComOitoDigitos(texto: string): boolean {
   return apenasDigitos(texto).length === 8 && /^\d{5}-?\d{3}$/.test(texto.trim());
 }
+
+/** "11122233344" vira "111.222.333-44" enquanto a pessoa digita (até 11 dígitos; o resto é ignorado). */
+export function formatarCpf(texto: string): string {
+  const d = apenasDigitos(texto).slice(0, 11);
+  const [a, b, c, dv] = [d.slice(0, 3), d.slice(3, 6), d.slice(6, 9), d.slice(9)];
+  return [a, b && `.${b}`, c && `.${c}`, dv && `-${dv}`].join("");
+}
+
+/** Só para avisar antes de enviar: algo@dominio.tld. A API é quem decide. */
+export const emailPlausivel = (texto: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texto.trim());
+
+/** WhatsApp: de 10 a 13 dígitos depois de tirar a máscara (a mesma regra da API). */
+export function whatsappPlausivel(texto: string): boolean {
+  const n = apenasDigitos(texto).length;
+  return n >= 10 && n <= 13;
+}

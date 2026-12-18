@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { API_URL, emailUnico, escolherHorario, horarioLivre, pagarComPixESimular, statusDaReservaGuest } from "./apoio";
+import { API_URL, emailUnico, escolherHorario, enviarPagamento, horarioLivre, preencherVisitante, statusDaReservaGuest } from "./apoio";
 
 async function conferirPasso(page: Page, atual: 1 | 2 | 3) {
   const nav = page.getByRole("navigation", { name: "Etapas do agendamento" });
@@ -26,21 +26,18 @@ test("A57: o visitante vai da home à confirmação, consulta pelo código e o h
   // home → agendar
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.getByRole("main").getByRole("link", { name: "Agendar horário" }).first().click();
+  await page.getByRole("main").getByRole("link", { name: "Agendar sem cadastro" }).first().click();
   await expect(page).toHaveURL(/\/agendar$/);
   await conferirPasso(page, 1);
 
   // serviço, dia e horário → dados (sem CEP) → reservar
   await escolherHorario(page, horario);
-  await conferirPasso(page, 1);
-  await page.getByRole("button", { name: "Continuar sem conta" }).click();
-  await page.getByLabel("Nome").fill("Visitante de Teste");
-  await page.getByLabel("E-mail").fill(emailUnico("visitante"));
-  await page.getByRole("textbox", { name: "WhatsApp" }).fill("11900000003");
+  await conferirPasso(page, 2); // 25C-2: dados e pagamento são o mesmo passo
+  await preencherVisitante(page, { nome: "Visitante de Teste", email: emailUnico("visitante"), whatsapp: "11900000003" });
   const esperaBff = page.waitForResponse(
     (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/agendamentos/guest",
   );
-  await page.getByRole("button", { name: "Reservar" }).click();
+  await enviarPagamento(page, "Pix");
   const respBff = await esperaBff;
   expect(respBff.status()).toBe(201);
   const corpoBff = await respBff.json();
@@ -53,18 +50,22 @@ test("A57: o visitante vai da home à confirmação, consulta pelo código e o h
   const cookies = await page.context().cookies();
   expect(cookies.some((c) => c.name === "ah_visitante" && c.httpOnly && c.value.length > 0)).toBe(true);
 
-  // aceite da política, CPF de teste, Pix, simular
+  // Pix gerado: simular o pagamento
   await expect(page.getByRole("timer")).toBeVisible();
-  await pagarComPixESimular(page);
+  await page.getByRole("button", { name: "Simular pagamento" }).click();
+  await expect(page).toHaveURL(/\/agendar\/confirmacao\//, { timeout: 30_000 });
 
   // confirmação com o código
-  await expect(page.getByRole("heading", { name: "Agendado! Seu horário está garantido." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pagou, o horário é seu." })).toBeVisible();
   await conferirPasso(page, 3);
   // CA-1: aviso de atraso pelo WhatsApp do barbeiro, sem mensagem pronta
-  const resumo = await page.getByRole("region", { name: "Resumo" }).innerText();
-  const com = resumo.match(/com ([^\n]+)/);
-  expect(com, resumo).toBeTruthy();
-  const primeiroNome = com![1].trim().split(" ")[0];
+  const com = await page
+    .getByRole("complementary", { name: "Seu agendamento" })
+    .locator("dt", { hasText: /^Com$/ })
+    .locator("xpath=following-sibling::dd[1]")
+    .innerText();
+  expect(com).toBeTruthy();
+  const primeiroNome = com.trim().split(" ")[0];
   await expect(page.getByText(`Vai se atrasar? Avise o ${primeiroNome} pelo WhatsApp.`)).toBeVisible();
   expect(page.getByText(/Prefere combinar pelo WhatsApp/)).toHaveCount(0);
   const avisar = page.getByRole("link", { name: "Avisar pelo WhatsApp (abre o WhatsApp)" });
@@ -122,11 +123,8 @@ test("A57: o visitante vai da home à confirmação, consulta pelo código e o h
   await p2.goto(
     `/agendar/dados?${new URLSearchParams({ servicoId: horario.servicoId, barbeiroId: horario.barbeiroId, inicio: horario.inicio })}`,
   );
-  await p2.getByRole("button", { name: "Continuar sem conta" }).click();
-  await p2.getByLabel("Nome").fill("Segundo Visitante");
-  await p2.getByLabel("E-mail").fill(emailUnico("visitante2"));
-  await p2.getByRole("textbox", { name: "WhatsApp" }).fill("11900000004");
-  await p2.getByRole("button", { name: "Reservar" }).click();
+  await preencherVisitante(p2, { nome: "Segundo Visitante", email: emailUnico("visitante2"), whatsapp: "11900000004" });
+  await enviarPagamento(p2, "Pix");
   await expect(p2).toHaveURL(/\/agendar\?/);
   await expect(p2.getByText("Alguém pegou esse horário agorinha. Escolha outro logo abaixo.")).toBeVisible();
   await segundo.close();

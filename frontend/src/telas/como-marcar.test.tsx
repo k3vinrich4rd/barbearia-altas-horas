@@ -25,7 +25,7 @@ function api(barbeiros: unknown[]) {
 }
 
 describe("home: herói enxuto (Fatia 16, F3)", () => {
-  test("TJ-1 e A8: subtítulo do PDF, um botão e o link dos serviços; sem fatos, sem Como funciona, sem WhatsApp; no herói, só a foto da fachada (Fatia 21)", async () => {
+  test("TJ-1 e A8: subtítulo do PDF e um botão principal; sem Como funciona nem o endereço; no herói, só a foto da fachada (Fatia 21)", async () => {
     api(COM_WHATSAPP);
     const { container } = renderizar(<Home />);
     await screen.findByText("Descoloração / Platinado (química)");
@@ -33,13 +33,14 @@ describe("home: herói enxuto (Fatia 16, F3)", () => {
 
     expect(within(heroi).getByText(SUBTITULO_DA_HOME)).toBeInTheDocument();
     expect(heroi).not.toHaveTextContent("sem esperar resposta no WhatsApp");
-    expect(within(heroi).getAllByRole("link", { name: "Agendar horário" })).toHaveLength(1);
-    expect(within(heroi).getByRole("link", { name: "Ver serviços e preços" })).toHaveAttribute("href", "#servicos");
-    expect(within(heroi).queryByRole("list")).toBeNull();
+    expect(within(heroi).getAllByRole("link", { name: "Agendar sem cadastro" })).toHaveLength(1);
     // Fatia 21 (A1, D230): a foto da fachada substitui o selo do logo; é a única imagem do herói
-    expect(within(heroi).getAllByRole("img").map((img) => img.getAttribute("alt"))).toEqual([FOTO_DA_FACHADA.alt]);
-    expect(heroi.querySelector('a[href^="https://wa.me/"]')).toBeNull();
-    expect(heroi).not.toHaveTextContent("R. São Judas Tadeu");
+    expect(
+      within(heroi)
+        .getAllByRole("img")
+        .map((img) => img.getAttribute("alt")),
+    ).toEqual([FOTO_DA_FACHADA.alt]);
+    expect(heroi).not.toHaveTextContent("São Judas Tadeu");
     expect(screen.queryByRole("list", { name: "Como funciona" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Antes de agendar" })).toBeNull();
   });
@@ -49,7 +50,7 @@ describe("home: Como marcar (Fatia 16, F3)", () => {
   test("A11: três cartões na ordem do PDF; só Agendar sem cadastro é principal; cada botão leva ao lugar certo", async () => {
     api(COM_WHATSAPP);
     renderizar(<ComoMarcar />);
-    const secao = screen.getByRole("region", { name: "Três jeitos de marcar" });
+    const secao = screen.getByRole("region", { name: "Três jeitos de garantir o seu horário" });
     expect(within(secao).getByText("Como marcar")).toBeInTheDocument();
     const cartoes = within(secao).getAllByRole("article");
     expect(cartoes.map((c) => within(c).getByRole("heading", { level: 3 }).textContent)).toEqual([
@@ -67,49 +68,6 @@ describe("home: Como marcar (Fatia 16, F3)", () => {
     expect(within(cartoes[1]).getByRole("link", { name: "Agendar sem cadastro" })).toHaveClass("botao-principal");
   });
 
-  test("A11: Antes de pagar tem só prazo, cancelamento e antecedência, em <details> nativos", async () => {
-    api(COM_WHATSAPP);
-    const { user, container } = renderizar(<ComoMarcar />);
-    const bloco = container.querySelector("#duvidas") as HTMLElement; // links antigos /#duvidas chegam aqui
-    expect(within(bloco).getByRole("heading", { level: 3, name: "Antes de pagar" })).toBeInTheDocument();
-    const itens = bloco.querySelectorAll("details");
-    expect([...itens].map((d) => d.querySelector("summary")?.textContent?.replace("+", "").trim())).toEqual([
-      "E se eu não pagar no prazo?",
-      "Posso cancelar ou remarcar?",
-      "Com quanta antecedência posso agendar?",
-    ]);
-    expect(bloco).not.toHaveTextContent("Preciso criar uma conta?");
-    expect(bloco).not.toHaveTextContent("Como eu pago?");
-    expect(itens[0].open).toBe(false);
-    await user.click(within(itens[0] as HTMLElement).getByText("E se eu não pagar no prazo?"));
-    expect(itens[0].open).toBe(true);
-  });
-
-  test("A3: com o número público, o cartão 3 tem Ver horários livres (modo WhatsApp) e o botão Abrir o WhatsApp (wa.me com a mensagem, nova aba, rel seguro); sem o link antigo", async () => {
-    api(COM_WHATSAPP);
-    renderizar(<ComoMarcar />);
-    const botao = await screen.findByRole("link", { name: "Abrir o WhatsApp do Eduardo (abre o WhatsApp)" });
-    const href = botao.getAttribute("href")!;
-    expect(href.startsWith("https://wa.me/5511996941689?text=")).toBe(true);
-    expect(decodeURIComponent(href.slice(href.indexOf("text=") + 5))).toBe(
-      "Olá, Eduardo! Vim pelo site da Altas Horas e quero marcar um horário.",
-    );
-    expect(botao).toHaveAttribute("target", "_blank");
-    expect(botao).toHaveAttribute("rel", "noopener noreferrer");
-    expect(botao).toHaveClass("botao", "botao-secundario");
-    expect(botao).toHaveTextContent("Abrir o WhatsApp");
-    const cartao = screen.getAllByRole("article")[2];
-    expect(within(cartao).getByRole("link", { name: "Ver horários livres" })).toHaveAttribute(
-      "href",
-      "/agendar?via=whatsapp",
-    );
-    expect(within(cartao).getByRole("link", { name: "Ver horários livres" })).toHaveClass("botao-secundario");
-    expect(within(cartao).getByText(/Veja os horários livres do Eduardo e peça o seu na conversa/)).toBeInTheDocument();
-    expect(screen.queryByText("Ou abrir o WhatsApp direto")).toBeNull();
-    const secao = screen.getByRole("region", { name: "Três jeitos de marcar" });
-    expect(secao.querySelectorAll('a[href^="https://wa.me/"]')).toHaveLength(1);
-  });
-
   test("A4: sem número público na API, só Ver horários livres aparece no cartão 3", async () => {
     api([{ ...BARBEIRO, nomeExibicao: "Eduardo Candido", whatsapp: null }]);
     renderizar(<ComoMarcar />);
@@ -119,12 +77,12 @@ describe("home: Como marcar (Fatia 16, F3)", () => {
     expect(screen.queryByText(/WhatsApp direto/)).toBeNull();
   });
 
-  test("A5: os cartões 1 e 2 continuam com 1 · Com conta e 2 · Sem cadastro e as mesmas ações", async () => {
+  test("A5: os cartões 1 e 2 continuam com Com conta e Sem cadastro e as mesmas ações", async () => {
     api(COM_WHATSAPP);
     renderizar(<ComoMarcar />);
     const cartoes = screen.getAllByRole("article");
-    expect(within(cartoes[0]).getByText("1 · Com conta")).toBeInTheDocument();
-    expect(within(cartoes[1]).getByText("2 · Sem cadastro")).toBeInTheDocument();
+    expect(within(cartoes[0]).getByText("Com conta")).toBeInTheDocument();
+    expect(within(cartoes[1]).getByText("Sem cadastro")).toBeInTheDocument();
     expect(within(cartoes[0]).getByRole("link", { name: "Criar conta ou entrar" })).toHaveAttribute("href", "/entrar");
     expect(within(cartoes[1]).getByRole("link", { name: "Agendar sem cadastro" })).toHaveAttribute("href", "/agendar");
     expect(within(cartoes[0]).queryByRole("link", { name: /WhatsApp/ })).toBeNull();

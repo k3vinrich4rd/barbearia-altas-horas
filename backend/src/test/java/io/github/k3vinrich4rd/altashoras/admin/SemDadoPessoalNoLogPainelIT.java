@@ -1,5 +1,8 @@
 package io.github.k3vinrich4rd.altashoras.admin;
 
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.DIGITOS;
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.FORMATADO;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.UUID;
@@ -43,6 +46,6 @@ class SemDadoPessoalNoLogPainelIT extends PainelBase {
                 .doesNotContain(emailDoCliente).doesNotContain(emailDoVisitante).doesNotContain("@exemplo.test")
                 .doesNotContain("Cliente João").doesNotContain("desmarcar")
                 .doesNotContain(m.admin().token()).doesNotContain(m.contaA().token()).doesNotContain("eyJ")
-                .doesNotContain("52998224725").doesNotContain("529.982.247-25");
+                .doesNotContain(DIGITOS).doesNotContain(FORMATADO);
     }
 }

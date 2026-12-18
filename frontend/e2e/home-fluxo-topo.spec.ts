@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // Fatia 16, F2 (docs/sdd/fatia-16-fluxo-sem-repeticao.md), topo e barra fixa: na home nunca aparecem dois "Agendar horário" juntos.
 // A1: no máximo 1 visível e clicável ao rolar. A2: a barra fixa do celular some (e fica inert) com o herói ou
-// "Como marcar" na tela. A3: no computador, o "Agendar horário" do topo fica fora da home e volta nas outras páginas.
+// "Como marcar" na tela. O A3 (o botão do topo) passou para a Fatia 25 (A13), em design-final-25b.spec.ts.
 
 /** Rola até `y` sem animação e espera a transição da barra (200 ms). */
 async function rolarPara(page: Page, y: number) {
@@ -81,20 +81,4 @@ test("A2: a 360, a barra fica escondida e inert com o herói ou Como marcar na t
   await expect(page.locator("#como-marcar")).toBeInViewport();
   await expect(aside).toHaveAttribute("data-escondida", "true");
   await expect(aside).toHaveAttribute("inert", "");
-});
-
-test("A3: a 1280, na home o Agendar horário do topo fica escondido e o do herói é o único; em /privacidade o do topo aparece", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  const doTopo = page.getByRole("banner").locator("a", { hasText: "Agendar horário" });
-  await expect(doTopo).toBeHidden();
-  const doHeroi = page.locator("#inicio").getByRole("link", { name: "Agendar horário" });
-  await expect(doHeroi).toBeVisible();
-  await expect(page.getByRole("link", { name: "Agendar horário", exact: true })).toHaveCount(1);
-
-  await page.goto("/privacidade");
-  await expect(page.getByRole("banner").getByRole("link", { name: "Agendar horário", exact: true })).toBeVisible();
 });

@@ -73,7 +73,8 @@ class SegurancaConfig {
                 .authorizeHttpRequests(regras -> regras
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/servicos", "/barbeiros", "/politica-pagamento",
-                                "/disponibilidade", "/politica-privacidade", "/actuator/health", "/actuator/health/**").permitAll()
+                                "/disponibilidade", "/disponibilidade/proximo", "/politica-privacidade",
+                                "/actuator/health", "/actuator/health/**").permitAll()
                         // Vitrine do alcance (Fatia 6C, E35): só nomes de cidades e bairros, com limite por IP e cache de 1 hora.
                         .requestMatchers(HttpMethod.GET, "/alcance").permitAll()
                         // CEP (Fatia 6A): pública, mas com limite por IP; é a primeira rota que gasta serviço de terceiros (H21).
@@ -92,8 +93,9 @@ class SegurancaConfig {
                                 "/pagamentos/simulacao/*/confirmar").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/cadastro", "/auth/login", "/auth/refresh",
                                 "/auth/logout").permitAll()
-                        // Convite do barbeiro (Fatia 10B): público, com limite por IP; o código vale por si só e o token do
-                        // cliente é opcional (conta que já existe, H32). Só esta rota de /auth/convite é pública.
+                        // Convite do barbeiro: público, com limite por IP. O POST aceita (Fatia 10B; o token do cliente é
+                        // opcional, H32). O GET só lê o nome e não consome (25G-6, D243). Só esta rota é pública.
+                        .requestMatchers(HttpMethod.GET, "/auth/convite").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/convite").permitAll()
                         // Só ADMIN (E2): pagamentos, auditoria e, na 5B, os cadastros. A senha inicial continua barrada.
                         .requestMatchers("/admin/pagamentos/**", "/admin/pagamentos", "/admin/auditoria",

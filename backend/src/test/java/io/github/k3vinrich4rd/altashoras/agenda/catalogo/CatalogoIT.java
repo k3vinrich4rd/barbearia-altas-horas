@@ -54,7 +54,7 @@ class CatalogoIT {
         assertThat(ids).contains(a.toString(), b.toString()).doesNotContain(inativo.toString());
         assertThat(ids.indexOf(a.toString())).isLessThan(ids.indexOf(b.toString()));
         Map<String, Object> servicoA = servicos.get(ids.indexOf(a.toString()));
-        assertThat(servicoA).containsOnlyKeys("id", "nome", "duracaoMin", "precoCentavos", "precoFormatado")
+        assertThat(servicoA).containsOnlyKeys("id", "nome", "duracaoMin", "precoCentavos", "precoFormatado", "somaComOutro")
                 .containsEntry("duracaoMin", 60)
                 .containsEntry("precoCentavos", 123456)
                 .containsEntry("precoFormatado", "R$ 1.234,56");
@@ -70,7 +70,7 @@ class CatalogoIT {
         List<Object> ids = barbeiros.stream().map(x -> x.get("id")).toList();
 
         assertThat(ids).contains(ativo.toString()).doesNotContain(inativo.toString());
-        assertThat(barbeiros.get(ids.indexOf(ativo.toString()))).containsOnlyKeys("id", "nomeExibicao", "whatsapp")
+        assertThat(barbeiros.get(ids.indexOf(ativo.toString()))).containsOnlyKeys("id", "nomeExibicao", "whatsapp", "dono")
                 .containsEntry("nomeExibicao", "Barbeiro " + ativo).containsEntry("whatsapp", null);
     }
 

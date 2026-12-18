@@ -31,9 +31,9 @@
 ## Critérios de aceite (Dado/Quando/Então)
 | # | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| A1 | a home | renderiza | nenhuma seção mostra "01 ·", "02 ·", "03 ·" ou "04 ·"; os rótulos "Quem somos", "O que fazemos", "Como marcar" e "Onde estamos" continuam | `home-sem-numeros.test.tsx` |
-| A2 | o menu aberto | renderiza | os itens da home não têm número | `home-sem-numeros.test.tsx` |
-| A3 | a API com o número público do Eduardo | a home renderiza o cartão 3 | aparecem os botões "Ver horários livres" (`/agendar?via=whatsapp`) e "Abrir o WhatsApp" (`wa.me` com a mensagem da decisão 3, nova aba, `rel` seguro) e não aparece mais "Ou abrir o WhatsApp direto" | `como-marcar.test.tsx` |
+| A1 | a home | renderiza | nenhuma seção mostra "01 ·", "02 ·", "03 ·" ou "04 ·"; os rótulos "Quem somos", "O que fazemos", "Como marcar" e "Onde estamos" continuam | `home-sem-numeros.test.tsx` · substituído pela Fatia 25 (A11): a home do design final |
+| A2 | o menu aberto | renderiza | os itens da home não têm número | `home-sem-numeros.test.tsx` · substituído pela Fatia 25 (A13): a home do design final |
+| A3 | a API com o número público do Eduardo | a home renderiza o cartão 3 | aparecem os botões "Ver horários livres" (`/agendar?via=whatsapp`) e "Abrir o WhatsApp" (`wa.me` com a mensagem da decisão 3, nova aba, `rel` seguro) e não aparece mais "Ou abrir o WhatsApp direto" | `como-marcar.test.tsx` · substituído pela Fatia 25 (A15): a home do design final |
 | A4 | a API sem número público | a home renderiza o cartão 3 | só "Ver horários livres" aparece | `como-marcar.test.tsx` |
 | A5 | os cartões 1 e 2 | a home renderiza | continuam com "1 · Com conta" e "2 · Sem cadastro" e as mesmas ações | `como-marcar.test.tsx` |
 | A6 | `/agendar?via=whatsapp` | a tela abre | título "Horários livres do Eduardo", o aviso da decisão 4 e o botão "Abrir o WhatsApp" no topo; sem indicador de passos e sem a nota de pagamento antecipado | `agendar-modo-whatsapp.test.tsx` |

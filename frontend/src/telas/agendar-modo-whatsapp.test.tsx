@@ -57,8 +57,8 @@ afterEach(() => vi.useRealTimers());
 async function escolherHorario(user: ReturnType<typeof renderizar>["user"]) {
   await user.click(await screen.findByRole("radio", { name: new RegExp(SERVICO.nome) }));
   // Âncora no começo: o botão "Próximo livre: sex 27/11 às 07:00" também contém "sex 27".
-  await user.click(await screen.findByRole("button", { name: /^sex 27/ }));
-  await user.click(await screen.findByRole("button", { name: "07:00" }));
+  await user.click(await screen.findByRole("radio", { name: /^sex 27/ }));
+  await user.click(await screen.findByRole("radio", { name: "07:00" }));
 }
 
 const textoDoLink = (href: string) => decodeURIComponent(href.slice(href.indexOf("text=") + 5));
@@ -71,7 +71,7 @@ describe("modo WhatsApp de /agendar (Fatia 17)", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Horários livres do Eduardo" })).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Aqui você só consulta. Escolha o serviço e o horário e mande o pedido pelo WhatsApp. O horário só fica seu quando o Eduardo confirmar, e o pagamento é combinado direto com ele.",
+        "Aqui você só consulta. O horário só fica seu quando o Eduardo confirmar.",
       ),
     ).toBeInTheDocument();
     const abrir = await screen.findByRole("link", { name: "Abrir o WhatsApp do Eduardo (abre o WhatsApp)" });

@@ -85,23 +85,22 @@ describe("agenda do painel", () => {
     ]);
     const { user, unmount } = renderizar(<PainelAgenda />, ADMIN);
 
-    await screen.findByText(/Carlos M\./, { selector: "li *" });
-    const reservas = within(lista()).getAllByRole("listitem");
+    await screen.findAllByText(/Carlos M\./);
+    // a lista do dia (celular) só traz reservas e horários livres; as reservas guardam o estado em data-estado
+    const reservas = within(lista())
+      .getAllByRole("listitem")
+      .filter((i) => i.dataset.estado !== "livre" && i.dataset.estado !== "continuacao");
     expect(consultas[0].get("data")).toBe("2026-11-24");
     expect(consultas[0].has("visao")).toBe(false);
     expect(consultas[0].has("barbeiroId")).toBe(false);
     expect(reservas.map((i) => i.dataset.estado)).toEqual(["concluido", "confirmado", "aguardando", "confirmado"]);
-    expect(reservas[0]).toHaveTextContent("09:00–10:00");
+    expect(reservas[0]).toHaveTextContent("09:00");
     expect(reservas[0]).toHaveTextContent("Concluído");
     expect(reservas[0]).toHaveTextContent("Carlos M.");
-    expect(reservas[1]).toHaveTextContent("Confirmado");
     expect(reservas[1]).toHaveTextContent("PAGO");
-    expect(reservas[1]).toHaveTextContent("(11) 98888-0001");
-    expect(reservas[1]).toHaveTextContent("Pagamento: Paga");
     expect(reservas[2]).toHaveTextContent("Aguardando pagamento");
-    expect(reservas[2]).toHaveTextContent("Pagamento: Pagamento pendente");
-    // reserva manual: etiqueta, "Sem nome", observação e nada de pagamento nem devolução
-    expect(reservas[3]).toHaveTextContent("MANUAL · WHATSAPP");
+    // reserva manual: "Sem nome", observação e nada de pagamento nem devolução; WhatsApp e pagamento ficam na reserva aberta
+    expect(reservas[3]).toHaveTextContent("MARCADO");
     expect(reservas[3]).toHaveTextContent("Sem nome");
     expect(reservas[3]).toHaveTextContent("Observação: Combinado pelo WhatsApp.");
     expect(reservas[3]).not.toHaveTextContent(/pagamento|devolu|PAGO/i);
@@ -114,7 +113,7 @@ describe("agenda do painel", () => {
     await vi.waitFor(() => expect(consultas.at(-1)?.get("data")).toBe("2026-11-18"));
 
     // filtro de barbeiro (ADMIN) manda barbeiroId
-    await user.selectOptions(screen.getByLabelText("Barbeiro"), BARBEIRO.id);
+    await user.click(await screen.findByRole("button", { name: BARBEIRO.nomeExibicao }));
     await vi.waitFor(() => expect(consultas.at(-1)?.get("barbeiroId")).toBe(BARBEIRO.id));
     unmount();
   });
@@ -124,10 +123,10 @@ describe("agenda do painel", () => {
     const consultas: URLSearchParams[] = [];
     api(consultas);
     const { unmount } = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
-    const linha = (await screen.findByRole("rowheader", { name: "12:00" })).closest("tr")!;
-    const almoco = within(linha).getByText("Almoço");
-    expect(almoco).toHaveAttribute("data-estado", "almoco");
-    expect(screen.queryByLabelText("Barbeiro")).toBeNull();
+    await screen.findByRole("rowheader", { name: "11:00" });
+    // o almoço não ganha linha própria: o desenho (F01) pula essa hora
+    expect(screen.queryByRole("rowheader", { name: "12:00" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Profissional" })).toBeNull();
     expect(consultas[0].has("barbeiroId")).toBe(false);
     unmount();
 

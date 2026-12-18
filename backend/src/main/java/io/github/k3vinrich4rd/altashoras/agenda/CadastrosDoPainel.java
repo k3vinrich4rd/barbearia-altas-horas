@@ -87,7 +87,7 @@ class CadastrosDoPainel {
             throw new ExcecaoDeNegocio(CodigoErro.NOME_JA_EXISTE);
         }
         Servico servico = Servico.novo(novo.nome(), novo.descricao(), novo.duracaoMin(), novo.precoCentavos(),
-                clock.instant());
+                novo.somaComOutro(), clock.instant());
         em.persist(servico);
         descarregar(CodigoErro.NOME_JA_EXISTE);
         return servicoDe(servico);
@@ -110,16 +110,18 @@ class CadastrosDoPainel {
                 mudou("descricao", servico.getDescricao(), alteracao.descricao()),
                 mudou("duracaoMin", servico.getDuracaoMin(), alteracao.duracaoMin()),
                 mudou("precoCentavos", servico.getPrecoCentavos(), alteracao.precoCentavos()),
-                mudou("ativo", servico.isAtivo(), alteracao.ativo()));
+                mudou("ativo", servico.isAtivo(), alteracao.ativo()),
+                alteracao.somaComOutro() == null ? null
+                        : mudou("somaComOutro", servico.isSomaComOutro(), alteracao.somaComOutro()));
         servico.alterar(alteracao.nome(), alteracao.descricao(), alteracao.duracaoMin(), alteracao.precoCentavos(),
-                alteracao.ativo(), clock.instant());
+                alteracao.ativo(), alteracao.somaComOutro(), clock.instant());
         descarregar(CodigoErro.NOME_JA_EXISTE);
         return new Alterado<>(servicoDe(servico), campos);
     }
 
     private static ServicoCadastrado servicoDe(Servico s) {
         return new ServicoCadastrado(s.getId(), s.getNome(), s.getDescricao(), s.getDuracaoMin(), s.getPrecoCentavos(),
-                s.isAtivo(), s.getVersion());
+                s.isAtivo(), s.getVersion(), s.isSomaComOutro());
     }
 
     // ---- barbeiros e jornada ----------------------------------------------------------------------------------------

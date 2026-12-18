@@ -6,6 +6,8 @@ import { BFF, http, HttpResponse, servidor } from "./msw";
 import { renderizar } from "./render";
 import { Pagamento } from "@/telas/Pagamento";
 import { CPF_DE_TESTE } from "./dados";
+import { CPF_SINTETICO_MASCARADO } from "./cpf-sintetico";
+import { guardarCobranca } from "@/api/cobranca-da-aba";
 
 export const cobrancaPix = (extra: Record<string, unknown> = {}) => ({
   id: "c0000000-0000-4000-8000-000000000001",
@@ -15,7 +17,7 @@ export const cobrancaPix = (extra: Record<string, unknown> = {}) => ({
   valorCentavos: 5500,
   pix: { copiaECola: "SIMULADO-0001-ABCDEF", qrCodeBase64: null, expiraEm: reserva().expiraEm },
   cartao: null,
-  cpfMascarado: "***.***.***-25",
+  cpfMascarado: CPF_SINTETICO_MASCARADO,
   ...extra,
 });
 
@@ -37,13 +39,16 @@ export function api(opcoes: { status?: () => string; politica?: object; expiraEm
   return leituras;
 }
 
-export const montar = (opcoesUsuario: Parameters<typeof renderizar>[2] = {}) =>
-  renderizar(<Pagamento reservaId={reserva().id} />, { autenticado: false }, opcoesUsuario);
+/** `pix: true` abre a tela como quem chegou de /agendar/dados: o Pix já foi gerado e está guardado na aba. */
+export const montar = (opcoesUsuario: Parameters<typeof renderizar>[2] = {}, opcoes: { pix?: boolean } = {}) => {
+  if (opcoes.pix) guardarCobranca(reserva().id, cobrancaPix() as unknown as Parameters<typeof guardarCobranca>[1]);
+  return renderizar(<Pagamento reservaId={reserva().id} />, { autenticado: false }, opcoesUsuario);
+};
 
 export async function preencher(user: ReturnType<typeof renderizar>["user"], cpf = CPF_DE_TESTE) {
   await screen.findByText(POLITICA_PAGAMENTO.texto.slice(0, 30), { exact: false });
   await user.click(screen.getByLabelText(/Li e aceito/));
-  await user.type(screen.getByLabelText("CPF"), cpf);
+  await user.type(screen.getByLabelText(/^CPF/), cpf);
 }
 
 export const espiarConsole = () =>

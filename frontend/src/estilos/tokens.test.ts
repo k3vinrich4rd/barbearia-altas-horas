@@ -42,6 +42,8 @@ function blocosDasSecoesNovas(): { seletor: string; corpo: string }[] {
   return achados;
 }
 
+const FONTES_DO_NEXT = new Set(["--fonte-playfair", "--fonte-inter", "--fonte-mono"]);
+
 describe("tokens visuais da Fatia 12", () => {
   test("A27: o CSS das seções novas só usa tokens (nenhuma cor, medida ou fonte solta) e tokens.css continua gerado do JSON", () => {
     expect(verificar(), "valor visual literal nos CSS").toEqual([]);
@@ -57,8 +59,8 @@ describe("tokens visuais da Fatia 12", () => {
     const semDefinicao: string[] = [];
     for (const arquivo of todos)
       for (const m of css(arquivo).matchAll(/var\((--[a-z0-9-]+)/g))
-        // --fonte-playfair é injetada em tempo de build pelo next/font (layout.tsx), não mora em CSS
-        if (!definidas.has(m[1]) && m[1] !== "--fonte-playfair") semDefinicao.push(`${arquivo}: ${m[1]}`);
+        // as variáveis de fonte são injetadas em tempo de build pelo next/font (layout.tsx), não moram em CSS
+        if (!definidas.has(m[1]) && !FONTES_DO_NEXT.has(m[1])) semDefinicao.push(`${arquivo}: ${m[1]}`);
     expect(semDefinicao).toEqual([]);
 
     // as seções novas existem no CSS e as cores delas vêm só de var(--token)

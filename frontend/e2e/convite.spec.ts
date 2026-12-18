@@ -14,12 +14,13 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   await entrarComoAdmin(page);
   await page.goto("/painel/cadastros");
   await expect(page.getByText("Você entrou como Dono/Admin")).toBeVisible();
+  await page.getByText("Barbeiros, jornada e folgas").click(); // recolhido na tela de Cadastros (PDF, F03)
   await page.getByRole("button", { name: "Novo barbeiro" }).click();
   await page.getByLabel("Nome de exibição").fill(nome);
   await page.getByRole("button", { name: "Salvar barbeiro" }).click();
   await expect(page.getByText("Barbeiro salvo.")).toBeVisible();
   await page.getByRole("button", { name: `Gerar convite para ${nome}` }).click();
-  const dialogo = page.getByRole("dialog", { name: `Convite de ${nome}` });
+  const dialogo = page.getByRole("dialog", { name: `Convite para ${nome}` });
   await expect(dialogo.getByRole("button", { name: "Copiar link" })).toBeVisible();
   await expect(dialogo.getByRole("link", { name: "Enviar pelo WhatsApp" })).toBeVisible();
   await expect(dialogo.getByRole("img", { name: /QR Code do convite/ })).toBeVisible();
@@ -41,7 +42,7 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   const resposta = await barbeiro.goto(link);
   expect(resposta?.headers()["referrer-policy"]).toBe("no-referrer");
   expect(resposta?.headers()["cache-control"]).toContain("no-store");
-  await expect(barbeiro.getByRole("heading", { name: "Criar minha senha" })).toBeVisible();
+  await expect(barbeiro.getByRole("heading", { name: "Criar meu acesso" })).toBeVisible();
   await expect.poll(() => new URL(barbeiro.url()).hash).toBe("");
   expect(pedidosComCodigo).toEqual([]);
 
@@ -57,10 +58,9 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
 
   // 3. cria a senha com o próprio e-mail e entra
   const email = emailUnico("barbeiro-convidado");
-  await barbeiro.getByLabel("Seu e-mail").fill(email);
-  await barbeiro.getByLabel("Senha", { exact: true }).fill(SENHA_DE_TESTE);
-  await barbeiro.getByLabel("Repita a senha").fill(SENHA_DE_TESTE);
-  await barbeiro.getByRole("button", { name: "Criar minha senha" }).click();
+  await barbeiro.getByLabel("E-mail de acesso").fill(email);
+  await barbeiro.getByLabel("Crie sua senha", { exact: true }).fill(SENHA_DE_TESTE);
+  await barbeiro.getByRole("button", { name: "Criar meu acesso" }).click();
   await expect(barbeiro).toHaveURL(/\/entrar\?aviso=convite-aceito/);
   await expect(barbeiro.getByText("Senha criada. Entre com seu e-mail e a nova senha.")).toBeVisible();
   await barbeiro.getByLabel("E-mail").fill(email);
@@ -69,7 +69,7 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   await expect(barbeiro).toHaveURL(/\/painel/);
   const menu = barbeiro.getByRole("navigation", { name: "Painel" });
   await expect(menu.getByText("Você entrou como Barbeiro")).toBeVisible();
-  await expect(menu.getByRole("link", { name: "Agenda" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Minha agenda" })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Cadastros" })).toHaveCount(0);
   // o barbeiro não lê o cadastro do dono: a API responde 403
   expect((await barbeiro.request.get("/api/admin/barbeiros")).status()).toBe(403);
@@ -77,17 +77,17 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   // 4. o mesmo link não serve de novo (uma frase só, sem dizer o motivo)
   const outraAba = await (await browser.newContext({ baseURL: "http://localhost:3000", locale: "pt-BR" })).newPage();
   await outraAba.goto(link);
-  await outraAba.getByLabel("Seu e-mail").fill(emailUnico("barbeiro-intruso"));
-  await outraAba.getByLabel("Senha", { exact: true }).fill(SENHA_DE_TESTE);
-  await outraAba.getByLabel("Repita a senha").fill(SENHA_DE_TESTE);
-  await outraAba.getByRole("button", { name: "Criar minha senha" }).click();
-  await expect(outraAba.getByRole("form", { name: "Criar minha senha" }).getByRole("alert")).toContainText(
+  await outraAba.getByLabel("E-mail de acesso").fill(emailUnico("barbeiro-intruso"));
+  await outraAba.getByLabel("Crie sua senha", { exact: true }).fill(SENHA_DE_TESTE);
+  await outraAba.getByRole("button", { name: "Criar meu acesso" }).click();
+  await expect(outraAba.getByRole("form", { name: "Criar meu acesso" }).getByRole("alert")).toContainText(
     "Este link não vale mais ou não pode ser usado aqui.",
   );
   await expect(outraAba.getByRole("link", { name: "Já tenho conta no site: entrar" })).toBeVisible();
 
   // 5. o dono vê "Acesso ativo", desliga (com confirmação) e a sessão do barbeiro cai na hora
   await page.reload();
+  await page.getByText("Barbeiros, jornada e folgas").click(); // recolhido na tela de Cadastros (PDF, F03)
   const linha = page.getByRole("row").filter({ hasText: nome });
   await expect(linha).toContainText("Acesso ativo");
   await linha.getByRole("button", { name: `Editar ${nome}` }).click();
@@ -100,7 +100,8 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   await barbeiro.reload();
   expect((await barbeiro.request.get("/api/admin/minha-jornada")).status()).toBe(401);
   await expect(barbeiro.getByRole("navigation", { name: "Painel" })).toHaveCount(0);
-  await expect(barbeiro.getByRole("navigation", { name: "Conta" }).getByRole("link", { name: "Entrar" })).toBeVisible();
+  // o painel não tem o cabeçalho do site: a tela sem sessão traz o link Entrar no corpo
+  await expect(barbeiro.getByRole("main").getByRole("link", { name: "Entre para continuar" })).toBeVisible();
 
   // a auditoria do dono tem o convite, o aceite e o desligamento, sem e-mail nem código
   await page.goto("/painel/auditoria");

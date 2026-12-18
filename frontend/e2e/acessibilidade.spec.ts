@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { cadastrarCliente, entrarComoAdmin, horarioLivre, reservaDeVisitanteNaApi } from "./apoio";
+import { cadastrarCliente, enviarPagamento, entrarComoAdmin, horarioLivre, reservaDeVisitanteNaApi } from "./apoio";
 
 // A54: axe com WCAG 2.1 A e AA nas telas da 7A, nos dois temas e também em 375 x 812.
 // Zero violações serious e critical. As demais (moderate e minor) entram no relatório; exceção aceita só com motivo, aqui.
@@ -70,10 +70,10 @@ test("A54: zero violações serious ou critical nas telas da 7A, nos dois temas 
   // agendar com serviço e dia escolhidos (lista de horários na tela)
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/agendar");
-  await page.getByRole("radio").first().check();
+  await page.getByRole("radio").first().click();
   const livre = await horarioLivre(request, { ignorar: [horario.inicio] });
   await page.locator("#data").fill(livre.dia);
-  await expect(page.getByRole("button", { name: livre.hora, exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("radio", { name: livre.hora, exact: true }).first()).toBeVisible();
   for (const tema of ["escuro", "claro"] as const) await conferir(page, "agendar com horarios", tema);
 
   // pagamento e confirmação do visitante (cookie do visitante já existe no BFF só depois de reservar pela UI; pagamento usa o código)
@@ -107,7 +107,7 @@ test("A54: zero violações serious ou critical nas telas da 7A, nos dois temas 
   await page.goto(
     `/agendar/dados?${new URLSearchParams({ servicoId: outro.servicoId, barbeiroId: outro.barbeiroId, inicio: outro.inicio })}`,
   );
-  await page.getByRole("button", { name: "Reservar" }).click();
+  await enviarPagamento(page, "Pix");
   await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   await expect(page.getByRole("timer")).toBeVisible();
   for (const tema of ["escuro", "claro"] as const) await conferir(page, "pagamento", tema);
@@ -137,6 +137,7 @@ test("A54: zero violações serious ou critical nas telas do painel, nos dois te
   // cadastros com o editor de jornada e as folgas abertos
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/painel/cadastros");
+  await page.getByText("Barbeiros, jornada e folgas").click(); // recolhido (PDF, F03)
   await page
     .getByRole("button", { name: /^Jornada e folgas de/ })
     .first()
@@ -158,7 +159,7 @@ const ROTAS_ALVO = [
 ] as const;
 
 const TABELA_AT1: { rota: string; nome: string | RegExp }[] = [
-  { rota: "/", nome: "Ver serviços e preços" },
+  { rota: "/", nome: "Agendar sem cadastro" },
   { rota: "/entrar", nome: "Criar conta" },
   { rota: "/entrar", nome: "Agende sem cadastro" },
   { rota: "/cadastro", nome: "Entrar" },
@@ -175,7 +176,7 @@ test("AT-1, AT-2, AT-4 e AT-5: alvos de toque de 44 px nos links soltos", async 
 
   // AT-1
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Ver serviços e preços" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Agendar sem cadastro" }).first()).toBeVisible();
   for (const item of TABELA_AT1) {
     if (item.rota !== "/privacidade") {
       if (page.url().replace(/https?:\/\/[^/]+/, "") !== item.rota) await page.goto(item.rota);

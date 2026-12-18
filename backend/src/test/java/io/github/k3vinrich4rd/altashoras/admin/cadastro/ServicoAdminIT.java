@@ -62,12 +62,12 @@ class ServicoAdminIT extends CadastrosBase {
     @Test
     @DisplayName("A42: POST /admin/servicos cria (201, Location, ativo, version 0, precoFormatado) e o serviço aparece em GET /servicos")
     void cria() throws Exception {
-        String corpo = postJson("/admin/servicos", admin(), NOVO.formatted("Hidratação", 30, 3500))
+        String corpo = postJson("/admin/servicos", admin(), NOVO.formatted("Hidratação", 60, 3500))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", org.hamcrest.Matchers.startsWith("/admin/servicos/")))
                 .andExpect(jsonPath("$.ativo").value(true)).andExpect(jsonPath("$.version").value(0))
                 .andExpect(jsonPath("$.precoFormatado").value("R$ 35,00"))
-                .andExpect(jsonPath("$.duracaoMin").value(30)).andExpect(jsonPath("$.precoCentavos").value(3500))
+                .andExpect(jsonPath("$.duracaoMin").value(60)).andExpect(jsonPath("$.precoCentavos").value(3500))
                 .andReturn().getResponse().getContentAsString();
         String id = JsonPath.read(corpo, "$.id");
 
@@ -83,7 +83,7 @@ class ServicoAdminIT extends CadastrosBase {
         servicoComNome("Corte Clássico/Social", 30, 4500, true);
         Conta admin = admin();
 
-        postJson("/admin/servicos", admin, NOVO.formatted("corte clássico/social", 30, 4500))
+        postJson("/admin/servicos", admin, NOVO.formatted("corte clássico/social", 60, 4500))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("NOME_JA_EXISTE"));
         assertThat(totalDeServicos()).isEqualTo(1);
 
@@ -94,11 +94,11 @@ class ServicoAdminIT extends CadastrosBase {
                 List<Future<MockHttpServletResponse>> respostas = List.of(
                         pool.submit(() -> {
                             largada.await();
-                            return postJson("/admin/servicos", admin, NOVO.formatted(nome, 30, 4000)).andReturn().getResponse();
+                            return postJson("/admin/servicos", admin, NOVO.formatted(nome, 60, 4000)).andReturn().getResponse();
                         }),
                         pool.submit(() -> {
                             largada.await();
-                            return postJson("/admin/servicos", admin, NOVO.formatted(nome.toUpperCase(), 30, 4000))
+                            return postJson("/admin/servicos", admin, NOVO.formatted(nome.toUpperCase(), 60, 4000))
                                     .andReturn().getResponse();
                         }));
                 largada.countDown();
@@ -118,19 +118,19 @@ class ServicoAdminIT extends CadastrosBase {
     @DisplayName("A44: nome de 1 letra, duração 4 ou 481, preço 0 e campo extra (ativo, id) são 400 com o campo apontado, e nada é gravado")
     void corposInvalidos() throws Exception {
         Conta admin = admin();
-        postJson("/admin/servicos", admin, NOVO.formatted("A", 30, 3500)).andExpect(status().isBadRequest())
+        postJson("/admin/servicos", admin, NOVO.formatted("A", 60, 3500)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDACAO_INVALIDA")).andExpect(jsonPath("$.errors[0].field").value("nome"));
         postJson("/admin/servicos", admin, NOVO.formatted("Corte", 4, 3500)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("duracaoMin"));
         postJson("/admin/servicos", admin, NOVO.formatted("Corte", 481, 3500)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("duracaoMin"));
-        postJson("/admin/servicos", admin, NOVO.formatted("Corte", 30, 0)).andExpect(status().isBadRequest())
+        postJson("/admin/servicos", admin, NOVO.formatted("Corte", 60, 0)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("precoCentavos"));
         postJson("/admin/servicos", admin, """
-                { "nome": "Corte", "duracaoMin": 30, "precoCentavos": 3500, "ativo": false }
+                { "nome": "Corte", "duracaoMin": 60, "precoCentavos": 3500, "ativo": false }
                 """).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("CAMPO_DESCONHECIDO"));
         postJson("/admin/servicos", admin, """
-                { "id": "%s", "nome": "Corte", "duracaoMin": 30, "precoCentavos": 3500 }
+                { "id": "%s", "nome": "Corte", "duracaoMin": 60, "precoCentavos": 3500 }
                 """.formatted(UUID.randomUUID())).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("CAMPO_DESCONHECIDO"));
 
@@ -145,13 +145,13 @@ class ServicoAdminIT extends CadastrosBase {
         Conta admin = admin();
         String rota = "/admin/servicos/" + servico;
 
-        put(rota, admin, corpoDeAlteracao("Corte Simples", 30, 5000, true, 0)).andExpect(status().isOk())
+        put(rota, admin, corpoDeAlteracao("Corte Simples", 60, 5000, true, 0)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.version").value(1)).andExpect(jsonPath("$.precoCentavos").value(5000))
                 .andExpect(jsonPath("$.precoFormatado").value("R$ 50,00"));
-        put(rota, admin, corpoDeAlteracao("Corte Simples", 30, 5500, true, 0)).andExpect(status().isConflict())
+        put(rota, admin, corpoDeAlteracao("Corte Simples", 60, 5500, true, 0)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("CONFLITO_DE_VERSAO"));
         assertThat(jdbc.queryForObject("SELECT preco_centavos FROM servico WHERE id = ?", Long.class, servico)).isEqualTo(5000);
-        put(rota, admin, corpoDeAlteracao("barba completa", 30, 5000, true, 1)).andExpect(status().isConflict())
+        put(rota, admin, corpoDeAlteracao("barba completa", 60, 5000, true, 1)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("NOME_JA_EXISTE"));
         assertThat(jdbc.queryForObject("SELECT nome FROM servico WHERE id = ?", String.class, servico)).isEqualTo("Corte Simples");
 
@@ -163,12 +163,12 @@ class ServicoAdminIT extends CadastrosBase {
                 List<Future<MockHttpServletResponse>> respostas = List.of(
                         pool.submit(() -> {
                             largada.await();
-                            return put(rota, admin, corpoDeAlteracao("Corte Simples", 30, preco, true, versao))
+                            return put(rota, admin, corpoDeAlteracao("Corte Simples", 60, preco, true, versao))
                                     .andReturn().getResponse();
                         }),
                         pool.submit(() -> {
                             largada.await();
-                            return put(rota, admin, corpoDeAlteracao("Corte Simples", 45, preco + 100, true, versao))
+                            return put(rota, admin, corpoDeAlteracao("Corte Simples", 120, preco + 100, true, versao))
                                     .andReturn().getResponse();
                         }));
                 largada.countDown();
@@ -194,11 +194,11 @@ class ServicoAdminIT extends CadastrosBase {
         Conta admin = admin();
         String nome = jdbc.queryForObject("SELECT nome FROM servico WHERE id = ?", String.class, servico);
 
-        put("/admin/servicos/" + servico, admin, corpoDeAlteracao(nome, 30, 4500, false, 0)).andExpect(status().isOk())
+        put("/admin/servicos/" + servico, admin, corpoDeAlteracao(nome, 60, 4500, false, 0)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.ativo").value(false));
 
         mvc.perform(MockMvcRequestBuilders.get("/servicos")).andExpect(jsonPath("$[?(@.id == '" + servico + "')]").isEmpty());
-        reservar(conta("CLIENTE"), servico, barbeiro, as(11, 0)).andExpect(status().isUnprocessableEntity())
+        reservar(conta("CLIENTE"), servico, barbeiro, as(14, 0)).andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("SERVICO_INATIVO"));
         assertThat(statusDaReserva(reserva)).isEqualTo("CONFIRMADO");
         get("/admin/agenda?data=2026-12-01", admin).andExpect(status().isOk())
@@ -215,8 +215,8 @@ class ServicoAdminIT extends CadastrosBase {
         OffsetDateTime fimAntes = jdbc.queryForObject("SELECT fim FROM reserva WHERE id = ?", OffsetDateTime.class, antiga);
         String nome = jdbc.queryForObject("SELECT nome FROM servico WHERE id = ?", String.class, servico);
 
-        put("/admin/servicos/" + servico, admin(), corpoDeAlteracao(nome, 45, 5000, true, 0)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.precoCentavos").value(5000)).andExpect(jsonPath("$.duracaoMin").value(45));
+        put("/admin/servicos/" + servico, admin(), corpoDeAlteracao(nome, 120, 5000, true, 0)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.precoCentavos").value(5000)).andExpect(jsonPath("$.duracaoMin").value(120));
 
         assertThat(jdbc.queryForObject("SELECT preco_centavos FROM reserva WHERE id = ?", Long.class, antiga)).isEqualTo(4500);
         assertThat(jdbc.queryForObject("SELECT valor_centavos FROM cobranca WHERE reserva_id = ?", Long.class, antiga))
@@ -224,11 +224,11 @@ class ServicoAdminIT extends CadastrosBase {
         assertThat(jdbc.queryForObject("SELECT fim FROM reserva WHERE id = ?", OffsetDateTime.class, antiga).toInstant())
                 .isEqualTo(fimAntes.toInstant());
 
-        String corpo = reservar(conta("CLIENTE"), servico, barbeiro, as(11, 0)).andExpect(status().isCreated())
+        String corpo = reservar(conta("CLIENTE"), servico, barbeiro, as(14, 0)).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         UUID nova = UUID.fromString(JsonPath.read(corpo, "$.id"));
         assertThat(jdbc.queryForObject("SELECT preco_centavos FROM reserva WHERE id = ?", Long.class, nova)).isEqualTo(5000);
         assertThat(jdbc.queryForObject("SELECT fim FROM reserva WHERE id = ?", OffsetDateTime.class, nova).toInstant())
-                .isEqualTo(as(11, 45).toInstant());
+                .isEqualTo(as(16, 0).toInstant());
     }
 }

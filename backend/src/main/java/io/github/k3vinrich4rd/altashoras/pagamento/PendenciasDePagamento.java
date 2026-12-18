@@ -16,6 +16,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import io.github.k3vinrich4rd.altashoras.agenda.PagamentosDasReservas;
 import io.github.k3vinrich4rd.altashoras.comum.erro.CodigoErro;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeNegocio;
 import io.github.k3vinrich4rd.altashoras.pagamento.cobranca.TransicoesDeCobranca;
@@ -148,6 +149,43 @@ public class PendenciasDePagamento {
                 .orElseThrow(() -> existe("evento_webhook", id)
                         ? new ExcecaoDeNegocio(CodigoErro.TRANSICAO_INVALIDA, "Este evento não está esperando revisão.")
                         : new ExcecaoDeNegocio(CodigoErro.RECURSO_NAO_ENCONTRADO, "Evento não encontrado."));
+    }
+
+    /**
+     * O que o painel mostra da cobrança de cada reserva (1.15.0, D235): o {@code cobrancaStatus} de sempre (a "viva",
+     * PENDENTE ou PAGA, se houver, senão a mais recente) e o {@code pagamento} (a PAGA, se houver, senão a mais recente).
+     */
+    public record Situacao(String status, PagamentosDasReservas.Pagamento pagamento) {
+    }
+
+    /** Em lote (E6): UMA consulta para as duas leituras, qualquer que seja o número de reservas. Sem cobrança: fora do mapa. */
+    @Transactional(readOnly = true)
+    public Map<UUID, Situacao> situacaoPorReserva(Collection<UUID> reservaIds) {
+        if (reservaIds.isEmpty()) {
+            return Map.of();
+        }
+        record Linha(String status, String metodo, @Nullable Instant pagaEm) {
+        }
+        Map<UUID, List<Linha>> porReserva = new HashMap<>();
+        jdbc.sql("""
+                SELECT reserva_id, status, metodo, paga_em FROM cobranca
+                WHERE reserva_id IN (:ids)
+                ORDER BY reserva_id, criado_em DESC, id DESC
+                """)
+                .param("ids", reservaIds)
+                .query((org.springframework.jdbc.core.RowCallbackHandler) rs -> porReserva
+                        .computeIfAbsent(rs.getObject("reserva_id", UUID.class), id -> new java.util.ArrayList<>())
+                        .add(new Linha(rs.getString("status"), rs.getString("metodo"),
+                                instante(rs.getObject("paga_em", OffsetDateTime.class)))));
+        Map<UUID, Situacao> situacoes = new HashMap<>();
+        porReserva.forEach((id, linhas) -> {
+            Linha viva = linhas.stream().filter(l -> "PENDENTE".equals(l.status()) || "PAGA".equals(l.status()))
+                    .findFirst().orElse(linhas.getFirst());
+            Linha paga = linhas.stream().filter(l -> "PAGA".equals(l.status())).findFirst().orElse(linhas.getFirst());
+            situacoes.put(id, new Situacao(viva.status(),
+                    new PagamentosDasReservas.Pagamento(paga.metodo(), paga.status(), paga.pagaEm())));
+        });
+        return situacoes;
     }
 
     /**

@@ -90,10 +90,10 @@ export function verificar(dir = join(raiz, "src")) {
         problemas.push(`${onde} font-family fora de var(--font-*)`);
       if (/box-shadow\s*:/.test(linha)) problemas.push(`${onde} box-shadow (o design system não tem sombra)`);
       for (const cor of coresNomeadasEm(linha)) problemas.push(`${onde} cor nomeada (${cor}); use um token de cor`);
-      // rem e em só como valor de uma variável --medida-*; o @media não aceita var(), então fica de fora
+      // rem e em só como valor de uma variável --medida-*; o @media e o @container não aceitam var(), então fica de fora
       if (
         !/^\s*--medida-[a-z0-9-]+\s*:/.test(linha) &&
-        !/^\s*@media\b/.test(linha) &&
+        !/^\s*@(media|container)\b/.test(linha) &&
         /(^|[^\w.-])-?\d*\.?\d+(rem|em)\b/.test(linha)
       )
         problemas.push(`${onde} medida em rem/em solta (use var(--medida-*), var(--space-*) ou outro token)`);

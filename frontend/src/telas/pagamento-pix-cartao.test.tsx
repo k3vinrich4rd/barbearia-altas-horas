@@ -4,11 +4,17 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { zerarNavegacao } from "@/testes/navegacao";
 import { fixarRelogio } from "@/testes/render";
+import { irParaForaDoSite } from "@/api/navegar";
+import { limparCobrancasDaAba } from "@/api/cobranca-da-aba";
 import { api, cobrancaPix, montar, preencher } from "@/testes/pagamento";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
 vi.mock("qrcode", () => ({
   default: { toDataURL: vi.fn(async (t: string) => `data:image/png;base64,GERADO-${t.length}`) },
+}));
+vi.mock("@/api/navegar", async (original) => ({
+  ...(await original<typeof import("@/api/navegar")>()),
+  irParaForaDoSite: vi.fn(),
 }));
 ligarServidor();
 
@@ -29,16 +35,17 @@ describe("Pix e cartão", () => {
     responder(cobrancaPix());
     let { user, unmount } = montar();
     await preencher(user);
-    await user.click(screen.getByRole("button", { name: "Pagar" }));
+    await user.click(screen.getByRole("button", { name: "Gerar Pix" }));
     const texto = await screen.findByLabelText("Pix copia e cola");
     expect(texto).toHaveValue("SIMULADO-0001-ABCDEF");
     const qr = await screen.findByRole("img", { name: /QR Code do Pix/ });
     expect(qr).toHaveAttribute("src", expect.stringMatching(/^data:image\/png;base64,GERADO-/));
     expect(QRCode.toDataURL).toHaveBeenCalledWith("SIMULADO-0001-ABCDEF", expect.anything());
-    await user.click(screen.getByRole("button", { name: "Copiar" }));
+    await user.click(screen.getByRole("button", { name: "Copiar código Pix" }));
     expect(await screen.findByText("Copiado")).toBeInTheDocument();
     expect(await navigator.clipboard.readText()).toBe("SIMULADO-0001-ABCDEF");
     unmount();
+    limparCobrancasDaAba();
 
     // API mandou a imagem: usa a imagem e não gera outra
     vi.mocked(QRCode.toDataURL).mockClear();
@@ -47,11 +54,12 @@ describe("Pix e cartão", () => {
     );
     ({ user, unmount } = montar());
     await preencher(user);
-    await user.click(screen.getByRole("button", { name: "Pagar" }));
+    await user.click(screen.getByRole("button", { name: "Gerar Pix" }));
     const imagem = await screen.findByRole("img", { name: /QR Code do Pix/ });
     expect(imagem).toHaveAttribute("src", "data:image/png;base64,AAAA");
     expect(QRCode.toDataURL).not.toHaveBeenCalled();
     unmount();
+    limparCobrancasDaAba();
 
     // cartão: um único botão para o checkout hospedado; nenhum campo de cartão em lugar nenhum
     responder(
@@ -63,13 +71,14 @@ describe("Pix e cartão", () => {
     );
     ({ user, unmount } = montar());
     await preencher(user);
-    await user.click(screen.getByLabelText("Cartão de crédito"));
-    await user.click(screen.getByRole("button", { name: "Pagar" }));
-    const ir = await screen.findByRole("link", { name: /pagamento com cartão/ });
-    expect(ir).toHaveAttribute("href", "https://checkout.exemplo.test/pagar/abc");
+    await user.click(screen.getByLabelText("Cartão"));
+    await user.click(screen.getByRole("button", { name: "Pagar com cartão" }));
+    // A51: vai ao checkout do provedor na mesma aba
+    await vi.waitFor(() => expect(irParaForaDoSite).toHaveBeenCalledWith("https://checkout.exemplo.test/pagar/abc"));
     expect(screen.queryByLabelText(/número do cartão|cvv|validade/i)).toBeNull();
     expect(document.querySelector('input[autocomplete^="cc-"]')).toBeNull();
     expect(screen.queryByRole("img", { name: /QR Code/ })).toBeNull();
     unmount();
+    limparCobrancasDaAba();
   });
 });

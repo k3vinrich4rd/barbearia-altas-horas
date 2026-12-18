@@ -1,5 +1,8 @@
 package io.github.k3vinrich4rd.altashoras.pagamento.cobranca;
 
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.COM_DIGITO_ERRADO;
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.INICIO;
+
 import static io.github.k3vinrich4rd.altashoras.pagamento.PagamentosDeTeste.CPF;
 import static io.github.k3vinrich4rd.altashoras.pagamento.PagamentosDeTeste.CPF_SO_DIGITOS;
 import static io.github.k3vinrich4rd.altashoras.pagamento.PagamentosDeTeste.TOKEN_DO_WEBHOOK;
@@ -71,7 +74,7 @@ class SemDadoPessoalNoLogPagamentoIT {
         // Fluxo feliz, a repetição e os caminhos de erro (CPF inválido, token errado, gateway fora do ar).
         cobrarComoVisitante(mvc, reserva, chave, corpoDaCobranca(reserva.id(), "PIX", CPF, versao));
         cobrarComoVisitante(mvc, reserva, chave, corpoDaCobranca(reserva.id(), "PIX", CPF, versao));
-        cobrarComoVisitante(mvc, reserva, chaveNova(), corpoDaCobranca(reserva.id(), "PIX", "529.982.247-24", versao));
+        cobrarComoVisitante(mvc, reserva, chaveNova(), corpoDaCobranca(reserva.id(), "PIX", COM_DIGITO_ERRADO, versao));
         cobrarComoVisitante(mvc, new ReservaGuest(reserva.id(), "g1_errado"), chaveNova(),
                 corpoDaCobranca(reserva.id(), "PIX", CPF, versao));
         ReservaGuest fora = reservarComoVisitante(mvc, barbeiro, servico, as(10, 30));
@@ -90,7 +93,7 @@ class SemDadoPessoalNoLogPagamentoIT {
         mvc.perform(get("/agendamentos/guest/" + reserva.id()).header("X-Guest-Token", reserva.token()));
 
         assertThat(saida.getAll().toLowerCase())
-                .doesNotContain(CPF_SO_DIGITOS).doesNotContain(CPF).doesNotContain("529.982")
+                .doesNotContain(CPF_SO_DIGITOS).doesNotContain(CPF).doesNotContain(INICIO)
                 .doesNotContain("visitante@exemplo.test").doesNotContain("visitante teste")
                 .doesNotContain("11900000002").doesNotContain("90000-0002")
                 .doesNotContain(reserva.token().toLowerCase()).doesNotContain("g1_errado")

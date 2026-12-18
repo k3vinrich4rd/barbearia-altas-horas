@@ -61,14 +61,14 @@ describe("horários", () => {
     const grupo = await screen.findByRole("group", { name: "Horários de Carlos Eduardo, terça 24/11" });
     expect(
       within(grupo)
-        .getAllByRole("button")
-        .map((b) => b.textContent),
+        .getAllByRole("radio")
+        .map((b) => b.closest("label")?.textContent),
     ).toEqual(["10:00", "10:30"]);
     const outro = screen.getByRole("group", { name: "Horários de Outro Barbeiro, terça 24/11" });
     expect(
       within(outro)
-        .getAllByRole("button")
-        .map((b) => b.textContent),
+        .getAllByRole("radio")
+        .map((b) => b.closest("label")?.textContent),
     ).toEqual(["10:30"]);
 
     // antes de hoje: avisa e não chama a API; depois de hoje, qualquer data vale (D197)
@@ -105,17 +105,17 @@ describe("horários", () => {
     renderizar(<Agendar />);
     const dia = await screen.findByLabelText(/Outro dia/);
     fireEvent.change(dia, { target: { value: "2026-11-24" } });
-    expect(await screen.findByRole("button", { name: "10:00" })).toBeInTheDocument();
+    expect(await screen.findByRole("radio", { name: "10:00" })).toBeInTheDocument();
 
     fireEvent.change(dia, { target: { value: "2026-12-10" } });
     const alerta = await screen.findByRole("alert");
     expect(alerta).toHaveTextContent("Essa data não está disponível. Escolha outra em Outro dia.");
     await waitFor(() => expect(alerta).toHaveFocus());
-    expect(screen.queryByRole("button", { name: "10:00" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "10:00" })).toBeNull();
     expect(dia.parentElement).toContainElement(alerta);
   });
 
-  test("A16: os horários do dia são chips (livres e escolhíveis) e o que falta na grade vira chip cinza com aria-disabled", async () => {
+  test("A16: os horários do dia são rádios em chips (livres e escolhíveis) e o que falta na grade vira chip riscado e desabilitado", async () => {
     servidor.use(
       http.get(`${BFF}/disponibilidade`, () =>
         disponibilidade([
@@ -130,17 +130,17 @@ describe("horários", () => {
     const { user } = renderizar(<Agendar />);
     fireEvent.change(await screen.findByLabelText(/Outro dia/), { target: { value: "2026-11-24" } });
 
-    const livre = await screen.findByRole("button", { name: "10:00" });
-    expect(livre).not.toHaveAttribute("aria-disabled");
-    expect(livre).toHaveAttribute("aria-pressed", "false");
+    const livre = await screen.findByRole("radio", { name: "10:00" });
+    expect(livre).toBeEnabled();
+    expect(livre).not.toBeChecked();
     await user.click(livre);
-    expect(livre).toHaveAttribute("aria-pressed", "true");
+    expect(livre).toBeChecked();
 
-    const cinza = screen.getByRole("button", { name: /^11:00/ });
-    expect(cinza).toHaveAttribute("aria-disabled", "true");
-    expect(cinza).toHaveClass("chip-indisponivel");
+    const cinza = screen.getByRole("radio", { name: /^11:00/ });
+    expect(cinza).toBeDisabled();
+    expect(cinza.closest("label")).toHaveClass("chip-indisponivel");
     await user.click(cinza);
-    expect(cinza).not.toHaveAttribute("aria-pressed", "true");
+    expect(cinza).not.toBeChecked();
     expect(roteador.push).not.toHaveBeenCalled();
   });
 
@@ -166,7 +166,7 @@ describe("horários", () => {
     expect(await screen.findByText("Esse dia já está cheio. Veja o próximo dia com horário.")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Ver o próximo dia com horário" }));
-    expect(await screen.findByRole("button", { name: "09:00" })).toBeInTheDocument();
+    expect(await screen.findByRole("radio", { name: "09:00" })).toBeInTheDocument();
     expect(dia).toHaveValue("2026-11-27");
     expect(screen.queryByText("Esse dia já está cheio. Veja o próximo dia com horário.")).toBeNull();
   });

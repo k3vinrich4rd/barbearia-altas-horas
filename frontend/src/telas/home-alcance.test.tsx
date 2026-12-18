@@ -1,6 +1,7 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import Home from "@/app/page";
+import { AlcanceDaHome } from "@/componentes/ListaDeServicos";
 import { SEIS_SERVICOS } from "@/testes/dados";
 import { BFF, erro, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { renderizar } from "@/testes/render";
@@ -52,7 +53,7 @@ describe("home: de onde vêm nossos clientes (Fatia 16: só com dado)", () => {
         }),
       ),
     );
-    const { user } = renderizar(<Home />);
+    const { user } = renderizar(<AlcanceDaHome />);
     const comDados = (await screen.findByRole("heading", { name: "De onde vêm nossos clientes" })).closest("section")!;
     await user.click(await within(comDados).findByRole("button", { name: "Osasco - SP" })); // o município abre os bairros (Fatia 11)
     expect(comDados).toHaveTextContent("Centro");

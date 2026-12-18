@@ -1,5 +1,9 @@
 package io.github.k3vinrich4rd.altashoras.pagamento.gateway;
 
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.DIGITOS;
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.FORMATADO;
+import static io.github.k3vinrich4rd.altashoras.comum.valor.CpfSinteticoDeTeste.INICIO;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
@@ -43,7 +47,7 @@ class AsaasGatewayTest {
     }
 
     private static NovaCobranca pedido(UUID cobrancaId, MetodoPagamento metodo) {
-        return new NovaCobranca(cobrancaId, metodo, 5500, Cpf.de("529.982.247-25"), "Visitante Teste", EXPIRA_EM);
+        return new NovaCobranca(cobrancaId, metodo, 5500, Cpf.de(FORMATADO), "Visitante Teste", EXPIRA_EM);
     }
 
     @Test
@@ -53,7 +57,7 @@ class AsaasGatewayTest {
         servidor.expect(requestTo(BASE + "/customers")).andExpect(method(HttpMethod.POST))
                 .andExpect(header("access_token", "token-do-asaas-so-de-teste"))
                 .andExpect(jsonPath("$.name").value("Visitante Teste"))
-                .andExpect(jsonPath("$.cpfCnpj").value("52998224725"))
+                .andExpect(jsonPath("$.cpfCnpj").value(DIGITOS))
                 .andRespond(withSuccess("{\"id\":\"cus_001\",\"object\":\"customer\"}", MediaType.APPLICATION_JSON));
         servidor.expect(requestTo(BASE + "/payments")).andExpect(method(HttpMethod.POST))
                 .andExpect(header("access_token", "token-do-asaas-so-de-teste"))
@@ -144,7 +148,7 @@ class AsaasGatewayTest {
         servidor.expect(requestTo(BASE + "/customers")).andRespond(withServerError());
         assertThatThrownBy(() -> gateway.criar(pedido(UUID.randomUUID(), MetodoPagamento.PIX)))
                 .isInstanceOf(GatewayIndisponivelException.class)
-                .hasMessageNotContaining("52998224725");
+                .hasMessageNotContaining(DIGITOS);
         servidor.reset();
 
         servidor.expect(requestTo(BASE + "/payments/pay_001"))
@@ -158,6 +162,6 @@ class AsaasGatewayTest {
     @DisplayName("o toString do pedido não imprime CPF nem nome do pagador")
     void pedidoNaoVazaDadoPessoal() {
         String texto = pedido(UUID.randomUUID(), MetodoPagamento.PIX).toString();
-        assertThat(texto).doesNotContain("52998224725").doesNotContain("529.982").doesNotContain("Visitante");
+        assertThat(texto).doesNotContain(DIGITOS).doesNotContain(INICIO).doesNotContain("Visitante");
     }
 }

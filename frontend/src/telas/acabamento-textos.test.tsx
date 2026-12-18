@@ -2,6 +2,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import Home from "@/app/page";
+import { DUVIDAS } from "@/conteudo/historia";
 import { BARBEIRO, CINCO_SERVICOS, SEIS_SERVICOS } from "@/testes/dados";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { definirBusca, zerarNavegacao } from "@/testes/navegacao";
@@ -47,8 +48,9 @@ describe("textos do acabamento (Fatia 19)", () => {
     const home = container.textContent ?? "";
     expect(home).not.toMatch(/Pague no app/);
     expect(home.match(/Pague pelo site/g)).toHaveLength(2);
+    // (Fatia 25B: o bloco "Antes de pagar" saiu da home; o texto segue em conteudo/historia.ts)
     // o prazo é configurável no painel: a dúvida explica o contador e o pedido de mais tempo, sem número fixo (A19 da Fatia 14)
-    const prazo = container.querySelector("#duvidas")?.textContent ?? "";
+    const prazo = DUVIDAS.find((d) => d.pergunta === "E se eu não pagar no prazo?")?.resposta ?? "";
     expect(prazo).toMatch(/contador na tela de pagamento/);
     expect(prazo).toMatch(/pedir mais tempo/);
     expect(prazo).not.toMatch(/\d+\s*(min|minutos)/i);
@@ -59,7 +61,7 @@ describe("textos do acabamento (Fatia 19)", () => {
     expect(screen.getByText("O número e o código estão na confirmação que você recebeu.")).toBeInTheDocument();
   });
 
-  test("A15: tocar num dia fechado mostra 'Fechado aos domingos e segundas.' num role=status e não escolhe o dia", async () => {
+  test("A15: a fila de dias não traz dia fechado (domingo e segunda); o domingo pedido em 'Outro dia' diz 'Fechado aos domingos e segundas.'", async () => {
     fixarRelogio("2026-12-01T08:00:00-03:00"); // ter 01/12/2026: a tira vai de ter 1 a seg 7
     definirBusca(`servicoId=${CINCO_SERVICOS[1].id}`);
     const aberto = (data: string) => ({
@@ -94,17 +96,17 @@ describe("textos do acabamento (Fatia 19)", () => {
       }),
     );
     renderizar(<Agendar />);
-    const tira = await screen.findByRole("group", { name: "Próximos dias" });
-    const domingo = await within(tira).findByRole("button", { name: /^dom 6\s?,\s?Fechado$/ });
-    await waitFor(() =>
-      expect(within(tira).getByRole("button", { name: /^ter 1/ })).toHaveAttribute("aria-pressed", "true"),
-    );
-    expect(screen.queryByText("Fechado aos domingos e segundas.")).toBeNull();
-    fireEvent.click(domingo);
-    expect(screen.getByText("Fechado aos domingos e segundas.")).toHaveAttribute("role", "status");
-    expect(domingo).not.toHaveAttribute("aria-pressed", "true");
-    // escolher um dia aberto tira o aviso
-    fireEvent.click(within(tira).getByRole("button", { name: /^qua 2/ }));
-    expect(screen.queryByText("Fechado aos domingos e segundas.")).toBeNull();
+    // Fatia 25C-1: a fila "Próximo dia livre" só traz dias com horário; domingo e segunda não entram
+    const fila = await screen.findByRole("radiogroup", { name: "Próximo dia livre" });
+    await waitFor(() => expect(within(fila).getByRole("radio", { name: /^ter 1/ })).toBeChecked());
+    expect(
+      within(fila)
+        .getAllByRole("radio")
+        .map((r) => r.closest("label")?.textContent),
+    ).toEqual(["ter 1 dez", "qua 2 dez", "qui 3 dez", "sex 4 dez"]);
+    expect(within(fila).queryByRole("radio", { name: /^dom/ })).toBeNull();
+    // o domingo ainda se alcança por "Outro dia", e a tela diz que está fechado
+    fireEvent.change(screen.getByLabelText("Outro dia"), { target: { value: "2026-12-06" } });
+    expect(await screen.findByText("Fechado aos domingos e segundas.")).toHaveAttribute("role", "status");
   });
 });

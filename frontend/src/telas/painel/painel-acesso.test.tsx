@@ -1,11 +1,11 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import PainelLayout from "@/app/painel/layout";
 import PaginaAuditoria from "@/app/painel/auditoria/page";
 import PaginaCadastros from "@/app/painel/cadastros/page";
 import PaginaFolgas from "@/app/painel/folgas/page";
 import PaginaPendencias from "@/app/painel/pendencias/page";
-import { BFF, erro, http, ligarServidor, servidor } from "@/testes/msw";
+import { BFF, erro, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { definirCaminho, zerarNavegacao } from "@/testes/navegacao";
 import { SESSAO_BARBEIRO } from "@/testes/painel";
 import { ADMIN, ANONIMO, CLIENTE, renderizar } from "@/testes/render";
@@ -16,9 +16,17 @@ ligarServidor();
 beforeEach(() => {
   zerarNavegacao();
   definirCaminho("/painel");
+  // o selo de Pendências (25D) lê o total ao abrir o painel do ADMIN
+  servidor.use(
+    http.get(`${BFF}/admin/pagamentos`, () => HttpResponse.json({ itens: [], pagina: 0, tamanho: 1, total: 0 })),
+  );
 });
 
-const doMenu = () => screen.queryAllByRole("link").map((l) => l.textContent);
+// os links da barra "Painel" (o topo do celular tem outros dois: a marca e o "Menu")
+const doMenu = () =>
+  within(screen.getByRole("navigation", { name: "Painel" }))
+    .queryAllByRole("link")
+    .map((l) => l.textContent);
 
 describe("acesso ao painel", () => {
   test("A44: sem sessão pede o login, CLIENTE vê acesso negado, BARBEIRO e ADMIN entram e o menu mostra cada item só para quem tem o papel; a URL escondida dá acesso negado e o 403 da API também", async () => {
@@ -53,8 +61,8 @@ describe("acesso ao painel", () => {
       SESSAO_BARBEIRO,
     );
     expect(screen.getByText("conteúdo do painel")).toBeInTheDocument();
-    expect(doMenu()).toEqual(["Agenda", "Reserva manual", "Alcance", "Novidades", "Notificações"]);
-    expect(screen.getByRole("link", { name: "Agenda" })).toHaveAttribute("aria-current", "page");
+    expect(doMenu()).toEqual(["Minha agenda", "Agendar cliente", "Alcance", "Novidades", "Notificações", "Voltar ao site"]);
+    expect(screen.getByRole("link", { name: "Minha agenda" })).toHaveAttribute("aria-current", "page");
     barbeiro.unmount();
 
     // abrir a URL do item escondido mostra acesso negado
@@ -77,10 +85,11 @@ describe("acesso ao painel", () => {
       "Pendências",
       "Cadastros",
       "Férias e folgas",
-      "Auditoria",
       "Alcance",
       "Novidades",
       "Notificações",
+      "Auditoria",
+      "Voltar ao site",
     ]);
     admin.unmount();
 

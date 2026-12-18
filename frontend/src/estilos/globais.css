@@ -24,14 +24,24 @@
   --medida-icone-g: 2.2em;
   /* Fatia 23 (D232): desenho de barbearia ao lado do texto (serviços, jeitos de marcar, endereço): 32 px no tamanho padrão. */
   --medida-icone-desenho: 2rem;
-  /* Fatia 23B (D232): ornamentos da home (divisor, kit, poste e cadeira). */
+  /* Fatia 23B (D232): largura do divisor com tesoura (o único ornamento que ficou na Fatia 25A). */
   --medida-divisor: 15rem;
-  --medida-kit: 21.75rem;
-  --medida-poste: 4.5rem;
-  --medida-cadeira: 9rem;
   /* Altura da lista dos 6 serviços em 2 linhas de cartões (/agendar a partir de 48rem), reservada antes da API. */
   --medida-reserva-servicos-largo: 14.5rem;
+  /* Altura de um cartão de serviço do /agendar (a partir de 48rem), usada no esqueleto da lista. */
+  --medida-opcao-esqueleto: 5.25rem;
   --medida-menu-painel: 12rem;
+  /* Fatia 25C-1: alturas reservadas do /agendar (CLS): chip de dia, cartão do serviço e grade de horários. */
+  --medida-dia-chip: 5.5rem;
+  --medida-cartao-servico: 6.375rem;
+  --medida-grade-horarios: 16rem;
+  --medida-cartao-lateral: 28rem;
+  --medida-coluna-lateral: 22rem;
+  /* Fatia 25C-2: altura reservada da caixa do último minuto (título, frase e botão), para o contador não empurrar o Pix. */
+  --medida-ultimo-minuto: 14rem;
+  --medida-qr: 17rem;
+  /* Fatia 25C-3 (C09): o código da reserva é monoespaçado, como no PDF; o design system não traz essa família. */
+  --font-mono: ui-monospace, "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
   /* 128px: teto da barra compacta no celular, sem A+. 176px: teto com A+ (zoom até 150%). */
   --resumo-fixo-altura: calc(var(--space-16) * 2);
   --resumo-fixo-altura-ampliada: calc((var(--space-16) * 2) + var(--space-12));
@@ -156,6 +166,45 @@ hr {
   margin: var(--space-8) 0;
 }
 
+/* Fatia 25A (D234): o trecho em itálico dos títulos (como "garantido." no herói) é a Playfair itálica de verdade */
+h1 em,
+h2 em,
+h3 em {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+/* Fatia 25A (D234): numeração dos três jeitos de marcar (i., ii., iii.), decorativa */
+.numeral-romano {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--tipo-titulo-banner-tamanho);
+  font-style: italic;
+  line-height: 1;
+  color: var(--texto-apagado);
+}
+
+/*
+ * Fatia 25A (D234): faixa tracejada (listras diagonais finas) no topo e no fim de toda página, e o xadrez só ao fim
+ * do herói da home, como no design final. Só texto e fundo: valem nos dois temas e no alto contraste. Nunca atrás de texto.
+ */
+.faixa-tracejada {
+  height: calc(var(--space-1) * 1.5);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--texto-suave) 0 var(--traco-3),
+    var(--fundo) var(--traco-3) calc(var(--space-2) + var(--traco-1))
+  );
+}
+
+:root[data-contraste="alto"] .faixa-tracejada {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--texto) 0 var(--traco-3),
+    var(--fundo) var(--traco-3) calc(var(--space-2) + var(--traco-1))
+  );
+}
+
 /* Xadrez: faixa fina de uma casa de altura, nunca atrás de texto */
 .xadrez {
   height: var(--xadrez-14);
@@ -237,44 +286,21 @@ hr {
 }
 
 /*
- * Fatia 23 (D232): desenhos de barbearia e de agenda. Traço fino, tamanho fixo por token (sem CLS), nunca clicáveis.
- * Cor (decisão 1, 05/12/2026 9h23): vermelho do poste nos serviços, azul do poste na agenda e no endereço; os dois passam
- * de 3:1 (WCAG 1.4.11) no fundo e na superfície dos dois temas. No alto contraste viram a cor do texto ao lado.
+ * Fatia 23 (D232), revista pela Fatia 25A (D234): desenhos de barbearia e de agenda em traço fino, tamanho fixo por token
+ * (sem CLS), nunca clicáveis. Sem cor própria: o design final é preto, branco e cinzas, então o desenho herda a cor do
+ * texto ao lado (currentColor) em todos os temas e no cartão marcado.
  */
 .icone-desenho {
   width: var(--medida-icone-desenho);
   height: var(--medida-icone-desenho);
   stroke-width: 1.5;
-  color: var(--desenho-destaque);
+  color: inherit;
   pointer-events: none;
 }
 
-.jeito > .icone-desenho,
-.com-desenho > .icone-desenho {
-  color: var(--desenho-agenda);
-}
-
-.com-desenho {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.sobretitulo.com-desenho {
-  gap: var(--space-2);
-}
-
-.sobretitulo.com-desenho > .icone {
-  color: var(--desenho-destaque);
-}
-
-.opcao > .icone-desenho {
-  margin-inline-start: auto;
-}
-
 /*
- * Fatia 23B (D232): ornamentos de barbearia da home. Decoração estática, sem clique, só com tokens; textura só na
- * faixa do poste, nunca atrás de texto (decisão 6). Abaixo da dobra, content-visibility adia o desenho.
+ * Fatia 23B (D232), revista pela Fatia 25A (D234): fica só o divisor com tesoura, que está no design final, em cinza.
+ * Poste, cadeira, kit, cantos e a faixa colorida do poste saíram (não estão no PDF de 07/12/2026).
  */
 .ornamento {
   display: block;
@@ -282,101 +308,11 @@ hr {
   color: var(--texto-suave);
 }
 
-.tinta-destaque {
-  color: var(--desenho-destaque);
-}
-
 .ornamento-divisor {
   width: min(100%, var(--medida-divisor));
   height: auto;
   margin: var(--space-12) auto 0;
   color: var(--borda-forte);
-}
-
-.moldura {
-  position: relative;
-}
-
-.ornamento.canto {
-  position: absolute;
-  width: var(--space-8);
-  height: var(--space-8);
-  color: var(--borda-forte);
-}
-
-.canto-a {
-  inset-block-start: calc(var(--space-2) * -1);
-  inset-inline-start: calc(var(--space-2) * -1);
-}
-
-.canto-b {
-  inset-block-end: calc(var(--space-2) * -1);
-  inset-inline-end: calc(var(--space-2) * -1);
-  transform: rotate(180deg);
-}
-
-.coluna-retrato {
-  display: grid;
-  gap: var(--space-8);
-  align-content: start;
-}
-
-.ornamento-lateral {
-  display: none;
-}
-
-.ornamento.poste {
-  width: var(--medida-poste);
-  height: auto;
-  color: var(--texto);
-}
-
-.faixa-vermelha {
-  fill: var(--desenho-destaque);
-}
-
-.faixa-azul {
-  fill: var(--desenho-agenda);
-}
-
-.ornamento.cadeira {
-  width: var(--medida-cadeira);
-  height: auto;
-}
-
-.encerramento-home {
-  margin-top: var(--space-16);
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto calc(var(--space-16) + var(--space-8));
-}
-
-/* No celular o fecho da home fica mais perto de "Onde estamos" e do rodapé (menos respiro vazio). */
-@media (max-width: 47.999rem) {
-  .encerramento-home {
-    margin-top: var(--space-8);
-  }
-
-  main:has(> .encerramento-home) {
-    padding-bottom: var(--space-4);
-  }
-}
-
-.ornamento-kit {
-  width: min(100%, var(--medida-kit));
-  height: auto;
-  margin: 0 auto;
-}
-
-.faixa-poste {
-  height: var(--space-2);
-  margin-top: var(--space-6);
-  background: repeating-linear-gradient(
-    135deg,
-    var(--desenho-destaque) 0 var(--space-2),
-    var(--texto) var(--space-2) var(--space-3),
-    var(--desenho-agenda) var(--space-3) calc(var(--space-4) + var(--space-1)),
-    var(--texto) calc(var(--space-4) + var(--space-1)) var(--space-6)
-  );
 }
 
 /* Fatia 23B (acréscimo das 9h22): a fachada desenhada ocupa a coluna inteira, em 4:3 (sem CLS). */
@@ -396,12 +332,8 @@ hr {
   stroke: var(--texto-suave);
 }
 
-.fachada-ilustrada .traco-azul {
-  stroke: var(--desenho-agenda);
-}
-
-.fachada-ilustrada .tinta-vermelha {
-  fill: var(--desenho-destaque);
+.fachada-ilustrada .tinta-cheia {
+  fill: currentColor;
   stroke: none;
 }
 
@@ -410,18 +342,6 @@ hr {
   fill: currentColor;
   stroke: none;
   text-anchor: middle;
-}
-
-/* Poste e cadeira só a partir do tablet (decisão 5) */
-@media (min-width: 48rem) {
-  .ornamento-lateral {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: var(--space-8);
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto calc(var(--medida-poste) * 3);
-  }
 }
 
 /* Painel de acessibilidade, sempre visível no topo */
@@ -525,7 +445,7 @@ hr {
   margin: var(--space-1) 0;
 }
 
-/* Botões: um principal por tela, em acao-fundo; o secundário é contorno em borda-forte */
+/* Botões: um principal por tela, em acao-fundo (branco no tema escuro); o secundário é contorno em borda-forte */
 .botao {
   display: inline-flex;
   align-items: center;
@@ -540,8 +460,9 @@ hr {
   font-family: var(--tipo-rotulo-familia);
   font-size: var(--tipo-legenda-tamanho);
   font-weight: var(--tipo-rotulo-peso);
-  letter-spacing: var(--tipo-rotulo-espacamento);
-  text-transform: uppercase;
+  /* Fatia 25A (D234): no design final o botão é em caixa normal ("Agendar horário"), sem espaçamento de rótulo */
+  letter-spacing: normal;
+  text-transform: none;
   text-decoration: none;
   cursor: pointer;
   transition: transform var(--mov-rapido) var(--mov-curva);
@@ -1072,6 +993,13 @@ dd {
   align-items: center;
 }
 
+/* Fatia 25A (D234): o xadrez fecha o herói de ponta a ponta, em duas fileiras de casas pequenas, como no design final */
+.heroi > .xadrez {
+  grid-column: 1 / -1;
+  height: calc(var(--space-1) * 3);
+  background-size: var(--space-3) var(--space-3);
+}
+
 /* Herói (Fatia 21, A1 e A2): a foto da fachada em 4:5, em todas as larguras, no lugar do selo do logo. */
 .foto-heroi {
   margin: 0;
@@ -1171,6 +1099,11 @@ dd {
   min-width: 0;
 }
 
+.proximo-livre {
+  display: flex;
+  min-height: var(--space-12);
+}
+
 .proximo-livre .botao {
   white-space: normal;
   flex-wrap: wrap;
@@ -1179,76 +1112,378 @@ dd {
   text-align: start;
 }
 
-/* Agendar (Fatia 12C): tira de 7 dias, chips de horário e resumo fixo com Continuar */
-/* A seção e a caixa recortam; os 7 chips rolam só dentro da tira, sem entrar no scrollWidth da página (RF-7). */
+/* Agendar (Fatia 25C-1): fila de "Próximo dia livre" (4 dias no celular, 8 a partir de 60rem), dias e horários como grupos de
+ * rádio. O rádio fica sobre o cartão, transparente: o alvo de toque é o cartão inteiro e o foco aparece no cartão. */
 section[aria-labelledby="passo-dia"] {
   min-width: 0;
   max-width: 100%;
   overflow-x: clip;
 }
 
-.dias-tira-caixa {
+.fila-dias-caixa {
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  overflow-x: clip;
-  contain: inline-size paint;
 }
 
-.dias-tira {
-  display: flex;
+.fila-dias {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2);
-  overflow-x: auto;
-  padding-bottom: var(--space-2);
-  /* Sem min-width:0 a tira (7 chips) estica a página; o overflow-x fica inútil (RF-7). */
-  min-width: 0;
-  width: 100%;
-  max-width: 100%;
+  /* altura reservada antes dos dados chegarem (CLS) */
+  min-height: var(--medida-dia-chip);
+}
+
+/* A linha dos avisos e do "Ver mais dias": sempre ocupa a altura de um alvo de toque, para a página não pular (CLS). */
+/* CLS: o corpo do /agendar (e o cartão "Seu agendamento") ocupa o lugar invisível até os dados chegarem; visibility: hidden
+ * não conta como deslocamento e some do teclado e do leitor de tela. */
+.agendar-corpo {
+  position: relative;
+}
+
+.agendar-espera {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  margin: 0;
+  visibility: visible;
+}
+
+.agendar-corpo[data-pronto="false"],
+.agendar-principal[data-pronto="false"],
+.seu-agendamento[data-pronto="false"] {
+  visibility: hidden;
+}
+
+/* Fatia 25C-2 (A56): dados e Pix também esperam os dados; o rodapé espera junto, senão ele pula quando o conteúdo chega. */
+.agendar-principal {
+  position: relative;
+}
+
+html:has(:is(.agendar-principal, .agendar-fallback)[data-pronto="false"]) :is(.rodape, .rodape-enxuto) {
+  visibility: hidden;
+}
+
+.fila-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: var(--alvo-toque);
+}
+
+.fila-rodape .nota {
+  margin: 0;
 }
 
 .dia-chip {
-  flex: none;
+  position: relative;
   display: grid;
   justify-items: center;
-  /* Largura travada: "livre", "Fechado" e "sem horário" não alargam o chip (RF-7). 64 px ≥ alvo de 44 px. */
-  width: var(--space-16);
-  max-width: var(--space-16);
-  min-width: var(--alvo-toque);
-  min-height: var(--space-12);
-  padding: var(--space-2) var(--space-3);
+  align-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--medida-dia-chip);
+  padding: var(--space-2) var(--space-1);
   border: var(--traco-1) solid var(--borda-forte);
   border-radius: var(--radius-md);
   background: var(--superficie);
   color: var(--texto);
   font-family: var(--tipo-corpo-familia);
+  font-size: var(--tipo-legenda-tamanho);
   cursor: pointer;
 }
 
-.dia-chip[aria-pressed="true"] {
+.dia-chip-numero {
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+  font-weight: var(--tipo-titulo-secao-peso);
+  line-height: 1;
+}
+
+.dia-chip-semana,
+.dia-chip-mes {
+  line-height: var(--tipo-legenda-altura);
+}
+
+.dia-chip-espera {
+  border-style: dashed;
+  border-color: var(--borda);
+  cursor: default;
+}
+
+.radio-do-chip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.dia-chip:has(input:checked) {
   background: var(--acao-fundo);
   color: var(--acao-texto);
   border-color: var(--acao-fundo);
 }
 
-.dia-chip[data-livre="nao"] {
-  border-style: dashed;
-  /* --texto-suave: o --texto-apagado não passa no contraste AA do tema escuro (axe A54) */
+.dia-chip:has(input:focus-visible),
+.chip-horario:has(input:focus-visible) {
+  outline: var(--traco-3) solid var(--foco);
+  outline-offset: var(--traco-3);
+}
+
+.rotulo-secao {
+  margin: var(--space-6) 0 var(--space-2);
+  font-family: var(--tipo-rotulo-familia);
+  font-size: var(--tipo-nota-tamanho);
+  line-height: var(--tipo-rotulo-altura);
+  font-weight: var(--tipo-rotulo-peso);
+  letter-spacing: var(--traco-2);
+  text-transform: uppercase;
   color: var(--texto-suave);
 }
 
-.dia-chip-nota {
-  font-size: var(--tipo-legenda-tamanho);
-  max-width: 100%;
+/* Cartão do serviço escolhido (C02): nome, "60 min · R$ 45" e o link Trocar. */
+.cartao-servico {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "nome trocar"
+    "detalhe trocar";
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--medida-cartao-servico);
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-md);
+  background: var(--superficie);
+}
+
+.cartao-servico p {
+  margin: 0;
   overflow-wrap: anywhere;
-  text-align: center;
 }
 
-/* C8 (Fatia 15): dia "Fechado" (sem expediente, ou folga ou férias no dia todo). Diferente de "sem horário" pela palavra e
- * pelo traço, não só pela cor (WCAG 1.4.1); não se escolhe (aria-disabled). */
-.dia-chip-fechado {
-  border-style: dashed;
+.cartao-servico-nome {
+  grid-area: nome;
+  font-weight: var(--tipo-rotulo-peso);
+}
+
+.cartao-servico-detalhe {
+  grid-area: detalhe;
   color: var(--texto-suave);
+}
+
+.cartao-servico .link-botao {
+  grid-area: trocar;
+}
+
+.esqueleto-cartao .esqueleto-bloco {
+  display: block;
+  height: var(--medida-cartao-servico);
+}
+
+/* "Trocar" e "Ver mais dias": parecem link, mas são botões (não saem da página). Alvo de toque de 44 px. */
+.link-botao {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--traco-3);
+  cursor: pointer;
+}
+
+.link-botao:hover {
+  color: var(--texto-suave);
+}
+
+/* "+ Ver todos os serviços" (D01): botão tracejado. */
+.botao-tracejado {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  margin-top: var(--space-3);
+  padding: 0 var(--space-4);
+  border: var(--traco-1) dashed var(--borda-forte);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.linha-whatsapp {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: var(--traco-1) dashed var(--borda-forte);
+  color: var(--texto-suave);
+}
+
+.linha-whatsapp a {
+  color: var(--texto);
+  text-decoration: underline;
+}
+
+/* ---- Fatia 25E: somar até 3 serviços (C03/D01) e equipe só com o dia do Eduardo completo (C04/D02). Só tokens. ---- */
+.servicos-somar {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-top: var(--space-3);
+}
+
+.servicos-somar .botao-tracejado {
+  margin-top: 0;
+}
+
+.servicos-somar .botao-tracejado:disabled {
   cursor: not-allowed;
+  color: var(--texto-suave);
+}
+
+.servicos-somar .nota {
+  margin: 0;
+}
+
+.servicos-adicionais {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.servico-adicional {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-md);
+  background: var(--superficie);
+}
+
+.servico-adicional .hora {
+  color: var(--texto-suave);
+}
+
+.painel-somar {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--traco-1) dashed var(--borda-forte);
+  border-radius: var(--radius-md);
+}
+
+.painel-somar legend {
+  padding: 0 var(--space-2);
+  font-family: var(--tipo-rotulo-familia);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--traco-2);
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.painel-somar .opcao[data-desabilitado="true"]:not(:has(input:checked)) {
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.painel-somar .opcao .nota {
+  color: inherit;
+}
+
+.quanto-tempo {
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda);
+  border-radius: var(--radius-md);
+}
+
+.quanto-tempo h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--traco-2);
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.quanto-tempo ol {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quanto-tempo li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--texto-suave);
+}
+
+.quanto-tempo li[aria-current="true"] {
+  color: var(--texto);
+  font-weight: var(--tipo-rotulo-peso);
+}
+
+.quanto-tempo li[aria-current="true"] span:first-child::after {
+  content: " ✓";
+}
+
+.painel-somar-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.painel-somar-total {
+  margin: 0;
+}
+
+.painel-somar-total strong {
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+}
+
+.equipe-do-dia {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-bottom: var(--space-4);
+}
+
+.caixa-equipe {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-md);
+}
+
+.caixa-equipe p {
+  margin: 0;
+}
+
+.equipe-do-dia .rotulo-secao {
+  margin: var(--space-2) 0 0;
+}
+
+/* Horários: altura reservada para a grade (CLS); a lista de 6 serviços do computador já tem a sua. */
+.grade-horarios {
+  min-height: var(--medida-grade-horarios);
 }
 
 /* C8: o vão do almoço entre os períodos, "Fechado · 12h às 13h", sem a palavra almoço. Listrado, sem ser botão. */
@@ -1271,15 +1506,20 @@ section[aria-labelledby="passo-dia"] {
   color: var(--texto-suave);
 }
 
-.chip-horario[aria-pressed="true"] {
+.chip-horario:has(input:checked) {
   background: var(--acao-fundo);
   color: var(--acao-texto);
   border-color: var(--acao-fundo);
 }
 
+.chip-horario {
+  position: relative;
+}
+
 .chip-indisponivel {
   border-style: dashed;
-  color: var(--texto-apagado);
+  /* --texto-suave: o --texto-apagado não passa no contraste AA do tema escuro (axe); o traço e o riscado dizem "indisponível" */
+  color: var(--texto-suave);
   text-decoration: line-through;
   cursor: not-allowed;
 }
@@ -1288,6 +1528,21 @@ section[aria-labelledby="passo-dia"] {
  * para nada pular quando a API responde (CLS). A partir de 48rem o resumo volta a ser sticky e a reserva fica na altura de 2 linhas de cartões. */
 .reserva-servicos {
   min-height: calc(var(--space-16) * 7);
+}
+
+.reserva-servicos[data-modo="cartao"] {
+  min-height: var(--medida-cartao-servico);
+}
+
+/* Grade de horários (C02: 3 por linha; D01: 6 por linha). */
+.horarios-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.horarios-chips .chip-horario {
+  min-width: 0;
 }
 
 .resumo-fixo {
@@ -1846,7 +2101,6 @@ caption {
     width: min(var(--medida-foto-heroi), 100%);
   }
 
-
   .antes-de-pagar {
     display: grid;
     grid-template-columns: 1fr 2fr;
@@ -1860,8 +2114,6 @@ caption {
 
 /* Alto contraste (README): textos e bordas viram branco sobre preto (ou o inverso), passando de 7:1 */
 :root[data-contraste="alto"][data-theme="escuro"] {
-  --desenho-destaque: currentColor;
-  --desenho-agenda: currentColor;
   --superficie: var(--preto);
   --texto-suave: var(--branco);
   --texto-apagado: var(--branco);
@@ -1870,8 +2122,6 @@ caption {
 }
 
 :root[data-contraste="alto"][data-theme="claro"] {
-  --desenho-destaque: currentColor;
-  --desenho-agenda: currentColor;
   --superficie: var(--branco);
   --texto-suave: var(--preto);
   --texto-apagado: var(--preto);
@@ -1880,49 +2130,36 @@ caption {
 }
 
 /*
- * Fatia 23 (A14): no alto contraste do sistema (forced-colors), todos os desenhos usam a cor do texto que o sistema
- * impôs: o poste, a cadeira, o kit, o divisor, os cantos e a fachada desenhada ficam em CanvasText e herdam a cor
- * (currentColor) nas linhas e nos preenchimentos. O Chromium não impõe a `color` que um <svg> define sozinha (ficava
- * branco sobre branco no esquema claro do sistema); por isso a `color` dos desenhos é fixada aqui, com mais
- * especificidade que as regras de cada desenho. O gradiente da faixa do poste também sai das cores da marca.
+ * Fatia 23 (A14), mantida pela Fatia 25 (A6): no alto contraste do sistema (forced-colors), o divisor e a fachada
+ * desenhada usam a cor do texto que o sistema impôs (CanvasText) e herdam a cor nas linhas e nos preenchimentos. O
+ * Chromium não impõe a `color` que um <svg> define sozinha (ficava branco sobre branco no esquema claro do sistema);
+ * por isso a `color` é fixada aqui, com mais especificidade que as regras de cada desenho. As faixas tracejada e xadrez
+ * são gradientes: o sistema as tira, e se um navegador as mantiver, ficam em CanvasText e Canvas.
  */
 @media (forced-colors: active) {
-  :root {
-    --desenho-destaque: currentColor;
-    --desenho-agenda: currentColor;
-  }
-
   :root svg.ornamento,
-  :root svg.fachada-ilustrada,
-  :root svg.ornamento .tinta-destaque {
+  :root svg.fachada-ilustrada {
     color: CanvasText;
   }
 
   :root svg.ornamento .traco-suave,
-  :root svg.fachada-ilustrada .traco-suave,
-  :root svg.fachada-ilustrada .traco-azul {
+  :root svg.fachada-ilustrada .traco-suave {
     stroke: currentColor;
   }
 
-  :root svg.ornamento .faixa-vermelha,
-  :root svg.ornamento .faixa-azul,
-  :root svg.fachada-ilustrada .tinta-vermelha,
+  :root svg.fachada-ilustrada .tinta-cheia,
   :root svg.fachada-ilustrada .fachada-letra {
     fill: currentColor;
   }
 
-  .faixa-poste {
-    background: repeating-linear-gradient(
-      135deg,
-      CanvasText 0 var(--space-2),
-      Canvas var(--space-2) var(--space-4)
-    );
+  .faixa-tracejada {
+    background: repeating-linear-gradient(135deg, CanvasText 0 var(--traco-1), Canvas var(--traco-1) var(--space-2));
   }
-}
 
-/* Fatia 23B: no alto contraste a faixa do poste vira texto e fundo, como o xadrez */
-:root[data-contraste="alto"] .faixa-poste {
-  background: repeating-linear-gradient(135deg, var(--texto) 0 var(--space-2), var(--fundo) var(--space-2) var(--space-4));
+  .xadrez {
+    background: repeating-conic-gradient(CanvasText 0 25%, Canvas 0 50%) 0 0 / calc(var(--xadrez-14) * 2)
+      calc(var(--xadrez-14) * 2);
+  }
 }
 
 /* Sem animação: pelo botão do painel ou pela preferência do sistema */
@@ -2302,8 +2539,8 @@ select[aria-invalid="true"] {
     opacity var(--mov-rapido) var(--mov-curva);
 }
 
-.chip-horario[aria-pressed="true"],
-.dia-chip[aria-pressed="true"] {
+.chip-horario:has(input:checked),
+.dia-chip:has(input:checked) {
   animation: chip-escolhido var(--mov-rapido) var(--mov-curva);
 }
 
@@ -2401,7 +2638,6 @@ select[aria-invalid="true"] {
   }
 }
 
-
 /* Fatia 20: esqueleto do formulário (A12) e da lista de serviços (A11). */
 .esqueleto-formulario .esqueleto-titulo {
   height: var(--space-8);
@@ -2414,6 +2650,18 @@ select[aria-invalid="true"] {
   height: var(--space-12);
   width: min(var(--medida-menu-painel), 50%);
 }
+.esqueleto-opcoes {
+  margin: 0;
+}
+
+/* Fatia 25B: o esqueleto usa a mesma grade da lista (.lista.opcoes), então tem as mesmas colunas e linhas que a lista real
+ * em qualquer largura; a partir de 48rem cada bloco tem a altura de um cartão (CLS). */
+@media (min-width: 48rem) {
+  .esqueleto-opcoes .esqueleto-bloco {
+    height: var(--medida-opcao-esqueleto);
+  }
+}
+
 .esqueleto-lista-servicos .esqueleto-linha-servico {
   height: var(--space-12);
 }
@@ -2424,4 +2672,559 @@ select[aria-invalid="true"] {
 }
 .dados-da-sessao dl {
   margin: 0 0 var(--space-3);
+}
+
+/* ---- Fatia 25C-1: "Seu agendamento" (A43). UM só elemento: rodapé fixo abaixo de 60rem, cartão lateral sticky a partir dele. ---- */
+.agendar-principal {
+  min-width: 0;
+}
+
+@media (max-width: 59.999rem) {
+  html:has(.seu-agendamento) {
+    scroll-padding-bottom: var(--resumo-fixo-reserva);
+  }
+
+  html:has(.seu-agendamento) :is(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])) {
+    scroll-margin-bottom: var(--resumo-fixo-reserva);
+  }
+
+  html:has(.seu-agendamento) .rodape,
+  html:has(.seu-agendamento) .rodape-enxuto {
+    padding-bottom: var(--resumo-fixo-ocupa);
+  }
+
+  .resumo-fixo.seu-agendamento {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: var(--resumo-fixo-altura-ampliada);
+    padding: var(--space-1) var(--space-4);
+    padding-bottom: calc(var(--space-1) + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+
+  .seu-agendamento .botao {
+    width: 100%;
+    min-height: var(--alvo-toque);
+    white-space: normal;
+  }
+
+  /* O título, a lista e a nota seguem para o leitor de tela; na tela só a linha do resumo e o botão. */
+  .seu-agendamento-titulo,
+  .seu-agendamento-dados {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .seu-agendamento-nota {
+    display: none;
+  }
+
+  .resumo-fixo.seu-agendamento .seu-agendamento-dados dd::after {
+    content: none;
+  }
+}
+
+.seu-agendamento-linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--tipo-legenda-tamanho);
+  line-height: var(--tipo-legenda-altura);
+}
+
+.seu-agendamento-texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seu-agendamento-preco {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+  font-weight: var(--tipo-titulo-secao-peso);
+}
+
+@media (min-width: 60rem) {
+  .agendar-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--medida-coluna-lateral);
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .resumo-fixo.seu-agendamento {
+    position: sticky;
+    inset-inline: auto;
+    top: var(--space-6);
+    bottom: auto;
+    z-index: auto;
+    margin-top: 0;
+    min-height: var(--medida-cartao-lateral);
+    padding: var(--space-6);
+    border: var(--traco-1) solid var(--borda-forte);
+    border-radius: var(--radius-md);
+    background: var(--superficie);
+    align-content: start;
+    gap: var(--space-3);
+    overflow: visible;
+  }
+
+  .seu-agendamento-titulo {
+    margin: 0;
+    font-family: var(--tipo-rotulo-familia);
+    font-size: var(--tipo-nota-tamanho);
+    line-height: var(--tipo-rotulo-altura);
+    letter-spacing: var(--traco-2);
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+
+  /* Com horário escolhido o cartão já mostra tudo na lista; a linha fica só para o leitor de tela (é a região aria-live). */
+  .seu-agendamento-linha[data-vazio="false"] {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* CLS: a linha vazia reserva as duas linhas que o texto pode ocupar entre "Escolha o serviço" e "Escolha um horário ao lado" */
+  .seu-agendamento-linha[data-vazio="true"] {
+    min-height: calc(2 * var(--tipo-legenda-altura));
+  }
+
+  .seu-agendamento-linha[data-vazio="true"] .seu-agendamento-texto {
+    white-space: normal;
+  }
+
+  .seu-agendamento-dados {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--space-4);
+    margin: 0;
+  }
+
+  .seu-agendamento-dados dt,
+  .seu-agendamento-dados dd {
+    padding: var(--space-2) 0;
+    border-bottom: var(--traco-1) solid var(--borda);
+    margin: 0;
+  }
+
+  /* CLS: o nome do serviço pode quebrar em 2 linhas; a linha já reserva as duas */
+  .seu-agendamento-dados dd:first-of-type {
+    min-height: calc(2lh + 2 * var(--space-2));
+  }
+
+  .seu-agendamento-dados dt {
+    color: var(--texto-suave);
+  }
+
+  .seu-agendamento-dados dd {
+    text-align: end;
+    font-weight: var(--tipo-rotulo-peso);
+    overflow-wrap: anywhere;
+  }
+
+  .seu-agendamento-dados .seu-agendamento-total {
+    font-family: var(--font-display);
+    font-size: var(--tipo-titulo-banner-tamanho);
+    line-height: var(--tipo-titulo-banner-altura);
+    border-bottom: 0;
+  }
+
+  .reserva-servicos,
+  .reserva-servicos[data-modo="cartao"] {
+    min-height: var(--medida-reserva-servicos-largo);
+  }
+
+  .fila-dias {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .horarios-chips {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .grade-horarios {
+    min-height: calc(var(--medida-grade-horarios) / 2);
+  }
+}
+
+/* ---- Fatia 25C-2: dados e pagamento num passo só (C05, D03) e tela do Pix (C06 a C08, D04, D05). Só tokens. ---- */
+.dados-form {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.dados-campos {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.dados-campos .campo {
+  margin: 0;
+}
+
+.metodos {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.metodos .rotulo-secao {
+  margin-top: 0;
+  padding: 0;
+}
+
+.metodos-opcoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.metodos-opcoes .chip-horario {
+  min-height: var(--alvo-toque);
+  justify-content: center;
+}
+
+.dados-prazo,
+.dados-politica {
+  margin: 0;
+}
+
+/* CLS: o motivo do botão desabilitado aparece e some enquanto a pessoa digita; a linha já reserva as duas linhas dele */
+.dados-ajuda {
+  margin: 0;
+  min-height: 2lh;
+}
+
+.pix-tela {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.pix-tela[data-esmaecido] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.pix-tempo {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.pix-tempo .cronometro {
+  margin-bottom: 0;
+}
+
+.cronometro-rotulo {
+  margin: 0;
+}
+
+.cronometro .tipo-contador {
+  font-family: var(--font-sans);
+}
+
+.cronometro .tipo-contador[data-ultimo] {
+  text-decoration: underline;
+  text-underline-offset: var(--traco-3);
+}
+
+/* CLS: a linha de dica e a caixa do último minuto ocupam o mesmo lugar, com a altura da caixa reservada */
+.cronometro-reserva {
+  min-height: var(--medida-ultimo-minuto);
+}
+
+.cronometro-reserva > .nota {
+  margin: 0;
+}
+
+.caixa-ultimo-minuto {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-md);
+}
+
+.caixa-ultimo-minuto h3,
+.caixa-ultimo-minuto p {
+  margin: 0;
+}
+
+.pix-qr {
+  min-height: var(--medida-qr);
+}
+
+.pix-qr .qr {
+  display: block;
+}
+
+.pix-detalhes {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.pix-detalhes .campo,
+.pix-detalhes p {
+  margin: 0;
+}
+
+.pix-recebedor {
+  color: var(--texto-suave);
+}
+
+.pix-recebedor strong {
+  color: var(--texto);
+}
+
+.pix-detalhes input {
+  width: 100%;
+}
+
+.pix-esgotado {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-top: var(--space-4);
+  padding: var(--space-6);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-md);
+  background: var(--superficie);
+}
+
+.pix-esgotado h2,
+.pix-esgotado p {
+  margin: 0;
+}
+
+@media (min-width: 60rem) {
+  .dados-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .pix-tela {
+    grid-template-columns: var(--medida-qr) minmax(0, 1fr);
+    grid-template-areas:
+      "qr tempo"
+      "qr detalhes";
+    column-gap: var(--space-8);
+    align-items: start;
+  }
+
+  .pix-tela > .pix-tempo {
+    grid-area: tempo;
+  }
+
+  .pix-tela > .pix-qr {
+    grid-area: qr;
+  }
+
+  .pix-tela > .pix-detalhes {
+    grid-area: detalhes;
+  }
+
+  /* sem Pix na tela (cartão, retomada), o bloco ocupa a largura toda */
+  .pix-tela > :only-child,
+  .pix-tela > .dados-form,
+  .pix-tela > .destaque {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Fatia 25C-3: confirmação (C09 e D06), WhatsApp (C10 e D07) e Meus agendamentos (C11 e D08). Só tokens. ---- */
+.confirmacao-topo {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  text-align: center;
+}
+
+.confirmacao-topo h1,
+.confirmacao-topo p {
+  margin: 0;
+}
+
+.confirmacao-visto {
+  display: grid;
+  place-items: center;
+  width: var(--space-16);
+  height: var(--space-16);
+  border: var(--traco-2) solid var(--texto);
+  border-radius: 50%;
+}
+
+.confirmacao-linha {
+  color: var(--texto-suave);
+}
+
+/* C09: o código em caixa tracejada e monoespaçada */
+.codigo-reserva {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: var(--traco-1) dashed var(--borda-forte);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.codigo-reserva p {
+  margin: 0;
+}
+
+.codigo-reserva-texto,
+.codigo-reserva .copiar-texto {
+  font-family: var(--font-mono);
+  font-size: var(--tipo-subtitulo-tamanho);
+  font-weight: var(--tipo-titulo-secao-peso);
+  letter-spacing: var(--traco-2);
+  text-align: center;
+}
+
+.codigo-reserva .copiar {
+  justify-items: center;
+  width: 100%;
+}
+
+/* a regra global de campos fixa a família: a especificidade aqui é de propósito */
+.codigo-reserva .copiar input.copiar-texto {
+  font-family: var(--font-mono);
+}
+
+.codigo-reserva .copiar-texto {
+  width: 100%;
+  background: transparent;
+}
+
+.confirmacao-guarde {
+  margin: var(--space-3) 0 var(--space-4);
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+.confirmacao-acoes {
+  justify-content: center;
+}
+
+.confirmacao-acoes .botao {
+  flex: 1 1 100%;
+}
+
+.confirmacao-secao {
+  margin-top: var(--space-8);
+}
+
+/* C10: a caixa "Aqui você só consulta" e a "Mensagem que vai pronta" */
+.caixa-consulta,
+.mensagem-pronta {
+  padding: var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-sm);
+  background: var(--superficie);
+}
+
+.caixa-consulta {
+  margin: 0 0 var(--space-4);
+}
+
+.mensagem-pronta {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.mensagem-pronta p {
+  margin: 0;
+}
+
+.mensagem-pronta-texto {
+  white-space: pre-line;
+  font-weight: var(--tipo-rotulo-peso);
+}
+
+/* C11: o cartão do próximo horário e as linhas do histórico */
+.reserva-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.reserva-cabecalho h3 {
+  margin: 0;
+}
+
+.reserva-servico {
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--texto-suave);
+}
+
+.item-reserva[data-destaque] {
+  border: var(--traco-2) solid var(--texto);
+}
+
+.item-reserva .acoes {
+  margin-top: var(--space-3);
+}
+
+/* "Adicionar à agenda" do cartão Atalhos só aparece com o cartão lateral (60rem); no celular o rodapé tem só "Agendar de novo". */
+@media (max-width: 59.999rem) {
+  .atalho-so-computador {
+    display: none;
+  }
+}
+
+@media (min-width: 60rem) {
+  .confirmacao-acoes .botao {
+    flex: 1 1 0;
+  }
+}
+
+/* Fatia 25C-3 (A56): o cabeçalho tem a MESMA altura antes e depois da sessão chegar (CLS de 0,04 a 0,17 com conta, a 960 e a
+ * 1440 px). As seções da home nunca quebram de linha; com conta elas saem (os links da conta e o "Agendar" já enchem a linha) e,
+ * entre 60rem e 75rem, saem para todos (não cabem numa linha). Abaixo de 60rem o botão "Menu" continua guardando tudo. */
+@media (min-width: 60rem) {
+  .menu-principal ul,
+  .menu-conta ul {
+    flex-wrap: nowrap;
+  }
+
+  .menu-principal a,
+  .menu-conta a,
+  .menu-conta button {
+    white-space: nowrap;
+  }
+
+  .cabecalho-interno:has(.menu-conta) .menu-principal {
+    display: none;
+  }
+}
+
+@media (min-width: 60rem) and (max-width: 74.999rem) {
+  .menu-principal {
+    display: none;
+  }
 }

@@ -10,7 +10,7 @@ import {
   resumoDoMes,
   SESSAO_BARBEIRO,
 } from "@/testes/painel";
-import { ADMIN, fixarRelogio, renderizar } from "@/testes/render";
+import { ADMIN, fixarRelogio, renderizar, abrirReserva } from "@/testes/render";
 import { PainelAgenda } from "./PainelAgenda";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
@@ -42,7 +42,7 @@ describe("cancelar pela barbearia", () => {
     agenda();
     // BARBEIRO não vê "Cancelar pela barbearia"
     const barbeiro = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
-    await screen.findByText(/Rafael Souza/, { selector: "li *" });
+    await screen.findAllByText(/Rafael Souza/);
     expect(screen.queryByRole("button", { name: /Cancelar pela barbearia/ })).toBeNull();
     barbeiro.unmount();
 
@@ -59,7 +59,7 @@ describe("cancelar pela barbearia", () => {
       }),
     );
     const { user } = renderizar(<PainelAgenda />, ADMIN);
-    const item = (await screen.findByText(/Rafael Souza/, { selector: "li *" })).closest("li") as HTMLElement;
+    const item = await abrirReserva(/Rafael Souza/);
     await user.click(within(item).getByRole("button", { name: "Cancelar pela barbearia" }));
 
     const dialogo = screen.getByRole("dialog");
@@ -79,8 +79,8 @@ describe("cancelar pela barbearia", () => {
     await vi.waitFor(() =>
       expect(corpos[0]).toEqual({ status: "CANCELADO", motivo: "Barbeiro com imprevisto", version: 3 }),
     );
-    await vi.waitFor(() => expect(item).toHaveAttribute("data-estado", "cancelado"));
-    expect(item).toHaveTextContent("Motivo: Barbeiro com imprevisto");
+    // o horário cancelado volta a ficar livre na agenda (o desenho não mostra reserva cancelada)
+    await vi.waitFor(() => expect(screen.queryByRole("button", { name: /Rafael Souza/ })).toBeNull());
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(await screen.findByText(/a devolução aparece em Pendências/)).toBeInTheDocument();
   });
@@ -89,7 +89,7 @@ describe("cancelar pela barbearia", () => {
     agenda();
     servidor.use(http.patch(`${BFF}/admin/agendamentos/:id/status`, () => erro(422, "MOTIVO_OBRIGATORIO")));
     const { user, unmount } = renderizar(<PainelAgenda />, ADMIN);
-    const item = (await screen.findByText(/Rafael Souza/, { selector: "li *" })).closest("li") as HTMLElement;
+    const item = await abrirReserva(/Rafael Souza/);
     await user.click(within(item).getByRole("button", { name: "Cancelar pela barbearia" }));
     await user.type(within(screen.getByRole("dialog")).getByLabelText("Motivo do cancelamento"), "Imprevisto");
     await user.click(screen.getByRole("button", { name: "Confirmar cancelamento" }));
@@ -100,7 +100,7 @@ describe("cancelar pela barbearia", () => {
 
     servidor.use(http.patch(`${BFF}/admin/agendamentos/:id/status`, () => erro(403, "ACESSO_NEGADO")));
     const outro = renderizar(<PainelAgenda />, ADMIN);
-    const item2 = (await screen.findByText(/Rafael Souza/, { selector: "li *" })).closest("li") as HTMLElement;
+    const item2 = await abrirReserva(/Rafael Souza/);
     await outro.user.click(within(item2).getByRole("button", { name: "Cancelar pela barbearia" }));
     await outro.user.type(within(screen.getByRole("dialog")).getByLabelText("Motivo do cancelamento"), "Imprevisto");
     await outro.user.click(screen.getByRole("button", { name: "Confirmar cancelamento" }));

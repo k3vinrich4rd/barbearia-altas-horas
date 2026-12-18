@@ -38,7 +38,7 @@ afterEach(() => vi.useRealTimers());
 describe("agendar de novo (Fatia 14D, M8)", () => {
   test("A61: o agendamento concluído tem Agendar de novo, que leva a /agendar?servicoId=<id>&barbeiroId=<id> com os dois marcados", async () => {
     const { unmount } = renderizar(<MeusAgendamentos />, CLIENTE);
-    const item = (await screen.findByText(/Corte Degradê/, { selector: "h3" })).closest("li")!;
+    const item = (await screen.findByText(/Corte Degradê/, { selector: ".reserva-servico" })).closest("li")!;
     const link = within(item).getByRole("link", { name: /Agendar de novo/ });
     const destino = new URL(link.getAttribute("href")!, "http://localhost");
     expect(destino.pathname).toBe("/agendar");
@@ -47,7 +47,9 @@ describe("agendar de novo (Fatia 14D, M8)", () => {
 
     definirBusca(destino.searchParams.toString());
     renderizar(<Agendar />);
-    expect(await screen.findByRole("radio", { name: /Corte Degradê/ })).toBeChecked();
+    // Fatia 25C-1: com o serviço escolhido o cartão (nome, duração e preço) toma o lugar da lista
+    expect(await screen.findByText(/Corte Degradê/, { selector: ".cartao-servico-nome" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Trocar" })).toBeInTheDocument();
     expect(await screen.findByRole("radio", { name: "Bruno Teste" })).toBeChecked();
   });
 });

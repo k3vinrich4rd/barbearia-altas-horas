@@ -43,11 +43,12 @@ describe("resumo fixo em /agendar/dados (Fatia 14D, M3)", () => {
   test("A56: o resumo fixo mostra serviço, dia e hora e preço, com Alterar voltando para /agendar com tudo marcado", async () => {
     definirBusca(new URLSearchParams(ESCOLHA).toString());
     const { unmount } = renderizar(<ReservaDados />, ANONIMO);
-    const resumo = await screen.findByRole("complementary", { name: "Resumo" });
-    expect(await within(resumo).findByText("Corte Degradê / Fade / Navalhado")).toBeInTheDocument();
-    expect(within(resumo).getByText(/terça, 24\/11 às 10:00/)).toBeInTheDocument();
-    expect(within(resumo).getByText("R$ 55,00")).toBeInTheDocument();
-    const alterar = within(resumo).getByRole("link", { name: "Alterar" });
+    const resumo = await screen.findByRole("complementary", { name: "Seu agendamento" });
+    expect(await within(resumo).findByText("Corte Degradê / Fade / Navalhado", { selector: "dd" })).toBeInTheDocument();
+    expect(within(resumo).getByText("Ter, 24/11 · 10:00", { selector: "dd" })).toBeInTheDocument();
+    expect(within(resumo).getByText("R$ 55", { selector: "dd" })).toBeInTheDocument();
+    // 25C-2: o "Alterar" do resumo virou o link "Alterar horário" logo abaixo do título (D03 não tem botão no cartão)
+    const alterar = screen.getByRole("link", { name: "Alterar horário" });
     const destino = new URL(alterar.getAttribute("href")!, "http://localhost");
     expect(destino.pathname).toBe("/agendar");
     expect(Object.fromEntries(destino.searchParams)).toEqual({ ...ESCOLHA, data: "2026-11-24" });
@@ -56,11 +57,10 @@ describe("resumo fixo em /agendar/dados (Fatia 14D, M3)", () => {
     // de volta em /agendar: serviço, dia e horário já marcados, e Continuar habilitado
     definirBusca(destino.searchParams.toString());
     renderizar(<Agendar />);
-    expect(await screen.findByRole("radio", { name: /Corte Degradê/ })).toBeChecked();
+    // Fatia 25C-1: com o serviço escolhido o cartão (nome, duração e preço) toma o lugar da lista
+    expect(await screen.findByText(/Corte Degradê/, { selector: ".cartao-servico-nome" })).toBeInTheDocument();
     expect(screen.getByLabelText("Outro dia")).toHaveValue("2026-11-24");
-    await vi.waitFor(() =>
-      expect(screen.getByRole("button", { name: "10:00" })).toHaveAttribute("aria-pressed", "true"),
-    );
+    await vi.waitFor(() => expect(screen.getByRole("radio", { name: "10:00" })).toBeChecked());
     expect(screen.getByRole("button", { name: "Continuar" })).toBeEnabled();
   });
 });

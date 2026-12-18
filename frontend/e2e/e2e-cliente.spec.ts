@@ -21,8 +21,6 @@ test("A58: o cliente se cadastra, reserva e paga, controla o marketing, baixa os
   // reservar e pagar (simulado)
   const horario = await horarioLivre(request);
   await escolherHorario(page, horario);
-  await page.getByRole("button", { name: "Reservar" }).click();
-  await expect(page).toHaveURL(/\/agendar\/pagamento\//);
   await pagarComPixESimular(page);
 
   // Meus agendamentos mostra CONFIRMADO

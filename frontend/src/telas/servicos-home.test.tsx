@@ -11,29 +11,36 @@ ligarServidor();
 async function renderizarLista(servicos: typeof SEIS_SERVICOS) {
   servidor.use(http.get(`${BFF}/servicos`, () => HttpResponse.json(servicos)));
   renderizar(<ServicosDaHome />);
-  const bloco = (await screen.findByRole("heading", { name: "Um barbeiro, todos os serviços" })).closest("section")!;
+  const bloco = (await screen.findByRole("heading", { name: "Tabela de preços" })).closest("section")!;
   await within(bloco).findAllByRole("listitem");
   return bloco;
 }
 
-describe('"O que fazemos" na home (Fatia 16, F5)', () => {
-  test("A10: com todos os serviços da mesma duração, ela aparece 1× no apoio; nome e preço em cada linha, e a própria linha leva ao agendamento", async () => {
+describe('"Serviços" na home (Fatia 16, F5; tabela de preços da Fatia 25B)', () => {
+  test("A10: com todos os serviços da mesma duração, o apoio fala dela uma vez e cada linha mostra os minutos; nome e preço em cada linha, e o link da linha leva ao agendamento", async () => {
     const bloco = await renderizarLista(SEIS_SERVICOS);
     expect(bloco).toHaveAttribute("id", "servicos");
-    expect(within(bloco).getByText("O que fazemos")).toBeInTheDocument();
-    expect(within(bloco).getByText("Cada serviço dura 60 min. Toque em um para ver os horários.")).toBeInTheDocument();
-    expect(bloco.textContent!.split("60 min").length - 1).toBe(1);
+    expect(within(bloco).getByText("Serviços")).toBeInTheDocument();
+    expect(
+      within(bloco).getByText("Todos os atendimentos têm 60 minutos, com um cliente por vez."),
+    ).toBeInTheDocument();
 
     const linhas = within(bloco).getAllByRole("listitem");
     expect(linhas).toHaveLength(6);
-    SEIS_SERVICOS.forEach((s, i) => {
-      const link = within(linhas[i]).getByRole("link");
-      expect(link).toHaveTextContent(s.nome);
-      expect(link).toHaveTextContent(s.precoFormatado);
-      expect(link).toHaveAttribute("href", `/agendar?servicoId=${s.id}`);
-    });
+    for (const s of SEIS_SERVICOS) {
+      const linha = linhas.find((l) => l.textContent?.includes(s.nome))!;
+      expect(linha, s.nome).toBeDefined();
+      expect(linha).toHaveTextContent("60 min");
+      expect(linha).toHaveTextContent(s.precoFormatado.replace(",00", ""));
+      expect(within(linha).getByRole("link", { name: `Agendar ${s.nome}` })).toHaveAttribute(
+        "href",
+        `/agendar?servicoId=${s.id}`,
+      );
+    }
+    // a ordem é a do PDF (clássico, barba, degradê, acabamento, moderno, descoloração)
+    expect(linhas[1]).toHaveTextContent("Barba Completa / Desenhada");
     expect(linhas[5]).toHaveTextContent("Descoloração / Platinado (química)");
-    expect(linhas[5]).toHaveTextContent("R$ 80,00");
+    expect(linhas[5]).toHaveTextContent("R$ 80");
     // a lista completa é esta: sem "Agendar este serviço" e sem "Ver todos"
     expect(within(bloco).queryByText(/Agendar este serviço/)).toBeNull();
     expect(within(bloco).queryByRole("link", { name: /Ver todos/ })).toBeNull();
@@ -45,11 +52,11 @@ describe('"O que fazemos" na home (Fatia 16, F5)', () => {
     const bloco = await renderizarLista(variados);
     expect(within(bloco).getByText("Toque em um serviço para ver os horários.")).toBeInTheDocument();
     const linhas = within(bloco).getAllByRole("listitem");
-    variados.forEach((s, i) => {
-      expect(linhas[i]).toHaveTextContent(`${s.duracaoMin} min`);
-      expect(linhas[i]).toHaveTextContent(s.nome);
-      expect(linhas[i]).toHaveTextContent(s.precoFormatado);
-    });
-    expect(within(bloco).queryByText(/Cada serviço dura/)).toBeNull();
+    for (const s of variados) {
+      const linha = linhas.find((l) => l.textContent?.includes(s.nome))!;
+      expect(linha).toHaveTextContent(`${s.duracaoMin} min`);
+      expect(linha).toHaveTextContent(s.precoFormatado.replace(",00", ""));
+    }
+    expect(within(bloco).queryByText(/Todos os atendimentos têm/)).toBeNull();
   });
 });

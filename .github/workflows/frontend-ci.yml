@@ -112,6 +112,7 @@ jobs:
       - name: Conferir spec × testes (fatia 7 inteira)
         run: |
           sh scripts/testar-conferir-spec.sh
+          sh scripts/testar-verificar-no-ar.sh
           sh scripts/conferir-spec.sh 7 --exigir
 
       # Fatia 12: os 27 critérios do site mais fluido têm teste com o número deles.
@@ -165,6 +166,10 @@ jobs:
       # Fatia 23A: desenhos de barbearia e de agenda (D232), A1 a A10. A 23B sobe o --ate; a 23C tira.
       - name: Conferir spec × testes (fatia 23A e 23B)
         run: sh scripts/conferir-spec.sh 23 --exigir --ate 18
+
+      # Fatia 25: site e painel iguais ao design final de 07/12/2026 (D234, D237). A 25A vai até o A10, a 25B até o A29 e a 25C-1 até o A44; cada fatia sobe o --ate.
+      - name: Conferir spec × testes (fatia 25)
+        run: sh scripts/conferir-spec.sh 25 --exigir --ate 214
 
       - name: Publicar relatórios (Playwright e cobertura)
         if: always()
