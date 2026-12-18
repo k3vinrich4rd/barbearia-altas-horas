@@ -341,3 +341,11 @@
 .tabela-precos a:not(.agendar-servico) {
   text-decoration: none;
 }
+
+/* Agenda do admin: os filtros de profissional ficam sempre na linha de baixo dos controles. Antes eles subiam para a linha da data
+ * enquanto a lista de barbeiros não chegava e desciam quando chegava (CLS 0,059 em /painel a 1440 px). */
+@media (min-width: 60rem) {
+  .agenda-controles .agenda-filtros {
+    flex: 1 0 100%;
+  }
+}
