@@ -45,10 +45,12 @@ describe("Fatia 25, passada de fidelidade: fontes", () => {
     const layout = lerFront("src/app/layout.tsx");
     expect(layout).toMatch(/Inter\(\{[^}]*display: "swap"[^}]*variable: "--fonte-inter"/s);
     expect(layout).toMatch(/JetBrains_Mono\(\{[^}]*variable: "--fonte-mono"/s);
-    expect(layout).toMatch(/\$\{inter\.variable\}/);
+    // a Inter entra depois do evento load (não disputa a banda com a Playfair do LCP: orçamento do Lighthouse de 2,7 s)
+    expect(layout).toMatch(/<FonteDoCorpo classe=\{inter\.variable\}/);
+    expect(lerFront("src/componentes/FonteDoCorpo.tsx")).toMatch(/addEventListener\("load"/);
     const tokens = lerFront("src/estilos/tokens.css");
-    expect(tokens).toMatch(/--font-sans: var\(--fonte-inter\)/);
-    expect(tokens).toMatch(/--font-mono: var\(--fonte-mono\)/);
+    expect(tokens).toMatch(/--font-sans: var\(--fonte-inter,/);
+    expect(tokens).toMatch(/--font-mono: var\(--fonte-mono,/);
     expect(lerFront("src/estilos/design-final-painel-2.css")).toMatch(
       /\.convite-link-texto \{[^}]*font-family: var\(--font-mono\)/s,
     );
