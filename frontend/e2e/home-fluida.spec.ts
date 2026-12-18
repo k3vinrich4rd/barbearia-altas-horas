@@ -75,13 +75,13 @@ test("A15 (Fatia 16, F2): em /agendar, /entrar e /cadastro o topo não tem Agend
   }
 });
 
-test("A8: o cartão da Descoloração / platinado (química) leva a /agendar com esse serviço já marcado", async ({
+test("A8: o cartão da Descoloração / platinado leva a /agendar com esse serviço já marcado", async ({
   page,
   request,
 }) => {
   const servicos: { id: string; nome: string }[] = await (await request.get(`${API_URL}/servicos`)).json();
   const platinado = servicos.find((s) => s.nome === "Descoloração / platinado");
-  expect(platinado, "a API traz o serviço novo (V10)").toBeDefined();
+  expect(platinado, "a API traz a descoloração (V10, nome da V21)").toBeDefined();
 
   await page.goto("/");
   const cartao = page.locator("#servicos li", { hasText: "Descoloração / platinado" });
