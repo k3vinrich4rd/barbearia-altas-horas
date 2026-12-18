@@ -1850,6 +1850,13 @@ export interface components {
         Agendamento: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description 1.16.0 (D238; telas C09 e D06, a caixa tracejada `K7Q-29M`). Referência humana da reserva, gerada na criação
+             *     (cliente, visitante e reserva manual), única e imutável. Alfabeto sem I, L, O e U, para ler em voz alta.
+             *     Não substitui o `tokenGuest`, não autentica e não serve de chave de consulta. Sempre enviado desde a 1.16.0.
+             * @example K7Q-29M
+             */
+            codigoCurto: string;
             status: components["schemas"]["StatusReserva"];
             /**
              * @description MANUAL só aparece no painel (reserva travada pela barbearia, 1.6.0)
@@ -3345,6 +3352,7 @@ export interface operations {
             /**
              * @description Reserva do guest criada; tokenGuest aparece só aqui. A API continua devolvendo o campo `tokenGuest` neste corpo;
              *     o BFF do Next grava o token num cookie HttpOnly e tira o campo antes de responder ao navegador (D150).
+             *     Desde a 1.16.0 (D238) o corpo também traz `codigoCurto`: é a referência humana, não o segredo de acesso.
              */
             201: {
                 headers: {

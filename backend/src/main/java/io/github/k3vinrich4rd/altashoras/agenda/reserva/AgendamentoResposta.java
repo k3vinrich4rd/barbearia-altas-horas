@@ -21,8 +21,10 @@ import io.github.k3vinrich4rd.altashoras.agenda.catalogo.BarbeiroResumo;
  * {@code prorrogacao} (1.11.0, Fatia 14A; 1.12.0, ADR 0015) é a janela do "mais tempo para pagar"; nulo quando não se aplica.
  * Desde a 1.15.0 (D235): {@code servicos} congelados, {@code duracaoMin} e {@code precoCentavos} somados, {@code servico}
  * (deprecated) = o primeiro, e {@code pagamento} (nulo sem cobrança).
+ * Desde a 1.16.0 (D238): {@code codigoCurto} é a referência humana ({@code K7Q-29M}); não substitui o {@code tokenGuest}.
  */
-public record AgendamentoResposta(UUID id, StatusReserva status, Reserva.Origem origem, ServicoDaReserva servico,
+public record AgendamentoResposta(UUID id, String codigoCurto, StatusReserva status, Reserva.Origem origem,
+        ServicoDaReserva servico,
         List<ServicoReservado> servicos, BarbeiroResumo barbeiro, String inicio, String fim, int duracaoMin,
         long precoCentavos, @Nullable String expiraEm, @Nullable String motivoCancelamento, long version,
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String tokenGuest,
@@ -66,7 +68,7 @@ public record AgendamentoResposta(UUID id, StatusReserva status, Reserva.Origem 
         boolean esperandoPagamento = linha.status() == StatusReserva.AGUARDANDO_PAGAMENTO
                 || linha.status() == StatusReserva.EXPIRADO;
         ServicoReservado primeiro = servicos.getFirst();
-        return new AgendamentoResposta(linha.id(), linha.status(), linha.origem(),
+        return new AgendamentoResposta(linha.id(), linha.codigoCurto(), linha.status(), linha.origem(),
                 new ServicoDaReserva(primeiro.id(), primeiro.nome(), primeiro.duracaoMin()), List.copyOf(servicos),
                 new BarbeiroResumo(linha.barbeiroId(), linha.barbeiroNome()),
                 formatar(linha.inicio(), fuso), formatar(linha.fim(), fuso), ServicoReservado.duracaoMin(servicos),
@@ -77,7 +79,8 @@ public record AgendamentoResposta(UUID id, StatusReserva status, Reserva.Origem 
     }
 
     AgendamentoResposta comRegiaoAutorizada(boolean autorizada) {
-        return new AgendamentoResposta(id, status, origem, servico, servicos, barbeiro, inicio, fim, duracaoMin,
+        return new AgendamentoResposta(id, codigoCurto, status, origem, servico, servicos, barbeiro, inicio, fim,
+                duracaoMin,
                 precoCentavos, expiraEm, motivoCancelamento, version, tokenGuest, autorizada, pagamento, prorrogacao);
     }
 

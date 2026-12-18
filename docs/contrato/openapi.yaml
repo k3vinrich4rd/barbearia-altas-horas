@@ -5,7 +5,7 @@
 openapi: 3.1.0
 info:
   title: Barbearia Altas Horas API
-  version: 1.15.0
+  version: 1.16.0
   summary: Agendamento online da Barbearia Altas Horas (beta de portfólio)
   description: |
     API da agenda online da Barbearia Altas Horas (Jardim Bonança, Osasco, desde 1997).
@@ -40,6 +40,9 @@ info:
     em vez de sumir, e a vitrine pública mostra só **faixas de porcentagem**, nunca número. O painel ganha o seletor de nível
     (`nivel`), a UF e o período. Só acréscimos e `deprecated`: nenhuma remoção (exceção documentada: `AlcancePainel.semRegiao`
     passou de número a objeto; o painel foi atualizado junto).
+
+    Versão 1.16.0 (Fatia 25G-1, D238): toda reserva ganha `codigoCurto` (`K7Q-29M`), referência humana da confirmação
+    (telas C09 e D06). Não substitui o `tokenGuest` nem autentica. Só acrescenta o campo na resposta.
   license:
     name: Uso de portfólio (todos os direitos reservados)
     url: https://github.com/k3vinrich4rd/barbearia-altas-horas#-autor
@@ -645,6 +648,7 @@ paths:
           description: |
             Reserva do guest criada; tokenGuest aparece só aqui. A API continua devolvendo o campo `tokenGuest` neste corpo;
             o BFF do Next grava o token num cookie HttpOnly e tira o campo antes de responder ao navegador (D150).
+            Desde a 1.16.0 (D238) o corpo também traz `codigoCurto`: é a referência humana, não o segredo de acesso.
           headers:
             Location: { schema: { type: string }, example: /agendamentos/guest/3fa85f64-5717-4562-b3fc-2c963f66afa6 }
           content:
@@ -653,10 +657,10 @@ paths:
               examples:
                 reservaCriada:
                   summary: "Reserva criada: AGUARDANDO_PAGAMENTO, com o prazo em expiraEm (o token real aparece só aqui)"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "codigoCurto": "K7Q-29M", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
                 doisServicos:
                   summary: "1.15.0: Corte + Barba, 2 h e R$ 75: servicos[], duracaoMin e precoCentavos são a soma; fim = inicio + 2 h (exemplo ilustrativo)"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}, {"id": "6f1c2a8e-0000-4000-8000-000000000004", "nome": "Barba Completa / Desenhada", "duracaoMin": 60, "precoCentavos": 3000}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-12-15T10:00:00-03:00", "fim": "2026-12-15T12:00:00-03:00", "duracaoMin": 120, "precoCentavos": 7500, "expiraEm": "2026-12-11T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "codigoCurto": "K7Q-29M", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}, {"id": "6f1c2a8e-0000-4000-8000-000000000004", "nome": "Barba Completa / Desenhada", "duracaoMin": 60, "precoCentavos": 3000}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-12-15T10:00:00-03:00", "fim": "2026-12-15T12:00:00-03:00", "duracaoMin": 120, "precoCentavos": 7500, "expiraEm": "2026-12-11T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
         '400': { $ref: '#/components/responses/Erro400' }
         '404': { $ref: '#/components/responses/Erro404Servico' }
         '409': { $ref: '#/components/responses/Erro409Agendamento' }
@@ -678,10 +682,10 @@ paths:
               examples:
                 aguardando:
                   summary: "Antes de pagar"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "codigoCurto": "K7Q-29M", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null}
                 confirmado:
                   summary: "Depois do pagamento: CONFIRMADO, sem prazo"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "CONFIRMADO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": null, "motivoCancelamento": null, "version": 2, "pagamento": {"metodo": "PIX", "status": "PAGA", "pagoEm": "2026-11-20T11:24:30-03:00"}}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "codigoCurto": "K7Q-29M", "status": "CONFIRMADO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": null, "motivoCancelamento": null, "version": 2, "pagamento": {"metodo": "PIX", "status": "PAGA", "pagoEm": "2026-11-20T11:24:30-03:00"}}
         '404': { $ref: '#/components/responses/Erro404' }
   /agendamentos/{id}/prorrogacao:
     post:
@@ -2333,9 +2337,19 @@ components:
             versaoTextoRegiao: { type: [string, 'null'], maxLength: 20, description: 'obrigatória e vigente com `autorizaRegiao = true` (`400 VALIDACAO_INVALIDA`)' }
     Agendamento:
       type: object
-      required: [id, status, origem, servicos, inicio, fim, duracaoMin, precoCentavos, pagamento]
+      required: [id, codigoCurto, status, origem, servicos, inicio, fim, duracaoMin, precoCentavos, pagamento]
       properties:
         id: { type: string, format: uuid }
+        codigoCurto:
+          type: string
+          minLength: 7
+          maxLength: 7
+          pattern: '^[0-9A-HJKMNP-TV-Z]{3}-[0-9A-HJKMNP-TV-Z]{3}$'
+          example: K7Q-29M
+          description: |
+            1.16.0 (D238; telas C09 e D06, a caixa tracejada `K7Q-29M`). Referência humana da reserva, gerada na criação
+            (cliente, visitante e reserva manual), única e imutável. Alfabeto sem I, L, O e U, para ler em voz alta.
+            Não substitui o `tokenGuest`, não autentica e não serve de chave de consulta. Sempre enviado desde a 1.16.0.
         status: { $ref: '#/components/schemas/StatusReserva' }
         origem: { type: string, enum: [CLIENTE, GUEST, MANUAL], description: 'MANUAL só aparece no painel (reserva travada pela barbearia, 1.6.0)' }
         servico:

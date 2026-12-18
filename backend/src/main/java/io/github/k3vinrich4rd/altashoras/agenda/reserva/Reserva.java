@@ -33,6 +33,10 @@ public class Reserva {
     @Id
     private UUID id;
 
+    /** Referência humana da confirmação (25G-1, D238). Única e imutável; não autentica. */
+    @Column(name = "codigo_curto", nullable = false, updatable = false, length = 7)
+    private String codigoCurto;
+
     @Column(name = "barbeiro_id", nullable = false)
     private UUID barbeiroId;
 
@@ -149,6 +153,14 @@ public class Reserva {
         this.atualizadoEm = agora;
     }
 
+    /** O código curto nasce junto com a reserva e não muda (D238). Formato inválido não chega ao banco. */
+    void definirCodigoCurto(String codigo) {
+        if (!CodigoCurto.valido(codigo)) {
+            throw new IllegalArgumentException("código curto fora do formato");
+        }
+        this.codigoCurto = codigo;
+    }
+
     /** Toda reserva nasce aguardando o pagamento de 100%, com prazo (R6, R7). Sem cliente = visitante. */
     static Reserva nova(Horario horario, @Nullable UUID clienteId, long precoCentavos, Instant expiraEm, Instant agora) {
         return new Reserva(horario, clienteId, precoCentavos, expiraEm, agora);
@@ -217,6 +229,10 @@ public class Reserva {
 
     public UUID getId() {
         return id;
+    }
+
+    public String getCodigoCurto() {
+        return codigoCurto;
     }
 
     public UUID getBarbeiroId() {
