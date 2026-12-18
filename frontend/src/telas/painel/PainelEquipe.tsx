@@ -83,108 +83,112 @@ export function PainelEquipe() {
 
   return (
     <>
-      <CabecalhoDaTela
-        titulo="Equipe"
-        contexto={
-          lista.dados?.find((b) => b.dono)
-            ? `${primeiroNome(lista.dados.find((b) => b.dono)?.nomeExibicao ?? "")} · Dono`
-            : undefined
-        }
-      />
-      <div aria-live="polite">{mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}</div>
-      <div className="equipe-corpo">
-        <EstadoDaConsulta consulta={lista}>
-          {(barbeiros) => {
-            const dono = barbeiros.filter((b) => b.dono);
-            const equipe = barbeiros.filter((b) => !b.dono);
-            return (
-              <>
-                <h2 className="reserva-rotulo">Barbearia Altas Horas</h2>
-                <ul className="lista equipe-cartoes" aria-label="Equipe">
-                  {dono.map((b) => (
-                    <li key={b.id} className="item equipe-cartao" data-dono="sim">
-                      <span className="equipe-avatar" aria-hidden="true">
-                        {b.nomeExibicao.trim().charAt(0).toUpperCase()}
-                      </span>
-                      <div className="equipe-texto">
-                        <p className="equipe-nome">
-                          <strong>{b.nomeExibicao}</strong>
-                        </p>
-                        <p className="campo-ajuda">Fundador · agenda principal · desde 1997</p>
-                      </div>
-                      <span className="etiqueta">DONO</span>
-                    </li>
-                  ))}
-                  {equipe.map((b) => {
-                    const estado = b.ativo ? (b.acesso ?? "SEM_CONTA") : "DESLIGADO";
-                    return (
-                      <li key={b.id} className="item equipe-cartao">
-                        <span className="equipe-avatar" aria-hidden="true">
-                          {b.nomeExibicao.trim().charAt(0).toUpperCase()}
-                        </span>
-                        <div className="equipe-texto">
-                          <p className="equipe-nome">
-                            <strong>{b.nomeExibicao}</strong>
-                          </p>
-                          <p className="campo-ajuda">
-                            {estado === "ATIVO" && "Acesso ativo · vê só a própria agenda"}
-                            {estado === "CONVITE_PENDENTE" &&
-                              `Convite enviado${b.conviteExpiraEm ? ` · ${venceEm(b.conviteExpiraEm)}` : ""}`}
-                            {estado === "SEM_CONTA" && "Sem acesso ainda"}
-                            {estado === "DESLIGADO" && "Desligado · o histórico fica"}
-                          </p>
-                        </div>
-                        <div className="acoes equipe-acoes">
-                          {estado === "ATIVO" && (
-                            <Botao
-                              aria-label={`Desligar ${b.nomeExibicao}`}
-                              onClick={() => {
-                                envio.limparErro();
-                                setMensagem("");
-                                setDesligando(b);
-                              }}
-                            >
-                              Desligar
-                            </Botao>
-                          )}
-                          <AcoesDeConvite
-                            barbeiro={b}
-                            rotulos="equipe"
-                            gerarAoMontar={b.id === novoId}
-                            aoMudar={() => {
-                              setNovoId(null);
-                              lista.recarregar();
-                            }}
-                            aoAvisar={setMensagem}
-                          />
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <p className="equipe-nota">
-                  Quando a sua agenda estiver completa, a equipe atende. Você acompanha todos os horários.
-                </p>
-                <div className="equipe-rodape">
-                  <Botao
-                    variante="principal"
-                    onClick={() => {
-                      cadastro.limparErro();
-                      setErroDoNome("");
-                      setConvidando(true);
-                    }}
-                  >
-                    Convidar profissional
-                  </Botao>
-                </div>
-              </>
-            );
-          }}
-        </EstadoDaConsulta>
+      <div className="painel-colunas">
+        <div className="painel-colunas-lista">
+          <CabecalhoDaTela
+            titulo="Equipe"
+            contexto={
+              lista.dados?.find((b) => b.dono)
+                ? `${primeiroNome(lista.dados.find((b) => b.dono)?.nomeExibicao ?? "")} · Dono`
+                : undefined
+            }
+          />
+          <div aria-live="polite">{mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}</div>
+          <div className="equipe-corpo">
+            <EstadoDaConsulta consulta={lista}>
+              {(barbeiros) => {
+                const dono = barbeiros.filter((b) => b.dono);
+                const equipe = barbeiros.filter((b) => !b.dono);
+                return (
+                  <>
+                    <h2 className="reserva-rotulo">Barbearia Altas Horas</h2>
+                    <ul className="lista equipe-cartoes" aria-label="Equipe">
+                      {dono.map((b) => (
+                        <li key={b.id} className="item equipe-cartao" data-dono="sim">
+                          <span className="equipe-avatar" aria-hidden="true">
+                            {b.nomeExibicao.trim().charAt(0).toUpperCase()}
+                          </span>
+                          <div className="equipe-texto">
+                            <p className="equipe-nome">
+                              <strong>{b.nomeExibicao}</strong>
+                            </p>
+                            <p className="campo-ajuda">Fundador · agenda principal · desde 1997</p>
+                          </div>
+                          <span className="etiqueta">DONO</span>
+                        </li>
+                      ))}
+                      {equipe.map((b) => {
+                        const estado = b.ativo ? (b.acesso ?? "SEM_CONTA") : "DESLIGADO";
+                        return (
+                          <li key={b.id} className="item equipe-cartao">
+                            <span className="equipe-avatar" aria-hidden="true">
+                              {b.nomeExibicao.trim().charAt(0).toUpperCase()}
+                            </span>
+                            <div className="equipe-texto">
+                              <p className="equipe-nome">
+                                <strong>{b.nomeExibicao}</strong>
+                              </p>
+                              <p className="campo-ajuda">
+                                {estado === "ATIVO" && "Acesso ativo · vê só a própria agenda"}
+                                {estado === "CONVITE_PENDENTE" &&
+                                  `Convite enviado${b.conviteExpiraEm ? ` · ${venceEm(b.conviteExpiraEm)}` : ""}`}
+                                {estado === "SEM_CONTA" && "Sem acesso ainda"}
+                                {estado === "DESLIGADO" && "Desligado · o histórico fica"}
+                              </p>
+                            </div>
+                            <div className="acoes equipe-acoes">
+                              {estado === "ATIVO" && (
+                                <Botao
+                                  aria-label={`Desligar ${b.nomeExibicao}`}
+                                  onClick={() => {
+                                    envio.limparErro();
+                                    setMensagem("");
+                                    setDesligando(b);
+                                  }}
+                                >
+                                  Desligar
+                                </Botao>
+                              )}
+                              <AcoesDeConvite
+                                barbeiro={b}
+                                rotulos="equipe"
+                                gerarAoMontar={b.id === novoId}
+                                aoMudar={() => {
+                                  setNovoId(null);
+                                  lista.recarregar();
+                                }}
+                                aoAvisar={setMensagem}
+                              />
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <p className="equipe-nota">
+                      Quando a sua agenda estiver completa, a equipe atende. Você acompanha todos os horários.
+                    </p>
+                    <div className="equipe-rodape">
+                      <Botao
+                        variante="principal"
+                        onClick={() => {
+                          cadastro.limparErro();
+                          setErroDoNome("");
+                          setConvidando(true);
+                        }}
+                      >
+                        Convidar profissional
+                      </Botao>
+                    </div>
+                  </>
+                );
+              }}
+            </EstadoDaConsulta>
+          </div>
+        </div>
       </div>
 
       {convidando && (
-        <Dialogo titulo="Convidar profissional" aoFechar={() => setConvidando(false)}>
+        <Dialogo titulo="Convidar profissional" aoFechar={() => setConvidando(false)} lateral>
           <form onSubmit={convidar} noValidate aria-label="Convidar profissional">
             <p>Digite o nome do profissional. O convite com o link e o QR aparece em seguida.</p>
             <Campo

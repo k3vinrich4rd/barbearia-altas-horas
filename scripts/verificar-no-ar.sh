@@ -21,6 +21,16 @@ FRONT_URL="${FRONT_URL:-https://barbearia-altas-horas.vercel.app}"
 ESPERA_S="${ESPERA_S:-240}"
 ORIGEM_ALHEIA="https://intruso.exemplo.test"
 
+# Lê os cabeçalhos da resposta (stdin) e devolve o VALOR de Access-Control-Allow-Origin. O NOME do cabeçalho vem em
+# minúsculas (HTTP/2) ou em Caixa-Alta (HTTP/1.1) conforme o servidor, então ele é comparado sem diferenciar maiúsculas;
+# o VALOR é devolvido exatamente como veio e quem chama o compara exato (a origem tem de ser a do front).
+valor_cors_allow_origin() {
+  awk 'BEGIN { IGNORECASE = 1 }
+       { linha = $0; sub(/\r$/, "", linha); n = index(linha, ":"); if (n == 0) next
+         nome = tolower(substr(linha, 1, n - 1))
+         if (nome == "access-control-allow-origin") { v = substr(linha, n + 1); sub(/^[ \t]+/, "", v); print v; exit } }'
+}
+
 verificar() {
   api="${1%/}"; front="${2%/}"; origem_do_front="$front"
   falhas=0
@@ -46,10 +56,10 @@ verificar() {
 
   # 3. CORS
   permitido="$(curl -s -m 30 -o /dev/null -D - -X OPTIONS "$api/servicos" -H "Origin: $origem_do_front" \
-    -H 'Access-Control-Request-Method: GET' | tr -d '\r' | grep -i '^access-control-allow-origin:' || true)"
+    -H 'Access-Control-Request-Method: GET' | tr -d '\r' | valor_cors_allow_origin || true)"
   negado="$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X OPTIONS "$api/servicos" -H "Origin: $ORIGEM_ALHEIA" \
     -H 'Access-Control-Request-Method: GET' || true)"
-  if [ "$permitido" = "Access-Control-Allow-Origin: $origem_do_front" ] && [ "$negado" = "403" ]; then
+  if [ "$permitido" = "$origem_do_front" ] && [ "$negado" = "403" ]; then
     ok "3. CORS: origem do front permitida; origem alheia = 403"
   else
     falha "3. CORS: permitido='$permitido' (esperado a origem do front), alheia=$negado (esperado 403). Confira CORS_ORIGENS no Render"

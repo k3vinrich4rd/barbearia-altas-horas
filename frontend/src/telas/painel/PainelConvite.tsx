@@ -141,7 +141,7 @@ export function AcoesDeConvite({
       )}
       {envio.erro && !gerado && <AvisoDeErro erro={envio.erro} focar={false} />}
       {gerado && (
-        <Dialogo titulo={`Convite para ${barbeiro.nomeExibicao}`} aoFechar={fechar}>
+        <Dialogo titulo={`Convite para ${barbeiro.nomeExibicao}`} aoFechar={fechar} lateral>
           <QrPix
             copiaECola={gerado.link}
             descricao={`QR Code do convite de ${barbeiro.nomeExibicao}: aponte a câmera para abrir o link`}

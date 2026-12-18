@@ -4,7 +4,11 @@ import { resolve } from "node:path";
 import { describe, expect, test, vi } from "vitest";
 
 // o layout carrega a fonte do Google no build; nos testes basta uma fonte de mentira
-vi.mock("next/font/google", () => ({ Playfair_Display: () => ({ variable: "fonte-teste" }) }));
+vi.mock("next/font/google", () => ({
+  Playfair_Display: () => ({ variable: "fonte-teste" }),
+  Inter: () => ({ variable: "fonte-inter-teste" }),
+  JetBrains_Mono: () => ({ variable: "fonte-mono-teste" }),
+}));
 
 import { metadata as agendar } from "./agendar/page";
 import { metadata as cadastro } from "./cadastro/page";

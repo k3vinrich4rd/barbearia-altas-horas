@@ -8,6 +8,8 @@ import { useConsulta, useEnvio } from "@/api/hooks";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { Dialogo } from "@/componentes/Dialogo";
+import { useComputador } from "@/componentes/useComputador";
+import { PainelReservaManual } from "./PainelReservaManual";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { Paginacao } from "@/componentes/Paginacao";
 import { usePendencias } from "@/componentes/PendenciasDoPainel";
@@ -39,6 +41,7 @@ function resumoDaCobranca(c: CobrancaAdmin): ReactNode {
 }
 
 export function PainelPendencias() {
+  const computador = useComputador();
   const { recarregar: recarregarSelo } = usePendencias();
   const [pagina, setPagina] = useState(0);
   const [paginaEventos, setPaginaEventos] = useState(0);
@@ -91,151 +94,166 @@ export function PainelPendencias() {
   const jaRegistrada = envio.erro?.status === 422 && devolvendo !== null;
   return (
     <>
-      <div className="tela-cabecalho">
-        <h1>
-          Pendências<span className="so-computador"> de pagamento</span>
-        </h1>
-        <p className="tela-contexto so-celular">Pagamento</p>
-      </div>
-      <p className="tela-apoio so-celular">
-        Quando a barbearia cancela um horário pago, a devolução aparece aqui, com o contato de quem pagou.
-      </p>
-      <p className="tela-apoio so-computador">Devoluções a fazer quando a barbearia cancela um horário pago</p>
-      <div aria-live="polite">{mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}</div>
-      {envio.erro && !devolvendo && <AvisoDeErro erro={envio.erro} focar={false} />}
+      <div className="painel-colunas">
+        <div className="painel-colunas-lista">
+          <div className="tela-cabecalho">
+            <h1>
+              Pendências<span className="so-computador"> de pagamento</span>
+            </h1>
+            <p className="tela-contexto so-celular">Pagamento</p>
+          </div>
+          <p className="tela-apoio so-celular">
+            Quando a barbearia cancela um horário pago, a devolução aparece aqui, com o contato de quem pagou.
+          </p>
+          <p className="tela-apoio so-computador">Devoluções a fazer quando a barbearia cancela um horário pago</p>
+          <div aria-live="polite">{mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}</div>
+          {envio.erro && !devolvendo && <AvisoDeErro erro={envio.erro} focar={false} />}
 
-      <section aria-labelledby="t-devolver" className="pendencias-secao">
-        <h2 id="t-devolver" className="so-leitor">
-          Devoluções a fazer
-        </h2>
-        <EstadoDaConsulta consulta={cobrancas}>
-          {(p) =>
-            p.itens.length === 0 ? (
-              <p>Nada pendente.</p>
-            ) : (
-              <>
-                <ul className="lista pendencia-cartoes" aria-label="Cobranças a devolver">
-                  {p.itens.map((c) => (
-                    <li key={c.id} className="item pendencia-cartao" data-aberta="sim">
-                      <p className="pendencia-nome">
-                        <strong>{c.contato?.nome ?? "Cliente"}</strong>
-                        <span className="etiqueta">A DEVOLVER</span>
-                      </p>
-                      <p className="pendencia-resumo">{resumoDaCobranca(c)}</p>
-                      <div className="acoes pendencia-acoes">
-                        <Botao
-                          variante="principal"
-                          aria-label={`Registrar devolução de ${formatarCentavos(c.valorCentavos)} para ${c.contato?.nome ?? "o cliente"}`}
-                          onClick={() => {
-                            envio.limparErro();
-                            setMensagem("");
-                            setDevolvendo(c);
-                          }}
-                        >
-                          Registrar devolução
-                        </Botao>
-                        {c.contato?.whatsapp && (
-                          <a
-                            className="botao botao-secundario"
-                            href={linkDoWhatsapp(c.contato.whatsapp)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Falar com {primeiroNome(c.contato.nome ?? "o cliente")}
-                          </a>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPagina} />
-              </>
-            )
-          }
-        </EstadoDaConsulta>
-      </section>
-
-      <section aria-labelledby="t-feitas" className="pendencias-secao">
-        <h2 id="t-feitas" className="so-leitor">
-          Devoluções feitas
-        </h2>
-        <EstadoDaConsulta consulta={feitas}>
-          {(p) =>
-            p.itens.length === 0 ? (
-              <p>Nenhuma devolução registrada ainda.</p>
-            ) : (
-              <ul className="lista pendencia-cartoes" aria-label="Devoluções feitas">
-                {p.itens.map((c) => (
-                  <li key={c.id} className="item pendencia-cartao">
-                    <p className="pendencia-nome">
-                      <strong>{c.contato?.nome ?? "Cliente"}</strong>
-                      <span className="etiqueta">DEVOLVIDO</span>
-                    </p>
-                    <p>
-                      {c.reserva?.servico ?? "Serviço"} · {reais(c.valorCentavos)}
-                      {c.devolvidaEm ? ` · devolvido em ${diaEMes(c.devolvidaEm)}` : ""}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )
-          }
-        </EstadoDaConsulta>
-      </section>
-
-      <p className="tela-apoio">Faça a devolução pelo app do banco e registre aqui. Fica no histórico.</p>
-
-      <section aria-labelledby="t-eventos" className="pendencias-secao">
-        <h2 id="t-eventos">Avisos do gateway em revisão</h2>
-        <EstadoDaConsulta consulta={eventos}>
-          {(p) =>
-            p.itens.length === 0 ? (
-              <p>Nada pendente.</p>
-            ) : (
-              <>
-                <p>
-                  O sistema tentou processar estes avisos várias vezes e não conseguiu. Confira no painel do gateway
-                  antes de mexer na reserva.
-                </p>
-                <div className="tabela-rolavel" tabIndex={0} role="region" aria-label="Avisos do gateway em revisão">
-                  <table>
-                    <caption>Avisos em revisão manual</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Tipo</th>
-                        <th scope="col">Recebido</th>
-                        <th scope="col">Tentativas</th>
-                        <th scope="col">Último erro</th>
-                        <th scope="col">Ação</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {p.itens.map((ev) => (
-                        <tr key={ev.id}>
-                          <td>{ev.tipo}</td>
-                          <td>{formatarDataEHora(ev.recebidoEm)}</td>
-                          <td>{ev.tentativas}</td>
-                          <td>{ev.ultimoErro ?? "—"}</td>
-                          <td>
+          <section aria-labelledby="t-devolver" className="pendencias-secao">
+            <h2 id="t-devolver" className="so-leitor">
+              Devoluções a fazer
+            </h2>
+            <EstadoDaConsulta consulta={cobrancas}>
+              {(p) =>
+                p.itens.length === 0 ? (
+                  <p>Nada pendente.</p>
+                ) : (
+                  <>
+                    <ul className="lista pendencia-cartoes" aria-label="Cobranças a devolver">
+                      {p.itens.map((c) => (
+                        <li key={c.id} className="item pendencia-cartao" data-aberta="sim">
+                          <p className="pendencia-nome">
+                            <strong>{c.contato?.nome ?? "Cliente"}</strong>
+                            <span className="etiqueta">A DEVOLVER</span>
+                          </p>
+                          <p className="pendencia-resumo">{resumoDaCobranca(c)}</p>
+                          <div className="acoes pendencia-acoes">
                             <Botao
-                              disabled={envio.enviando}
-                              onClick={() => revisar(ev.id)}
-                              aria-label={`Marcar como revisado: ${ev.tipo}`}
+                              variante="principal"
+                              aria-label={`Registrar devolução de ${formatarCentavos(c.valorCentavos)} para ${c.contato?.nome ?? "o cliente"}`}
+                              onClick={() => {
+                                envio.limparErro();
+                                setMensagem("");
+                                setDevolvendo(c);
+                              }}
                             >
-                              Marcar como revisado
+                              Registrar devolução
                             </Botao>
-                          </td>
-                        </tr>
+                            {c.contato?.whatsapp && (
+                              <a
+                                className="botao botao-secundario"
+                                href={linkDoWhatsapp(c.contato.whatsapp)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Falar com {primeiroNome(c.contato.nome ?? "o cliente")}
+                              </a>
+                            )}
+                          </div>
+                        </li>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
-                <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPaginaEventos} />
-              </>
-            )
-          }
-        </EstadoDaConsulta>
-      </section>
+                    </ul>
+                    <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPagina} />
+                  </>
+                )
+              }
+            </EstadoDaConsulta>
+          </section>
+
+          <section aria-labelledby="t-feitas" className="pendencias-secao">
+            <h2 id="t-feitas" className="so-leitor">
+              Devoluções feitas
+            </h2>
+            <EstadoDaConsulta consulta={feitas}>
+              {(p) =>
+                p.itens.length === 0 ? (
+                  <p>Nenhuma devolução registrada ainda.</p>
+                ) : (
+                  <ul className="lista pendencia-cartoes" aria-label="Devoluções feitas">
+                    {p.itens.map((c) => (
+                      <li key={c.id} className="item pendencia-cartao">
+                        <p className="pendencia-nome">
+                          <strong>{c.contato?.nome ?? "Cliente"}</strong>
+                          <span className="etiqueta">DEVOLVIDO</span>
+                        </p>
+                        <p>
+                          {c.reserva?.servico ?? "Serviço"} · {reais(c.valorCentavos)}
+                          {c.devolvidaEm ? ` · devolvido em ${diaEMes(c.devolvidaEm)}` : ""}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              }
+            </EstadoDaConsulta>
+          </section>
+
+          <p className="tela-apoio">Faça a devolução pelo app do banco e registre aqui. Fica no histórico.</p>
+
+          <section aria-labelledby="t-eventos" className="pendencias-secao">
+            <h2 id="t-eventos">Avisos do gateway em revisão</h2>
+            <EstadoDaConsulta consulta={eventos}>
+              {(p) =>
+                p.itens.length === 0 ? (
+                  <p>Nada pendente.</p>
+                ) : (
+                  <>
+                    <p>
+                      O sistema tentou processar estes avisos várias vezes e não conseguiu. Confira no painel do gateway
+                      antes de mexer na reserva.
+                    </p>
+                    <div
+                      className="tabela-rolavel"
+                      tabIndex={0}
+                      role="region"
+                      aria-label="Avisos do gateway em revisão"
+                    >
+                      <table>
+                        <caption>Avisos em revisão manual</caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Recebido</th>
+                            <th scope="col">Tentativas</th>
+                            <th scope="col">Último erro</th>
+                            <th scope="col">Ação</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {p.itens.map((ev) => (
+                            <tr key={ev.id}>
+                              <td>{ev.tipo}</td>
+                              <td>{formatarDataEHora(ev.recebidoEm)}</td>
+                              <td>{ev.tentativas}</td>
+                              <td>{ev.ultimoErro ?? "—"}</td>
+                              <td>
+                                <Botao
+                                  disabled={envio.enviando}
+                                  onClick={() => revisar(ev.id)}
+                                  aria-label={`Marcar como revisado: ${ev.tipo}`}
+                                >
+                                  Marcar como revisado
+                                </Botao>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPaginaEventos} />
+                  </>
+                )
+              }
+            </EstadoDaConsulta>
+          </section>
+        </div>
+        {/* PDF, F04: no computador o fechar horário do WhatsApp é o painel ao lado das pendências. */}
+        {computador && (
+          <aside className="painel-lateral" aria-labelledby="reserva-lateral-titulo">
+            <PainelReservaManual lateral />
+          </aside>
+        )}
+      </div>
 
       {devolvendo && (
         <Dialogo titulo="Registrar devolução" aoFechar={() => setDevolvendo(null)}>

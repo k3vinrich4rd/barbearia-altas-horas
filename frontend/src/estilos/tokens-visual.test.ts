@@ -7,6 +7,8 @@ import { describe, expect, test, vi } from "vitest";
 // next/font/google só funciona dentro do compilador do Next: aqui entra um falso com a mesma forma
 vi.mock("next/font/google", () => ({
   Playfair_Display: () => ({ variable: "fonte-falsa", className: "fonte-falsa" }),
+  Inter: () => ({ variable: "fonte-inter-falsa", className: "fonte-inter-falsa" }),
+  JetBrains_Mono: () => ({ variable: "fonte-mono-falsa", className: "fonte-mono-falsa" }),
 }));
 // @ts-expect-error scripts .mjs sem tipos
 import { gerarCss } from "../../scripts/gerar-tokens.mjs";

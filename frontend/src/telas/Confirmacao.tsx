@@ -153,7 +153,8 @@ export function Confirmacao({ reservaId }: { reservaId: string }) {
                     )}
                   </div>
                 )}
-                <p className="confirmacao-guarde">Guarde o código. O link da reserva foi para o seu e-mail.</p>
+                {/* Só com a reserva paga: antes disso não há o que guardar (a reserva ainda pode expirar). */}
+                {pago && <p className="confirmacao-guarde">Guarde o código. O link da reserva foi para o seu e-mail.</p>}
 
                 <div className="acoes confirmacao-acoes">
                   <Botao onClick={() => baixarIcs({ ...res, servico: { nome: nomes } })}>Adicionar à minha agenda</Botao>

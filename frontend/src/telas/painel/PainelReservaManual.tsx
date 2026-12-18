@@ -50,7 +50,8 @@ function erroDoCampo(erro: ErroApi): { campo: Campos; texto: string } | null {
   }
 }
 
-export function PainelReservaManual() {
+/** `lateral`: o formulário como painel ao lado da lista (PDF, F04 e F07): o título vira um h2 do painel e o apoio é o do desenho. */
+export function PainelReservaManual({ lateral = false }: { lateral?: boolean } = {}) {
   const roteador = useRouter();
   const sessao = useSessao();
   const admin = !!sessao.papeis?.includes("ADMIN");
@@ -161,12 +162,21 @@ export function PainelReservaManual() {
 
   return (
     <>
-      <CabecalhoDaTela titulo={titulo} contexto={nomeDoBarbeiro ? primeiroNome(nomeDoBarbeiro) : undefined} />
-      <p className="tela-apoio">
-        {admin
-          ? "Para quem combinou pelo WhatsApp. A reserva já nasce confirmada e sem cobrança."
-          : "Para os seus clientes, como o Eduardo faz: dá para somar serviços."}
-      </p>
+      {lateral ? (
+        <>
+          <h2 id="reserva-lateral-titulo">{admin ? "Fechar horário combinado no WhatsApp" : "Agendar um cliente"}</h2>
+          {admin && <p className="tela-apoio">A reserva já nasce confirmada e sem cobrança.</p>}
+        </>
+      ) : (
+        <>
+          <CabecalhoDaTela titulo={titulo} contexto={nomeDoBarbeiro ? primeiroNome(nomeDoBarbeiro) : undefined} />
+          <p className="tela-apoio">
+            {admin
+              ? "Para quem combinou pelo WhatsApp. A reserva já nasce confirmada e sem cobrança."
+              : "Para os seus clientes, como o Eduardo faz: dá para somar serviços."}
+          </p>
+        </>
+      )}
       <EstadoDaConsulta consulta={(admin ? todos : minha) as Consulta<unknown>}>
         {() => (
           <form onSubmit={enviar} noValidate aria-label={titulo} className="reserva-formulario">
