@@ -100,7 +100,8 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   await barbeiro.reload();
   expect((await barbeiro.request.get("/api/admin/minha-jornada")).status()).toBe(401);
   await expect(barbeiro.getByRole("navigation", { name: "Painel" })).toHaveCount(0);
-  await expect(barbeiro.getByRole("banner").getByRole("link", { name: "Entrar" })).toBeVisible();
+  // o painel não tem o cabeçalho do site: a tela sem sessão traz o link Entrar no corpo
+  await expect(barbeiro.getByRole("main").getByRole("link", { name: "Entre para continuar" })).toBeVisible();
 
   // a auditoria do dono tem o convite, o aceite e o desligamento, sem e-mail nem código
   await page.goto("/painel/auditoria");

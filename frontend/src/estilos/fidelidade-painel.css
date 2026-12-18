@@ -1486,3 +1486,11 @@ button.grade-cartao[data-aberta] {
   font-size: var(--tipo-subtitulo-tamanho);
   line-height: 1.3;
 }
+
+/* A coluna da lista pode encolher: a tabela larga rola dentro da própria região (não alarga a tela a 360 px) */
+.painel-colunas > *,
+.painel-colunas-lista > *,
+.cadastro-mais,
+.cadastro-mais > * {
+  min-width: 0;
+}

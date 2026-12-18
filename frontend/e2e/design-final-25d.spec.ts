@@ -157,9 +157,8 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await expect(numeros).toBeVisible();
   for (const rotulo of ["atendimentos hoje", "pagos", "horários livres", "devolução pendente"])
     await expect(numeros.getByText(rotulo, { exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("group", { name: "Profissional" }).getByRole("button", { name: "Todos" }),
-  ).toHaveAttribute("aria-pressed", "true");
+  // no computador os botões por profissional ficam escondidos (F01 não os mostra); no celular valem (E01)
+  await expect(page.locator('[role="group"][aria-label="Profissional"] button[aria-pressed="true"]')).toHaveText("Todos");
 
   // a reserva aberta: o teste cria a sua própria reserva (reserva manual) num horário livre da API e abre o cartão dela;
   // sem cartão o teste falha, em vez de pular
