@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · **25C** (agendamento com um serviço) com critérios A40 a A58 propostos em 11/12/2026 (A30 a A39 ficam para o contrato 1.15.0), à mesa antes do código, em três PRs empilhados na 25B · 25D a 25F planejadas · **25G-1** (código curto da reserva, A215 a A221, contrato 1.16.0, D238) implementada no backend · **25G-2** (4º atendimento, A222 a A227, D239) implementada no backend · **25G-3** (WhatsApp opcional na reserva manual, A228 a A234, D240) implementada no backend · **25G-4** (nomes dos serviços, A235 a A238, V21, D241) implementada no backend |
+| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · **25C** (agendamento com um serviço) com critérios A40 a A58 propostos em 11/12/2026 (A30 a A39 ficam para o contrato 1.15.0), à mesa antes do código, em três PRs empilhados na 25B · 25D a 25F planejadas · **25G-1** (código curto da reserva, A215 a A221, contrato 1.16.0, D238) implementada no backend · **25G-2** (4º atendimento, A222 a A227, D239) implementada no backend · **25G-3** (WhatsApp opcional na reserva manual, A228 a A234, D240) implementada no backend · **25G-4** (nomes dos serviços, A235 a A238, V21, D241) implementada no backend · **25G-5** (próximo horário livre, A239 a A243, contrato 1.17.0, D242) implementada no backend |
 | **Base** | `develop` em 13fc778 (merge do PR #208, que trouxe `frontend/design/telas-versao-final/`) |
 | **Origem** | pedido do Kevin de 10/12/2026: site e painel **exatamente** iguais às telas A a F do PDF de 07/12/2026 (`frontend/design/telas-versao-final/`), inclusive E13 e F7 |
 | **Decisão** | D234: o design final de 07/12/2026 prevalece; as cores e os desenhos da Fatia 23 que não estão no PDF saem |
@@ -37,7 +37,7 @@
 | 25D | Painel visual: barra lateral e Menu, ordem do menu, agenda do dia com números e grade por barbeiro, reserva aberta, serviços, pendências, férias, equipe e convite com QR, criar acesso, minha agenda do barbeiro | E, F (sem somar serviços) | não |
 | 25E | Somar até 3 serviços (1 h cada), "Quanto tempo ocupa", horários com N horas livres seguidas, chave "pode somar com outro" | C02, C03, D01, E04, E13, F03, F04, F07 | **sim** (contrato com lista de serviços, disponibilidade pela duração somada, preço total, reserva de várias horas) |
 | 25F | Equipe só quando o dia do Eduardo está completo | C04, D02 | **sim** (barbeiro principal ou regra no back) |
-| 25G | Código curto da reserva, "4º atendimento", WhatsApp opcional na reserva feita pelo barbeiro, nomes dos serviços por migração | C09, D06, E03, F02, E13, F07 | **sim** |
+| 25G | Código curto da reserva, "4º atendimento", WhatsApp opcional na reserva feita pelo barbeiro, nomes dos serviços por migração e o próximo horário livre | C09, D06, E03, F02, E13, F07, A01, B01 | **sim** |
 
 ## 4. Critérios de aceite
 
@@ -260,7 +260,7 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 
 | # | Onde | Critério | Teste |
 |---|---|---|---|
-| A215 | Contrato 1.16.0 | `Agendamento.codigoCurto` existe, é obrigatório, tem `pattern` `^[0-9A-HJKMNP-TV-Z]{3}-[0-9A-HJKMNP-TV-Z]{3}$`, exemplo `K7Q-29M` e `minLength`/`maxLength` 7; a versão do contrato é `1.16.0`; `AgendamentoAdmin` e `AgendamentoGuest` herdam o `Agendamento`. | `CodigoCurtoContratoTest` |
+| A215 | Contrato 1.16.0 | `Agendamento.codigoCurto` existe, é obrigatório, tem `pattern` `^[0-9A-HJKMNP-TV-Z]{3}-[0-9A-HJKMNP-TV-Z]{3}$`, exemplo `K7Q-29M` e `minLength`/`maxLength` 7; a versão do contrato, que esta fatia levou a `1.16.0`, está em `1.17.0` desde a 25G-5; `AgendamentoAdmin` e `AgendamentoGuest` herdam o `Agendamento`. | `CodigoCurtoContratoTest` |
 | A216 | Formato | Todo código sorteado casa com o pattern, tem o hífen na 4ª posição e não usa I, L, O nem U; `K7Q-29M` é aceito; minúscula, letra ambígua, hífen no lugar errado ou tamanho diferente são recusados. | `CodigoCurtoTest` |
 | A217 | Criação | `POST /agendamentos`, `POST /agendamentos/guest` e `POST /admin/agendamentos` devolvem `codigoCurto` no formato, os três são diferentes, o valor no banco é o mesmo (em claro, não é hash) e o `tokenGuest` do visitante continua existindo, maior que 40 caracteres, diferente do código curto, com só o SHA-256 no banco. | `CodigoCurtoReservaIT` |
 | A218 | Leitura estável | O mesmo `codigoCurto` volta em `GET /agendamentos/{id}`, `GET /me/agendamentos` e `GET /agendamentos/guest/{id}` (com o token), e na agenda do painel (`GET /admin/agenda`). Cancelar a reserva não troca o código. | `CodigoCurtoReservaIT` |
@@ -288,7 +288,7 @@ O campo existe desde a 1.15.0 (D235, A37). Esta fatia fecha a regra das telas E0
 | A224 | Quem vê | O ADMIN, filtrando o barbeiro da reserva, continua vendo 4. O BARBEIRO dessa reserva vê 3 (a falta com o outro fica de fora). Visitante e reserva manual: `comConta` falso e `atendimentos` nulo. `GET /agendamentos/{id}` e `GET /me/agendamentos` da cliente não trazem `atendimentos` nem `comConta`. | `QuartoAtendimentoIT` |
 | A225 | Fechamento | Marcar a das 10:00 como atendimento feito mantém o 4. Marcar a das 15:00 como não compareceu mantém o 5. Cancelar uma paga posterior tira só ela da conta: a resposta do cancelamento traz as pagas anteriores, e o 4 e o 5 não mudam. | `QuartoAtendimentoIT` |
 | A226 | Mesmo horário | Duas pagas no mesmo instante, com barbeiros diferentes e sem outra paga, recebem 1 e 2, nessa ordem de `(início, id)` do banco, na lista e na grade, sem pular e sem repetir. | `QuartoAtendimentoIT` |
-| A227 | Contrato 1.16.0 | A versão continua `1.16.0`. `cliente.atendimentos` segue inteiro ou nulo, mínimo 1, exemplo 4, obrigatório junto de `nome` e `comConta`. O cliente do painel não ganha campo de gratuidade nem de fidelidade. | `QuartoAtendimentoContratoTest` |
+| A227 | Contrato 1.16.0 | A versão está em `1.17.0` desde a 25G-5 (esta fatia não mudou o contrato). `cliente.atendimentos` segue inteiro ou nulo, mínimo 1, exemplo 4, obrigatório junto de `nome` e `comConta`. O cliente do painel não ganha campo de gratuidade nem de fidelidade. | `QuartoAtendimentoContratoTest` |
 
 ### 25G-3 · WhatsApp opcional na reserva manual (E13, F07) · backend · 18/12/2026
 
@@ -312,7 +312,7 @@ O campo está no contrato desde a 1.15.0 (D235, A35). O backend ainda recusava o
 | A231 | Retenção | Noventa dias depois do fim, `whatsapp_cliente` vira nulo junto com o nome, inclusive quando o número era o único dado pessoal. Um minuto antes, permanece. `version` e `atualizado_em` não mudam. Rodar de novo não altera nada. | `WhatsappOpcionalRetencaoIT` |
 | A232 | Privacidade | Criar (inclusive o `409` e o `400`), a auditoria e o `toString` não trazem o número nem a máscara. Não nasce `reserva_guest`. O `GET /admin/alcance` não devolve o número. | `WhatsappOpcionalReservaManualIT` |
 | A233 | Migração V20 | Partindo da V19, a coluna nasce nula nas reservas antigas; inserir sem a coluna deixa nulo; dígitos válidos cabem só na origem `MANUAL`; máscara, tamanho fora de 10 a 13 e o número numa reserva que não é manual são recusados; o índice da retenção passa a incluir `whatsapp_cliente`. | `V20MigracaoIT` |
-| A234 | Contrato 1.16.0 | A versão continua `1.16.0`. `whatsappCliente` segue opcional, `maxLength` 20, `pattern` `^[0-9()+ .-]+$`, fora do `required`. O cadastro e o visitante continuam com `whatsapp` obrigatório. | `WhatsappOpcionalContratoTest` |
+| A234 | Contrato 1.16.0 | A versão está em `1.17.0` desde a 25G-5 (esta fatia não mudou o contrato). `whatsappCliente` segue opcional, `maxLength` 20, `pattern` `^[0-9()+ .-]+$`, fora do `required`. O cadastro e o visitante continuam com `whatsapp` obrigatório. | `WhatsappOpcionalContratoTest` |
 
 ### 25G-4 · Nomes dos serviços (A04, B04, E06, F03) · backend · 18/12/2026
 
@@ -331,7 +331,28 @@ Os nomes gravados na V8 e na V10 não são os das telas finais. A home (A04 e B0
 | A235 | Migração V21 | Partindo da V20, os seis ids oficiais passam aos nomes das telas. Id, duração, preço, ativo, descrição e `soma_com_outro` ficam (o moderno continua sem somar). O nome congelado em `reserva_servico` continua o antigo. Rodar o script de novo não muda nome, `version` nem `atualizado_em`. | `V21MigracaoIT` |
 | A236 | O que o admin já fez | Nome oficial que o admin trocou (para outro texto, ou já para o nome novo) não é reescrito. Se outro serviço já tem o nome de destino, o oficial fica com o nome antigo, o outro fica como está e a migração conclui. Um serviço de outro id, mesmo com o texto antigo, não vira o nome novo. Preço e duração desses não mudam. Os oficiais que ainda estão no nome antigo e com o destino livre são renomeados. | `V21MigracaoIT` |
 | A237 | Catálogo público | `GET /servicos` devolve os seis, ativos, com o id de sempre, 60 min e o preço de sempre: Corte clássico / social R$ 45, Degradê / fade / navalhado R$ 55, Moderno / visagismo R$ 60 com `somaComOutro` falso, Barba completa / desenhada R$ 30, Acabamento / sobrancelha R$ 20, Descoloração / platinado R$ 80. Os outros cinco somam. Nenhum nome antigo aparece. | `NomesServicoCatalogoIT` |
-| A238 | Contrato 1.16.0 | A versão continua `1.16.0`. `Servico.nome`, `ServicoDaReserva.nome` e `ServicoRequest.nome` seguem string livre, sem enum; o pedido continua de 2 a 80 caracteres. Nenhum campo novo. | `NomesServicoContratoTest` |
+| A238 | Contrato 1.16.0 | A versão está em `1.17.0` desde a 25G-5 (esta fatia não mudou o contrato). `Servico.nome`, `ServicoDaReserva.nome` e `ServicoRequest.nome` seguem string livre, sem enum; o pedido continua de 2 a 80 caracteres. Nenhum campo novo. | `NomesServicoContratoTest` |
+
+### 25G-5 · Próximo horário livre (A01, B01) · backend · 18/12/2026
+
+**Base:** a branch da 25G-4 (PR #236). **Só o endpoint do chip da home.** O GET do convite fica para o PR seguinte da 25G. O front não muda: a home continua sem a linha "Próximo horário livre" até o PR de tela ler esta rota.
+
+As telas A01 e B01 escrevem "● Próximo horário livre: **terça, 15/12, às 10:00** →". A D237 deixou o chip de fora porque `GET /disponibilidade` responde um dia por chamada. Esta fatia entrega o próximo início numa chamada só.
+
+**Decisões da 25G-5** (D242):
+- **D-25G5-1 · O que é.** `GET /disponibilidade/proximo`, público, sem parâmetro, `Cache-Control: no-store`. Sempre `200`. O `horario` é o primeiro início livre de um dono ativo (o barbeiro da conta ADMIN), a partir de agora, inclusive hoje, até `ultimaDataAgendavel`, no fuso de `configuracao_agenda` (`America/Sao_Paulo` na barbearia). O exemplo das telas, terça 15/12/2026 às 10:00, é esse instante quando "agora" é 09:30 desse dia e as 10:00 estão livres.
+- **D-25G5-2 · A mesma conta da agenda.** Grade, intervalo e duração vêm do banco (D15), pela `CalculadoraDeHorarios`. O início tem de ser depois de agora (D197: não há antecedência mínima). Almoço, domingo, segunda, folga, férias e reserva que ocupa horário bloqueiam. Ocupa: `CONFIRMADO`, ou `AGUARDANDO_PAGAMENTO` com o prazo aberto. `CANCELADO`, `EXPIRADO`, `CONCLUIDO` e `NAO_COMPARECEU` não ocupam. A equipe não entra, mesmo com um horário mais cedo: o chip é "com o Eduardo".
+- **D-25G5-3 · Qual duração, qual dono.** Sem serviço escolhido, a duração é a do serviço ativo mais curto; empate, o menor id (no catálogo oficial, os seis têm 60 min e vale o corte …0001). Serviço inativo não entra. Com mais de um dono, o início mais cedo; empate de instante, o menor `barbeiroId`.
+- **D-25G5-4 · Quando não há.** Sem horário no horizonte, sem dono ativo ou dono sem jornada: `horario`, `barbeiroId` e `nomeExibicao` nulos (a home esconde o chip). Sem serviço ativo, esses três e também `duracaoMin` e `servicoId` nulos. O `fuso` sempre vem. Não é `404` nem `422`.
+- **D-25G5-5 · O que não é.** Não é o `proximoHorarioDoDono` da disponibilidade (aquele só existe com o dia do dono já completo e começa no dia seguinte). Não personaliza por quem chama. Não devolve WhatsApp, e-mail nem CPF, e não escreve log. Não grava nada: sem migração. Contrato 1.17.0, rota nova, sem código de erro novo. Nenhuma tela muda.
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A239 | Home A01/B01 | Agora terça 15/12/2026 09:30, dono livre, grade de 60 e intervalo 0: `GET /disponibilidade/proximo` sem login devolve `200`, `Cache-Control: no-store`, `fuso` `America/Sao_Paulo`, `horario` `2026-12-15T10:00:00-03:00`, `duracaoMin` 60, `servicoId` do corte …0001, `barbeiroId` do Eduardo e `nomeExibicao` "Eduardo Candido". Cliente logado recebe o mesmo horário. O corpo não traz WhatsApp, e-mail nem CPF (nem o comercial do dono, nem o da conta que chamou). | `ProximoHorarioLivreIT` |
+| A240 | Expediente e bloqueio | Domingo 13/12/2026 10:00, agenda livre: terça 15/12 às 07:00 (segunda não tem jornada). Terça 15/12 09:30 com `CONFIRMADO` das 10:00 às 11:00: 11:00; somando `AGUARDANDO_PAGAMENTO` com prazo aberto das 11:00 às 12:00: 13:00 (o almoço não tem início). `AGUARDANDO_PAGAMENTO` vencido, `CANCELADO`, `EXPIRADO`, `CONCLUIDO` e `NAO_COMPARECEU` das 10:00 às 11:00 não ocupam: volta 10:00. Folga da manhã (07:00–13:00) com agora 06:00: 13:00. Férias cobrindo terça 15 e quarta 16, agora domingo 13/12 10:00: quinta 17/12 às 07:00. | `ProximoHorarioLivreIT` |
+| A241 | Só o dono, e o vazio | A equipe livre às 10:00 não entra: com a manhã do dono fechada, a resposta é 13:00 dele. Dois donos livres no mesmo instante: o menor `barbeiroId`, às 10:00. Dono sem jornada, dono inativo, nenhum dono, ou folga cobrindo o horizonte (7 dias): `200` com `horario`, `barbeiroId` e `nomeExibicao` nulos, `duracaoMin` 60 e o `servicoId` do corte. Sem serviço ativo: esses cinco nulos e o `fuso` continua `America/Sao_Paulo`. | `ProximoHorarioLivreIT` |
+| A242 | Duração e grade do banco | Dois serviços ativos de 30 min e um bloqueio [10:30, 11:00): o horário é 10:00, `duracaoMin` 30 e o `servicoId` é o de menor id. Os de 30 min inativos: volta o corte de 60 min e o horário 11:00. Intervalo de 60 min, agora 10:10: 13:00 (11:00 não cabe antes do almoço). Grade de 30 min, intervalo 0, agora 10:10: 10:30. | `ProximoHorarioLivreIT` |
+| A243 | Contrato 1.17.0 | A versão é `1.17.0`. `GET /disponibilidade/proximo` é público (`security: []`), sem parâmetro, resposta `200` com `Cache-Control: no-store` e o schema `ProximoHorarioLivre` (`fuso`, `horario`, `duracaoMin`, `servicoId`, `barbeiroId`, `nomeExibicao`, os cinco últimos nulos quando não há). O exemplo do horário é `2026-12-15T10:00:00-03:00`. Sem código de erro novo. | `ProximoHorarioContratoTest` |
 
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.
@@ -351,7 +372,7 @@ Os nomes gravados na V8 e na V10 não são os das telas finais. A home (A04 e B0
 - **Barra de acessibilidade, Helvetica, temas claro e alto contraste, "Consultar reserva" no rodapé:** como na 25A.
 - **Menu do celular:** a 390 px o PDF não tem "Menu"; ele fica para guardar as seções, o Painel e o Sair, que sem ele ficariam sem caminho.
 - **Barra fixa "Agendar horário" do celular:** continua (o PDF não a tem); só some enquanto o herói ou "Como marcar" aparecem.
-- **"Próximo horário livre" (A01 e B01):** fica de fora. A API só responde por dia (`/disponibilidade`); calcular o próximo horário exigiria várias chamadas a cada visita, então depende de um campo novo no back (25G).
+- **"Próximo horário livre" (A01 e B01):** o back passa a responder em `GET /disponibilidade/proximo` (25G-5, D242). A home deste repositório continua sem o chip até o PR de tela: esta entrega não mexe em componente nem em CSS.
 - **Nomes dos serviços:** a tabela mostra o nome que vem da API. A correção é a V21 (25G-4, D241): "Moderno / visagismo", sem o prefixo "Corte" e sem "(tesoura)". A ordem dos seis segue o PDF.
 - **Ícones dos serviços:** os desenhos de barbearia da Fatia 23, dentro do círculo; os glifos do PDF (por exemplo, a sobrancelha) são outros.
 - **FAQ "Antes de pagar" e alcance saem da home** (o PDF não os tem). Os textos continuam em `conteudo/historia.ts`; o destino deles (página própria?) é decisão do Kevin.
@@ -373,7 +394,7 @@ Os nomes gravados na V8 e na V10 não são os das telas finais. A home (A04 e B0
 ## 7. Testes e CI
 - Vitest `frontend/src/telas/design-final-25a.test.tsx` e E2E `frontend/e2e/design-final-25a.spec.ts` (390 e 1440, três temas, forced-colors claro e escuro, axe, LCP e CLS reais); a 25B tem `design-final-25b.test.tsx` e `design-final-25b.spec.ts`.
 - CI do front: `sh scripts/conferir-spec.sh 25 --exigir --ate 207` (25A, 25B e a passada de fidelidade até A207; 25C-1 → 44, 25C-2 → 51, 25C-3 → 73; os A30 a A39 são do contrato 1.15.0, no PR #215). A208 a A214 não são deste PR.
-- CI do backend (25G-1 a 25G-4): `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214` cobre A215 a A238.
+- CI do backend (25G-1 a 25G-5): `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214` cobre A215 a A243.
 
 ## 8a. Prints da 25B (design × implementação)
 Design final à esquerda e a 25B à direita, a 1440 e 390 px, em [`fatia-25-prints/`](fatia-25-prints/), com um par por seção (A01 a A08 e B01 a B08): topo, números, Como marcar, serviços, O salão, Quem somos, pagamento e Onde estamos, final e rodapé (arquivos `25b-<seção>-<largura>.jpg`).
