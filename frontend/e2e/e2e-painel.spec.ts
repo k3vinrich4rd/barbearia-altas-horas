@@ -17,7 +17,7 @@ test("A59: troca da senha inicial, agenda, cancelar com motivo, devolução, aud
   // 2. admin: a troca da senha inicial vem antes de qualquer tela
   await entrarComoAdmin(page);
   await expect(page.getByRole("navigation", { name: "Painel" })).toBeVisible();
-  for (const item of ["Agenda", "Reserva manual", "Pendências", "Cadastros", "Auditoria", "Alcance"])
+  for (const item of ["Agenda", "Reserva manual", "Pendências", "Cadastros", "Equipe", "Auditoria", "Alcance"])
     await expect(page.getByRole("navigation", { name: "Painel" }).getByRole("link", { name: item })).toBeVisible();
 
   // 3. a agenda do dia da reserva mostra o visitante (confirmado, com a cobrança paga) e nunca e-mail nem CPF
@@ -39,14 +39,16 @@ test("A59: troca da senha inicial, agenda, cancelar com motivo, devolução, aud
 
   // 5. a pendência de devolução aparece (a cobrança foi para DEVOLUCAO_PENDENTE) e é resolvida
   await page.goto("/painel/pendencias");
-  const linha = page.getByRole("row").filter({ hasText: nome });
+  // 25D-2 (A89): cada devolução é um cartão na lista "Cobranças a devolver"
+  const aDevolver = page.getByRole("list", { name: "Cobranças a devolver" });
+  const linha = aDevolver.getByRole("listitem").filter({ hasText: nome });
   await expect(linha).toBeVisible();
   await expect(linha).toContainText("Devolução pendente");
   await expect(linha).toContainText("Cancelado pela barbearia: Barbeiro com imprevisto (teste E2E)");
   await linha.getByRole("button", { name: /Registrar devolução/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Registrar devolução" }).click();
   await expect(page.getByText("Devolução registrada.")).toBeVisible();
-  await expect(page.getByRole("row").filter({ hasText: nome })).toHaveCount(0);
+  await expect(aDevolver.getByRole("listitem").filter({ hasText: nome })).toHaveCount(0);
   // na API a cobrança virou DEVOLVIDA
   const devolvidas = await (await page.request.get("/api/admin/pagamentos?status=DEVOLVIDA&tamanho=50")).json();
   expect(devolvidas.itens.some((c: { contato?: { nome?: string } }) => c.contato?.nome === nome)).toBe(true);
@@ -92,7 +94,7 @@ test("A59: reserva manual do painel trava o horário, aparece na agenda com a et
   const nome = `Manual E2E ${Date.now()}`;
   await formulario.getByLabel("Nome do cliente (opcional)").fill(nome);
   await formulario.getByLabel("Observação (opcional)").fill("Combinado pelo WhatsApp.");
-  await expect(page).toHaveTitle(/Fechar horário combinado no WhatsApp/);
+  await expect(page).toHaveTitle(/Fechar horário do WhatsApp/);
   await page.getByRole("button", { name: "Fechar horário" }).click();
   await expect(page).toHaveURL(new RegExp(`/painel\\?data=${horario.dia}`));
   const item = page.getByRole("listitem").filter({ hasText: nome });

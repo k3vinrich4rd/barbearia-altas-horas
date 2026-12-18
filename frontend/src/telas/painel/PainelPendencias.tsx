@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { api, chamar } from "@/api/cliente";
 import { formatarCentavos, formatarDataEHora } from "@/api/formato";
-import { formatarWhatsapp } from "@/api/formato-painel";
+
 import { useConsulta, useEnvio } from "@/api/hooks";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { Dialogo } from "@/componentes/Dialogo";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { Paginacao } from "@/componentes/Paginacao";
+import { usePendencias } from "@/componentes/PendenciasDoPainel";
+import { diaEMes, linkDoWhatsapp, primeiroNome, reais } from "./formatos-25d";
 import { STATUS_DA_COBRANCA, type CobrancaAdmin } from "./tipos";
 
 const TAMANHO = 10;
@@ -21,7 +23,22 @@ function motivoDaPendencia(c: CobrancaAdmin): string {
     : "Cancelado pela barbearia";
 }
 
+const METODO: Record<string, string> = { PIX: "Pix", CARTAO_CREDITO: "Cartão" };
+
+/** "Corte Moderno · R$ 60 · Pix · cancelado em 14/12" (E05, F04). */
+function resumoDaCobranca(c: CobrancaAdmin): string {
+  const partes = [
+    c.reserva?.servico ?? "Serviço",
+    reais(c.valorCentavos),
+    c.metodo ? (METODO[c.metodo] ?? c.metodo) : null,
+  ];
+  if (c.status === "PAGA_APOS_EXPIRACAO") partes.push("pago depois do prazo");
+  else if (c.reserva?.canceladaEm) partes.push(`cancelado em ${diaEMes(c.reserva.canceladaEm)}`);
+  return partes.filter(Boolean).join(" · ");
+}
+
 export function PainelPendencias() {
+  const { recarregar: recarregarSelo } = usePendencias();
   const [pagina, setPagina] = useState(0);
   const [paginaEventos, setPaginaEventos] = useState(0);
   const [devolvendo, setDevolvendo] = useState<CobrancaAdmin | null>(null);
@@ -30,6 +47,11 @@ export function PainelPendencias() {
   const cobrancas = useConsulta(
     () => chamar(api().GET("/admin/pagamentos", { params: { query: { pagina, tamanho: TAMANHO } } })),
     [pagina],
+  );
+  // as 5 devoluções mais recentes que já foram feitas (D-25D-9)
+  const feitas = useConsulta(
+    () => chamar(api().GET("/admin/pagamentos", { params: { query: { status: "DEVOLVIDA", pagina: 0, tamanho: 5 } } })),
+    [],
   );
   const eventos = useConsulta(
     () =>
@@ -50,6 +72,8 @@ export function PainelPendencias() {
       setMensagem("Devolução registrada.");
       setDevolvendo(null);
       cobrancas.recarregar();
+      feitas.recarregar();
+      void recarregarSelo(); // o selo do menu e o número da agenda acompanham
     }
   }
 
@@ -68,10 +92,11 @@ export function PainelPendencias() {
     <>
       <h1>Pendências de pagamento</h1>
       <p>Devoluções que você precisa fazer e avisos do gateway que pedem revisão.</p>
+      <p>Faça a devolução pelo app do banco e registre aqui. Fica no histórico.</p>
       <div aria-live="polite">{mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}</div>
       {envio.erro && !devolvendo && <AvisoDeErro erro={envio.erro} focar={false} />}
 
-      <section aria-labelledby="t-devolver">
+      <section aria-labelledby="t-devolver" className="pendencias-secao">
         <h2 id="t-devolver">Devoluções a fazer</h2>
         <EstadoDaConsulta consulta={cobrancas}>
           {(p) =>
@@ -79,54 +104,43 @@ export function PainelPendencias() {
               <p>Nada pendente.</p>
             ) : (
               <>
-                <div className="tabela-rolavel" tabIndex={0} role="region" aria-label="Cobranças a devolver">
-                  <table>
-                    <caption>Cobranças a devolver</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Reserva</th>
-                        <th scope="col">Contato</th>
-                        <th scope="col">Serviço</th>
-                        <th scope="col">Valor</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Motivo</th>
-                        <th scope="col">Ação</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {p.itens.map((c) => (
-                        <tr key={c.id}>
-                          <td>{c.reserva?.inicio ? formatarDataEHora(c.reserva.inicio) : "—"}</td>
-                          <td>
-                            {c.contato?.nome ?? "—"}
-                            {c.contato?.whatsapp && (
-                              <>
-                                <br />
-                                <span>{formatarWhatsapp(c.contato.whatsapp)}</span>
-                              </>
-                            )}
-                          </td>
-                          <td>{c.reserva?.servico ?? "—"}</td>
-                          <td className="preco">{formatarCentavos(c.valorCentavos)}</td>
-                          <td>{STATUS_DA_COBRANCA[c.status] ?? c.status}</td>
-                          <td>{motivoDaPendencia(c)}</td>
-                          <td>
-                            <Botao
-                              aria-label={`Registrar devolução de ${formatarCentavos(c.valorCentavos)} para ${c.contato?.nome ?? "o cliente"}`}
-                              onClick={() => {
-                                envio.limparErro();
-                                setMensagem("");
-                                setDevolvendo(c);
-                              }}
-                            >
-                              Registrar devolução
-                            </Botao>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <ul className="lista pendencia-cartoes" aria-label="Cobranças a devolver">
+                  {p.itens.map((c) => (
+                    <li key={c.id} className="item pendencia-cartao">
+                      <p className="pendencia-nome">
+                        <strong>{c.contato?.nome ?? "Cliente"}</strong>
+                        <span className="etiqueta">A DEVOLVER</span>
+                      </p>
+                      <p>{resumoDaCobranca(c)}</p>
+                      <p>
+                        {STATUS_DA_COBRANCA[c.status] ?? c.status} · {motivoDaPendencia(c)}
+                      </p>
+                      {c.reserva?.inicio && <p>Reserva: {formatarDataEHora(c.reserva.inicio)}</p>}
+                      <div className="acoes">
+                        <Botao
+                          aria-label={`Registrar devolução de ${formatarCentavos(c.valorCentavos)} para ${c.contato?.nome ?? "o cliente"}`}
+                          onClick={() => {
+                            envio.limparErro();
+                            setMensagem("");
+                            setDevolvendo(c);
+                          }}
+                        >
+                          Registrar devolução
+                        </Botao>
+                        {c.contato?.whatsapp && (
+                          <a
+                            className="botao botao-secundario"
+                            href={linkDoWhatsapp(c.contato.whatsapp)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Falar com {primeiroNome(c.contato.nome ?? "o cliente")}
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
                 <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPagina} />
               </>
             )
@@ -134,7 +148,33 @@ export function PainelPendencias() {
         </EstadoDaConsulta>
       </section>
 
-      <section aria-labelledby="t-eventos">
+      <section aria-labelledby="t-feitas" className="pendencias-secao">
+        <h2 id="t-feitas">Devoluções feitas</h2>
+        <EstadoDaConsulta consulta={feitas}>
+          {(p) =>
+            p.itens.length === 0 ? (
+              <p>Nenhuma devolução registrada ainda.</p>
+            ) : (
+              <ul className="lista pendencia-cartoes" aria-label="Devoluções feitas">
+                {p.itens.map((c) => (
+                  <li key={c.id} className="item pendencia-cartao">
+                    <p className="pendencia-nome">
+                      <strong>{c.contato?.nome ?? "Cliente"}</strong>
+                      <span className="etiqueta">DEVOLVIDO</span>
+                    </p>
+                    <p>
+                      {c.reserva?.servico ?? "Serviço"} · {reais(c.valorCentavos)}
+                      {c.devolvidaEm ? ` · devolvido em ${diaEMes(c.devolvidaEm)}` : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </EstadoDaConsulta>
+      </section>
+
+      <section aria-labelledby="t-eventos" className="pendencias-secao">
         <h2 id="t-eventos">Avisos do gateway em revisão</h2>
         <EstadoDaConsulta consulta={eventos}>
           {(p) =>
