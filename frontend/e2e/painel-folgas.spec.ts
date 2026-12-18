@@ -35,7 +35,7 @@ test("FF-3, FF-4, FF-9 e FF-10: o ADMIN marca uma folga num dia com cliente, vê
   await expect(page.getByRole("heading", { name: "Férias e folgas" })).toBeVisible();
   await semViolacoes(page, "lista de folgas 360");
 
-  await page.getByRole("button", { name: "Marcar férias ou folga" }).click();
+  await page.getByRole("button", { name: "+ Marcar folga ou férias" }).click();
   const previa = page.waitForRequest((r) => r.method() === "GET" && r.url().includes("/folgas/conflitos"));
   await page.getByLabel("De", { exact: true }).fill(horario.dia);
   await page.getByLabel("Até", { exact: true }).fill(horario.dia);

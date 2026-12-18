@@ -1,27 +1,45 @@
 "use client";
 // Pendências de pagamento (A48, V8): devoluções a fazer e avisos do gateway em revisão. Só ADMIN.
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { api, chamar } from "@/api/cliente";
 import { formatarCentavos, formatarDataEHora } from "@/api/formato";
-import { formatarWhatsapp } from "@/api/formato-painel";
+
 import { useConsulta, useEnvio } from "@/api/hooks";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { Dialogo } from "@/componentes/Dialogo";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { Paginacao } from "@/componentes/Paginacao";
-import { STATUS_DA_COBRANCA, type CobrancaAdmin } from "./tipos";
+import { usePendencias } from "@/componentes/PendenciasDoPainel";
+import { diaEMes, linkDoWhatsapp, primeiroNome, reais } from "./formatos-25d";
+import type { CobrancaAdmin } from "./tipos";
 
 const TAMANHO = 10;
 
-function motivoDaPendencia(c: CobrancaAdmin): string {
-  if (c.status === "PAGA_APOS_EXPIRACAO") return "Pago depois do prazo e o horário já tinha outro dono";
-  return c.reserva?.motivoCancelamento
-    ? `Cancelado pela barbearia: ${c.reserva.motivoCancelamento}`
-    : "Cancelado pela barbearia";
+const METODO: Record<string, string> = { PIX: "Pix", CARTAO_CREDITO: "Cartão" };
+
+/** "Corte Moderno · R$ 60 · Pix · cancelado em 14/12" (E05, F04). */
+function resumoDaCobranca(c: CobrancaAdmin): ReactNode {
+  const partes: ReactNode[] = [
+    c.reserva?.servico ?? "Serviço",
+    reais(c.valorCentavos),
+    c.metodo ? (METODO[c.metodo] ?? c.metodo) : null,
+  ];
+  if (c.status === "PAGA_APOS_EXPIRACAO") partes.push("pago depois do prazo");
+  else if (c.reserva?.canceladaEm)
+    partes.push(
+      <>
+        cancelado<span className="so-computador"> pela barbearia</span> em {diaEMes(c.reserva.canceladaEm)}
+      </>,
+    );
+  return partes
+    .filter(Boolean)
+    .flatMap((parte, i) => (i === 0 ? [parte] : [" · ", parte]))
+    .map((parte, i) => <Fragment key={i}>{parte}</Fragment>);
 }
 
 export function PainelPendencias() {
+  const { recarregar: recarregarSelo } = usePendencias();
   const [pagina, setPagina] = useState(0);
   const [paginaEventos, setPaginaEventos] = useState(0);
   const [devolvendo, setDevolvendo] = useState<CobrancaAdmin | null>(null);
@@ -30,6 +48,11 @@ export function PainelPendencias() {
   const cobrancas = useConsulta(
     () => chamar(api().GET("/admin/pagamentos", { params: { query: { pagina, tamanho: TAMANHO } } })),
     [pagina],
+  );
+  // as 5 devoluções mais recentes que já foram feitas (D-25D-9)
+  const feitas = useConsulta(
+    () => chamar(api().GET("/admin/pagamentos", { params: { query: { status: "DEVOLVIDA", pagina: 0, tamanho: 5 } } })),
+    [],
   );
   const eventos = useConsulta(
     () =>
@@ -50,6 +73,8 @@ export function PainelPendencias() {
       setMensagem("Devolução registrada.");
       setDevolvendo(null);
       cobrancas.recarregar();
+      feitas.recarregar();
+      void recarregarSelo(); // o selo do menu e o número da agenda acompanham
     }
   }
 
@@ -66,67 +91,63 @@ export function PainelPendencias() {
   const jaRegistrada = envio.erro?.status === 422 && devolvendo !== null;
   return (
     <>
-      <h1>Pendências de pagamento</h1>
-      <p>Devoluções que você precisa fazer e avisos do gateway que pedem revisão.</p>
+      <div className="tela-cabecalho">
+        <h1>
+          Pendências<span className="so-computador"> de pagamento</span>
+        </h1>
+        <p className="tela-contexto so-celular">Pagamento</p>
+      </div>
+      <p className="tela-apoio so-celular">
+        Quando a barbearia cancela um horário pago, a devolução aparece aqui, com o contato de quem pagou.
+      </p>
+      <p className="tela-apoio so-computador">Devoluções a fazer quando a barbearia cancela um horário pago</p>
       <div aria-live="polite">{mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}</div>
       {envio.erro && !devolvendo && <AvisoDeErro erro={envio.erro} focar={false} />}
 
-      <section aria-labelledby="t-devolver">
-        <h2 id="t-devolver">Devoluções a fazer</h2>
+      <section aria-labelledby="t-devolver" className="pendencias-secao">
+        <h2 id="t-devolver" className="so-leitor">
+          Devoluções a fazer
+        </h2>
         <EstadoDaConsulta consulta={cobrancas}>
           {(p) =>
             p.itens.length === 0 ? (
               <p>Nada pendente.</p>
             ) : (
               <>
-                <div className="tabela-rolavel" tabIndex={0} role="region" aria-label="Cobranças a devolver">
-                  <table>
-                    <caption>Cobranças a devolver</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Reserva</th>
-                        <th scope="col">Contato</th>
-                        <th scope="col">Serviço</th>
-                        <th scope="col">Valor</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Motivo</th>
-                        <th scope="col">Ação</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {p.itens.map((c) => (
-                        <tr key={c.id}>
-                          <td>{c.reserva?.inicio ? formatarDataEHora(c.reserva.inicio) : "—"}</td>
-                          <td>
-                            {c.contato?.nome ?? "—"}
-                            {c.contato?.whatsapp && (
-                              <>
-                                <br />
-                                <span>{formatarWhatsapp(c.contato.whatsapp)}</span>
-                              </>
-                            )}
-                          </td>
-                          <td>{c.reserva?.servico ?? "—"}</td>
-                          <td className="preco">{formatarCentavos(c.valorCentavos)}</td>
-                          <td>{STATUS_DA_COBRANCA[c.status] ?? c.status}</td>
-                          <td>{motivoDaPendencia(c)}</td>
-                          <td>
-                            <Botao
-                              aria-label={`Registrar devolução de ${formatarCentavos(c.valorCentavos)} para ${c.contato?.nome ?? "o cliente"}`}
-                              onClick={() => {
-                                envio.limparErro();
-                                setMensagem("");
-                                setDevolvendo(c);
-                              }}
-                            >
-                              Registrar devolução
-                            </Botao>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <ul className="lista pendencia-cartoes" aria-label="Cobranças a devolver">
+                  {p.itens.map((c) => (
+                    <li key={c.id} className="item pendencia-cartao" data-aberta="sim">
+                      <p className="pendencia-nome">
+                        <strong>{c.contato?.nome ?? "Cliente"}</strong>
+                        <span className="etiqueta">A DEVOLVER</span>
+                      </p>
+                      <p className="pendencia-resumo">{resumoDaCobranca(c)}</p>
+                      <div className="acoes pendencia-acoes">
+                        <Botao
+                          variante="principal"
+                          aria-label={`Registrar devolução de ${formatarCentavos(c.valorCentavos)} para ${c.contato?.nome ?? "o cliente"}`}
+                          onClick={() => {
+                            envio.limparErro();
+                            setMensagem("");
+                            setDevolvendo(c);
+                          }}
+                        >
+                          Registrar devolução
+                        </Botao>
+                        {c.contato?.whatsapp && (
+                          <a
+                            className="botao botao-secundario"
+                            href={linkDoWhatsapp(c.contato.whatsapp)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Falar com {primeiroNome(c.contato.nome ?? "o cliente")}
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
                 <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPagina} />
               </>
             )
@@ -134,7 +155,37 @@ export function PainelPendencias() {
         </EstadoDaConsulta>
       </section>
 
-      <section aria-labelledby="t-eventos">
+      <section aria-labelledby="t-feitas" className="pendencias-secao">
+        <h2 id="t-feitas" className="so-leitor">
+          Devoluções feitas
+        </h2>
+        <EstadoDaConsulta consulta={feitas}>
+          {(p) =>
+            p.itens.length === 0 ? (
+              <p>Nenhuma devolução registrada ainda.</p>
+            ) : (
+              <ul className="lista pendencia-cartoes" aria-label="Devoluções feitas">
+                {p.itens.map((c) => (
+                  <li key={c.id} className="item pendencia-cartao">
+                    <p className="pendencia-nome">
+                      <strong>{c.contato?.nome ?? "Cliente"}</strong>
+                      <span className="etiqueta">DEVOLVIDO</span>
+                    </p>
+                    <p>
+                      {c.reserva?.servico ?? "Serviço"} · {reais(c.valorCentavos)}
+                      {c.devolvidaEm ? ` · devolvido em ${diaEMes(c.devolvidaEm)}` : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </EstadoDaConsulta>
+      </section>
+
+      <p className="tela-apoio">Faça a devolução pelo app do banco e registre aqui. Fica no histórico.</p>
+
+      <section aria-labelledby="t-eventos" className="pendencias-secao">
         <h2 id="t-eventos">Avisos do gateway em revisão</h2>
         <EstadoDaConsulta consulta={eventos}>
           {(p) =>

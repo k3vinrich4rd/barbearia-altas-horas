@@ -31,10 +31,13 @@ function somar(dias: number): string {
 }
 
 /** Primeiro dia (a partir de amanhã) com horário livre, escolhido pela própria API, e um horário dele (sem data fixa). */
-export async function horarioLivre(request: APIRequestContext, opcoes: { ignorar?: string[] } = {}): Promise<Horario> {
+export async function horarioLivre(
+  request: APIRequestContext,
+  opcoes: { ignorar?: string[]; aPartirDeDias?: number; ultimo?: boolean } = {},
+): Promise<Horario> {
   const servicos = await (await request.get(`${API_URL}/servicos`)).json();
   const servicoId: string = servicos[0].id;
-  for (let n = 1; n <= 28; n++) {
+  for (let n = opcoes.aPartirDeDias ?? 1; n <= 28; n++) {
     const dia = somar(n);
     const r = await request.get(`${API_URL}/disponibilidade`, { params: { servicoId, data: dia } });
     if (!r.ok()) continue;
@@ -45,7 +48,8 @@ export async function horarioLivre(request: APIRequestContext, opcoes: { ignorar
     if (!barbeiro) continue;
     const livres: string[] = barbeiro.horarios.filter((h: string) => !opcoes.ignorar?.includes(h));
     // um horário do meio do dia, para não colidir com outros testes sempre no primeiro
-    const inicio = livres[Math.floor(livres.length / 2)];
+    // quem cria reserva de verdade (E2E do painel) pede `ultimo` e dias mais à frente, para não tomar o horário dos outros testes
+    const inicio = opcoes.ultimo ? livres[livres.length - 1] : livres[Math.floor(livres.length / 2)];
     return { servicoId, barbeiroId: barbeiro.barbeiroId, dia, inicio, hora: inicio.slice(11, 16) };
   }
   throw new Error("a API não tem nenhum horário livre nos próximos 28 dias");
@@ -62,10 +66,7 @@ export async function escolherHorario(page: Page, h: Horario) {
 }
 
 /** Nome, e-mail e WhatsApp do visitante em /agendar/dados (25C-2: o formulário já abre, sem "Continuar sem conta"). */
-export async function preencherVisitante(
-  page: Page,
-  dados: { nome?: string; email?: string; whatsapp?: string } = {},
-) {
+export async function preencherVisitante(page: Page, dados: { nome?: string; email?: string; whatsapp?: string } = {}) {
   await page.getByLabel("Nome").fill(dados.nome ?? "Visitante de Teste");
   await page.getByLabel("E-mail").fill(dados.email ?? emailUnico("visitante"));
   await page.getByRole("textbox", { name: "WhatsApp" }).fill(dados.whatsapp ?? "11900000003");

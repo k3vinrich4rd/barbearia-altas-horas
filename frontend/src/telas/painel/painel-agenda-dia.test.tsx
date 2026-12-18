@@ -152,9 +152,9 @@ describe("grade do dia do painel (Fatia 14C)", () => {
     renderizar(<PainelReservaManual />, ADMIN);
     await vi.waitFor(() => expect(screen.getByLabelText("Dia")).toHaveValue("2026-12-01"));
     expect(screen.getByLabelText("Horário")).toHaveValue("07:00");
-    await vi.waitFor(() =>
-      expect(screen.getByLabelText("Barbeiro")).toHaveValue("b0000000-0000-4000-8000-000000000001"),
-    );
+    // dia e hora vindos do endereço aparecem no cartão, com "Trocar" (o barbeiro único já fica escolhido)
+    expect(await screen.findByText("Ter, 1 · 07:00")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Trocar" })).toBeInTheDocument();
     window.history.replaceState(null, "", "/");
   });
 

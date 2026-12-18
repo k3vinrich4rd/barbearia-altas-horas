@@ -87,7 +87,11 @@ export function NavegacaoDoPainel() {
         <ul>
           {itens.map((i) => {
             const texto = !admin && i.textoDoBarbeiro ? i.textoDoBarbeiro : i.texto;
-            const atual = caminho === i.href || (i.href === "/painel" && caminho === "/painel/agenda");
+            // Equipe (acessos e convites) fica dentro de Cadastros, como no desenho (F06): o item continua marcado
+            const atual =
+              caminho === i.href ||
+              (i.href === "/painel" && caminho === "/painel/agenda") ||
+              (i.href === "/painel/cadastros" && caminho === "/painel/equipe");
             return (
               <li key={i.href}>
                 <Link href={i.href} aria-current={atual ? "page" : undefined}>

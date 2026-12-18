@@ -50,7 +50,9 @@ describe("pendências de pagamento", () => {
     const devolvidas: string[] = [];
     servidor.use(
       http.get(`${BFF}/admin/pagamentos`, ({ request }) => {
-        consultas.push(new URL(request.url).searchParams);
+        const busca = new URL(request.url).searchParams;
+        if (busca.get("status") === "DEVOLVIDA") return HttpResponse.json(pagina([]));
+        consultas.push(busca);
         return HttpResponse.json(pagina(cobrancas, 25));
       }),
       http.get(`${BFF}/admin/pagamentos/eventos`, () => HttpResponse.json(pagina(eventos))),
@@ -67,17 +69,13 @@ describe("pendências de pagamento", () => {
     const { user } = renderizar(<PainelPendencias />, ADMIN);
 
     // sem status: a API entrega as pendências, as mais antigas primeiro; a tela não manda `status`
-    const tabela = await screen.findByRole("table", { name: "Cobranças a devolver" });
+    const tabela = await screen.findByRole("list", { name: "Cobranças a devolver" });
     expect(consultas[0].has("status")).toBe(false);
-    const linhas = within(tabela).getAllByRole("row").slice(1);
+    const linhas = within(tabela).getAllByRole("listitem");
     expect(linhas[0]).toHaveTextContent("Lucas P.");
-    expect(linhas[0]).toHaveTextContent("(11) 98765-4321");
     expect(linhas[0]).toHaveTextContent("Corte Moderno / Visagismo (Tesoura)");
-    expect(linhas[0]).toHaveTextContent("quinta, 19/11 às 13:00");
-    expect(linhas[0]).toHaveTextContent("R$ 60,00");
-    expect(linhas[0]).toHaveTextContent("Devolução pendente");
-    expect(linhas[0]).toHaveTextContent("Cancelado pela barbearia: barbeiro em curso");
-    expect(linhas[1]).toHaveTextContent("Paga depois do prazo");
+    expect(linhas[0]).toHaveTextContent("A DEVOLVER");
+    expect(linhas[1]).toHaveTextContent("pago depois do prazo");
     expect(screen.getByText("Página 1 de 3")).toBeInTheDocument();
 
     // eventos em revisão: tipo, tentativas e último erro

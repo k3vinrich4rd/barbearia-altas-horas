@@ -86,6 +86,85 @@ export function pagamentoEmTexto(a: AgendamentoAdmin, agora: Date = new Date()):
   return `${metodo} · ${estado}`;
 }
 
+const DIAS_CAPITAL = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const somarMinutos = (hhmm: string, min: number) => {
+  const total = Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5)) + min;
+  return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+};
+
+/** "Qua, 16 · 15:00" (o cartão do horário, E04 e E13). */
+export function diaEHora(dia: string, hora: string): string {
+  const [ano, mes, d] = dia.split("-").map(Number);
+  const semana = DIAS_CAPITAL[new Date(Date.UTC(ano, mes - 1, d)).getUTCDay()];
+  return `${semana}, ${d} · ${hora}`;
+}
+
+/** A faixa somada e as horas do rodapé (E04, F04, E13): "Qua, 16 · 15:00 às 17:00" e "2 h". */
+export function faixaEHoras(dia: string, hora: string, duracaoMin: number): { faixa: string; horas: string } {
+  return {
+    faixa: `${diaEHora(dia, hora)} às ${somarMinutos(hora, duracaoMin)}`,
+    horas: duracaoMin % 60 === 0 ? `${duracaoMin / 60} h` : `${duracaoMin} min`,
+  };
+}
+
+/** "Qua, 16 · 15:00 às 17:00 · 2 h": o rodapé em uma linha só. */
+export function rodapeDoHorario(dia: string, hora: string, duracaoMin: number): string {
+  const { faixa, horas } = faixaEHoras(dia, hora, duracaoMin);
+  return `${faixa} · ${horas}`;
+}
+
+/** "1 hora" (ou "+1 hora" quando soma ao principal); fora da hora cheia, "90 min". */
+export function duracaoDoCartao(min: number, soma: boolean): string {
+  return `${soma ? "+" : ""}${duracaoEmTexto(min)}`;
+}
+
+/** Link `wa.me` do número só com dígitos (com ou sem o 55 na frente). */
+export const linkDoWhatsapp = (numero: string) => {
+  const n = numero.replace(/\D/g, "");
+  return `https://wa.me/${n.length >= 12 && n.startsWith("55") ? n : `55${n}`}`;
+};
+
+/** "14/12" de um instante ISO, no fuso da barbearia. */
+export const diaEMes = (iso: string) => {
+  const dia = diaNoFuso(new Date(iso));
+  return `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
+};
+
+const MESES = [
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
+];
+const mesDoDiaIso = (dia: string) => MESES[Number(dia.slice(5, 7)) - 1];
+
+/** "04 a 10 de janeiro", "28 de dezembro a 03 de janeiro" ou "04 de janeiro" (E08, F05); `ultimo` é o último dia, inclusive. */
+export function intervaloPorExtenso(primeiro: string, ultimo: string): string {
+  if (primeiro === ultimo) return `${primeiro.slice(8, 10)} de ${mesDoDiaIso(primeiro)}`;
+  if (primeiro.slice(0, 7) === ultimo.slice(0, 7))
+    return `${primeiro.slice(8, 10)} a ${ultimo.slice(8, 10)} de ${mesDoDiaIso(ultimo)}`;
+  return `${primeiro.slice(8, 10)} de ${mesDoDiaIso(primeiro)} a ${ultimo.slice(8, 10)} de ${mesDoDiaIso(ultimo)}`;
+}
+
+/** Quantos dias do intervalo (inclusive) têm expediente: o dia da semana ISO (1 = segunda) está na jornada. */
+export function diasDeAtendimento(primeiro: string, ultimo: string, diasComExpediente: Set<number>): number {
+  let n = 0;
+  for (let dia = primeiro; dia <= ultimo; dia = somarDias(dia, 1)) {
+    const [a, m, d] = dia.split("-").map(Number);
+    const iso = ((new Date(Date.UTC(a, m - 1, d)).getUTCDay() + 6) % 7) + 1;
+    if (diasComExpediente.has(iso)) n++;
+  }
+  return n;
+}
+
 /** "4º atendimento" quando a conta existe e a API traz o número. */
 export const atendimentoEmTexto = (a: AgendamentoAdmin) =>
   a.cliente.comConta && a.cliente.atendimentos ? `${a.cliente.atendimentos}º atendimento` : null;

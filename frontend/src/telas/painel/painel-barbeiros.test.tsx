@@ -131,14 +131,14 @@ describe("barbeiros, jornada e folgas", () => {
 
     const { user } = renderizar(<PainelFolgas />, ADMIN);
     expect(await screen.findByText(/quarta, 25\/11 às 09:00 até quarta, 25\/11 às 12:00 · Médico/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Marcar férias ou folga" }));
+    await user.click(screen.getByRole("button", { name: "+ Marcar folga ou férias" }));
     await user.click(screen.getByLabelText("Dia inteiro"));
     await user.type(screen.getByLabelText("De"), "2026-11-26");
     await user.type(screen.getByLabelText("Hora do início"), "09:00");
     await user.type(screen.getByLabelText("Até"), "2026-11-26");
     await user.type(screen.getByLabelText("Hora do fim"), "18:00");
-    await user.type(screen.getByLabelText("Motivo (opcional)"), "Curso");
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.type(screen.getByLabelText("Motivo (só você vê)"), "Curso");
+    await user.click(screen.getByRole("button", { name: "Marcar folga" }));
     expect(await screen.findByText(/Há clientes marcados nesse período/)).toBeInTheDocument();
     expect(criadas[0]).toEqual({
       inicio: "2026-11-26T09:00:00-03:00",
