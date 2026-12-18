@@ -90,7 +90,7 @@ export function PainelReservaManual() {
   const principal = catalogo.find((s) => s.id === servicoId);
   const principalSoma = principal?.somaComOutro !== false;
   // só quem soma entra como adicional; os adicionais valem enquanto o principal soma
-  const marcados = principalSoma ? adicionais : [];
+  const marcados = principalSoma ? adicionais.filter((id) => id !== servicoId) : [];
   const escolhidos = principal ? [principal, ...marcados.flatMap((id) => catalogo.filter((s) => s.id === id))] : [];
   const duracaoTotal = escolhidos.reduce((soma, s) => soma + s.duracaoMin, 0);
   const rodape = data && hora && escolhidos.length > 0 ? rodapeDoHorario(data, hora, duracaoTotal) : "";

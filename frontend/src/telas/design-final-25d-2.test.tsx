@@ -154,6 +154,24 @@ describe("25D-2: fechar horário com serviços somados (E04, E13, F04, F07)", ()
     ).toBeInTheDocument();
   });
 
+  test("A87: trocar o principal por um serviço já marcado como adicional não repete o serviço (achado da revisão do Copilot)", async () => {
+    const corpos: Record<string, unknown>[] = [];
+    reservaManual(corpos);
+    const { user } = renderizar(<PainelReservaManual />, ADMIN);
+    await screen.findByLabelText("Serviço");
+    await user.selectOptions(screen.getByLabelText("Serviço"), CATALOGO[0].id);
+    await user.click(screen.getByRole("button", { name: "+ Adicionar outro serviço" }));
+    await user.click(screen.getByRole("switch", { name: /Barba Completa/ }));
+    await user.selectOptions(screen.getByLabelText("Serviço"), CATALOGO[3].id);
+    await user.selectOptions(screen.getByLabelText("Barbeiro"), BARBEIRO.id);
+    await user.type(screen.getByLabelText("Dia"), "2026-12-16");
+    await user.type(screen.getByLabelText("Horário"), "15:00");
+    expect(screen.getByText("Qua, 16 · 15:00 às 16:00 · 1 h")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Fechar horário" }));
+    await waitFor(() => expect(corpos[0]).toMatchObject({ servicoId: CATALOGO[3].id }));
+    expect(corpos[0]).not.toHaveProperty("servicoIds");
+  });
+
   test("A87: o rodapé e o intervalo de datas saem das contas certas", () => {
     expect(rodapeDoHorario("2026-12-16", "15:00", 120)).toBe("Qua, 16 · 15:00 às 17:00 · 2 h");
     expect(rodapeDoHorario("2026-12-20", "09:30", 90)).toBe("Dom, 20 · 09:30 às 11:00 · 90 min");
