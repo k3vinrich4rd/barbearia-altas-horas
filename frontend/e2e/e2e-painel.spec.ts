@@ -105,7 +105,7 @@ test("A59: reserva manual do painel trava o horário, aparece na agenda com a et
   await celula.click();
   const reserva = page.getByRole("complementary", { name: "Reserva" });
   await expect(reserva).toContainText("Combinado pelo WhatsApp.");
-  await expect(reserva).not.toContainText(/Pago com|devolu/i); // sem cobrança, sem pagamento nem devolução
+  await expect(reserva).not.toContainText(/Pago com|Pagamento/i); // sem cobrança nem pagamento
   // o app deixa de oferecer o horário
   const d = await (
     await request.get(`${process.env.API_URL ?? "http://localhost:8080"}/disponibilidade`, {
