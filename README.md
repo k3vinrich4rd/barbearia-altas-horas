@@ -953,6 +953,7 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | [ADRs](docs/adr/README.md) | as decisões de arquitetura, uma por arquivo |
 | [Painel admin](docs/admin/painel-admin.md) | matriz de acesso |
 | [Guia de testes](docs/guia-testes.md) | teste você mesmo, à mão: o banco, os erros e os cenários de visitante, cliente e admin |
+| [Roteiro do visitante no beta](docs/testes-manuais-beta.md) | passo a passo no site publicado, com a persona Lúcia Teste |
 | [Como foi construído](docs/como-foi-construido.md) | o projeto de ponta a ponta: método, linha do tempo, skills e o papel de cada IA |
 | [SDD](docs/sdd/README.md) | o processo, o modelo de spec e a spec de cada fatia |
 | [Automação](docs/automacao.md) | por que cada Action existe, o papel do Copilot e a regra de recuperação de contexto |
