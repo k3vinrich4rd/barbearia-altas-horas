@@ -19,7 +19,8 @@ import { AreaDeTexto, Selecao } from "@/componentes/CamposDoPainel";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { useSessao } from "@/componentes/Sessao";
 import { buscarServicos } from "@/componentes/ListaDeServicos";
-import { diaEHora, duracaoDoCartao, faixaEHoras, primeiroNome } from "./formatos-25d";
+import { SeletorDeDiaEHora } from "./SeletorDeDiaEHora";
+import { diaEHora, diaEHoraComMes, nomeNoResumo, duracaoDoCartao, faixaEHoras, primeiroNome } from "./formatos-25d";
 
 /** Até 3 serviços numa reserva, de 1 hora cada (D-25D-10). */
 const MAXIMO_DE_SERVICOS = 3;
@@ -89,7 +90,8 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
     : minha.dados
       ? [{ id: minha.dados.barbeiroId, nome: minha.dados.nomeExibicao }]
       : [];
-  const barbeiroEscolhido = barbeiroId || (barbeiros.length === 1 ? barbeiros[0].id : "");
+  // PDF (E04, F04): o profissional já vem escolhido; o primeiro da lista é o padrão
+  const barbeiroEscolhido = barbeiroId || barbeiros[0]?.id || "";
   const nomeDoBarbeiro = barbeiros.find((b) => b.id === barbeiroEscolhido)?.nome;
   const hoje = diaNoFuso(new Date());
   const catalogo = servicos.dados ?? [];
@@ -188,26 +190,22 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
             )}
             <Campo
               id="m-nome"
-              rotulo={admin ? "Nome do cliente (opcional)" : "Nome do cliente"}
+              rotulo={admin ? "Nome (opcional)" : "Nome do cliente"}
               maxLength={80}
               autoComplete="off"
+              placeholder="Seu Antônio"
               value={nomeCliente}
               onChange={(e) => setNomeCliente(e.target.value)}
               erro={texto("nomeCliente")}
             />
-            <Campo
-              id="m-whatsapp"
-              rotulo="WhatsApp (opcional)"
-              inputMode="tel"
-              autoComplete="off"
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(mascararWhatsapp(e.target.value))}
-              erro={texto("whatsappCliente")}
-              ajuda="Só para você falar com o cliente. Sai da agenda junto com o nome."
-            />
-
-            <fieldset className="reserva-servicos" aria-describedby={erroDoServico ? "m-servicos-erro" : undefined}>
+            <fieldset className="reserva-servicos" data-recolhido={principal && !somando ? "" : undefined} aria-describedby={erroDoServico ? "m-servicos-erro" : undefined}>
               <legend className="reserva-rotulo">Serviços</legend>
+              {principal && (
+                <p className="reserva-servicos-resumo so-computador" data-resumo>
+                  <span className="reserva-rotulo-micro">Serviços</span>
+                  {escolhidos.map((s) => nomeNoResumo(s.nome)).join(" + ")} · {duracaoTotal / 60} {duracaoTotal === 60 ? "hora" : "horas"}
+                </p>
+              )}
               {visiveis.map((s) => {
                 const ligado = marcados.includes(s.id);
                 const bloqueado =
@@ -256,15 +254,57 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
               )}
             </fieldset>
 
-            {admin && barbeiros.length > 1 && (
+            <div className="reserva-horario">
+              <p className="reserva-horario-cartao">
+                <span className="reserva-rotulo-micro so-computador">Dia e hora</span>
+                <span className="so-celular">{data && hora ? diaEHora(data, hora) : "Escolha o dia e a hora"}</span>
+                <span className="so-computador">
+                  {data && hora ? diaEHoraComMes(data, hora, duracaoTotal || undefined) : "Escolha o dia e a hora"}
+                </span>
+              </p>
+              <Botao aria-expanded={trocando} aria-controls="m-horario-campos" onClick={() => setTrocando((v) => !v)}>
+                {data && hora ? "Trocar" : "Escolher"}
+              </Botao>
+            </div>
+            <div id="m-horario-campos" className="reserva-horario-campos" hidden={!trocando}>
+              <SeletorDeDiaEHora
+                data={data}
+                hora={hora}
+                hoje={hoje}
+                aoEscolherDia={setData}
+                aoEscolherHora={setHora}
+              />
+              <details className="reserva-outro-dia" open={!!texto("data") || !!texto("hora")}>
+                <summary>Outro dia ou horário</summary>
+                <Campo
+                  id="m-dia"
+                  rotulo="Dia"
+                  type="date"
+                  min={hoje}
+                  value={data}
+                  onChange={(e) => setData(e.target.value)}
+                  erro={texto("data")}
+                />
+                <Campo
+                  id="m-hora"
+                  rotulo="Horário"
+                  type="time"
+                  value={hora}
+                  onChange={(e) => setHora(e.target.value)}
+                  erro={texto("hora")}
+                  ajuda="Hora de início, no horário da barbearia. O horário não pode ter passado."
+                />
+              </details>
+            </div>
+
+            {admin && barbeiros.length > 0 && (
               <Selecao
                 id="m-barbeiro"
-                rotulo="Barbeiro"
+                rotulo="Profissional"
                 value={barbeiroEscolhido}
                 onChange={(e) => setBarbeiroId(e.target.value)}
                 erro={texto("barbeiroId")}
               >
-                <option value="">Escolha o barbeiro</option>
                 {barbeiros.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.nome}
@@ -273,38 +313,10 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
               </Selecao>
             )}
 
-            {data && hora && (
-              <div className="reserva-horario">
-                <p className="reserva-horario-cartao">{diaEHora(data, hora)}</p>
-                <Botao aria-expanded={trocando} aria-controls="m-horario-campos" onClick={() => setTrocando((v) => !v)}>
-                  Trocar
-                </Botao>
-              </div>
-            )}
-            <div id="m-horario-campos" className="reserva-horario-campos" hidden={!trocando}>
-              <Campo
-                id="m-dia"
-                rotulo="Dia"
-                type="date"
-                min={hoje}
-                value={data}
-                onChange={(e) => setData(e.target.value)}
-                erro={texto("data")}
-              />
-              <Campo
-                id="m-hora"
-                rotulo="Horário"
-                type="time"
-                value={hora}
-                onChange={(e) => setHora(e.target.value)}
-                erro={texto("hora")}
-                ajuda="Hora de início, no horário da barbearia. O horário não pode ter passado."
-              />
-            </div>
-
             <AreaDeTexto
               id="m-obs"
               rotulo="Observação (opcional)"
+              placeholder="Prefere tesoura"
               maxLength={200}
               contador
               value={observacao}
@@ -312,10 +324,24 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
               erro={texto("observacao")}
               ajuda="Não digite telefone nem documento. A observação some da agenda 90 dias depois do atendimento."
             />
+            <details className="reserva-whatsapp" open={!!whatsapp || !!texto("whatsappCliente")}>
+              <summary>WhatsApp do cliente (opcional)</summary>
+            <Campo
+              id="m-whatsapp"
+              rotulo="WhatsApp (opcional)"
+              inputMode="tel"
+              autoComplete="off"
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(mascararWhatsapp(e.target.value))}
+              erro={texto("whatsappCliente")}
+              ajuda="Só para você falar com o cliente. Sai da agenda junto com o nome."
+            />
+
+            </details>
             {!admin && <p className="tela-apoio">Até 3 serviços, 1 hora cada. Só aparecem os seus horários livres.</p>}
 
             <div className="reserva-rodape-fixo">
-              <p className="reserva-rodape" role="status">
+              <p className="reserva-rodape so-celular" role="status">
                 {horario ? (
                   <>
                     <span className="reserva-rodape-faixa">{horario.faixa}</span>

@@ -126,6 +126,7 @@ test("A74: a barra lateral lista o menu na ordem do PDF, com a marca, o nome e o
     "Novidades",
     "Notificações",
     "Auditoria",
+    "Voltar ao site",
   ]);
   await expect(menu.getByRole("link", { name: "Agenda" })).toHaveAttribute("aria-current", "page");
   await expect(menu).toContainText("PAINEL");
@@ -137,7 +138,7 @@ test("A76: no celular a barra só aparece em /painel/menu, aberta pelo link Menu
   await esperarPainel(page, "/painel");
   const menu = page.getByRole("navigation", { name: "Painel" });
   await expect(menu).toBeHidden();
-  await page.getByRole("link", { name: "Menu", exact: true }).click();
+  await page.getByRole("link", { name: "Painel, abrir o menu" }).click();
   await expect(page).toHaveURL(/\/painel\/menu$/);
   await expect(menu).toBeVisible();
   await expect(menu.getByRole("heading", { name: "Menu" })).toBeVisible();
@@ -154,11 +155,10 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await esperarPainel(page, "/painel");
   const numeros = page.getByRole("list", { name: "Números do dia" });
   await expect(numeros).toBeVisible();
-  for (const rotulo of ["atendimentos", "pagos", "livres", "devolução pendente"])
+  for (const rotulo of ["atendimentos hoje", "pagos", "horários livres", "devolução pendente"])
     await expect(numeros.getByText(rotulo, { exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("group", { name: "Profissional" }).getByRole("button", { name: "Todos" }),
-  ).toHaveAttribute("aria-pressed", "true");
+  // no computador os botões por profissional ficam escondidos (F01 não os mostra); no celular valem (E01)
+  await expect(page.locator('[role="group"][aria-label="Profissional"] button[aria-pressed="true"]')).toHaveText("Todos");
 
   // a reserva aberta: o teste cria a sua própria reserva (reserva manual) num horário livre da API e abre o cartão dela;
   // sem cartão o teste falha, em vez de pular
@@ -168,11 +168,12 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await page.goto("/painel/reserva-manual");
   const formulario = page.getByRole("main");
   await formulario.getByRole("checkbox", { name: servico?.nome ?? "" }).check();
-  const barbeiro = formulario.getByLabel("Barbeiro");
+  const barbeiro = formulario.getByLabel("Profissional");
   if ((await barbeiro.count()) > 0) await barbeiro.selectOption(horario.barbeiroId);
+  await formulario.getByText("Outro dia ou horário").click();
   await formulario.getByLabel("Dia").fill(horario.dia);
   await formulario.getByLabel("Horário", { exact: true }).fill(horario.hora);
-  await formulario.getByLabel("Nome do cliente (opcional)").fill(`Reserva A86 ${Date.now()}`);
+  await formulario.getByLabel("Nome (opcional)").fill(`Reserva A86 ${Date.now()}`);
   await page.getByRole("button", { name: "Fechar horário" }).click();
   await expect(page).toHaveURL(new RegExp(`/painel\\?data=${horario.dia}`));
   const cartoes = page.locator("button.grade-cartao");
@@ -192,7 +193,9 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   // serviço novo que não soma com outro
   const nome = `Serviço E2E 25D ${Date.now()}`;
   await page.goto("/painel/cadastros");
-  await page.getByRole("button", { name: "Novo serviço" }).click();
+  // no computador o painel "Novo serviço" já está aberto ao lado da tabela; no celular abre pelo botão
+  const novo = page.getByRole("button", { name: "Novo serviço" });
+  if (await novo.isVisible()) await novo.click();
   await page.getByLabel("Nome").fill(nome);
   await page.getByLabel("Preço (R$)").fill("35");
   await page.getByLabel("Duração").selectOption("60");

@@ -84,7 +84,7 @@ describe("Fatia 25A: base visual do design final (D234)", () => {
   test("A4: faixa tracejada no topo e no fim do layout, xadrez só ao fim do herói, todas decorativas e vazias", async () => {
     const faixas = layout.match(/<div className="faixa-tracejada[^"]*" aria-hidden="true" \/>/g) ?? [];
     expect(faixas).toHaveLength(2);
-    expect(layout.indexOf("faixa-tracejada")).toBeLessThan(layout.indexOf("<main"));
+    expect(layout.indexOf("faixa-tracejada")).toBeLessThan(layout.indexOf("<Principal>"));
     expect(layout.lastIndexOf("faixa-tracejada")).toBeGreaterThan(layout.indexOf("<Rodape />"));
     expect(layout).not.toMatch(/className="xadrez"/);
     expect(regra(".faixa-tracejada")).toMatch(/repeating-linear-gradient\(\s*-?\d+deg/);

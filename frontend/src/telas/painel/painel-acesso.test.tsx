@@ -61,7 +61,7 @@ describe("acesso ao painel", () => {
       SESSAO_BARBEIRO,
     );
     expect(screen.getByText("conteúdo do painel")).toBeInTheDocument();
-    expect(doMenu()).toEqual(["Minha agenda", "Agendar cliente", "Alcance", "Novidades", "Notificações"]);
+    expect(doMenu()).toEqual(["Minha agenda", "Agendar cliente", "Alcance", "Novidades", "Notificações", "Voltar ao site"]);
     expect(screen.getByRole("link", { name: "Minha agenda" })).toHaveAttribute("aria-current", "page");
     barbeiro.unmount();
 
@@ -89,6 +89,7 @@ describe("acesso ao painel", () => {
       "Novidades",
       "Notificações",
       "Auditoria",
+      "Voltar ao site",
     ]);
     admin.unmount();
 

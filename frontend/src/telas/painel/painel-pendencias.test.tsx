@@ -85,7 +85,8 @@ describe("pendências de pagamento", () => {
     expect(eventosTabela).toHaveTextContent("SEM_COBRANCA");
     await user.click(within(eventosTabela).getByRole("button", { name: /Marcar como revisado/ }));
     await vi.waitFor(() => expect(screen.queryByRole("table", { name: "Avisos em revisão manual" })).toBeNull());
-    expect(screen.getAllByText("Nada pendente.").length).toBeGreaterThan(0);
+    // sem aviso em revisão a seção inteira some (o desenho não a mostra)
+    expect(screen.queryByRole("heading", { name: "Avisos do gateway em revisão" })).toBeNull();
 
     // devolução: confirma no diálogo e a linha sai da fila
     await user.click(
@@ -111,6 +112,7 @@ describe("pendências de pagamento", () => {
       http.get(`${BFF}/admin/pagamentos/eventos`, () => HttpResponse.json(pagina([]))),
     );
     renderizar(<PainelPendencias />, ADMIN);
-    await vi.waitFor(() => expect(screen.getAllByText("Nada pendente.")).toHaveLength(2));
+    await vi.waitFor(() => expect(screen.getAllByText("Nada pendente.")).toHaveLength(1));
+    expect(screen.queryByRole("heading", { name: "Avisos do gateway em revisão" })).toBeNull();
   });
 });

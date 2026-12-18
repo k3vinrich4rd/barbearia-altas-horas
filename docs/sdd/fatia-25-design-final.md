@@ -246,6 +246,13 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 | A205 | Painel F04, F06, F07 | No computador o painel de convite, de convidar profissional e de reserva manual fica **ao lado da lista** (duas colunas), sem fundo escuro nem foco preso; no celular segue como diálogo. | `fidelidade-pdf.test.tsx` |
 | A206 | `scripts/verificar-no-ar.sh` | A conferência do CORS (passo 3) compara o **nome** do cabeçalho sem diferenciar maiúsculas e o **valor** exato. | `fidelidade-pdf.test.tsx` (roda `scripts/testar-verificar-no-ar.sh`) |
 | A207 | Cabeçalho (E2E) | A 960, 1024, 1100 e 1200 px o menu está acessível (links direto ou pelo botão Menu) e a altura do cabeçalho não muda ao abrir. | `fidelidade-menu.spec.ts` |
+| A208 | Painel sem o chrome do site | Nas rotas `/painel/*` o cabeçalho, o rodapé e a barra "Agendar" do site não aparecem (só a barra de acessibilidade); fora do painel continuam. | `fidelidade-painel.test.tsx` |
+| A209 | Bloco do usuário | A barra do painel traz, embaixo, o nome e o papel ("Eduardo Candido · Dono"), o link "Voltar ao site" e o botão "Sair"; no celular o mesmo bloco fica no menu (E02). | `fidelidade-painel.test.tsx` |
+| A210 | Títulos e campos | O título da tela não tem moldura (só sublinhado no foco) e os campos do painel têm o rótulo pequeno, em caixa alta, DENTRO da caixa, ligado ao campo por `<label>` real. | `fidelidade-painel.test.tsx` |
+| A211 | Reserva manual | O resumo "Serviço + Serviço · 2 horas" e o botão tracejado "+ Adicionar outro serviço"; o campo "DIA E HORA" abre um seletor (14 dias e horas cheias; data e hora nativas só em "Outro dia ou horário"); o Profissional já vem escolhido. | `fidelidade-painel.test.tsx` |
+| A212 | Pendências | Sem paginação com uma página só, sem a seção "Avisos do gateway em revisão" quando não há aviso, e "A DEVOLVER" só no celular. | `fidelidade-painel.test.tsx` |
+| A213 | Serviços e preços | A tela de Cadastros abre em "Serviços e preços" com a tabela Serviço, Duração, Preço, Soma com outro e Ativo, e o painel "Novo serviço" ao lado, sempre aberto. | `fidelidade-painel.test.tsx` |
+| A214 | Cabeçalho no celular | Nas telas do painel (menos a agenda) o topo "Altas Horas" some e o título vira a barra com o contexto; só a agenda tem "Altas Horas · Painel". | `fidelidade-painel.test.tsx` |
 
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.

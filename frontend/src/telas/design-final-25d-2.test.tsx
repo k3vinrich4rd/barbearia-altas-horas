@@ -524,10 +524,10 @@ describe("25D-2: Minha agenda do barbeiro (E12, F07)", () => {
     const itens = within(lista).getAllByRole("listitem");
     const lucia = itens.find((i) => i.textContent?.includes("Lúcia Teste"))!;
     expect(lucia).toHaveTextContent("10:00");
-    expect(lucia).toHaveTextContent("Corte Clássico + Barba Completa (2 h) · R$ 75 · marcado pelo site");
+    expect(lucia).toHaveTextContent("Corte + barba (2 h) · R$ 75 · marcado pelo site");
     expect(within(lucia).getByText("PAGO")).toBeInTheDocument();
     const antonio = itens.find((i) => i.textContent?.includes("Seu Antônio"))!;
-    expect(antonio).toHaveTextContent("Corte Clássico · R$ 45 · marcado por você");
+    expect(antonio).toHaveTextContent("Corte · R$ 45 · marcado por você");
     expect(within(antonio).getByText("MARCADO")).toBeInTheDocument();
     expect(within(lista).getAllByText("LIVRE").length).toBeGreaterThan(3);
     expect(screen.getByRole("link", { name: "Agendar para um cliente" })).toHaveAttribute(

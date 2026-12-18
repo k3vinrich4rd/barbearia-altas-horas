@@ -8,7 +8,9 @@ import "@/estilos/design-final.css";
 import "@/estilos/design-final-painel.css";
 import "@/estilos/design-final-painel-2.css";
 import "@/estilos/fidelidade.css";
+import "@/estilos/fidelidade-painel.css";
 import { BarraAgendar } from "@/componentes/BarraAgendar";
+import { Principal, SoForaDoPainel } from "@/componentes/FimDoPainel";
 import { FocoNoTitulo } from "@/componentes/FocoNoTitulo";
 import { Menu } from "@/componentes/Menu";
 import { NavegacaoPorAncora } from "@/componentes/NavegacaoPorAncora";
@@ -83,11 +85,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="faixa-tracejada" aria-hidden="true" />
         <SessaoProvider>
           <PainelDeAcessibilidade />
-          <Menu />
+          <SoForaDoPainel>
+            <Menu />
+          </SoForaDoPainel>
           <FocoNoTitulo />
           <NavegacaoPorAncora />
-          <main id="conteudo">{children}</main>
-          <Rodape />
+          <Principal>{children}</Principal>
+          <SoForaDoPainel>
+            <Rodape />
+          </SoForaDoPainel>
         </SessaoProvider>
         <div className="faixa-tracejada" aria-hidden="true" />
         <BarraAgendar />

@@ -88,7 +88,7 @@ export function NovidadesProvider({ children }: { children: ReactNode }) {
 /** O selo do menu: número E palavra para leitor de tela (nunca só o número solto). Some quando não há novidade. */
 export function SeloDeNovidades() {
   const { naoLidas } = useNovidades();
-  if (naoLidas <= 0) return null;
+  if (!(naoLidas > 0)) return null;
   return (
     <span className="selo-novidades" data-testid="selo-novidades">
       <span aria-hidden="true">{naoLidas > 99 ? "99+" : naoLidas}</span>

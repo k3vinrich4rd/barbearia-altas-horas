@@ -4,12 +4,11 @@
 // guarda as seções e a conta. No computador tudo fica visível, numa linha. Esc fecha e devolve o foco ao botão; trocar de rota fecha.
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { api, chamar } from "@/api/cliente";
-import { desativarNoAparelho, tirarAparelhoNoLogout } from "@/api/push";
 import { IMAGENS } from "@/conteudo/historia";
 import { useSessao } from "./Sessao";
+import { useSair } from "./useSair";
 import { ehPaginaDeTarefa } from "./tipoDePagina";
 
 /** Itens do menu (Fatia 25B, D237; telas A01 e B01): as cinco seções do design final, na ordem da home. "Trajetória" aponta para
@@ -27,7 +26,6 @@ export const mostraAgendarNoTopo = (caminho: string) => !ehPaginaDeTarefa(caminh
 
 export function Menu() {
   const sessao = useSessao();
-  const router = useRouter();
   const caminho = usePathname();
   const equipe = sessao.papeis?.some((p) => p === "ADMIN" || p === "BARBEIRO");
   const [aberto, setAberto] = useState(false);
@@ -49,17 +47,7 @@ export function Menu() {
     return () => document.removeEventListener("keydown", aoTeclar);
   }, [aberto]);
 
-  async function aoSair() {
-    // O barbeiro que sai leva o aparelho junto das notificações (a inscrição é da conta); falha aqui nunca trava o logout.
-    if (sessao.papeis?.some((p) => p === "ADMIN" || p === "BARBEIRO")) {
-      await tirarAparelhoNoLogout(desativarNoAparelho, (endpoint) =>
-        chamar(api().DELETE("/admin/notificacoes/inscricao", { body: { endpoint } })).then(() => undefined),
-      );
-    }
-    await sessao.encerrar();
-    router.push("/");
-    router.refresh();
-  }
+  const aoSair = useSair();
 
   const atual = (href: string) => (caminho === href ? ("page" as const) : undefined);
   const fechar = () => setAberto(false);
