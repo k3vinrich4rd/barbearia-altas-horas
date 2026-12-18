@@ -1,6 +1,6 @@
 "use client";
 // Pendências de pagamento (A48, V8): devoluções a fazer e avisos do gateway em revisão. Só ADMIN.
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { api, chamar } from "@/api/cliente";
 import { formatarCentavos, formatarDataEHora } from "@/api/formato";
 
@@ -12,29 +12,30 @@ import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { Paginacao } from "@/componentes/Paginacao";
 import { usePendencias } from "@/componentes/PendenciasDoPainel";
 import { diaEMes, linkDoWhatsapp, primeiroNome, reais } from "./formatos-25d";
-import { STATUS_DA_COBRANCA, type CobrancaAdmin } from "./tipos";
+import type { CobrancaAdmin } from "./tipos";
 
 const TAMANHO = 10;
-
-function motivoDaPendencia(c: CobrancaAdmin): string {
-  if (c.status === "PAGA_APOS_EXPIRACAO") return "Pago depois do prazo e o horário já tinha outro dono";
-  return c.reserva?.motivoCancelamento
-    ? `Cancelado pela barbearia: ${c.reserva.motivoCancelamento}`
-    : "Cancelado pela barbearia";
-}
 
 const METODO: Record<string, string> = { PIX: "Pix", CARTAO_CREDITO: "Cartão" };
 
 /** "Corte Moderno · R$ 60 · Pix · cancelado em 14/12" (E05, F04). */
-function resumoDaCobranca(c: CobrancaAdmin): string {
-  const partes = [
+function resumoDaCobranca(c: CobrancaAdmin): ReactNode {
+  const partes: ReactNode[] = [
     c.reserva?.servico ?? "Serviço",
     reais(c.valorCentavos),
     c.metodo ? (METODO[c.metodo] ?? c.metodo) : null,
   ];
   if (c.status === "PAGA_APOS_EXPIRACAO") partes.push("pago depois do prazo");
-  else if (c.reserva?.canceladaEm) partes.push(`cancelado em ${diaEMes(c.reserva.canceladaEm)}`);
-  return partes.filter(Boolean).join(" · ");
+  else if (c.reserva?.canceladaEm)
+    partes.push(
+      <>
+        cancelado<span className="so-computador"> pela barbearia</span> em {diaEMes(c.reserva.canceladaEm)}
+      </>,
+    );
+  return partes
+    .filter(Boolean)
+    .flatMap((parte, i) => (i === 0 ? [parte] : [" · ", parte]))
+    .map((parte, i) => <Fragment key={i}>{parte}</Fragment>);
 }
 
 export function PainelPendencias() {
@@ -90,14 +91,23 @@ export function PainelPendencias() {
   const jaRegistrada = envio.erro?.status === 422 && devolvendo !== null;
   return (
     <>
-      <h1>Pendências de pagamento</h1>
-      <p>Devoluções que você precisa fazer e avisos do gateway que pedem revisão.</p>
-      <p>Faça a devolução pelo app do banco e registre aqui. Fica no histórico.</p>
+      <div className="tela-cabecalho">
+        <h1>
+          Pendências<span className="so-computador"> de pagamento</span>
+        </h1>
+        <p className="tela-contexto so-celular">Pagamento</p>
+      </div>
+      <p className="tela-apoio so-celular">
+        Quando a barbearia cancela um horário pago, a devolução aparece aqui, com o contato de quem pagou.
+      </p>
+      <p className="tela-apoio so-computador">Devoluções a fazer quando a barbearia cancela um horário pago</p>
       <div aria-live="polite">{mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}</div>
       {envio.erro && !devolvendo && <AvisoDeErro erro={envio.erro} focar={false} />}
 
       <section aria-labelledby="t-devolver" className="pendencias-secao">
-        <h2 id="t-devolver">Devoluções a fazer</h2>
+        <h2 id="t-devolver" className="so-leitor">
+          Devoluções a fazer
+        </h2>
         <EstadoDaConsulta consulta={cobrancas}>
           {(p) =>
             p.itens.length === 0 ? (
@@ -106,18 +116,15 @@ export function PainelPendencias() {
               <>
                 <ul className="lista pendencia-cartoes" aria-label="Cobranças a devolver">
                   {p.itens.map((c) => (
-                    <li key={c.id} className="item pendencia-cartao">
+                    <li key={c.id} className="item pendencia-cartao" data-aberta="sim">
                       <p className="pendencia-nome">
                         <strong>{c.contato?.nome ?? "Cliente"}</strong>
                         <span className="etiqueta">A DEVOLVER</span>
                       </p>
-                      <p>{resumoDaCobranca(c)}</p>
-                      <p>
-                        {STATUS_DA_COBRANCA[c.status] ?? c.status} · {motivoDaPendencia(c)}
-                      </p>
-                      {c.reserva?.inicio && <p>Reserva: {formatarDataEHora(c.reserva.inicio)}</p>}
-                      <div className="acoes">
+                      <p className="pendencia-resumo">{resumoDaCobranca(c)}</p>
+                      <div className="acoes pendencia-acoes">
                         <Botao
+                          variante="principal"
                           aria-label={`Registrar devolução de ${formatarCentavos(c.valorCentavos)} para ${c.contato?.nome ?? "o cliente"}`}
                           onClick={() => {
                             envio.limparErro();
@@ -149,7 +156,9 @@ export function PainelPendencias() {
       </section>
 
       <section aria-labelledby="t-feitas" className="pendencias-secao">
-        <h2 id="t-feitas">Devoluções feitas</h2>
+        <h2 id="t-feitas" className="so-leitor">
+          Devoluções feitas
+        </h2>
         <EstadoDaConsulta consulta={feitas}>
           {(p) =>
             p.itens.length === 0 ? (
@@ -173,6 +182,8 @@ export function PainelPendencias() {
           }
         </EstadoDaConsulta>
       </section>
+
+      <p className="tela-apoio">Faça a devolução pelo app do banco e registre aqui. Fica no histórico.</p>
 
       <section aria-labelledby="t-eventos" className="pendencias-secao">
         <h2 id="t-eventos">Avisos do gateway em revisão</h2>

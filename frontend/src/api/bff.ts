@@ -48,8 +48,20 @@ export interface EstadoDaSessao {
 export const entrar = (email: string, senha: string) => postar<RespostaLogin>("/api/auth/login", { email, senha });
 export const cadastrarConta = (corpo: Record<string, unknown>) => postar<RespostaLogin>("/api/auth/cadastro", corpo);
 /** Aceita o convite do barbeiro (10B). Sem `senha` quando a conta já existe e está logada (H32). Nunca devolve corpo. */
-export const aceitarConvite = (codigo: string, email: string, senha?: string) =>
-  postar<void>("/api/convite", { codigo, email, ...(senha === undefined ? {} : { senha }) });
+export const aceitarConvite = (
+  codigo: string,
+  email: string,
+  senha?: string,
+  perfil: { nomeExibicao?: string; whatsapp?: string } = {},
+) =>
+  postar<void>("/api/convite", {
+    codigo,
+    email,
+    ...(senha === undefined ? {} : { senha }),
+    // 1.15.0 (E11): o nome que o cliente vai ver e o WhatsApp de atendimento, os dois opcionais
+    ...(perfil.nomeExibicao ? { nomeExibicao: perfil.nomeExibicao } : {}),
+    ...(perfil.whatsapp ? { whatsapp: perfil.whatsapp } : {}),
+  });
 export const sair = () => postar<void>("/api/auth/logout");
 export const lerSessao = () => pedir<EstadoDaSessao>("/api/sessao", { cache: "no-store" });
 export const codigoDoVisitante = (reservaId: string) =>

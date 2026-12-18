@@ -175,7 +175,7 @@ describe("férias e folgas no painel (Fatia 15)", () => {
     await datas(user, "2026-11-25", "2026-11-27");
     expect(screen.getByText("até sexta, 27/11 (o dia inteiro)")).toBeInTheDocument();
     expect(await screen.findByText("Nenhum cliente marcado nesse período.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.click(screen.getByRole("button", { name: "Marcar folga" }));
     expect(await screen.findByText("Folga lançada.")).toBeInTheDocument();
     expect(chamadas.salvos[0]).toMatchObject({
       metodo: "POST",
@@ -189,14 +189,15 @@ describe("férias e folgas no painel (Fatia 15)", () => {
     const { user } = renderizar(<PainelFolgas />, ADMIN);
     const item = (await screen.findByText(/Médico/)).closest("li")!;
     expect(item).toHaveTextContent("de quarta, 25/11 às 09:00 até quarta, 25/11 às 12:00 · Médico");
-    expect(item).toHaveTextContent("Folga · 25 de novembro");
+    expect(item).toHaveTextContent("Folga");
+    expect(item).toHaveTextContent("25 de novembro");
     await user.click(within(item).getByRole("button", { name: /^Editar/ }));
     expect(screen.getByRole("heading", { name: "Editar férias ou folga" })).toBeInTheDocument();
     expect(screen.getByLabelText("Dia inteiro")).not.toBeChecked();
     expect(screen.getByLabelText("Hora do início")).toHaveValue("09:00");
     const fim = screen.getByLabelText("Hora do fim");
     expect(fim).toHaveValue("12:00");
-    expect(screen.getByLabelText("Motivo (opcional)")).toHaveValue("Médico");
+    expect(screen.getByLabelText("Motivo (só você vê)")).toHaveValue("Médico");
     await user.clear(fim);
     await user.type(fim, "15:00");
     servidor.use(
@@ -217,12 +218,12 @@ describe("férias e folgas no painel (Fatia 15)", () => {
   test("FF-8: o motivo para em 200 caracteres (contador 200/200) e a tela lembra de não escrever dado de cliente", async () => {
     servir();
     const { user } = await abrirFormulario();
-    const motivo = screen.getByLabelText("Motivo (opcional)");
+    const motivo = screen.getByLabelText("Motivo (só você vê)");
     await user.click(motivo);
     await user.paste("a".repeat(201));
     expect(motivo).toHaveValue("a".repeat(200));
     expect(screen.getByText("200/200")).toBeInTheDocument();
-    expect(screen.getByText("Só você vê. Não escreva dado de cliente aqui.")).toBeInTheDocument();
+    expect(screen.getByText("Não escreva dado de cliente aqui.")).toBeInTheDocument();
   });
 
   test("FF-11: alguém marcou entre a prévia e o salvar: o 422 FOLGA_COM_RESERVAS mostra o texto final, a lista de conflitos[] do problema e as 3 saídas; nada foi gravado", async () => {
@@ -237,7 +238,7 @@ describe("férias e folgas no painel (Fatia 15)", () => {
     const { user } = await abrirFormulario();
     await datas(user, "2026-11-26", "2026-11-26");
     expect(await screen.findByText("Nenhum cliente marcado nesse período.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.click(screen.getByRole("button", { name: "Marcar folga" }));
     expect(
       await screen.findByText(
         "Há clientes marcados nesse período. Confira a lista abaixo: você pode manter essas reservas ou cancelar uma por uma antes de salvar a folga.",
@@ -271,7 +272,7 @@ describe("férias e folgas no painel (Fatia 15)", () => {
     await datas(user, "2026-11-27", "2026-11-25");
     expect(await screen.findByText("O fim da folga deve ser depois do início.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Salvar e manter os agendamentos" })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.click(screen.getByRole("button", { name: "Marcar folga" }));
     expect(chamadas.previas).toHaveLength(0);
     expect(chamadas.salvos).toHaveLength(0);
   });

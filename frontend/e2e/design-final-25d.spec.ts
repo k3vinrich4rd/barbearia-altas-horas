@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { entrarComoAdmin } from "./apoio";
+import { API_URL, entrarComoAdmin, horarioLivre } from "./apoio";
 
 // Fatia 25D-1 (D-25D-1 a D-25D-8): o painel do design final contra a API real, com o usuário admin de teste que os outros E2E do
 // painel já usam (apoio.ts: ADMIN_EMAIL e as senhas de teste do CI; nenhuma senha real). Menu, agenda do dia, reserva aberta e serviços.
@@ -71,7 +71,11 @@ async function aplicarTema(page: Page, t: (typeof TEMAS)[number]) {
 async function esperarPainel(page: Page, rota: string) {
   await page.goto(rota);
   await expect(page.locator("main :is(h1, h2):visible").first()).toBeVisible();
-  await page.locator("[aria-busy='true']").first().waitFor({ state: "detached", timeout: 30_000 }).catch(() => undefined);
+  await page
+    .locator("[aria-busy='true']")
+    .first()
+    .waitFor({ state: "detached", timeout: 30_000 })
+    .catch(() => undefined);
   await page.waitForLoadState("networkidle");
 }
 
@@ -117,7 +121,6 @@ test("A74: a barra lateral lista o menu na ordem do PDF, com a marca, o nome e o
     "Reserva manual",
     "Pendências",
     "Cadastros",
-    "Equipe",
     "Férias e folgas",
     "Alcance",
     "Novidades",
@@ -145,6 +148,7 @@ test("A76: no celular a barra só aparece em /painel/menu, aberta pelo link Menu
 
 test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confere o menu e cria um serviço que não soma com outro", async ({
   page,
+  request,
 }) => {
   await entrarEmTamanho(page, DESKTOP);
   await esperarPainel(page, "/painel");
@@ -152,21 +156,38 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await expect(numeros).toBeVisible();
   for (const rotulo of ["atendimentos", "pagos", "livres", "devolução pendente"])
     await expect(numeros.getByText(rotulo, { exact: true })).toBeVisible();
-  await expect(page.getByRole("group", { name: "Profissional" }).getByRole("button", { name: "Todos" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(
+    page.getByRole("group", { name: "Profissional" }).getByRole("button", { name: "Todos" }),
+  ).toHaveAttribute("aria-pressed", "true");
 
-  // a reserva aberta: só quando o dia de hoje tem alguma (o banco do E2E pode estar vazio hoje)
+  // a reserva aberta: o teste cria a sua própria reserva (reserva manual) num horário livre da API e abre o cartão dela;
+  // sem cartão o teste falha, em vez de pular
+  const horario = await horarioLivre(request);
+  const servicos: { id: string; nome: string }[] = await (await request.get(`${API_URL}/servicos`)).json();
+  const servico = servicos.find((s) => s.id === horario.servicoId);
+  await page.goto("/painel/reserva-manual");
+  const formulario = page.getByRole("main");
+  await formulario.getByRole("checkbox", { name: new RegExp(servico?.nome ?? "") }).check();
+  const barbeiro = formulario.getByLabel("Barbeiro");
+  if ((await barbeiro.count()) > 0) await barbeiro.selectOption(horario.barbeiroId);
+  await formulario.getByLabel("Dia").fill(horario.dia);
+  await formulario.getByLabel("Horário", { exact: true }).fill(horario.hora);
+  await formulario.getByLabel("Nome do cliente (opcional)").fill(`Reserva A86 ${Date.now()}`);
+  await page.getByRole("button", { name: "Fechar horário" }).click();
+  await expect(page).toHaveURL(new RegExp(`/painel\\?data=${horario.dia}`));
   const cartoes = page.locator("button.grade-cartao");
-  if ((await cartoes.count()) > 0) {
-    await cartoes.first().click();
-    const reserva = page.getByRole("complementary", { name: "Reserva" });
-    await expect(reserva).toBeVisible();
-    await expect(reserva.getByRole("button", { name: "Não compareceu" }).or(reserva.getByRole("button", { name: "Fechar" })).first()).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(reserva).toHaveCount(0);
-  }
+  await expect(cartoes.first()).toBeVisible();
+  await cartoes.first().click();
+  const reserva = page.getByRole("complementary", { name: "Reserva" });
+  await expect(reserva).toBeVisible();
+  await expect(
+    reserva
+      .getByRole("button", { name: "Não compareceu" })
+      .or(reserva.getByRole("button", { name: "Fechar" }))
+      .first(),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(reserva).toHaveCount(0);
 
   // serviço novo que não soma com outro
   const nome = `Serviço E2E 25D ${Date.now()}`;

@@ -57,9 +57,8 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
 
   // 3. cria a senha com o próprio e-mail e entra
   const email = emailUnico("barbeiro-convidado");
-  await barbeiro.getByLabel("Seu e-mail").fill(email);
-  await barbeiro.getByLabel("Senha", { exact: true }).fill(SENHA_DE_TESTE);
-  await barbeiro.getByLabel("Repita a senha").fill(SENHA_DE_TESTE);
+  await barbeiro.getByLabel("E-mail de acesso").fill(email);
+  await barbeiro.getByLabel("Crie sua senha", { exact: true }).fill(SENHA_DE_TESTE);
   await barbeiro.getByRole("button", { name: "Criar meu acesso" }).click();
   await expect(barbeiro).toHaveURL(/\/entrar\?aviso=convite-aceito/);
   await expect(barbeiro.getByText("Senha criada. Entre com seu e-mail e a nova senha.")).toBeVisible();
@@ -77,9 +76,8 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   // 4. o mesmo link não serve de novo (uma frase só, sem dizer o motivo)
   const outraAba = await (await browser.newContext({ baseURL: "http://localhost:3000", locale: "pt-BR" })).newPage();
   await outraAba.goto(link);
-  await outraAba.getByLabel("Seu e-mail").fill(emailUnico("barbeiro-intruso"));
-  await outraAba.getByLabel("Senha", { exact: true }).fill(SENHA_DE_TESTE);
-  await outraAba.getByLabel("Repita a senha").fill(SENHA_DE_TESTE);
+  await outraAba.getByLabel("E-mail de acesso").fill(emailUnico("barbeiro-intruso"));
+  await outraAba.getByLabel("Crie sua senha", { exact: true }).fill(SENHA_DE_TESTE);
   await outraAba.getByRole("button", { name: "Criar meu acesso" }).click();
   await expect(outraAba.getByRole("form", { name: "Criar meu acesso" }).getByRole("alert")).toContainText(
     "Este link não vale mais ou não pode ser usado aqui.",

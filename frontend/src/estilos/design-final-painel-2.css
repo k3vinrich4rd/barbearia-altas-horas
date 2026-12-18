@@ -7,35 +7,154 @@
   --medida-secao-equipe: 24rem;
   --medida-lista-folgas: 14rem;
   --medida-lista-minha-agenda: 40rem;
-  --medida-dia-semana: 3.5rem;
+  --medida-dia-semana: 5rem;
+  --medida-calendario-folgas: 22rem;
+}
+
+/* ---- Cabeçalho das telas (E04 a E13): título à esquerda, contexto à direita ---- */
+.tela-cabecalho {
+  display: flex;
+  gap: var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block-end: var(--space-3);
+  border-block-end: var(--traco-1) solid var(--borda);
+}
+
+.tela-cabecalho h1 {
+  margin: 0;
+}
+
+.tela-contexto {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.tela-apoio {
+  color: var(--texto-suave);
+}
+
+.reserva-rotulo {
+  padding: 0;
+  font-size: var(--tipo-rotulo-tamanho);
+  font-weight: var(--tipo-rotulo-peso);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+  text-transform: uppercase;
+  color: var(--texto-suave);
 }
 
 /* ---- Fechar horário somado (E04, F04, E13, F07) ---- */
-.reserva-soma {
-  display: grid;
-  gap: var(--space-2);
-  justify-items: start;
-  margin-block-end: var(--space-4);
-}
-
-.reserva-soma > button {
-  border-style: dashed;
-}
-
-.reserva-adicionais {
+.reserva-formulario {
   display: grid;
   gap: var(--space-3);
-  width: 100%;
+}
+
+.reserva-servicos {
+  display: grid;
+  gap: var(--space-2);
   margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.servico-cartao {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
   padding: var(--space-3) var(--space-4);
   border: var(--traco-1) solid var(--borda);
+  background: var(--fundo);
+  cursor: pointer;
+}
+
+.servico-cartao[data-marcado="sim"] {
+  border: var(--traco-2) solid var(--texto);
+}
+
+.servico-cartao-texto {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.servico-cartao-duracao {
+  color: var(--texto-suave);
+  font-size: var(--tipo-nota-tamanho);
+}
+
+.servico-cartao input[type="checkbox"] {
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  margin: 0;
+  accent-color: var(--acao-fundo);
+}
+
+.reserva-servicos > button {
+  border-style: dashed;
+  justify-self: stretch;
+  text-align: start;
+}
+
+.reserva-horario {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.reserva-horario > * {
+  margin: 0;
+  min-block-size: var(--space-12);
+}
+
+.reserva-horario-cartao {
+  display: grid;
+  place-items: center;
+  border: var(--traco-2) solid var(--texto);
+  font-weight: var(--tipo-rotulo-peso);
+}
+
+.reserva-horario-campos[hidden] {
+  display: none;
+}
+
+.reserva-rodape-fixo {
+  position: sticky;
+  inset-block-end: 0;
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+  padding-block: var(--space-3);
+  border-block-start: var(--traco-1) solid var(--borda);
+  background: var(--fundo);
 }
 
 .reserva-rodape {
-  margin: 0 0 var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border: var(--traco-1) solid var(--borda-forte);
-  font-weight: var(--tipo-rotulo-peso);
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  min-block-size: var(--space-6);
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.reserva-rodape-horas {
+  color: var(--texto);
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+}
+
+/* O mesmo texto em duas medidas: o do celular (E) e o do computador (F), como nos desenhos. */
+@media (min-width: 60rem) {
+  .so-celular {
+    display: none;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .so-computador {
+    display: none;
+  }
 }
 
 /* ---- Pendências (E05, F04) ---- */
@@ -55,27 +174,45 @@
 
 .pendencia-cartao,
 .equipe-cartao,
-.folgas-cartoes .item {
+.folga-cartao {
   display: grid;
   gap: var(--space-2);
   padding: var(--space-4);
-  border: var(--traco-1) solid var(--borda-forte);
+  border: var(--traco-1) solid var(--borda);
   background: var(--fundo);
+}
+
+.pendencia-cartao[data-aberta],
+.equipe-cartao[data-dono] {
+  border: var(--traco-2) solid var(--texto);
 }
 
 .pendencia-cartao p,
 .equipe-cartao p,
-.folgas-cartoes .item p {
+.folga-cartao p {
   margin: 0;
 }
 
-.pendencia-nome,
-.equipe-nome {
+.pendencia-nome {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
+}
+
+.pendencia-resumo {
+  color: var(--texto-suave);
+}
+
+.pendencia-acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.pendencia-acoes > * {
+  text-align: center;
 }
 
 /* ---- Férias e folgas (E08, F05) ---- */
@@ -84,11 +221,65 @@
   align-content: start;
 }
 
-.folga-titulo {
-  display: flex;
-  flex-wrap: wrap;
+.folgas-cartoes .item {
+  display: grid;
   gap: var(--space-2);
-  align-items: center;
+  padding: 0;
+  border: 0;
+}
+
+.folga-cartao {
+  grid-template-columns: 1fr auto;
+  align-items: start;
+}
+
+.folga-titulo {
+  color: var(--texto-suave);
+}
+
+.folga-calendario-secao {
+  display: grid;
+  gap: var(--space-2);
+  min-height: var(--medida-calendario-folgas);
+  align-content: start;
+}
+
+.folga-semana,
+.folga-calendario {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folga-semana li {
+  text-align: center;
+  color: var(--texto-suave);
+  font-size: var(--tipo-nota-tamanho);
+}
+
+.folga-calendario li {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--space-12);
+  border: var(--traco-1) solid var(--borda);
+}
+
+.folga-calendario li[data-estado="vazio"] {
+  border: 0;
+}
+
+.folga-calendario li[data-estado="sem-atendimento"] {
+  color: var(--texto-apagado);
+}
+
+.folga-calendario li[data-estado="fechado"] {
+  border-color: var(--acao-fundo);
+  background: var(--acao-fundo);
+  color: var(--acao-texto);
+  font-weight: var(--tipo-rotulo-peso);
 }
 
 /* ---- Equipe e convite (E09, E10, F06) ---- */
@@ -99,21 +290,73 @@
   align-content: start;
 }
 
+.equipe-cartao {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+
+.equipe-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-12);
+  block-size: var(--space-12);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: 50%;
+  font-family: var(--font-display);
+}
+
+.equipe-cartao[data-dono] .equipe-avatar {
+  background: var(--acao-fundo);
+  color: var(--acao-texto);
+}
+
+.equipe-acoes {
+  grid-column: 2 / -1;
+}
+
 .equipe-nota {
   margin: 0;
   color: var(--texto-suave);
 }
 
+.equipe-rodape {
+  position: sticky;
+  inset-block-end: 0;
+  display: grid;
+  padding-block: var(--space-3);
+  border-block-start: var(--traco-1) solid var(--borda);
+  background: var(--fundo);
+}
+
 .convite-link {
   padding: var(--space-3);
-  border: var(--traco-2) dashed var(--borda-forte);
+  border: var(--traco-1) dashed var(--borda-forte);
+}
+
+.convite-link-texto {
+  inline-size: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  font-family: var(--font-sans);
+  text-overflow: ellipsis;
+}
+
+.convite-acoes {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.convite-acoes > * {
+  text-align: center;
 }
 
 /* ---- Minha agenda do barbeiro (E12, F07) ---- */
 .agenda-semana {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2);
+  min-height: var(--medida-dia-semana);
 }
 
 .agenda-dia-botao {
@@ -125,8 +368,12 @@
   font-size: var(--tipo-nota-tamanho);
 }
 
+.agenda-dia-botao strong {
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+}
+
 .agenda-dia-botao[aria-pressed="true"] {
-  border-width: var(--traco-3);
   background: var(--acao-fundo);
   color: var(--acao-texto);
 }
@@ -141,4 +388,11 @@
 
 .agenda-corpo[data-minha] {
   min-height: var(--medida-lista-minha-agenda);
+}
+
+/* F07: o barbeiro no computador vê a lista, sem a grade por hora */
+@media (min-width: 60rem) {
+  .agenda-corpo[data-minha] .agenda-grade {
+    display: none;
+  }
 }

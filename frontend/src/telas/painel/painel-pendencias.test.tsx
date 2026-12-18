@@ -74,10 +74,8 @@ describe("pendências de pagamento", () => {
     const linhas = within(tabela).getAllByRole("listitem");
     expect(linhas[0]).toHaveTextContent("Lucas P.");
     expect(linhas[0]).toHaveTextContent("Corte Moderno / Visagismo (Tesoura)");
-    expect(linhas[0]).toHaveTextContent("quinta, 19/11 às 13:00");
-    expect(linhas[0]).toHaveTextContent("Devolução pendente");
-    expect(linhas[0]).toHaveTextContent("Cancelado pela barbearia: barbeiro em curso");
-    expect(linhas[1]).toHaveTextContent("Paga depois do prazo");
+    expect(linhas[0]).toHaveTextContent("A DEVOLVER");
+    expect(linhas[1]).toHaveTextContent("pago depois do prazo");
     expect(screen.getByText("Página 1 de 3")).toBeInTheDocument();
 
     // eventos em revisão: tipo, tentativas e último erro

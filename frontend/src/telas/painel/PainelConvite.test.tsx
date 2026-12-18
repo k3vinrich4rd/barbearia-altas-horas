@@ -37,7 +37,14 @@ describe("convite do barbeiro no painel (Cadastros → Barbeiros)", () => {
     const tabela = await screen.findByRole("table", { name: "Barbeiros" });
     expect(within(tabela).getByText("Sem acesso")).toBeInTheDocument();
 
-    lista(barbeiroAdmin({ id: "b2", nomeExibicao: "Rafa", acesso: "CONVITE_PENDENTE", conviteExpiraEm: "2026-11-20T08:00:00-03:00" }));
+    lista(
+      barbeiroAdmin({
+        id: "b2",
+        nomeExibicao: "Rafa",
+        acesso: "CONVITE_PENDENTE",
+        conviteExpiraEm: "2026-11-20T08:00:00-03:00",
+      }),
+    );
     await user.click(screen.getByRole("button", { name: "Gerar convite para Rafa" }));
 
     const dialogo = await screen.findByRole("dialog", { name: "Convite para Rafa" });
@@ -45,8 +52,7 @@ describe("convite do barbeiro no painel (Cadastros → Barbeiros)", () => {
     expect(within(dialogo).queryByLabelText(/e-mail/i)).not.toBeInTheDocument();
     expect(within(dialogo).getByLabelText("Link do convite")).toHaveValue(`http://localhost:3000/convite#${CODIGO}`);
     expect(within(dialogo).getByRole("button", { name: "Copiar link" })).toBeInTheDocument();
-    expect(within(dialogo).getByText(/Ele aparece só agora\. Vale até .*20\/11 às 08:00/)).toBeInTheDocument();
-    expect(within(dialogo).getByText(/senha nunca vai por mensagem/)).toBeInTheDocument();
+    expect(within(dialogo).getByText(/O link vale uma vez, por 48 horas\. Ele aparece só agora/)).toBeInTheDocument();
     const whatsapp = within(dialogo).getByRole("link", { name: "Enviar pelo WhatsApp" });
     expect(whatsapp.getAttribute("href")).toContain("https://wa.me/?text=");
     expect(decodeURIComponent(whatsapp.getAttribute("href") ?? "")).toContain(`/convite#${CODIGO}`);
@@ -63,7 +69,12 @@ describe("convite do barbeiro no painel (Cadastros → Barbeiros)", () => {
 
   test("A35: 'Revogar' chama DELETE e avisa; barbeiro com acesso ativo ou desligado não tem botão de convite", async () => {
     lista(
-      barbeiroAdmin({ id: "b2", nomeExibicao: "Rafa", acesso: "CONVITE_PENDENTE", conviteExpiraEm: "2026-11-20T08:00:00-03:00" }),
+      barbeiroAdmin({
+        id: "b2",
+        nomeExibicao: "Rafa",
+        acesso: "CONVITE_PENDENTE",
+        conviteExpiraEm: "2026-11-20T08:00:00-03:00",
+      }),
       barbeiroAdmin({ id: "b3", nomeExibicao: "Bia", acesso: "ATIVO", usuarioId: "u3" }),
       barbeiroAdmin({ id: "b4", nomeExibicao: "Caio", acesso: "DESLIGADO", ativo: false }),
     );

@@ -15,6 +15,7 @@ import { MENSAGENS, mensagemDoErro } from "@/api/mensagens";
 import type { components } from "@/api/schema";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
+import { CabecalhoDaTela } from "@/componentes/CabecalhoDaTela";
 import { Campo } from "@/componentes/Campo";
 import { AreaDeTexto, Selecao } from "@/componentes/CamposDoPainel";
 import { Dialogo } from "@/componentes/Dialogo";
@@ -37,6 +38,20 @@ const ORIGEM: Record<Conflito["origem"], string> = {
   MANUAL: "manual",
 };
 
+const MESES_POR_EXTENSO = [
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
+];
 const nomeDoTipo = (t: Folga["tipo"]) => (t === "FERIAS" ? "Férias" : "Folga");
 const ehMeiaNoite = (iso: string) => iso.slice(11, 16) === "00:00";
 const diaDe = (iso: string) => diaNoFuso(new Date(iso));
@@ -69,10 +84,10 @@ export function PainelFolgas() {
   const busca = useSearchParams();
   const barbeiros = useConsulta(() => chamar(api().GET("/admin/barbeiros")), []);
   const [escolhido, setEscolhido] = useState(busca.get("barbeiro") ?? "");
+  const atual = barbeiros.dados?.find((b) => b.id === escolhido) ?? barbeiros.dados?.[0];
   return (
     <>
-      <p className="sobretitulo">Painel</p>
-      <h1>Férias e folgas</h1>
+      <CabecalhoDaTela titulo="Férias e folgas" contexto={atual ? primeiroNome(atual.nomeExibicao) : undefined} />
       <EstadoDaConsulta consulta={barbeiros}>
         {(lista) => {
           const barbeiro = lista.find((b) => b.id === escolhido) ?? lista[0];
@@ -142,7 +157,9 @@ function FolgasDoBarbeiro({ barbeiro }: { barbeiro: BarbeiroAdmin }) {
   return (
     <div className="folgas-painel">
       <section aria-labelledby="t-folgas-lista" className="folgas-lista">
-        <h2 id="t-folgas-lista">De hoje em diante</h2>
+        <h2 id="t-folgas-lista" className="so-leitor">
+          De hoje em diante
+        </h2>
         {salva && (
           <Aviso tipo="sucesso">
             {salva.editada ? "Folga alterada." : "Folga lançada."}
@@ -162,38 +179,43 @@ function FolgasDoBarbeiro({ barbeiro }: { barbeiro: BarbeiroAdmin }) {
           />
         )}
         {removida && <Aviso tipo="sucesso">Folga removida.</Aviso>}
-        <Botao variante="principal" onClick={() => abrir("nova")}>
-          + Marcar folga ou férias
-        </Botao>
         <EstadoDaConsulta consulta={lista}>
-          {(folgas) =>
-            folgas.length === 0 ? (
-              <p>Nenhuma folga de hoje em diante.</p>
-            ) : (
-              <ul className="lista folgas-cartoes">
-                {folgas.map((f) => (
-                  <li key={f.id} className="item">
-                    <CartaoDaFolga folga={f} barbeiro={barbeiro} />
-                    <div className="acoes">
-                      <Botao aria-label={`Editar ${descreverPeriodo(f)}`} onClick={() => abrir(f)}>
-                        Editar
-                      </Botao>
-                      <Botao
-                        aria-label={`Remover ${descreverPeriodo(f)}`}
-                        onClick={() => {
-                          envio.limparErro();
-                          setRemovendo(f);
-                        }}
-                      >
-                        Remover
-                      </Botao>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )
-          }
+          {(folgas) => (
+            <>
+              <CalendarioDeFolgas folgas={folgas} barbeiro={barbeiro} />
+              {folgas.length === 0 ? (
+                <p>Nenhuma folga de hoje em diante.</p>
+              ) : (
+                <ul className="lista folgas-cartoes">
+                  {folgas.map((f) => (
+                    <li key={f.id} className="item">
+                      <CartaoDaFolga folga={f} barbeiro={barbeiro} />
+                      <div className="acoes">
+                        <Botao aria-label={`Editar ${descreverPeriodo(f)}`} onClick={() => abrir(f)}>
+                          Editar
+                        </Botao>
+                        <Botao
+                          aria-label={`Remover ${descreverPeriodo(f)}`}
+                          onClick={() => {
+                            envio.limparErro();
+                            setRemovendo(f);
+                          }}
+                        >
+                          Remover
+                        </Botao>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
         </EstadoDaConsulta>
+        <div className="reserva-rodape-fixo">
+          <Botao variante="principal" onClick={() => abrir("nova")}>
+            + Marcar folga ou férias
+          </Botao>
+        </div>
       </section>
 
       {formulario && (
@@ -238,19 +260,84 @@ function CartaoDaFolga({ folga, barbeiro }: { folga: Folga; barbeiro: BarbeiroAd
   const nome = primeiroNome(barbeiro.nomeExibicao);
   return (
     <>
-      <p className="folga-titulo">
-        <strong>{nomeDoTipo(folga.tipo)}</strong> · {intervaloPorExtenso(primeiro, ultimo)}
-        {inteiro && ` · ${dias} ${dias === 1 ? "dia" : "dias"} de atendimento`}{" "}
+      <div className="folga-cartao">
+        <div>
+          <p>
+            <strong>{nomeDoTipo(folga.tipo)}</strong>
+          </p>
+          <p className="folga-titulo">
+            {intervaloPorExtenso(primeiro, ultimo)}
+            {inteiro && ` · ${dias} ${dias === 1 ? "dia" : "dias"} de atendimento`}
+          </p>
+        </div>
         <span className="etiqueta">FECHADO</span>
-      </p>
-      <p>
+      </div>
+      <p className="equipe-nota">
         {inteiro ? "Nesses dias" : "Nesse período"}, o site não mostra horários {barbeiro.dono ? "do" : "de"} {nome}.
       </p>
-      <p className="campo-ajuda">
-        {descreverPeriodo(folga)}
-        {folga.motivo ? ` · ${folga.motivo}` : ""}
-      </p>
+      {(!inteiro || folga.motivo) && (
+        <p className="campo-ajuda">
+          {!inteiro && descreverPeriodo(folga)}
+          {!inteiro && folga.motivo ? " · " : ""}
+          {folga.motivo}
+        </p>
+      )}
     </>
+  );
+}
+
+const SEMANA_INICIAIS = ["D", "S", "T", "Q", "Q", "S", "S"];
+
+/** O mês do calendário (E08, F05): o do primeiro período marcado de hoje em diante, ou o mês de hoje. */
+function CalendarioDeFolgas({ folgas, barbeiro }: { folgas: Folga[]; barbeiro: BarbeiroAdmin }) {
+  const primeira = [...folgas].sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
+  const mes = (primeira ? diaDe(primeira.inicio) : diaNoFuso(new Date())).slice(0, 7);
+  const [ano, numeroDoMes] = mes.split("-").map(Number);
+  const diasNoMes = new Date(Date.UTC(ano, numeroDoMes, 0)).getUTCDate();
+  const diaDaSemanaDoPrimeiro = new Date(Date.UTC(ano, numeroDoMes - 1, 1)).getUTCDay(); // 0 = domingo
+  const comExpediente = new Set((barbeiro.jornada ?? []).map((j) => j.diaSemana));
+  // os dias fechados: de cada folga, os dias inteiros que ela cobre (o fim é a meia-noite do dia seguinte)
+  const fechados = new Set<string>();
+  for (const f of folgas) {
+    const primeiro = diaDe(f.inicio);
+    const ultimo = ehMeiaNoite(f.inicio) && ehMeiaNoite(f.fim) ? somarDias(diaDe(f.fim), -1) : diaDe(f.fim);
+    for (let d = primeiro; d <= ultimo; d = somarDias(d, 1)) fechados.add(d);
+  }
+  const nomeDoMes = `${MESES_POR_EXTENSO[numeroDoMes - 1]} de ${ano}`;
+  return (
+    <section aria-labelledby="t-calendario" className="folga-calendario-secao">
+      <h2 id="t-calendario" className="reserva-rotulo">
+        {nomeDoMes}
+      </h2>
+      <ul className="folga-semana" aria-hidden="true">
+        {SEMANA_INICIAIS.map((inicial, i) => (
+          <li key={i}>{inicial}</li>
+        ))}
+      </ul>
+      <ol className="folga-calendario" aria-label={`Dias de ${nomeDoMes}`}>
+        {Array.from({ length: diaDaSemanaDoPrimeiro }, (_, i) => (
+          <li key={`v${i}`} aria-hidden="true" data-estado="vazio" />
+        ))}
+        {Array.from({ length: diasNoMes }, (_, i) => {
+          const dia = `${mes}-${String(i + 1).padStart(2, "0")}`;
+          const [a, m, d] = dia.split("-").map(Number);
+          const iso = ((new Date(Date.UTC(a, m - 1, d)).getUTCDay() + 6) % 7) + 1;
+          const estado = fechados.has(dia)
+            ? "fechado"
+            : comExpediente.has(iso) || comExpediente.size === 0
+              ? "aberto"
+              : "sem-atendimento";
+          return (
+            <li key={dia} data-estado={estado}>
+              {i + 1}
+              {estado !== "aberto" && (
+                <span className="so-leitor">{estado === "fechado" ? ", fechado" : ", sem atendimento"}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
@@ -422,12 +509,12 @@ function FormularioDeFolga({
         )}
         <AreaDeTexto
           id="ff-motivo"
-          rotulo="Motivo (opcional)"
+          rotulo="Motivo (só você vê)"
           maxLength={MOTIVO_MAXIMO}
           contador
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
-          ajuda="Só você vê. Não escreva dado de cliente aqui."
+          ajuda="Não escreva dado de cliente aqui."
           erro={motivoLongo ? `O motivo pode ter até ${MOTIVO_MAXIMO} caracteres.` : undefined}
         />
 
@@ -470,11 +557,12 @@ function FormularioDeFolga({
             </>
           ) : (
             <Botao type="submit" variante="principal" disabled={envio.enviando}>
-              Salvar
+              {folga ? "Salvar" : "Marcar folga"}
             </Botao>
           )}
           <Botao onClick={aoFechar}>Voltar</Botao>
         </div>
+        {!folga && <p className="equipe-nota">Nesses dias, o site não mostra os seus horários.</p>}
       </form>
 
       {cancelando && (

@@ -15,6 +15,7 @@ import { Botao } from "@/componentes/Botao";
 import { Campo } from "@/componentes/Campo";
 import { CampoSenha } from "@/componentes/CampoSenha";
 import { useSessao } from "@/componentes/Sessao";
+import { mascararWhatsapp, soNumeros, whatsappComFormatoValido } from "@/api/formato-painel";
 
 const FORMATO_DO_CODIGO = /^[A-Za-z0-9_-]{43}$/;
 /** Só para sobreviver ao desvio "Já tenho conta: entrar" na mesma aba; apagado ao aceitar. */
@@ -55,8 +56,9 @@ export function Convite() {
   const [codigo, setCodigo] = useState<string | null | undefined>(undefined);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [confirmacao, setConfirmacao] = useState("");
-  const [erros, setErros] = useState<Partial<Record<"email" | "senha" | "confirmacao", string>>>({});
+  const [nome, setNome] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [erros, setErros] = useState<Partial<Record<"nome" | "whatsapp" | "email" | "senha", string>>>({});
 
   useEffect(() => {
     // lê o fragmento só no navegador (o servidor nunca o recebe) e o tira da barra de endereço
@@ -68,11 +70,13 @@ export function Convite() {
   const conviteInvalido = erroApi?.code === "CONVITE_INVALIDO";
   const doServidor: typeof erros = {};
   if (erroApi?.code === "VALIDACAO_INVALIDA") {
+    doServidor.nome = erroApi.doCampo("nomeExibicao");
+    doServidor.whatsapp = erroApi.doCampo("whatsapp");
     doServidor.email = erroApi.doCampo("email");
     doServidor.senha = erroApi.doCampo("senha");
   }
   const campos = { ...doServidor, ...erros };
-  const ordem = ["email", "senha", "confirmacao"] as const;
+  const ordem = ["nome", "whatsapp", "email", "senha"] as const;
   const primeiroComErro = ordem.find((c) => campos[c]);
 
   useEffect(() => {
@@ -98,19 +102,26 @@ export function Convite() {
   async function aoEnviar(e: FormEvent) {
     e.preventDefault();
     const novos: typeof erros = {};
+    const nomeDigitado = nome.trim();
+    const numeros = soNumeros(whatsapp);
+    if (!conta && nomeDigitado && (nomeDigitado.length < 2 || nomeDigitado.length > 40))
+      novos.nome = "O nome tem de 2 a 40 letras.";
+    if (!conta && numeros && !whatsappComFormatoValido(numeros))
+      novos.whatsapp = "Digite o DDD e o número (de 10 a 13 números).";
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) novos.email = "Digite o seu e-mail.";
-    if (!conta) {
-      if (!senhaValida(senha)) novos.senha = MENSAGEM_SENHA;
-      else if (confirmacao !== senha) novos.confirmacao = "As duas senhas precisam ser iguais.";
-    }
+    if (!conta && !senhaValida(senha)) novos.senha = MENSAGEM_SENHA;
     setErros(novos);
     if (Object.keys(novos).length > 0 || !codigo) return;
     const ok = await envio.executar(async () => {
-      await aceitarConvite(codigo, email.trim(), conta ? undefined : senha);
+      await aceitarConvite(
+        codigo,
+        email.trim(),
+        conta ? undefined : senha,
+        conta ? {} : { nomeExibicao: nome.trim(), whatsapp: soNumeros(whatsapp) },
+      );
       return true;
     });
     setSenha("");
-    setConfirmacao("");
     if (!ok) return;
     esquecerCodigo();
     setCodigo(null);
@@ -133,26 +144,47 @@ export function Convite() {
 
   return (
     <>
-      <h1>{conta ? "Aceitar convite" : "Criar meu acesso"}</h1>
+      <div className="tela-cabecalho">
+        <h1>{conta ? "Aceitar convite" : "Criar meu acesso"}</h1>
+        <p className="tela-contexto">Convite</p>
+      </div>
       {conta ? (
         <p>
           Isto soma o papel de barbeiro à sua conta. Sua senha não muda. Digite o e-mail da sua conta para confirmar.
           Depois de aceitar, entre de novo para ver o painel.
         </p>
       ) : (
-        <>
-          <p>O Eduardo convidou você para a equipe da Barbearia Altas Horas.</p>
-          <p>
-            Digite o seu e-mail e crie a sua senha: é com eles que você entra no painel. Só você conhece a sua senha.
-            Depois, entre pelo login normal.
-          </p>
-        </>
+        <p className="tela-apoio">
+          O Eduardo convidou você para a equipe da <strong>Barbearia Altas Horas</strong>.
+        </p>
       )}
       <form onSubmit={aoEnviar} noValidate aria-label={conta ? "Aceitar convite" : "Criar meu acesso"}>
         {aviso}
+        {!conta && (
+          <>
+            <Campo
+              id="convite-nome"
+              rotulo="Nome que o cliente vai ver"
+              maxLength={40}
+              autoComplete="name"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              erro={campos.nome}
+            />
+            <Campo
+              id="convite-whatsapp"
+              rotulo="WhatsApp de atendimento (opcional)"
+              inputMode="tel"
+              autoComplete="tel"
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(mascararWhatsapp(e.target.value))}
+              erro={campos.whatsapp}
+            />
+          </>
+        )}
         <Campo
           id="convite-email"
-          rotulo="Seu e-mail"
+          rotulo={conta ? "Seu e-mail" : "E-mail de acesso"}
           type="email"
           autoComplete="username"
           value={email}
@@ -163,21 +195,14 @@ export function Convite() {
           <>
             <CampoSenha
               id="convite-senha"
-              rotulo="Senha"
+              rotulo="Crie sua senha"
               autoComplete="new-password"
               ajuda="De 10 a 72 caracteres (acentos e símbolos contam mais)."
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
               erro={campos.senha}
             />
-            <CampoSenha
-              id="convite-confirmacao"
-              rotulo="Repita a senha"
-              autoComplete="new-password"
-              value={confirmacao}
-              onChange={(e) => setConfirmacao(e.target.value)}
-              erro={campos.confirmacao}
-            />
+            <p className="tela-apoio">Só você conhece a sua senha. Depois, entre pelo login normal.</p>
           </>
         )}
         {envio.esperando && <Aviso tipo="aviso">Muitas tentativas. Tente de novo em {envio.restante} s.</Aviso>}

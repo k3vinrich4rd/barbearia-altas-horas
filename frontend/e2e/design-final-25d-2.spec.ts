@@ -150,10 +150,11 @@ test("A96: o admin fecha um horário de 2 horas com dois serviços pela tela (a 
   await entrarEmTamanho(page, DESKTOP);
   await esperarPainel(page, "/painel/reserva-manual");
   const formulario = page.getByRole("main");
-  await formulario.getByLabel("Serviço", { exact: true }).selectOption(soma.servicos[0].id);
+  await formulario.getByRole("checkbox", { name: new RegExp(soma.servicos[0].nome) }).check();
   await formulario.getByRole("button", { name: "+ Adicionar outro serviço" }).click();
-  await formulario.getByRole("switch", { name: soma.servicos[1].nome }).check();
-  await formulario.getByLabel("Barbeiro").selectOption(soma.barbeiroId);
+  await formulario.getByRole("checkbox", { name: new RegExp(soma.servicos[1].nome) }).check();
+  const barbeiro = formulario.getByLabel("Barbeiro");
+  if ((await barbeiro.count()) > 0) await barbeiro.selectOption(soma.barbeiroId);
   await formulario.getByLabel("Dia").fill(soma.dia);
   await formulario.getByLabel("Horário", { exact: true }).fill(soma.hora);
   await expect(formulario.getByText(/ · 2 h$/)).toBeVisible();
@@ -168,8 +169,9 @@ test("A96: o admin fecha um horário de 2 horas com dois serviços pela tela (a 
   await expect(segunda).toBeVisible();
   await expect(segunda).toContainText("2ª hora");
 
-  // a Equipe tem página própria, no menu
-  await page.getByRole("navigation", { name: "Painel" }).getByRole("link", { name: "Equipe" }).click();
+  // a Equipe tem página própria, a partir de Cadastros (como no desenho F06)
+  await page.goto("/painel/cadastros");
+  await page.getByRole("link", { name: "Equipe: acessos e convites" }).click();
   await expect(page).toHaveURL(/\/painel\/equipe$/);
   await expect(page.getByRole("heading", { name: "Equipe", level: 1 })).toBeVisible();
   await expect(page.getByRole("list", { name: "Equipe" })).toBeVisible();

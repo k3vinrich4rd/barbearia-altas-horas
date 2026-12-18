@@ -1,13 +1,12 @@
 "use client";
 // Convite do barbeiro no painel (Fatia 10B, A35). AGUARDA DESENHO: layout neutro, só com tokens e componentes que existem.
 // O código aparece UMA vez, no diálogo, como link /convite#<codigo> e QR; fechou, só resta "convite pendente até <data>".
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, chamar } from "@/api/cliente";
 import { formatarDataEHora } from "@/api/formato";
 import { useEnvio } from "@/api/hooks";
-import { AvisoDeErro, Aviso } from "@/componentes/Aviso";
+import { AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
-import { CopiarTexto } from "@/componentes/CopiarTexto";
 import { Dialogo } from "@/componentes/Dialogo";
 import { QrPix } from "@/componentes/QrPix";
 import type { BarbeiroAdmin } from "./tipos";
@@ -51,15 +50,27 @@ export function AcoesDeConvite({
   aoMudar,
   aoAvisar,
   rotulos = "cadastros",
+  gerarAoMontar = false,
 }: {
   barbeiro: BarbeiroAdmin;
   /** "equipe" (25D-2): o botão que desfaz o convite se chama "Cancelar convite", como no desenho. */
   rotulos?: "cadastros" | "equipe";
+  /** "Convidar profissional" (25D-2): o barbeiro acabou de ser cadastrado e o convite já nasce aberto. */
+  gerarAoMontar?: boolean;
   aoMudar: () => void;
   aoAvisar: (texto: string) => void;
 }) {
   const envio = useEnvio();
   const [gerado, setGerado] = useState<Gerado | null>(null);
+  const [copiado, setCopiado] = useState(false);
+  const jaGerouAoMontar = useRef(false);
+  useEffect(() => {
+    if (!gerarAoMontar || jaGerouAoMontar.current) return;
+    jaGerouAoMontar.current = true;
+    void gerar();
+    // roda uma vez, quando a linha do barbeiro novo aparece
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gerarAoMontar]);
   const estado = barbeiro.acesso ?? "SEM_CONTA";
   const pendente = estado === "CONVITE_PENDENTE";
   // Só quem ainda não tem acesso ativo e não está desligado do cadastro recebe convite.
@@ -75,8 +86,19 @@ export function AcoesDeConvite({
     setGerado({ link: `${window.location.origin}/convite#${criado.codigo}`, expiraEm: criado.expiraEm });
   }
 
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(gerado?.link ?? "");
+      setCopiado(true);
+    } catch {
+      // sem permissão da área de transferência: o link continua visível para copiar à mão
+      setCopiado(false);
+    }
+  }
+
   function fechar() {
     setGerado(null);
+    setCopiado(false);
     aoMudar();
   }
 
@@ -120,35 +142,40 @@ export function AcoesDeConvite({
       {envio.erro && !gerado && <AvisoDeErro erro={envio.erro} focar={false} />}
       {gerado && (
         <Dialogo titulo={`Convite para ${barbeiro.nomeExibicao}`} aoFechar={fechar}>
-          <Aviso tipo="aviso">
-            O link vale uma vez, por 48 horas. Ele aparece só agora. Vale até {formatarDataEHora(gerado.expiraEm)}.
-            Entregue em pessoa ou pelo WhatsApp. Quem abrir o link digita o próprio e-mail e cria a própria senha; senha
-            nunca vai por mensagem.
-          </Aviso>
           <QrPix
             copiaECola={gerado.link}
             descricao={`QR Code do convite de ${barbeiro.nomeExibicao}: aponte a câmera para abrir o link`}
           />
           <div className="convite-link">
-            <CopiarTexto
+            <label htmlFor={`convite-link-${barbeiro.id}`} className="so-leitor">
+              Link do convite
+            </label>
+            <input
               id={`convite-link-${barbeiro.id}`}
-              rotulo="Link do convite"
-              texto={gerado.link}
-              botao="Copiar link"
+              readOnly
+              value={gerado.link}
+              className="convite-link-texto"
+              onFocus={(e) => e.currentTarget.select()}
             />
           </div>
-          <div className="acoes">
+          <p className="tela-apoio">
+            O link vale uma vez, por 48 horas. Ele aparece só agora: copie ou envie antes de fechar. Se for parar com
+            outra pessoa, é só cancelar e gerar outro.
+          </p>
+          <div className="convite-acoes">
             <a
-              className="botao botao-secundario"
+              className="botao botao-principal"
               href={`https://wa.me/?text=${encodeURIComponent(mensagem)}`}
               target="_blank"
               rel="noopener noreferrer"
             >
               Enviar pelo WhatsApp
             </a>
-            <Botao variante="principal" onClick={fechar}>
-              Fechar
-            </Botao>
+            <Botao onClick={copiar}>Copiar link</Botao>
+            <span role="status" className="copiar-aviso">
+              {copiado ? "Copiado" : ""}
+            </span>
+            <Botao onClick={fechar}>Fechar</Botao>
           </div>
         </Dialogo>
       )}

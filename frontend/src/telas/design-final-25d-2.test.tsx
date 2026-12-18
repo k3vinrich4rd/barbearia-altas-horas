@@ -62,36 +62,43 @@ describe("25D-2: fechar horário com serviços somados (E04, E13, F04, F07)", ()
     );
   }
 
+  const marcar = (user: ReturnType<typeof renderizar>["user"], nome: RegExp) =>
+    user.click(screen.getByRole("checkbox", { name: nome }));
+
   test("A87: marca de 1 a 3 serviços (só os que somam), vê o rodapé com a faixa somada e o POST leva servicoIds e whatsappCliente", async () => {
     const corpos: Record<string, unknown>[] = [];
     reservaManual(corpos);
     const { user } = renderizar(<PainelReservaManual />, ADMIN);
-    expect(await screen.findByRole("heading", { level: 1, name: "Fechar horário do WhatsApp" })).toBeInTheDocument();
-    await screen.findByLabelText("Serviço");
-    await user.selectOptions(screen.getByLabelText("Serviço"), CATALOGO[0].id);
-    await user.selectOptions(screen.getByLabelText("Barbeiro"), BARBEIRO.id);
+    expect(await screen.findByRole("heading", { level: 1, name: "Fechar horário" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Para quem combinou pelo WhatsApp. A reserva já nasce confirmada e sem cobrança."),
+    ).toBeInTheDocument();
+    await screen.findByRole("group", { name: "Serviços" });
+    // sem nada marcado, todos os serviços aparecem como cartões com a duração
+    expect(screen.getByRole("checkbox", { name: /Visagismo/ })).toBeInTheDocument();
+    await marcar(user, /Corte Clássico/);
+    expect(screen.queryByRole("checkbox", { name: /Visagismo/ })).toBeNull();
     await user.type(screen.getByLabelText("Dia"), "2026-12-16");
     await user.type(screen.getByLabelText("Horário"), "15:00");
-    expect(screen.getByText("Qua, 16 · 15:00 às 16:00 · 1 h")).toBeInTheDocument();
+    expect(screen.getByText("Qua, 16 · 15:00")).toBeInTheDocument(); // o cartão do dia e hora
+    expect(screen.getByRole("button", { name: "Trocar" })).toBeInTheDocument();
+    expect(screen.getByText("Qua, 16 · 15:00 às 16:00")).toBeInTheDocument();
+    expect(screen.getByText("1 h")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "+ Adicionar outro serviço" }));
-    const grupo = screen.getByRole("group", { name: "Outros serviços" });
-    // o principal e o que não soma não aparecem na lista; sobram Degradê, Barba e Acabamento
-    expect(
-      within(grupo)
-        .getAllByRole("switch")
-        .map((s) => s.getAttribute("id")),
-    ).toHaveLength(3);
-    expect(within(grupo).queryByLabelText(/Visagismo/)).toBeNull();
-    expect(within(grupo).queryByLabelText(/Corte Clássico/)).toBeNull();
-    await user.click(within(grupo).getByRole("switch", { name: /Barba Completa/ }));
-    expect(screen.getByText("Qua, 16 · 15:00 às 17:00 · 2 h")).toBeInTheDocument();
-    await user.click(within(grupo).getByRole("switch", { name: /Acabamento/ }));
-    expect(screen.getByText("Qua, 16 · 15:00 às 18:00 · 3 h")).toBeInTheDocument();
-    // com 3 serviços, a última caixa fica desligada e sem opção de marcar
-    expect(within(grupo).getByRole("switch", { name: /Degradê/ })).toBeDisabled();
-    await user.click(within(grupo).getByRole("switch", { name: /Acabamento/ }));
-    expect(screen.getByText("Qua, 16 · 15:00 às 17:00 · 2 h")).toBeInTheDocument();
+    // o que não soma não aparece; os que somam mostram "+1 hora"
+    expect(screen.queryByRole("checkbox", { name: /Visagismo/ })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: /Barba Completa.*\+1 hora/ })).toBeInTheDocument();
+    await marcar(user, /Barba Completa/);
+    expect(screen.getByText("Qua, 16 · 15:00 às 17:00")).toBeInTheDocument();
+    expect(screen.getByText("2 h")).toBeInTheDocument();
+    await marcar(user, /Acabamento/);
+    expect(screen.getByText("Qua, 16 · 15:00 às 18:00")).toBeInTheDocument();
+    expect(screen.getByText("3 h")).toBeInTheDocument();
+    // com 3 serviços, os outros ficam desligados
+    expect(screen.getByRole("checkbox", { name: /Degradê/ })).toBeDisabled();
+    await marcar(user, /Acabamento/);
+    expect(screen.getByText("2 h")).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("WhatsApp (opcional)"), "11988880001");
     await user.click(screen.getByRole("button", { name: "Fechar horário" }));
@@ -110,14 +117,12 @@ describe("25D-2: fechar horário com serviços somados (E04, E13, F04, F07)", ()
     const corpos: Record<string, unknown>[] = [];
     reservaManual(corpos);
     const { user } = renderizar(<PainelReservaManual />, ADMIN);
-    await screen.findByLabelText("Serviço");
-    expect(screen.getByRole("button", { name: "+ Adicionar outro serviço" })).toBeDisabled();
-    await user.selectOptions(screen.getByLabelText("Serviço"), MODERNO_SEM_SOMA.id);
-    expect(screen.getByRole("button", { name: "+ Adicionar outro serviço" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "+ Adicionar outro serviço" })).toHaveAccessibleDescription(
-      "Este serviço não soma com outro.",
-    );
-    await user.selectOptions(screen.getByLabelText("Barbeiro"), BARBEIRO.id);
+    await screen.findByRole("group", { name: "Serviços" });
+    expect(screen.queryByRole("button", { name: "+ Adicionar outro serviço" })).toBeNull();
+    await marcar(user, /Visagismo/);
+    const adicionar = screen.getByRole("button", { name: "+ Adicionar outro serviço" });
+    expect(adicionar).toBeDisabled();
+    expect(adicionar).toHaveAccessibleDescription("Este serviço não soma com outro.");
     await user.type(screen.getByLabelText("Dia"), "2026-12-16");
     await user.type(screen.getByLabelText("Horário"), "09:00");
     await user.type(screen.getByLabelText("WhatsApp (opcional)"), "1198");
@@ -135,38 +140,38 @@ describe("25D-2: fechar horário com serviços somados (E04, E13, F04, F07)", ()
     );
   });
 
-  test("A88: o BARBEIRO vê Agendar cliente, o aviso das horas e o próprio nome só; 422 SERVICO_NAO_SOMA tem mensagem clara", async () => {
+  test("A88: o BARBEIRO vê Agendar cliente com o próprio nome no alto, o aviso das horas e o botão Agendar; 422 SERVICO_NAO_SOMA tem mensagem clara", async () => {
     reservaManual([], () => erro(422, "SERVICO_NAO_SOMA"));
     const { user } = renderizar(<PainelReservaManual />, SESSAO_BARBEIRO);
     expect(await screen.findByRole("heading", { level: 1, name: "Agendar cliente" })).toBeInTheDocument();
+    expect(screen.getByText("Carlos")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Fechar horário" })).toBeNull();
-    expect(screen.getByText("Até 3 serviços, 1 hora cada. Sem cobrança pelo site.")).toBeInTheDocument();
-    await screen.findByLabelText("Serviço");
-    expect(screen.getAllByRole("option", { name: BARBEIRO.nomeExibicao })).toHaveLength(1);
-    await user.selectOptions(screen.getByLabelText("Serviço"), CATALOGO[0].id);
+    expect(screen.getByText("Até 3 serviços, 1 hora cada. Só aparecem os seus horários livres.")).toBeInTheDocument();
+    await screen.findByRole("group", { name: "Serviços" });
+    expect(screen.queryByLabelText("Barbeiro")).toBeNull(); // só a própria agenda: não há o que escolher
+    await marcar(user, /Corte Clássico/);
     await user.click(screen.getByRole("button", { name: "+ Adicionar outro serviço" }));
-    await user.click(screen.getByRole("switch", { name: /Barba Completa/ }));
+    await marcar(user, /Barba Completa/);
     await user.type(screen.getByLabelText("Dia"), "2026-12-16");
     await user.type(screen.getByLabelText("Horário"), "15:00");
-    await user.click(screen.getByRole("button", { name: "Agendar cliente" }));
+    await user.click(screen.getByRole("button", { name: "Agendar" }));
     expect(
       await screen.findByText("Esse serviço não soma com outro. Tire-o da lista ou escolha só ele."),
     ).toBeInTheDocument();
   });
 
-  test("A87: trocar o principal por um serviço já marcado como adicional não repete o serviço (achado da revisão do Copilot)", async () => {
+  test("A87: desmarcar o principal faz do próximo serviço o principal, sem repetir nenhum (achado da revisão do Copilot)", async () => {
     const corpos: Record<string, unknown>[] = [];
     reservaManual(corpos);
     const { user } = renderizar(<PainelReservaManual />, ADMIN);
-    await screen.findByLabelText("Serviço");
-    await user.selectOptions(screen.getByLabelText("Serviço"), CATALOGO[0].id);
+    await screen.findByRole("group", { name: "Serviços" });
+    await marcar(user, /Corte Clássico/);
     await user.click(screen.getByRole("button", { name: "+ Adicionar outro serviço" }));
-    await user.click(screen.getByRole("switch", { name: /Barba Completa/ }));
-    await user.selectOptions(screen.getByLabelText("Serviço"), CATALOGO[3].id);
-    await user.selectOptions(screen.getByLabelText("Barbeiro"), BARBEIRO.id);
+    await marcar(user, /Barba Completa/);
+    await marcar(user, /Corte Clássico/); // sai o principal
     await user.type(screen.getByLabelText("Dia"), "2026-12-16");
     await user.type(screen.getByLabelText("Horário"), "15:00");
-    expect(screen.getByText("Qua, 16 · 15:00 às 16:00 · 1 h")).toBeInTheDocument();
+    expect(screen.getByText("Qua, 16 · 15:00 às 16:00")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Fechar horário" }));
     await waitFor(() => expect(corpos[0]).toMatchObject({ servicoId: CATALOGO[3].id }));
     expect(corpos[0]).not.toHaveProperty("servicoIds");
@@ -235,7 +240,7 @@ describe("25D-2: pendências e devoluções (E05, F04)", () => {
     const cartao = within(lista).getByRole("listitem");
     expect(cartao).toHaveTextContent("Paulo Teste");
     expect(cartao).toHaveTextContent("A DEVOLVER");
-    expect(cartao).toHaveTextContent("Corte Clássico · R$ 55 · Pix · cancelado em 14/12");
+    expect(cartao).toHaveTextContent("Corte Clássico · R$ 55 · Pix · cancelado pela barbearia em 14/12");
     expect(within(cartao).getByRole("link", { name: "Falar com Paulo" })).toHaveAttribute(
       "href",
       "https://wa.me/5511988880001",
@@ -278,7 +283,13 @@ describe("25D-2: férias e folgas (E08, F05)", () => {
     );
     const { user } = renderizar(<PainelFolgas />, ADMIN);
     const cartao = (await screen.findByText(/04 a 10 de janeiro/)).closest("li")!;
-    expect(cartao).toHaveTextContent("Férias · 04 a 10 de janeiro · 5 dias de atendimento");
+    expect(cartao).toHaveTextContent("Férias");
+    expect(cartao).toHaveTextContent("04 a 10 de janeiro · 5 dias de atendimento");
+    // o calendário do mês: os dias 4 a 10 fechados, domingo e segunda sem atendimento
+    const calendario = screen.getByRole("list", { name: "Dias de Janeiro de 2027" });
+    expect(calendario.querySelectorAll("li[data-estado='fechado']")).toHaveLength(7);
+    expect(within(calendario).getByText("1")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Janeiro de 2027" })).toBeInTheDocument();
     expect(within(cartao).getByText("FECHADO")).toBeInTheDocument();
     expect(within(cartao).getByText("Nesses dias, o site não mostra horários do Eduardo.")).toBeInTheDocument();
 
@@ -286,7 +297,8 @@ describe("25D-2: férias e folgas (E08, F05)", () => {
     expect(screen.getByRole("heading", { name: "Nova folga ou férias" })).toBeInTheDocument();
     expect(screen.getByLabelText("De")).toBeInTheDocument();
     expect(screen.getByLabelText("Até")).toBeInTheDocument();
-    expect(screen.getByLabelText("Motivo (opcional)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Motivo (só você vê)")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Marcar folga" })).toBeInTheDocument();
   });
 });
 
@@ -378,10 +390,40 @@ describe("25D-2: equipe e convite (E09, E10, F06)", () => {
   });
 });
 
+describe("25D-2: Convidar profissional (E09, F06)", () => {
+  test("A92: o botão pede o nome, cadastra o profissional e já abre o convite com QR e link", async () => {
+    let lista: unknown[] = [
+      barbeiroAdmin({ id: "b-edu", nomeExibicao: "Eduardo Candido", dono: true, acesso: "ATIVO" }),
+    ];
+    const cadastros: Record<string, unknown>[] = [];
+    servidor.use(
+      http.get(`${BFF}/admin/barbeiros`, () => HttpResponse.json(lista)),
+      http.post(`${BFF}/admin/barbeiros`, async ({ request }) => {
+        cadastros.push((await request.json()) as Record<string, unknown>);
+        const novo = barbeiroAdmin({ id: "b-nova", nomeExibicao: "Nina Teste", acesso: "SEM_CONTA" });
+        lista = [...lista, novo];
+        return HttpResponse.json(novo, { status: 201 });
+      }),
+      http.post(`${BFF}/admin/barbeiros/:id/convite`, () =>
+        HttpResponse.json(
+          { codigo: "q3tD7mYb2uVn0pLwXc8sKfHrJ1aZgE5iO9vTyNdB4Mk", expiraEm: "2026-12-17T10:00:00-03:00" },
+          { status: 201 },
+        ),
+      ),
+    );
+    const { user } = renderizar(<PainelEquipe />, ADMIN);
+    await user.click(await screen.findByRole("button", { name: "Convidar profissional" }));
+    await user.type(screen.getByLabelText("Nome do profissional"), "Nina Teste");
+    await user.click(screen.getByRole("button", { name: "Gerar convite" }));
+    await waitFor(() => expect(cadastros).toEqual([{ nomeExibicao: "Nina Teste" }]));
+    expect(await screen.findByRole("dialog", { name: "Convite para Nina Teste" })).toBeInTheDocument();
+  });
+});
+
 describe("25D-2: criar acesso (E11)", () => {
   const CODIGO = "q3tD7mYb2uVn0pLwXc8sKfHrJ1aZgE5iO9vTyNdB4Mk";
 
-  test("A93: /convite diz Criar meu acesso, quem convidou e que só a pessoa conhece a senha; o envio segue com e-mail e senha, sem nome nem WhatsApp", async () => {
+  test("A93: /convite diz Criar meu acesso, quem convidou, pede nome, WhatsApp, e-mail e senha e diz que só a pessoa conhece a senha; o envio leva nome e WhatsApp (contrato 1.15.0)", async () => {
     window.history.replaceState(null, "", `/convite#${CODIGO}`);
     window.sessionStorage.clear();
     const corpos: Record<string, unknown>[] = [];
@@ -393,16 +435,26 @@ describe("25D-2: criar acesso (E11)", () => {
     );
     const { user } = renderizar(<Convite />, ANONIMO);
     expect(await screen.findByRole("heading", { name: "Criar meu acesso" })).toBeInTheDocument();
-    expect(screen.getByText("O Eduardo convidou você para a equipe da Barbearia Altas Horas.")).toBeInTheDocument();
+    expect(screen.getByText(/O Eduardo convidou você para a equipe da/)).toHaveTextContent(
+      "O Eduardo convidou você para a equipe da Barbearia Altas Horas.",
+    );
     expect(screen.getByText(/Só você conhece a sua senha\. Depois, entre pelo login normal\./)).toBeInTheDocument();
-    expect(screen.queryByLabelText(/Nome que o cliente vai ver/)).toBeNull();
-    expect(screen.queryByLabelText(/WhatsApp/)).toBeNull();
-    await user.type(screen.getByLabelText("Seu e-mail"), "novo@exemplo.test");
-    await user.type(screen.getByLabelText("Senha"), "senha-bem-longa-2026");
-    await user.type(screen.getByLabelText("Repita a senha"), "senha-bem-longa-2026");
+    expect(screen.queryByLabelText("Repita a senha")).toBeNull();
+    await user.type(screen.getByLabelText("Nome que o cliente vai ver"), "Bianca Teste");
+    await user.type(screen.getByLabelText("WhatsApp de atendimento (opcional)"), "11900000001");
+    await user.type(screen.getByLabelText("E-mail de acesso"), "novo@exemplo.test");
+    await user.type(screen.getByLabelText("Crie sua senha"), "senha-bem-longa-2026");
     await user.click(screen.getByRole("button", { name: "Criar meu acesso" }));
     await waitFor(() =>
-      expect(corpos).toEqual([{ codigo: CODIGO, email: "novo@exemplo.test", senha: "senha-bem-longa-2026" }]),
+      expect(corpos).toEqual([
+        {
+          codigo: CODIGO,
+          email: "novo@exemplo.test",
+          senha: "senha-bem-longa-2026",
+          nomeExibicao: "Bianca Teste",
+          whatsapp: "11900000001",
+        },
+      ]),
     );
     window.history.replaceState(null, "", "/");
   });
@@ -438,6 +490,13 @@ describe("25D-2: Minha agenda do barbeiro (E12, F07)", () => {
 
   function minhaAgenda() {
     servidor.use(
+      http.get(`${BFF}/admin/minha-jornada`, () =>
+        HttpResponse.json({
+          barbeiroId: BARBEIRO.id,
+          nomeExibicao: BARBEIRO.nomeExibicao,
+          intervalos: [2, 3, 4, 5, 6].map((diaSemana) => ({ diaSemana, horaInicio: "09:00", horaFim: "19:00" })),
+        }),
+      ),
       http.get(`${BFF}/admin/agenda/mes`, () => HttpResponse.json(resumoDoMes("2026-12"))),
       http.get(`${BFF}/admin/agenda/dia`, () => HttpResponse.json(gradeDoDia(DIA, [colunaDoDia([LUCIA, ANTONIO])]))),
     );
@@ -447,10 +506,11 @@ describe("25D-2: Minha agenda do barbeiro (E12, F07)", () => {
     definirBusca(`data=${DIA}`);
     minhaAgenda();
     const { user } = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
-    const semana = await screen.findByRole("group", { name: "Dias da semana" });
+    const semana = await screen.findByRole("group", { name: "Dias de atendimento" });
     const dias = within(semana).getAllByRole("button");
-    expect(dias).toHaveLength(7);
-    expect(dias.map((d) => d.textContent)).toEqual(["SEG14", "TER15", "QUA16", "QUI17", "SEX18", "SÁB19", "DOM20"]);
+    expect(dias).toHaveLength(4);
+    expect(dias.map((d) => d.textContent)).toEqual(["ter15dez", "qua16dez", "qui17dez", "sex18dez"]);
+    expect(screen.getByText("Minha agenda", { selector: "h1" })).toBeInTheDocument();
     expect(within(semana).getByRole("button", { name: "Terça-feira, 15 de dezembro" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -470,10 +530,15 @@ describe("25D-2: Minha agenda do barbeiro (E12, F07)", () => {
     expect(antonio).toHaveTextContent("Corte Clássico · R$ 45 · marcado por você");
     expect(within(antonio).getByText("MARCADO")).toBeInTheDocument();
     expect(within(lista).getAllByText("LIVRE").length).toBeGreaterThan(3);
-    expect(screen.getByRole("link", { name: /Agendar para um cliente/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Agendar para um cliente" })).toHaveAttribute(
       "href",
       `/painel/reserva-manual?data=${DIA}`,
     );
+    expect(
+      screen.getByText(
+        "Você gerencia os seus clientes e horários. Preços e ajustes da casa ficam aos cuidados do Eduardo.",
+      ),
+    ).toBeInTheDocument();
     expect(screen.queryByText("devolução pendente")).toBeNull();
 
     await user.click(within(semana).getByRole("button", { name: "Quarta-feira, 16 de dezembro" }));
@@ -488,7 +553,7 @@ describe("25D-2: Minha agenda do barbeiro (E12, F07)", () => {
     admin.unmount();
     roteador.replace.mockReset();
     renderizar(<MinhaAgendaRota />, SESSAO_BARBEIRO);
-    expect(await screen.findByRole("group", { name: "Dias da semana" })).toBeInTheDocument();
+    expect(await screen.findByRole("group", { name: "Dias de atendimento" })).toBeInTheDocument();
     expect(roteador.replace).not.toHaveBeenCalled();
   });
 });
@@ -526,9 +591,10 @@ describe("25D-2: visual", () => {
     expect(layout).toContain("design-final-painel-2.css");
     const css = readFileSync(resolve(raiz, "src/estilos/design-final-painel-2.css"), "utf8");
     for (const classe of [
-      "reserva-soma",
+      "servico-cartao",
+      "reserva-rodape-fixo",
+      "folga-calendario",
       "pendencia-cartao",
-      "folga-titulo",
       "equipe-cartao",
       "convite-link",
       "agenda-semana",

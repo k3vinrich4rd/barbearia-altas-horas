@@ -17,7 +17,7 @@ test("A59: troca da senha inicial, agenda, cancelar com motivo, devolução, aud
   // 2. admin: a troca da senha inicial vem antes de qualquer tela
   await entrarComoAdmin(page);
   await expect(page.getByRole("navigation", { name: "Painel" })).toBeVisible();
-  for (const item of ["Agenda", "Reserva manual", "Pendências", "Cadastros", "Equipe", "Auditoria", "Alcance"])
+  for (const item of ["Agenda", "Reserva manual", "Pendências", "Cadastros", "Auditoria", "Alcance"])
     await expect(page.getByRole("navigation", { name: "Painel" }).getByRole("link", { name: item })).toBeVisible();
 
   // 3. a agenda do dia da reserva mostra o visitante (confirmado, com a cobrança paga) e nunca e-mail nem CPF
@@ -43,8 +43,7 @@ test("A59: troca da senha inicial, agenda, cancelar com motivo, devolução, aud
   const aDevolver = page.getByRole("list", { name: "Cobranças a devolver" });
   const linha = aDevolver.getByRole("listitem").filter({ hasText: nome });
   await expect(linha).toBeVisible();
-  await expect(linha).toContainText("Devolução pendente");
-  await expect(linha).toContainText("Cancelado pela barbearia: Barbeiro com imprevisto (teste E2E)");
+  await expect(linha).toContainText(/cancelado pela barbearia em \d{2}\/\d{2}/);
   await linha.getByRole("button", { name: /Registrar devolução/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Registrar devolução" }).click();
   await expect(page.getByText("Devolução registrada.")).toBeVisible();
@@ -87,8 +86,9 @@ test("A59: reserva manual do painel trava o horário, aparece na agenda com a et
   await page.goto("/painel/reserva-manual");
   // O rodapé do site também tem uma região "Horário" (PDF, pág. 2): os campos são buscados só dentro do conteúdo principal.
   const formulario = page.getByRole("main");
-  await formulario.getByLabel("Serviço").selectOption({ index: 1 });
-  await formulario.getByLabel("Barbeiro").selectOption(horario.barbeiroId);
+  await formulario.getByRole("checkbox").first().check();
+  const barbeiro = formulario.getByLabel("Barbeiro");
+  if ((await barbeiro.count()) > 0) await barbeiro.selectOption(horario.barbeiroId);
   await formulario.getByLabel("Dia").fill(horario.dia);
   await formulario.getByLabel("Horário", { exact: true }).fill(horario.hora);
   const nome = `Manual E2E ${Date.now()}`;

@@ -92,12 +92,30 @@ const somarMinutos = (hhmm: string, min: number) => {
   return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 };
 
-/** "Qua, 16 · 15:00 às 17:00 · 2 h" (E04, F04): o dia, a faixa somada e as horas. */
-export function rodapeDoHorario(dia: string, hora: string, duracaoMin: number): string {
+/** "Qua, 16 · 15:00" (o cartão do horário, E04 e E13). */
+export function diaEHora(dia: string, hora: string): string {
   const [ano, mes, d] = dia.split("-").map(Number);
   const semana = DIAS_CAPITAL[new Date(Date.UTC(ano, mes - 1, d)).getUTCDay()];
-  const horas = duracaoMin % 60 === 0 ? `${duracaoMin / 60} h` : `${duracaoMin} min`;
-  return `${semana}, ${d} · ${hora} às ${somarMinutos(hora, duracaoMin)} · ${horas}`;
+  return `${semana}, ${d} · ${hora}`;
+}
+
+/** A faixa somada e as horas do rodapé (E04, F04, E13): "Qua, 16 · 15:00 às 17:00" e "2 h". */
+export function faixaEHoras(dia: string, hora: string, duracaoMin: number): { faixa: string; horas: string } {
+  return {
+    faixa: `${diaEHora(dia, hora)} às ${somarMinutos(hora, duracaoMin)}`,
+    horas: duracaoMin % 60 === 0 ? `${duracaoMin / 60} h` : `${duracaoMin} min`,
+  };
+}
+
+/** "Qua, 16 · 15:00 às 17:00 · 2 h": o rodapé em uma linha só. */
+export function rodapeDoHorario(dia: string, hora: string, duracaoMin: number): string {
+  const { faixa, horas } = faixaEHoras(dia, hora, duracaoMin);
+  return `${faixa} · ${horas}`;
+}
+
+/** "1 hora" (ou "+1 hora" quando soma ao principal); fora da hora cheia, "90 min". */
+export function duracaoDoCartao(min: number, soma: boolean): string {
+  return `${soma ? "+" : ""}${duracaoEmTexto(min)}`;
 }
 
 /** Link `wa.me` do número só com dígitos (com ou sem o 55 na frente). */
