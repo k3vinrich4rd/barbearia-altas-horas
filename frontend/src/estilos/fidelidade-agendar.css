@@ -35,14 +35,8 @@
 }
 
 @media (max-width: 59.99rem) {
-  /* o cabeçalho e o rodapé do site saem; o app tem a barra própria */
-  body:has(main[data-fluxo]) .cabecalho,
-  body:has(main[data-fluxo]) .rodape,
-  body:has(main[data-fluxo]) .rodape-enxuto {
-    display: none;
-  }
-
   main[data-fluxo] {
+    display: flow-root; /* a margem do primeiro filho não sobe para o <main>: o topo não anda quando o conteúdo chega (CLS) */
     padding: 0 0 var(--resumo-fixo-reserva);
   }
 
@@ -410,10 +404,10 @@
   /* ---- Barra fixa de baixo ---- */
   main[data-fluxo] ~ .resumo-fixo,
   .resumo-fixo.seu-agendamento {
-    padding: var(--medida-cartao-app) var(--medida-respiro-app) var(--medida-respiro-app);
+    padding: var(--space-3) var(--medida-respiro-app);
     border-block-start: var(--traco-1) solid var(--borda);
     background: var(--superficie);
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
 
   .resumo-fixo.seu-agendamento {
@@ -471,8 +465,8 @@
   }
 
   .resumo-fixo.seu-agendamento {
-    padding-block-start: var(--medida-respiro-app);
-    gap: var(--space-4);
+    padding-block: var(--space-3);
+    gap: var(--space-2);
   }
 
   main[data-fluxo] .cartao-servico {
@@ -868,10 +862,6 @@
 
   main[data-fluxo] .cronometro-barra-cheia {
     border-radius: 0;
-  }
-
-  main[data-fluxo] .cronometro-reserva > .nota {
-    display: none;
   }
 
   main[data-fluxo] .caixa-ultimo-minuto {
