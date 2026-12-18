@@ -1548,3 +1548,16 @@ POST /admin/agendamentos → 201
 ```
 
 O código muda a cada reserva. Mandar o `codigoCurto` no `X-Guest-Token` responde `404 RECURSO_NAO_ENCONTRADO`. Corpo com `codigoCurto` responde `400 CAMPO_DESCONHECIDO`.
+
+## 5j. 4º atendimento (Fatia 25G-2)
+
+**O que muda para quem usa a API:** nada no contrato (continua 1.16.0; o campo é da 1.15.0). Esta fatia trava a regra das telas E03 e F02: o número é a posição da reserva entre as pagas da mesma conta, não um corte grátis. O preço não muda. Sem migração nova.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 765, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.362 de 29.573 instruções (96%) e 1.631 de 1.974 ramos (83%). `redocly lint`: válido (6 avisos já ignorados). `oasdiff` 1.41.0 contra a `main`: nenhuma quebra nova. `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A227 com teste.
+
+O `QuartoAtendimentoIT` (PostgreSQL 18, MockMvc), com três pagas anteriores da Lúcia, leu na grade `GET /admin/agenda/dia?data=2026-12-01`:
+
+- a das 10:00 (corte + barba, 120 min, `precoCentavos` 7500) com `cliente.atendimentos` **4** para o ADMIN e **3** para o barbeiro dela (a falta com o outro profissional fica de fora);
+- a das 15:00 com **5**; uma paga na semana seguinte com **6**, sem mudar o 4 de hoje;
+- visitante e reserva manual com `atendimentos` nulo; conta sem nenhuma paga também nulo, nunca 0;
+- atendimento feito mantém o 4; não compareceu mantém o 5; cancelar uma paga posterior não mexe nesses dois.
