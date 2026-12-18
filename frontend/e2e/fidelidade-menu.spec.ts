@@ -9,7 +9,7 @@ for (const largura of [960, 1024, 1100, 1200]) {
     await page.setViewportSize({ width: largura, height: 800 });
     await page.goto("/");
     const topo = page.locator("header.cabecalho");
-    const botao = topo.getByRole("button", { name: "Menu", exact: true });
+    const botao = topo.locator("button.botao-menu");
     const alturaAntes = (await topo.boundingBox())?.height ?? 0;
     if (await botao.isVisible()) {
       await botao.click();

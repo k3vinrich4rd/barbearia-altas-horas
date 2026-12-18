@@ -23,13 +23,14 @@
 }
 
 @media (min-width: 60rem) {
-  .painel-colunas {
+  /* duas colunas só quando há o painel ao lado: sem ele a lista ocupa a largura toda */
+  .painel-colunas:has(> .painel-lateral) {
     grid-template-columns: minmax(0, 1fr) var(--medida-painel-lateral);
     gap: var(--space-8);
     align-items: start;
   }
 
-  .agenda-corpo[data-minha] {
+  .agenda-corpo:has(> .painel-lateral) {
     grid-template-columns: minmax(0, 1fr) var(--medida-painel-lateral);
     gap: var(--space-8);
     align-items: start;
@@ -96,7 +97,7 @@
 .marca-sub {
   font-size: var(--tipo-micro-tamanho);
   letter-spacing: var(--tipo-rotulo-espacamento);
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 /* ---- Herói (A01, B01) ---- */
@@ -106,7 +107,7 @@
   gap: var(--space-4);
   font-size: var(--tipo-nota-tamanho);
   letter-spacing: var(--tipo-rotulo-espacamento);
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 .heroi-texto .sobretitulo::after {
@@ -143,7 +144,7 @@
 
 .fatos-heroi span {
   font-size: var(--tipo-nota-tamanho);
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 @media (min-width: 60rem) {
@@ -191,18 +192,18 @@
 .secao-apoio {
   font-size: var(--tipo-legenda-tamanho);
   line-height: var(--tipo-subtitulo-altura);
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 .rotulo-secao .numero-secao {
   font-size: var(--tipo-legenda-tamanho);
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 .rotulo-secao {
   font-size: var(--tipo-nota-tamanho);
   letter-spacing: var(--tipo-rotulo-espacamento);
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 .rotulo-secao::after {
@@ -219,7 +220,7 @@
 }
 
 .passos span {
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
   font-size: var(--tipo-nota-tamanho);
 }
 
@@ -231,7 +232,7 @@
 
 .jeito h3 + p {
   font-size: var(--tipo-legenda-tamanho);
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 .jeito-invertido h3 + p {
@@ -240,7 +241,7 @@
 
 .rotulo-jeito {
   font-size: var(--tipo-micro-tamanho);
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 .jeito-invertido .rotulo-jeito {
@@ -279,7 +280,7 @@
 
 .numeros .legenda {
   font-size: var(--tipo-nota-tamanho);
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 .frase {
@@ -288,7 +289,7 @@
 
 .rotulo-frase {
   font-size: var(--tipo-micro-tamanho);
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 /* ---- Tabela de preços (A04, B04): sem cartão de fundo, filete cheio, preço e "Agendar" na mesma linha ---- */
@@ -305,7 +306,7 @@
 
 .tabela-precos .hora {
   font-size: var(--tipo-nota-tamanho);
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 .tabela-precos .linha-servico-nome {

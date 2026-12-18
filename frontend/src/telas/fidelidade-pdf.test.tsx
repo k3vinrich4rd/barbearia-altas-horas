@@ -170,7 +170,7 @@ describe("Fatia 25, passada de fidelidade: painel ao lado da lista (F04, F06, F0
     expect(screen.getByRole("dialog", { name: "Convite" })).toHaveAttribute("aria-modal", "true");
     expect(document.body.querySelector(".dialogo-fundo.painel-lateral")).toBeNull();
     expect(lerFront("src/estilos/fidelidade.css")).toMatch(
-      /@media \(min-width: 60rem\) \{[^@]*\.painel-colunas \{[^}]*grid-template-columns: minmax\(0, 1fr\) var\(--medida-painel-lateral\)/s,
+      /@media \(min-width: 60rem\) \{[^@]*\.painel-colunas:has\(> \.painel-lateral\) \{[^}]*grid-template-columns: minmax\(0, 1fr\) var\(--medida-painel-lateral\)/s,
     );
   });
 });
