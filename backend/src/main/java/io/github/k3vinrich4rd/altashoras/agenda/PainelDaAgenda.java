@@ -196,9 +196,11 @@ public class PainelDaAgenda {
 
     /**
      * Os serviços congelados vêm em quatro arrays na ordem da reserva (V18), na mesma consulta (E6). {@code atendimentos}
-     * (D235, seguimento ii): as reservas pagas da mesma conta (CONFIRMADO, CONCLUIDO e NAO_COMPARECEU) com início
-     * antes desta, mais esta se ela também estiver paga. Sem conta, ou com zero: nulo (o contrato pede mínimo 1). O
-     * BARBEIRO da equipe só conta as reservas com ele mesmo; o ADMIN (dono) vê o total ({@link #selecionar}).
+     * (D235 item ii, fechado na D239): a posição desta reserva entre as pagas da mesma conta. Paga é CONFIRMADO,
+     * CONCLUIDO ou NAO_COMPARECEU. A ordem é {@code (início, id)}, até esta inclusive; dois serviços na mesma linha
+     * contam um, e o preço não entra na conta. Sem conta, ou com zero: nulo (o contrato pede mínimo 1, nunca 0). O
+     * número sai da leitura (não há coluna: cancelar uma paga anterior muda os seguintes). O BARBEIRO da equipe só
+     * conta as reservas com ele mesmo; o ADMIN vê o total da barbearia ({@link #selecionar}).
      */
     static final String SELECIONAR = """
             SELECT r.id, r.codigo_curto, r.status, r.origem, r.servico_id, s.nome AS servico_nome,
@@ -214,7 +216,7 @@ public class PainelDaAgenda {
                    CASE WHEN r.origem = 'CLIENTE' AND r.cliente_id IS NOT NULL THEN
                        NULLIF((SELECT count(*) FROM reserva o
                         WHERE o.cliente_id = r.cliente_id AND o.status IN ('CONFIRMADO', 'CONCLUIDO', 'NAO_COMPARECEU')
-                          AND (o.inicio < r.inicio OR (o.inicio = r.inicio AND o.id < r.id))/*MESMO_BARBEIRO*/)
+                          AND (o.inicio, o.id) < (r.inicio, r.id)/*MESMO_BARBEIRO*/)
                          + CASE WHEN r.status IN ('CONFIRMADO', 'CONCLUIDO', 'NAO_COMPARECEU') THEN 1 ELSE 0 END, 0)
                    END AS atendimentos
             FROM reserva r
