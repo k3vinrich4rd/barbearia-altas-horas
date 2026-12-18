@@ -191,7 +191,7 @@ export function MeusAgendamentos() {
                       <ul className="lista">{historico.map((a) => cartao(a, false))}</ul>
                     </section>
                   )}
-                  <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPagina} />
+                  {p.total > p.tamanho && <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPagina} />}
                 </>
               )
             }
