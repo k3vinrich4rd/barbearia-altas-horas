@@ -70,14 +70,17 @@ export function MeusAgendamentos() {
   // O "Próximo" e os atalhos valem para a conta inteira, não para a página de 10 que está na tela: com mais de uma página, a
   // lista completa vem numa segunda leitura e é ela que se ordena.
   // (a marca fica ligada: trocar de página zera `consulta.dados` por um instante e não pode refazer a leitura completa)
-  const [maisDeUmaPagina, setMaisDeUmaPagina] = useState(false);
+  const [lembrou, setLembrou] = useState(false);
   const totalDaConta = consulta.dados?.total ?? 0;
+  const maisDeUmaPagina = lembrou || totalDaConta > TAMANHO;
   useEffect(() => {
-    if (totalDaConta > TAMANHO) setMaisDeUmaPagina(true);
+    if (totalDaConta > TAMANHO) setLembrou(true);
   }, [totalDaConta]);
   const todas = useConsulta(buscarTodas, [], maisDeUmaPagina);
   // CLS (A56): a lista e o cartão "Atalhos" ficam invisíveis no lugar até a primeira leitura chegar.
-  const revelado = useRevelado(!consulta.carregando && !(maisDeUmaPagina && todas.carregando));
+  const revelado = useRevelado(
+    !consulta.carregando && (!maisDeUmaPagina || todas.dados !== undefined || todas.erro !== undefined),
+  );
 
   useEffect(() => {
     if (consulta.erro?.status === 401) roteador.push("/entrar?voltar=%2Fmeus-agendamentos");
