@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
-/** O WhatsApp opcional da reserva manual (D240) não muda o contrato 1.16.0: o campo existe desde a 1.15.0. */
+/** O WhatsApp opcional da reserva manual (D240) não criou campo: ele existe desde a 1.15.0. A versão subiu para 1.17.0 na 25G-5. */
 class WhatsappOpcionalContratoTest {
 
     private static final Path OPENAPI = Path.of("..", "docs", "contrato", "openapi.yaml").toAbsolutePath().normalize();
@@ -27,13 +27,13 @@ class WhatsappOpcionalContratoTest {
     }
 
     @Test
-    @DisplayName("A234: o contrato continua 1.16.0, whatsappCliente segue opcional, e cadastro e visitante continuam exigindo whatsapp")
+    @DisplayName("A234: whatsappCliente segue opcional, e cadastro e visitante continuam exigindo whatsapp; a versão está em 1.17.0 desde a 25G-5")
     void contratoNaoMuda() throws IOException {
         Map<String, Object> raiz;
         try (Reader r = Files.newBufferedReader(OPENAPI, StandardCharsets.UTF_8)) {
             raiz = new Yaml().load(r);
         }
-        assertThat(mapa(raiz, "info")).containsEntry("version", "1.16.0");
+        assertThat(mapa(raiz, "info")).containsEntry("version", "1.17.0");
 
         Map<String, Object> schemas = mapa(mapa(raiz, "components"), "schemas");
         Map<String, Object> manual = mapa(schemas, "ReservaManualRequest");
