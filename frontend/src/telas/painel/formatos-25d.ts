@@ -24,6 +24,20 @@ export const nomeDosServicos = (a: AgendamentoAdmin) =>
     .map((s) => nomeCurto(s.nome))
     .join(" + ");
 
+/** Nome na grade e na lista do dia (E01, F01): "Corte Degradê / Fade" vira "Degradê"; o clássico, "Corte"; "Barba Completa", "Barba". */
+export function nomeNaGrade(nome: string): string {
+  const base = nomeCurto(nome);
+  const semCorte = base.replace(/^Corte\s+/i, "");
+  if (/^(cl[aá]ssico|social)$/i.test(semCorte)) return "Corte";
+  return semCorte.split(" ")[0] ?? semCorte;
+}
+
+/** "Corte + barba": o primeiro serviço como está, os seguintes em minúsculas (a grade e a lista do dia). */
+export const nomeDosServicosNaGrade = (a: AgendamentoAdmin) =>
+  servicosDaReserva(a)
+    .map((s, i) => (i === 0 ? nomeNaGrade(s.nome) : nomeNaGrade(s.nome).toLowerCase()))
+    .join(" + ");
+
 /** Reserva paga pelo site (a manual nunca tem cobrança). */
 export const estaPaga = (a: AgendamentoAdmin) =>
   a.origem !== "MANUAL" && (a.pagamento?.status === "PAGA" || a.cobrancaStatus === "PAGA");
@@ -64,6 +78,14 @@ export function faixaDaReserva(a: AgendamentoAdmin): string {
   return `${semana}, ${String(d).padStart(2, "0")}/${String(mes).padStart(2, "0")} · ${formatarHora(a.inicio)} às ${formatarHora(a.fim)}`.toUpperCase();
 }
 
+/** "TERÇA, 15/12 · 10:00 ÀS 12:00" (E03, o celular com o dia da semana por extenso). */
+export function faixaLongaDaReserva(a: AgendamentoAdmin): string {
+  const dia = diaNoFuso(new Date(a.inicio));
+  const [ano, mes, d] = dia.split("-").map(Number);
+  const semana = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][new Date(Date.UTC(ano, mes - 1, d)).getUTCDay()];
+  return `${semana}, ${String(d).padStart(2, "0")}/${String(mes).padStart(2, "0")} · ${formatarHora(a.inicio)} às ${formatarHora(a.fim)}`.toUpperCase();
+}
+
 /** "pago às 21:14 de ontem", "pago hoje às 09:00" ou "pago às 21:14 de 14/12". */
 function pagoQuando(iso: string, agora: Date): string {
   const dia = diaNoFuso(new Date(iso));
@@ -75,6 +97,23 @@ function pagoQuando(iso: string, agora: Date): string {
 }
 
 const METODO: Record<string, string> = { PIX: "Pix", CARTAO_CREDITO: "Cartão" };
+
+/** Pagamento do painel no computador (F02): "Pago com Pix" e, abaixo, "ontem, às 21:14"; sem pagamento feito, o estado em palavra. */
+export function pagamentoNoPainel(a: AgendamentoAdmin, agora: Date = new Date()): { titulo: string; quando: string } | null {
+  const p = a.pagamento;
+  if (!p) return null;
+  const metodo = (p.metodo && METODO[p.metodo]) ?? p.metodo ?? "";
+  if (p.status === "PAGA" && p.pagoEm) {
+    const dia = diaNoFuso(new Date(p.pagoEm));
+    const hoje = diaNoFuso(agora);
+    const hora = formatarHora(p.pagoEm);
+    const quando =
+      dia === hoje ? `hoje, às ${hora}` : dia === somarDias(hoje, -1) ? `ontem, às ${hora}` : `em ${dia.slice(8, 10)}/${dia.slice(5, 7)}, às ${hora}`;
+    return { titulo: `Pago com ${metodo}`, quando };
+  }
+  const estado = p.status === "PENDENTE" ? "aguardando pagamento" : p.status.toLowerCase().replace(/_/g, " ");
+  return { titulo: `${metodo} · ${estado}`, quando: "" };
+}
 
 /** "Pix · pago às 21:14 de ontem"; vazio sem `pagamento`. */
 export function pagamentoEmTexto(a: AgendamentoAdmin, agora: Date = new Date()): string | null {
@@ -168,3 +207,19 @@ export function diasDeAtendimento(primeiro: string, ultimo: string, diasComExped
 /** "4º atendimento" quando a conta existe e a API traz o número. */
 export const atendimentoEmTexto = (a: AgendamentoAdmin) =>
   a.cliente.comConta && a.cliente.atendimentos ? `${a.cliente.atendimentos}º atendimento` : null;
+
+/** "Qua, 16/12 · 15:00 às 17:00" (F04: o campo do dia e hora no computador); sem a duração, só "Qua, 16/12 · 15:00". */
+export function diaEHoraComMes(dia: string, hora: string, duracaoMin?: number): string {
+  const [ano, mes, d] = dia.split("-").map(Number);
+  const semana = DIAS_CAPITAL[new Date(Date.UTC(ano, mes - 1, d)).getUTCDay()];
+  const base = `${semana}, ${String(d).padStart(2, "0")}/${String(mes).padStart(2, "0")} · ${hora}`;
+  return duracaoMin ? `${base} às ${somarMinutos(hora, duracaoMin)}` : base;
+}
+
+/** "Corte clássico" / "Acabamento": o nome no resumo dos serviços (F04), sem a parte depois da barra. */
+export function nomeNoResumo(nome: string): string {
+  const [primeiro] = nome.split("/");
+  const limpo = primeiro.trim().replace(/\s*\([^)]*\)/, "");
+  const baixo = limpo.charAt(0).toUpperCase() + limpo.slice(1).toLowerCase();
+  return /^Corte$/i.test(baixo) ? "Corte" : baixo;
+}

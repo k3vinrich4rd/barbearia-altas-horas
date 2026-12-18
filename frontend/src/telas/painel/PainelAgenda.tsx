@@ -6,11 +6,11 @@
 // AGUARDA DESENHO (seção 11 da spec): só componentes e tokens que já existem.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { api, chamar } from "@/api/cliente";
 import { ErroApi } from "@/api/erro";
 import { diaNoFuso, formatarHora, somarDias } from "@/api/formato";
-import { diaIsoDaSemana, formatarDiaPorExtenso, formatarWhatsapp } from "@/api/formato-painel";
+import { diaIsoDaSemana, formatarDiaPorExtenso } from "@/api/formato-painel";
 import { useConsulta, useEnvio } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
@@ -28,10 +28,10 @@ import { useSessao } from "@/componentes/Sessao";
 import { TEXTOS } from "@/conteudo/textos";
 import { CalendarioDoMes, mesDoDia } from "./CalendarioDoMes";
 import { ESTADO_DO_STATUS } from "./estados";
-import { estadoEmTexto, etiquetaDaLista, nomeDosServicos, primeiroNome, reais, estaPaga } from "./formatos-25d";
-import { GradeDoDiaPainel } from "./GradeDoDiaPainel";
+import { etiquetaDaLista, nomeDosServicosNaGrade, primeiroNome, reais, estaPaga } from "./formatos-25d";
+import { GradeDoDiaPainel, TabelaDoProfissional } from "./GradeDoDiaPainel";
 import { ReservaAberta } from "./ReservaAberta";
-import { STATUS_DA_COBRANCA, type AgendamentoAdmin, type GradeDoDia } from "./tipos";
+import { emMinutos, horaCurta, type AgendamentoAdmin, type GradeDoDia } from "./tipos";
 
 export { ESTADO_DO_STATUS };
 
@@ -69,6 +69,18 @@ export function proximosDiasDeAtendimento(hoje: string, expediente: Set<number>,
   }
   if (!dias.includes(aberto)) dias.push(aberto);
   return dias.sort();
+}
+
+/** "Terça, 15 de dezembro" (E01, F01): sem o "-feira" na tela; o leitor de tela ainda ouve o nome completo. */
+function tituloDoDia(dia: string): ReactNode {
+  const [semana, resto] = formatarDiaPorExtenso(dia).split(", ");
+  const curta = semana.replace("-feira", "");
+  return (
+    <>
+      {curta}
+      {curta !== semana && <span className="so-leitor">-feira</span>}, {resto}
+    </>
+  );
 }
 
 /** "Sábado, 19" (E12). */
@@ -225,10 +237,9 @@ export function PainelAgenda() {
     gatilho.current?.focus();
   }
 
-  function itemDaAgenda(item: AgendamentoAdmin) {
+  /** Uma linha da lista do dia (E01, E12, F07): hora, cliente (abre a reserva), serviço e a etiqueta. As ações ficam na reserva aberta. */
+  function linhaDaReserva(item: AgendamentoAdmin) {
     const atual = substituidos[item.id] ?? item;
-    const podeFechar = atual.status === "CONFIRMADO";
-    const podeCancelar = admin && (atual.status === "CONFIRMADO" || atual.status === "AGUARDANDO_PAGAMENTO");
     const nomeId = `${tituloId}-${atual.id}`;
     const etiqueta = etiquetaDaLista(atual);
     const horas = (atual.duracaoMin ?? 60) / 60;
@@ -236,82 +247,128 @@ export function PainelAgenda() {
       <li key={atual.id} className="item agenda-item" data-estado={ESTADO_DO_STATUS[atual.status]}>
         <p className="agenda-linha">
           <span className="hora">{formatarHora(atual.inicio)}</span>
-          <button
-            type="button"
-            className="agenda-abrir"
-            aria-expanded={abertaId === atual.id}
-            aria-controls={abertaId === atual.id ? "reserva-aberta" : undefined}
-            onClick={(e) => abrir(atual, e.currentTarget)}
-          >
-            {atual.cliente.nome}
-          </button>
-          {etiqueta && <span className="selo-origem">{etiqueta}</span>}
-          <EtiquetaDeStatus status={atual.status} />
-          {atual.origem === "MANUAL" && <span className="selo-origem">MANUAL · WHATSAPP</span>}
+          <span className="agenda-linha-texto">
+            <button
+              type="button"
+              className="agenda-abrir"
+              aria-expanded={abertaId === atual.id}
+              aria-controls={abertaId === atual.id ? "reserva-aberta" : undefined}
+              onClick={(e) => abrir(atual, e.currentTarget)}
+            >
+              {atual.cliente.nome}
+            </button>
+            <span id={nomeId} className="agenda-titulo">
+              <strong>{nomeDosServicosNaGrade(atual)}</strong>
+              {horas > 1 ? ` (${horas} h)` : ""}
+              {admin
+                ? `${atual.barbeiro ? ` · ${primeiroNome(atual.barbeiro.nomeExibicao)}` : ""}${atual.origem === "MANUAL" ? " · marcado no painel" : ""}`
+                : ` · ${reais(atual.precoCentavos)} · ${atual.origem === "MANUAL" ? "marcado por você" : "marcado pelo site"}`}
+            </span>
+            {atual.observacao && <span className="agenda-extra">Observação: {atual.observacao}</span>}
+            {atual.motivoCancelamento && <span className="agenda-extra">Motivo: {atual.motivoCancelamento}</span>}
+          </span>
+          {etiqueta && (
+            <span className="selo-origem" data-etiqueta={etiqueta}>
+              {etiqueta}
+            </span>
+          )}
+          {atual.status !== "CONFIRMADO" && <EtiquetaDeStatus status={atual.status} />}
         </p>
-        <p id={nomeId} className="agenda-titulo">
-          <strong>{nomeDosServicos(atual)}</strong>
-          {horas > 1 ? ` (${horas} h)` : ""}
-          {admin
-            ? `${atual.barbeiro ? ` · ${primeiroNome(atual.barbeiro.nomeExibicao)}` : ""} · ${estadoEmTexto(atual)}`
-            : ` · ${reais(atual.precoCentavos)} · ${atual.origem === "MANUAL" ? "marcado por você" : "marcado pelo site"}`}
-        </p>
-        {atual.cliente.whatsapp && <p>WhatsApp: {formatarWhatsapp(atual.cliente.whatsapp)}</p>}
-        {atual.cobrancaStatus && <p>Pagamento: {STATUS_DA_COBRANCA[atual.cobrancaStatus] ?? atual.cobrancaStatus}</p>}
-        {atual.status === "AGUARDANDO_PAGAMENTO" && atual.expiraEm && (
-          <p>Aguardando pagamento até {formatarHora(atual.expiraEm)}.</p>
-        )}
-        {atual.observacao && <p>Observação: {atual.observacao}</p>}
-        {atual.motivoCancelamento && <p>Motivo: {atual.motivoCancelamento}</p>}
-        {(podeFechar || podeCancelar) && (
-          <div className="acoes">
-            {podeFechar && (
-              <>
-                <Botao
-                  variante="principal"
-                  disabled={envio.enviando}
-                  aria-describedby={nomeId}
-                  onClick={() => mudar(atual, "CONCLUIDO")}
-                >
-                  Atendimento feito
-                </Botao>
-                <Botao
-                  disabled={envio.enviando}
-                  aria-describedby={nomeId}
-                  onClick={() => {
-                    envio.limparErro();
-                    setConfirmandoFalta(atual);
-                  }}
-                >
-                  Não compareceu
-                </Botao>
-              </>
-            )}
-            {podeCancelar && (
-              <Botao
-                disabled={envio.enviando}
-                aria-describedby={nomeId}
-                onClick={() => {
-                  envio.limparErro();
-                  setMotivo("");
-                  setCancelando(atual);
-                }}
-              >
-                Cancelar pela barbearia
-              </Botao>
-            )}
-          </div>
-        )}
       </li>
     );
+  }
+
+  /** As linhas do dia por hora: reservas, a 2ª hora das longas ("Ocupado · cliente") e os horários livres do profissional da vez. */
+  function linhasDoDia(dia: GradeDoDia) {
+    const linhas: { hora: string; coluna: number; no: ReactNode }[] = [];
+    dia.colunas.forEach((c, ci) => {
+      c.horarios.forEach((h) => {
+        if (h.situacao === "OCUPADO") {
+          const r = c.agendamentos.find((x) => x.id === h.agendamentoId);
+          if (!r) return;
+          const desde = emMinutos(h.inicio) - emMinutos(formatarHora(r.inicio));
+          if (desde > 0 && desde % 60 !== 0) return; // a grade é de hora cheia; passos menores não ganham linha própria
+          const ordem = Math.floor(desde / 60) + 1;
+          if (ordem === 1) linhas.push({ hora: h.inicio, coluna: ci, no: linhaDaReserva(r) });
+          else
+            linhas.push({
+              hora: h.inicio,
+              coluna: ci,
+              no: (
+                <li key={`c-${r.id}-${h.inicio}`} className="item agenda-item" data-estado="continuacao">
+                  <p className="agenda-linha">
+                    <span className="hora">{h.inicio}</span>
+                    <span className="agenda-linha-texto">
+                      <strong>Ocupado · {r.cliente.nome}</strong>
+                      <span className="agenda-titulo">
+                        {ordem}ª hora{admin && r.barbeiro ? ` · ${primeiroNome(r.barbeiro.nomeExibicao)}` : ""}
+                      </span>
+                    </span>
+                  </p>
+                </li>
+              ),
+            });
+        } else if (h.situacao === "LIVRE" && ci === 0 && h.inicio.endsWith(":00")) {
+          const destino = `/painel/reserva-manual?${new URLSearchParams({ barbeiroId: c.barbeiroId, data: dia.data, hora: h.inicio })}`;
+          linhas.push({
+            hora: h.inicio,
+            coluna: ci,
+            no: (
+              <li key={`l-${c.barbeiroId}-${h.inicio}`} className="item agenda-item agenda-livre" data-estado="livre">
+                <p className="agenda-linha">
+                  <span className="hora">{h.inicio}</span>
+                  {admin ? (
+                    <span className="agenda-linha-texto">
+                      <Link href={destino} aria-label={`Marcar aqui: ${c.nomeExibicao}, ${horaCurta(h.inicio)}`}>
+                        Livre
+                      </Link>
+                      <span className="agenda-titulo">{primeiroNome(c.nomeExibicao)}</span>
+                    </span>
+                  ) : (
+                    <Link className="selo-origem" href={destino}>
+                      LIVRE<span className="so-leitor">, agendar um cliente às {h.inicio}</span>
+                    </Link>
+                  )}
+                </p>
+              </li>
+            ),
+          });
+        }
+      });
+    });
+    return linhas.sort((a, b) => a.hora.localeCompare(b.hora) || a.coluna - b.coluna).map((l) => l.no);
   }
 
   const atualDaGrade = grade.dados ? comSubstituidos(grade.dados, substituidos) : undefined;
   const numeros = atualDaGrade ? numerosDoDia(atualDaGrade) : undefined;
   const filtrado = barbeiros.dados?.find((b) => b.id === barbeiroId);
   const reservaAberta = atualDaGrade?.colunas.flatMap((c) => c.agendamentos).find((a) => a.id === abertaId);
-  const controles = (
-    <>
+  // F02: com a reserva aberta no computador, o título traz só o profissional dela e some o botão do canto
+  const abertaNoComputador =
+    admin && computador ? atualDaGrade?.colunas.find((c) => c.agendamentos.some((a) => a.id === abertaId)) : undefined;
+  const pills = admin && (
+    <div role="group" aria-label="Profissional" className="agenda-filtros">
+      {[{ id: "", nome: "Todos" }, ...(barbeiros.dados ?? []).map((b) => ({ id: b.id, nome: b.nomeExibicao }))].map((f) => (
+        <button
+          key={f.id || "todos"}
+          type="button"
+          className="botao botao-secundario agenda-filtro"
+          aria-pressed={barbeiroId === f.id}
+          aria-label={f.nome}
+          onClick={() => {
+            setBarbeiroId(f.id);
+            irPara(data, f.id);
+          }}
+        >
+          {f.id ? primeiroNome(f.nome) : f.nome}
+        </button>
+      ))}
+    </div>
+  );
+  // Fora do desenho (E01, F01): ir a outro dia e ver o mês ficam sob demanda, recolhidos.
+  const outroDia = (
+    <details className="agenda-outro-dia">
+      <summary>Outro dia</summary>
       <div className="agenda-controles">
         <Botao onClick={() => irPara(hoje)} disabled={data === hoje}>
           Hoje
@@ -323,29 +380,7 @@ export function PainelAgenda() {
           value={data}
           onChange={(e) => DIA_VALIDO.test(e.target.value) && irPara(e.target.value)}
         />
-        {admin && (
-          <div role="group" aria-label="Profissional" className="agenda-filtros">
-            {[
-              { id: "", nome: "Todos" },
-              ...(barbeiros.dados ?? []).map((b) => ({ id: b.id, nome: b.nomeExibicao })),
-            ].map((f) => (
-              <button
-                key={f.id || "todos"}
-                type="button"
-                className="botao botao-secundario agenda-filtro"
-                aria-pressed={barbeiroId === f.id}
-                onClick={() => {
-                  setBarbeiroId(f.id);
-                  irPara(data, f.id);
-                }}
-              >
-                {f.nome}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
-
       <details className="agenda-mes" open>
         <summary>Ver o mês</summary>
         <CalendarioDoMes
@@ -357,7 +392,7 @@ export function PainelAgenda() {
           aoEscolher={(dia) => irPara(dia)}
         />
       </details>
-    </>
+    </details>
   );
   return (
     <>
@@ -367,15 +402,19 @@ export function PainelAgenda() {
           <header className="agenda-cabecalho">
             <div>
               <h2 id={`${tituloId}-dia`} className="agenda-dia">
-                {formatarDiaPorExtenso(data)}
+                {tituloDoDia(data)}
               </h2>
               <p className="agenda-subtitulo">
-                {`${filtrado ? filtrado.nomeExibicao : "Todos os profissionais"} · clique num horário para ver a reserva`}
+                {abertaNoComputador
+                  ? primeiroNome(abertaNoComputador.nomeExibicao)
+                  : `${filtrado ? filtrado.nomeExibicao : "Todos os profissionais"} · clique num horário para ver a reserva`}
               </p>
             </div>
-            <Link href="/painel/reserva-manual" className="botao botao-principal">
-              <span aria-hidden="true">+</span> Fechar horário do WhatsApp
-            </Link>
+            <div className="agenda-acao-principal" hidden={!!abertaNoComputador}>
+              <Link href="/painel/reserva-manual" className="botao botao-principal">
+                <span aria-hidden="true">+</span> Fechar horário do WhatsApp
+              </Link>
+            </div>
           </header>
         </>
       ) : (
@@ -409,11 +448,13 @@ export function PainelAgenda() {
           </h2>
         </>
       )}
-      {admin && (
+      {admin && !abertaNoComputador && (
         <ul className="agenda-numeros" aria-label="Números do dia" aria-busy={!numeros}>
           <li>
             <strong>{numeros ? numeros.atendimentos : "–"}</strong>
-            <span>atendimentos</span>
+            <span>
+              atendimentos<span className="so-computador"> hoje</span>
+            </span>
           </li>
           <li>
             <strong>{numeros ? reais(numeros.pagosCentavos) : "–"}</strong>
@@ -421,17 +462,19 @@ export function PainelAgenda() {
           </li>
           <li>
             <strong>{numeros ? numeros.livres : "–"}</strong>
-            <span>livres</span>
+            <span>
+              <span className="so-computador">horários </span>livres
+            </span>
           </li>
           {admin && (
-            <li>
+            <li className="agenda-numero-devolucao">
               <strong>{pendencias ?? "–"}</strong>
               <span>devolução pendente</span>
             </li>
           )}
         </ul>
       )}
-      {admin && controles}
+      {pills}
 
       <div aria-live="polite">{mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}</div>
       {envio.erro && !cancelando && !confirmandoFalta && (
@@ -444,6 +487,7 @@ export function PainelAgenda() {
         <EstadoDaConsulta consulta={grade}>
           {(dia) => {
             const atual = comSubstituidos(dia, substituidos);
+            const colunaAberta = atual.colunas.find((c) => c.agendamentos.some((a) => a.id === abertaId));
             const itens = atual.colunas
               .flatMap((c) => c.agendamentos)
               .sort((a, b) => a.inicio.localeCompare(b.inicio) || a.id.localeCompare(b.id));
@@ -455,46 +499,16 @@ export function PainelAgenda() {
               >
                 <div className="agenda-colunas">
                   <section aria-labelledby={`${tituloId}-dia`} className="agenda-grade">
-                    <GradeDoDiaPainel grade={atual} admin={admin} acoes={{ abertaId, aoAbrir: abrir }} />
-                  </section>
-                  <section aria-label="Agendamentos do dia">
-                    <h3 className={admin ? undefined : "so-leitor"}>
-                      {admin ? "Agendamentos do dia" : "Minha agenda do dia"}
-                    </h3>
-                    {itens.length === 0 && <p>{TEXTOS.painelSemClientes}</p>}
-                    {admin ? (
-                      itens.length > 0 && (
-                        <ul className="lista agenda-lista">{itens.map((item) => itemDaAgenda(item))}</ul>
-                      )
+                    {admin && computador && colunaAberta ? (
+                      <TabelaDoProfissional coluna={colunaAberta} data={data} acoes={{ abertaId, aoAbrir: abrir }} />
                     ) : (
-                      <ul className="lista agenda-lista">
-                        {[
-                          ...itens.map((item) => ({ hora: formatarHora(item.inicio), item, livre: false })),
-                          ...atual.colunas
-                            .flatMap((c) => c.horarios)
-                            .filter((h) => h.situacao === "LIVRE")
-                            .map((h) => ({ hora: h.inicio, item: null, livre: true })),
-                        ]
-                          .sort((a, b) => a.hora.localeCompare(b.hora))
-                          .map((l) =>
-                            l.item ? (
-                              itemDaAgenda(l.item)
-                            ) : (
-                              <li key={`livre-${l.hora}`} className="item agenda-item agenda-livre" data-estado="livre">
-                                <p className="agenda-linha">
-                                  <span className="hora">{l.hora}</span>
-                                  <Link
-                                    className="selo-origem"
-                                    href={`/painel/reserva-manual?data=${data}&hora=${l.hora}${jornada.dados ? `&barbeiroId=${jornada.dados.barbeiroId}` : ""}`}
-                                  >
-                                    LIVRE<span className="so-leitor">, agendar um cliente às {l.hora}</span>
-                                  </Link>
-                                </p>
-                              </li>
-                            ),
-                          )}
-                      </ul>
+                      <GradeDoDiaPainel grade={atual} admin={admin} acoes={{ abertaId, aoAbrir: abrir }} />
                     )}
+                  </section>
+                  <section aria-label="Agendamentos do dia" className={admin ? "agenda-lista-celular" : undefined}>
+                    <h3 className="so-leitor">{admin ? "Agendamentos do dia" : "Minha agenda do dia"}</h3>
+                    {itens.length === 0 && <p>{TEXTOS.painelSemClientes}</p>}
+                    <ul className="lista agenda-lista">{linhasDoDia(atual)}</ul>
                   </section>
                 </div>
                 {/* PDF, F07: no computador o formulário é o painel ao lado da agenda; no celular continua a tela própria (E13). */}
@@ -532,10 +546,6 @@ export function PainelAgenda() {
           <p className="equipe-nota">
             Você gerencia os seus clientes e horários. Preços e ajustes da casa ficam aos cuidados do Eduardo.
           </p>
-          <details className="agenda-mes">
-            <summary>Outro dia</summary>
-            {controles}
-          </details>
           {!computador && (
             <div className="reserva-rodape-fixo">
               <Link href={`/painel/reserva-manual?data=${data}`} className="botao botao-principal">
@@ -545,6 +555,8 @@ export function PainelAgenda() {
           )}
         </>
       )}
+
+      {outroDia}
 
       {confirmandoFalta && (
         <Dialogo titulo="Registrar que o cliente não compareceu" aoFechar={() => setConfirmandoFalta(null)}>

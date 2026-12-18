@@ -49,7 +49,7 @@ export const SESSAO = {
   visitante: { autenticado: false },
   cliente: { autenticado: true, usuario: { id: "u1", nome: "Lúcia Teste" }, papeis: ["CLIENTE"] },
   admin: { autenticado: true, usuario: { id: "u2", nome: "Eduardo Candido" }, papeis: ["ADMIN"] },
-  barbeiro: { autenticado: true, usuario: { id: "u3", nome: "Rafael Teste" }, papeis: ["BARBEIRO"] },
+  barbeiro: { autenticado: true, usuario: { id: "u3", nome: "Bianca Teste" }, papeis: ["BARBEIRO"] },
 };
 
 /**

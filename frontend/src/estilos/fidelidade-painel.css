@@ -1,0 +1,1480 @@
+/* Fidelidade do painel ao PDF (spec da Fatia 25, critérios A208 em diante; telas E01 a E13 e F01 a F07). Só tokens; medidas novas
+ * têm nome (--medida-*). Importado por último no layout: acerta o que os CSS anteriores do painel deixaram diferente das
+ * imagens de design/telas-versao-final. A barra de acessibilidade (A−, A+, tema, contraste, animação) fica em cima, como em todo o site. */
+:root {
+  --medida-menu-painel: 16rem;
+  --medida-rotulo-campo: 0.6875rem;
+  --medida-titulo-painel: 1.75rem;
+  --medida-titulo-painel-celular: 1.5rem;
+  --medida-numero-painel: 1.5rem;
+  --medida-coluna-hora: 4.5rem;
+  --medida-rodape-painel: 5.5rem;
+  --medida-respiro-painel: 2.5rem;
+  --medida-filtro-painel: 2.25rem;
+  --medida-marca-painel: 1.375rem;
+  --medida-botao-painel: 3.25rem;
+  --medida-numero-celular: 4.625rem;
+  --medida-secao-pendencias-curta: 6rem;
+  --medida-botao-pequeno: 2.75rem;
+  --medida-campo-painel: 4.25rem;
+  --medida-cabecalho-agenda: 4.75rem;
+  --medida-topo-painel-celular: 4.25rem;
+}
+
+/* ---- Chrome do painel: sem cabeçalho nem rodapé do site (A208) ---- */
+main:has(> .painel) {
+  max-width: none;
+  padding: 0;
+}
+
+.painel {
+  gap: 0;
+  align-items: stretch;
+}
+
+/* Foco no título ao trocar de rota: visível, mas sem moldura (A210) */
+.painel-conteudo h1:focus,
+.painel-conteudo h1:focus-visible {
+  outline: 0;
+  text-decoration: underline;
+  text-decoration-thickness: var(--traco-2);
+  text-underline-offset: var(--space-1);
+}
+
+.painel-conteudo h1,
+.tela-cabecalho h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--medida-titulo-painel-celular);
+  line-height: var(--tipo-titulo-secao-altura);
+}
+
+.painel-conteudo > .tela-apoio,
+.painel-conteudo .tela-apoio {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+/* Celular: topo "Altas Horas · Painel", conteúdo com respiro lateral */
+@media (max-width: 59.99rem) {
+  .painel-topo {
+    padding-inline: var(--space-4);
+  }
+
+  .painel-topo a:not(.painel-marca) {
+    padding-inline: 0;
+    font-size: var(--tipo-legenda-tamanho);
+  }
+
+  .painel-conteudo {
+    padding: var(--space-6) var(--space-4) var(--medida-rodape-painel);
+    gap: var(--space-4);
+  }
+
+  /* A tela Menu (E02): os itens, e no fim o usuário com "Voltar ao site" e "Sair" */
+  .painel-menu[data-tela-menu] {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4);
+    min-height: var(--medida-pagina-painel);
+  }
+
+  .painel-menu[data-tela-menu] .painel-menu-titulo {
+    display: flex;
+    gap: var(--space-4);
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block-end: var(--space-3);
+    border-block-end: var(--traco-1) solid var(--borda);
+  }
+
+  .painel-menu[data-tela-menu] .painel-menu-titulo h2 {
+    font-size: var(--medida-titulo-painel-celular);
+  }
+
+  .painel-menu[data-tela-menu] .painel-usuario {
+    display: flex;
+    margin-top: auto;
+    padding-top: var(--space-4);
+    border-top: var(--traco-1) solid var(--borda);
+  }
+
+  .painel-menu[data-tela-menu] .painel-usuario > strong,
+  .painel-menu[data-tela-menu] .painel-usuario > span {
+    display: none;
+  }
+}
+
+@media (min-width: 60rem) {
+  .painel {
+    grid-template-columns: var(--medida-menu-painel) minmax(0, 1fr);
+    gap: 0;
+    min-height: var(--medida-pagina-painel);
+  }
+
+  .painel-menu {
+    top: 0;
+    height: var(--medida-pagina-painel);
+    min-height: 0;
+    padding: var(--space-8) var(--space-4) var(--space-6);
+    border-inline-end: var(--traco-1) solid var(--borda);
+  }
+
+  .painel-menu .painel-marca-lateral {
+    margin: 0 var(--space-2) var(--space-6);
+  }
+
+  .painel-menu .painel-marca {
+    font-size: var(--tipo-subtitulo-tamanho);
+  }
+
+  .painel-menu a {
+    min-height: var(--space-12);
+    font-size: var(--tipo-legenda-tamanho);
+    font-weight: var(--tipo-corpo-peso);
+  }
+
+  .painel-conteudo {
+    padding: var(--space-8) var(--medida-respiro-painel) var(--space-16);
+    gap: var(--space-4);
+  }
+
+  .painel-conteudo h1,
+  .tela-cabecalho h1 {
+    font-size: var(--medida-titulo-painel);
+  }
+
+  .painel-usuario {
+    margin-inline: var(--space-2);
+  }
+}
+
+/* O usuário no pé da barra: nome, papel e as saídas (Voltar ao site e Sair) */
+.painel-usuario strong {
+  font-weight: var(--tipo-corpo-peso);
+  font-size: var(--tipo-nota-tamanho);
+}
+
+.painel-usuario-acoes {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  margin-block-start: var(--space-3);
+}
+
+.painel-usuario-acoes a,
+.painel-usuario-acoes button {
+  min-height: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: var(--tipo-nota-tamanho);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.painel-usuario-acoes a:hover,
+.painel-usuario-acoes button:hover {
+  color: var(--texto);
+}
+
+@media (max-width: 59.99rem) {
+  .painel-usuario-acoes a,
+  .painel-usuario-acoes button {
+    min-height: var(--space-12);
+    font-size: var(--tipo-corpo-tamanho);
+  }
+}
+
+/* ---- Campos do painel (A210): rótulo pequeno, em CAIXA ALTA, DENTRO da caixa e acima do valor ---- */
+.painel-conteudo .campo,
+.painel-lateral .campo {
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda);
+  background: var(--superficie);
+}
+
+.painel-conteudo .campo:focus-within,
+.painel-lateral .campo:focus-within {
+  border-color: var(--borda-forte);
+  outline: var(--traco-2) solid var(--foco);
+  outline-offset: var(--traco-1);
+}
+
+.painel-conteudo .campo label,
+.painel-lateral .campo label {
+  color: var(--texto-apagado);
+  font-size: var(--medida-rotulo-campo);
+  font-weight: var(--tipo-corpo-peso);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+  text-transform: uppercase;
+}
+
+.painel-conteudo .campo input:not([type="checkbox"]):not([type="radio"]),
+.painel-conteudo .campo select,
+.painel-conteudo .campo textarea,
+.painel-lateral .campo input:not([type="checkbox"]):not([type="radio"]),
+.painel-lateral .campo select,
+.painel-lateral .campo textarea {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: 0;
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+.painel-conteudo .campo textarea,
+.painel-lateral .campo textarea {
+  resize: none;
+  min-height: var(--space-6);
+  field-sizing: content;
+}
+
+/* Textos de ajuda longos: o PDF não os tem; ficam ligados ao campo por aria-describedby e aparecem sob demanda (foco no campo) */
+.painel-conteudo .campo .campo-ajuda,
+.painel-lateral .campo .campo-ajuda {
+  display: none;
+  font-size: var(--tipo-nota-tamanho);
+}
+
+.painel-conteudo .campo:focus-within .campo-ajuda,
+.painel-lateral .campo:focus-within .campo-ajuda {
+  display: block;
+}
+
+/* ---- Agenda do dia: celular (E01) e computador (F01) ---- */
+.agenda-cabecalho {
+  align-items: flex-start;
+}
+
+.agenda-dia {
+  margin: 0;
+  font-size: var(--medida-titulo-painel);
+  line-height: var(--tipo-titulo-secao-altura);
+}
+
+.agenda-subtitulo {
+  margin: var(--space-1) 0 0;
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+.agenda-numeros li {
+  min-height: var(--medida-numero-altura);
+  border-color: var(--borda);
+  background: var(--fundo);
+}
+
+.agenda-numeros strong {
+  font-size: var(--medida-numero-painel);
+  line-height: 1;
+}
+
+.agenda-numeros span {
+  color: var(--texto-suave);
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+.agenda-filtros .agenda-filtro {
+  min-height: var(--space-12);
+  border-color: var(--borda);
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+.agenda-filtros .agenda-filtro[aria-pressed="true"] {
+  background: var(--fundo);
+  color: var(--texto);
+  border: var(--traco-2) solid var(--texto);
+}
+
+.agenda-outro-dia {
+  color: var(--texto-suave);
+}
+
+.agenda-outro-dia > summary {
+  min-height: var(--space-12);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* Grade por hora: cartões de contorno; reserva paga com borda forte, marcada com borda fina */
+.grade-do-dia {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.grade-do-dia th,
+.grade-do-dia td {
+  padding: var(--space-2);
+  border-color: var(--borda);
+  vertical-align: top;
+}
+
+.grade-do-dia thead th {
+  padding-block: var(--space-3);
+  font-size: var(--tipo-legenda-tamanho);
+  text-align: start;
+}
+
+.grade-do-dia tbody th {
+  width: var(--medida-coluna-hora);
+  color: var(--texto-suave);
+  font-size: var(--tipo-nota-tamanho);
+  text-align: start;
+}
+
+.grade-do-dia thead th:first-child {
+  width: var(--medida-coluna-hora);
+}
+
+.grade-do-dia td[data-estado="livre"] a {
+  color: var(--texto-apagado);
+  font-size: var(--tipo-nota-tamanho);
+  text-decoration: none;
+}
+
+.grade-do-dia td[data-estado="livre"] a:hover {
+  color: var(--texto);
+  text-decoration: underline;
+}
+
+.grade-cartao {
+  border-color: var(--borda);
+  background: var(--fundo);
+}
+
+.grade-cartao strong {
+  font-size: var(--tipo-legenda-tamanho);
+  font-weight: var(--tipo-corpo-peso);
+}
+
+.grade-cartao[data-pago] {
+  border: var(--traco-2) solid var(--texto);
+}
+
+button.grade-cartao[data-aberta] {
+  border: var(--traco-3) solid var(--texto);
+}
+
+/* Lista do dia: só no celular para o ADMIN (E01); o BARBEIRO a vê nos dois tamanhos (E12, F07) */
+.agenda-lista {
+  gap: 0;
+}
+
+.agenda-lista .agenda-item {
+  padding: var(--space-4) 0;
+  border: 0;
+  border-block-end: var(--traco-1) solid var(--borda);
+  border-radius: 0;
+  background: transparent;
+}
+
+.agenda-lista .agenda-linha {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  margin: 0;
+  max-width: none;
+}
+
+.agenda-lista .agenda-linha .hora {
+  flex: none;
+  min-width: var(--medida-hora-lista);
+  font-size: var(--tipo-subtitulo-tamanho);
+}
+
+.agenda-linha-texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-1);
+}
+
+.agenda-lista .agenda-abrir {
+  justify-self: start;
+  min-height: 0;
+  font-size: var(--tipo-subtitulo-tamanho);
+  font-weight: var(--tipo-corpo-peso);
+  text-decoration: none;
+}
+
+.agenda-lista .agenda-titulo {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.agenda-lista .agenda-titulo strong {
+  font-weight: var(--tipo-corpo-peso);
+}
+
+.agenda-lista .selo-origem,
+.agenda-lista .etiqueta {
+  flex: none;
+  padding: var(--space-1) var(--space-3);
+  border: var(--traco-1) solid var(--texto);
+  border-radius: 0;
+  background: transparent;
+  color: var(--texto);
+  font-size: var(--tipo-nota-tamanho);
+  font-weight: var(--tipo-corpo-peso);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+  text-decoration: none;
+}
+
+.agenda-lista [data-estado="livre"] {
+  color: var(--texto-apagado);
+}
+
+.agenda-lista [data-estado="livre"] .hora,
+.agenda-lista [data-estado="livre"] a:first-child {
+  color: var(--texto-apagado);
+  text-decoration: none;
+}
+
+@media (min-width: 60rem) {
+  .agenda-lista-celular {
+    display: none;
+  }
+}
+
+/* O botão principal da agenda: no celular fica numa barra fixa no pé (E01); no computador, no canto do cabeçalho (F01) */
+.agenda-acao-principal .botao {
+  white-space: nowrap;
+}
+
+@media (max-width: 59.99rem) {
+  .agenda-dia {
+    color: var(--texto-suave);
+    font-family: var(--font-sans);
+    font-size: var(--tipo-legenda-tamanho);
+    font-weight: var(--tipo-rotulo-peso);
+    letter-spacing: var(--tipo-rotulo-espacamento);
+    text-transform: uppercase;
+  }
+
+  .agenda-subtitulo,
+  .agenda-numeros .agenda-numero-devolucao {
+    display: none;
+  }
+
+  .agenda-numeros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .agenda-acao-principal {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 5;
+    padding: var(--space-4);
+    border-block-start: var(--traco-1) solid var(--borda);
+    background: var(--superficie);
+  }
+
+  .agenda-acao-principal .botao {
+    width: 100%;
+    min-height: var(--space-12);
+  }
+}
+
+.painel-menu a[aria-current="page"],
+.painel-menu a {
+  font-weight: var(--tipo-corpo-peso);
+}
+
+.painel-marca,
+.painel-menu .painel-marca {
+  font-size: var(--medida-marca-painel);
+}
+
+.painel-topo a:not(.painel-marca) {
+  text-decoration: none;
+}
+
+.agenda-filtros .agenda-filtro {
+  min-height: var(--medida-filtro-painel);
+  font-weight: var(--tipo-corpo-peso);
+}
+
+.agenda-lista .agenda-linha .hora {
+  font-size: var(--tipo-corpo-tamanho);
+}
+
+.agenda-lista .agenda-abrir {
+  font-size: var(--tipo-corpo-tamanho);
+}
+
+.agenda-lista .agenda-titulo {
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+.agenda-lista .agenda-linha-texto strong {
+  font-weight: var(--tipo-corpo-peso);
+}
+
+.agenda-lista [data-estado="livre"] .agenda-titulo {
+  color: var(--texto-suave);
+}
+
+.agenda-acao-principal .botao {
+  min-height: var(--medida-botao-painel);
+  font-size: var(--tipo-corpo-tamanho);
+}
+
+.agenda-acao-principal .botao span[aria-hidden] {
+  font-size: var(--tipo-subtitulo-tamanho);
+  font-weight: var(--tipo-corpo-peso);
+}
+
+@media (min-width: 60rem) {
+  .agenda-filtros {
+    display: none;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .agenda-dia {
+    font-size: var(--tipo-nota-tamanho);
+  }
+
+  .agenda-numeros,
+  .agenda-numeros li {
+    min-height: var(--medida-numero-celular);
+  }
+
+  .agenda-numeros {
+    gap: var(--space-2);
+  }
+
+  .agenda-numeros li {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .agenda-numeros span {
+    font-size: var(--tipo-nota-tamanho);
+  }
+}
+
+.agenda-filtros .botao.agenda-filtro {
+  min-height: var(--medida-filtro-painel);
+  padding-inline: var(--space-3);
+}
+
+.agenda-numeros li {
+  align-content: space-between;
+}
+
+.agenda-lista .selo-origem,
+.agenda-lista .etiqueta {
+  letter-spacing: var(--traco-2);
+}
+
+.agenda-lista .selo-origem[data-etiqueta="MARCADO"] {
+  border-color: var(--borda-forte);
+  color: var(--texto-suave);
+}
+
+@media (max-width: 59.99rem) {
+  .painel-topo {
+    min-height: var(--medida-topo-painel-celular);
+  }
+
+  .agenda-lista .agenda-item {
+    padding-block: var(--space-3);
+  }
+}
+
+/* ---- Cabeçalho das telas no celular (E02 a E13): a barra com o título e o contexto; só a agenda tem "Altas Horas · Painel" ---- */
+@media (max-width: 59.99rem) {
+  .painel-conteudo > .tela-cabecalho,
+  .reserva-aberta-cabecalho {
+    margin: calc(var(--space-6) * -1) calc(var(--space-4) * -1) var(--space-2);
+    padding: var(--space-4);
+    min-height: var(--medida-topo-painel-celular);
+    align-items: center;
+    border-block-end: var(--traco-1) solid var(--borda);
+  }
+
+  .tela-contexto {
+    font-size: var(--tipo-legenda-tamanho);
+  }
+
+  .painel-topo:not([data-raiz]) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 2;
+    min-height: var(--medida-topo-painel-celular);
+    border: 0;
+  }
+
+  .painel-topo:not([data-raiz]) .painel-marca {
+    display: none;
+  }
+
+  .painel-topo:not([data-raiz]) a {
+    min-width: var(--space-12);
+    justify-content: center;
+    font-size: var(--medida-titulo-painel-celular);
+  }
+
+  .painel:has(.painel-topo:not([data-raiz])) .tela-cabecalho {
+    padding-inline-start: var(--space-12);
+  }
+
+  .painel:has(.painel-menu[data-tela-menu]) .painel-topo,
+  .painel:has(.reserva-aberta) .painel-topo {
+    display: none;
+  }
+}
+
+/* ---- Reserva aberta: no celular é a tela "Reserva · 10:00" (E03); no computador, o painel ao lado da agenda (F02) ---- */
+.reserva-aberta-cabecalho {
+  display: none;
+}
+
+.reserva-aberta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: var(--traco-1) solid var(--borda-forte);
+  background: var(--fundo);
+}
+
+.reserva-aberta > * {
+  margin: 0;
+}
+
+.rv-cliente {
+  display: contents;
+}
+
+.reserva-aberta-topo {
+  order: 1;
+  display: block;
+}
+
+.reserva-aberta h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--tipo-subtitulo-tamanho);
+}
+
+.reserva-aberta-faixa {
+  order: 2;
+  color: var(--texto-suave);
+  font-size: var(--tipo-nota-tamanho);
+  font-weight: var(--tipo-rotulo-peso);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+}
+
+.rv-servicos {
+  order: 3;
+}
+
+.rv-pagamento,
+.rv-obs {
+  order: 4;
+}
+
+.rv-cli {
+  order: 5;
+}
+
+.reserva-aberta-acoes {
+  order: 6;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.reserva-aberta-acoes > :first-child {
+  grid-column: 1 / -1;
+}
+
+.rv-nota {
+  order: 7;
+}
+
+.reserva-aberta-falar {
+  display: none;
+}
+
+.rv-servicos,
+.rv-pagamento,
+.rv-obs,
+.rv-cli {
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda);
+  background: var(--superficie);
+}
+
+.rv-servicos strong {
+  display: block;
+  font-weight: var(--tipo-corpo-peso);
+}
+
+.rv-meta,
+.rv-preco,
+.rv-micro {
+  color: var(--texto-suave);
+  font-size: var(--medida-rotulo-campo);
+  letter-spacing: var(--traco-2);
+  text-transform: uppercase;
+}
+
+.rv-preco::before {
+  content: " · ";
+}
+
+.rv-cli,
+.rv-pagamento > div,
+.rv-obs {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.rv-pagamento p,
+.rv-obs p {
+  margin: 0;
+}
+
+.rv-pagamento .selo-origem {
+  display: none;
+}
+
+.rv-fechar {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  min-width: var(--space-8);
+  min-height: var(--space-8);
+  padding: 0;
+  border: 0;
+}
+
+@media (max-width: 59.99rem) {
+  .painel-conteudo:has(.reserva-aberta) > :not(.agenda-reserva) {
+    display: none;
+  }
+
+  .agenda-corpo:has(.reserva-aberta) > :not(.reserva-aberta) {
+    display: none;
+  }
+
+  .reserva-aberta {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .reserva-aberta-cabecalho {
+    order: 0;
+    display: flex;
+    justify-content: space-between;
+    padding-inline-start: var(--space-12);
+    margin-block-end: var(--space-3);
+  }
+
+  .reserva-aberta-cabecalho strong {
+    font-family: var(--font-display);
+    font-size: var(--medida-titulo-painel-celular);
+  }
+
+  .reserva-aberta-cabecalho span {
+    color: var(--texto-suave);
+  }
+
+  .rv-fechar {
+    inset-block-start: calc(var(--space-6) * -1 + var(--space-2));
+    inset-inline-start: calc(var(--space-4) * -1);
+    inset-inline-end: auto;
+    min-width: var(--space-12);
+    min-height: var(--medida-topo-painel-celular);
+    font-size: var(--medida-titulo-painel-celular);
+  }
+
+  .reserva-aberta-faixa {
+    order: 1;
+    font-size: var(--tipo-nota-tamanho);
+  }
+
+  .rv-cliente {
+    display: block;
+    order: 2;
+    padding: var(--space-4);
+    border: var(--traco-1) solid var(--borda);
+    background: var(--superficie);
+  }
+
+  .reserva-aberta-topo h3 {
+    font-family: var(--font-sans);
+    font-size: var(--tipo-subtitulo-tamanho);
+  }
+
+  .rv-cliente .rv-cli {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--texto-suave);
+    font-size: var(--tipo-legenda-tamanho);
+    text-transform: lowercase;
+  }
+
+  .rv-cli .rv-micro {
+    font-size: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .rv-cli .rv-micro::before {
+    content: " · ";
+  }
+
+  .rv-servicos {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+
+  .rv-servicos strong {
+    grid-column: 1;
+    font-size: var(--tipo-subtitulo-tamanho);
+  }
+
+  .rv-preco {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--texto);
+    font-size: var(--tipo-subtitulo-tamanho);
+    font-weight: var(--tipo-rotulo-peso);
+    letter-spacing: normal;
+  }
+
+  .rv-preco::before {
+    content: none;
+  }
+
+  .rv-meta {
+    grid-column: 1;
+    font-size: var(--tipo-legenda-tamanho);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .rv-pagamento {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .rv-pagamento > div:first-child p:first-child {
+    font-size: var(--tipo-subtitulo-tamanho);
+  }
+
+  .rv-pagamento .rv-micro,
+  .rv-obs .rv-micro {
+    font-size: var(--tipo-legenda-tamanho);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .rv-pagamento .selo-origem {
+    display: inline-block;
+    padding: var(--space-1) var(--space-3);
+    border: var(--traco-1) solid var(--texto);
+    font-size: var(--tipo-nota-tamanho);
+    letter-spacing: var(--traco-2);
+  }
+
+  .reserva-aberta-acoes {
+    order: 5;
+  }
+
+  .reserva-aberta-acoes > :first-child {
+    grid-column: auto;
+  }
+
+  .reserva-aberta-acoes > :last-child:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .rv-nota {
+    order: 6;
+  }
+
+  .reserva-aberta-falar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 5;
+    display: flex;
+    min-height: var(--medida-botao-painel);
+    margin: var(--space-4);
+    background: var(--fundo);
+    font-size: var(--tipo-subtitulo-tamanho);
+  }
+}
+
+/* ---- Tabela do profissional com a reserva aberta (F02) ---- */
+@media (min-width: 60rem) {
+  .agenda-corpo[data-reserva-aberta] {
+    grid-template-columns: minmax(0, 1fr) var(--medida-painel-lateral);
+    gap: var(--space-8);
+  }
+}
+
+.tabela-profissional {
+  border-collapse: collapse;
+}
+
+.tabela-profissional th,
+.tabela-profissional td {
+  padding: var(--space-3) var(--space-3);
+  border: 0;
+  border-block-end: var(--traco-1) solid var(--borda);
+  font-weight: var(--tipo-corpo-peso);
+  vertical-align: middle;
+}
+
+.tabela-profissional thead th {
+  color: var(--texto-apagado);
+  font-size: var(--medida-rotulo-campo);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+  text-transform: uppercase;
+}
+
+.tabela-profissional tbody th {
+  color: var(--texto);
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+.tabela-profissional .agenda-abrir {
+  min-height: 0;
+  font-size: var(--tipo-legenda-tamanho);
+  text-decoration: none;
+}
+
+.tabela-profissional tr[data-aberta] {
+  background: var(--superficie);
+}
+
+.tabela-profissional tr[data-aberta] .agenda-abrir {
+  font-weight: var(--tipo-rotulo-peso);
+}
+
+.tabela-profissional .selo-origem {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: var(--traco-1) solid var(--texto);
+  font-size: var(--medida-rotulo-campo);
+  letter-spacing: var(--traco-2);
+}
+
+.tabela-profissional .selo-origem[data-etiqueta="MARCADO"] {
+  border-color: var(--borda-forte);
+  color: var(--texto-suave);
+}
+
+.tabela-profissional tr[data-estado="livre"] a {
+  color: var(--texto-apagado);
+  text-decoration: none;
+}
+
+.rv-cli {
+  margin: 0;
+}
+
+@media (min-width: 60rem) {
+  .rv-pagamento > .so-celular {
+    display: none;
+  }
+
+  .agenda-corpo[data-reserva-aberta] .reserva-aberta {
+    margin-block-start: calc(var(--medida-cabecalho-agenda) * -1);
+  }
+
+  .reserva-aberta-faixa .so-celular {
+    display: none;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .rv-pagamento > .so-computador {
+    display: none;
+  }
+
+  .reserva-aberta-faixa .so-computador {
+    display: none;
+  }
+
+  .rv-servicos strong,
+  .rv-meta {
+    font-size: var(--tipo-corpo-tamanho);
+  }
+}
+
+.painel-conteudo .botao,
+.painel-lateral .botao {
+  font-weight: 600;
+}
+
+.tabela-profissional .agenda-abrir,
+.tabela-profissional tr[data-aberta] .agenda-abrir {
+  font-weight: var(--tipo-corpo-peso);
+}
+
+.tabela-profissional tr[data-aberta] .agenda-abrir {
+  font-weight: 600;
+}
+
+/* ---- Serviços e preços (F03, E06, E07) ---- */
+.cadastro-servicos {
+  align-items: start;
+}
+
+.tabela-servicos {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela-servicos th,
+.tabela-servicos td {
+  padding: var(--space-4) var(--space-3);
+  border: 0;
+  border-block-end: var(--traco-1) solid var(--borda);
+  font-size: var(--tipo-legenda-tamanho);
+  font-weight: var(--tipo-corpo-peso);
+  text-align: start;
+}
+
+.tabela-servicos thead th {
+  color: var(--texto-apagado);
+  font-size: var(--medida-rotulo-campo);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+  text-transform: uppercase;
+}
+
+.tabela-servicos .agenda-abrir {
+  font-size: var(--tipo-legenda-tamanho);
+  text-decoration: none;
+}
+
+.tabela-servicos tr[data-aberta] {
+  background: var(--superficie);
+}
+
+.tabela-servicos tr[data-ativo="false"] th button,
+.tabela-servicos tr[data-ativo="false"] td {
+  color: var(--texto-apagado);
+}
+
+.cadastro-formulario {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.cadastro-formulario .cadastro-formulario-topo h2 {
+  margin: 0;
+  font-size: var(--tipo-subtitulo-tamanho);
+}
+
+.cadastro-formulario .chave {
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda);
+  background: var(--superficie);
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cadastro-formulario .chave label {
+  flex: 1;
+}
+
+.cadastro-formulario-acoes {
+  display: grid;
+}
+
+.cadastro-formulario-acoes .botao {
+  width: 100%;
+}
+
+.cadastro-mais {
+  color: var(--texto-suave);
+}
+
+.cadastro-mais > summary,
+.cadastro-links a {
+  min-height: var(--space-12);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.cadastro-links {
+  margin: 0;
+}
+
+@media (min-width: 60rem) {
+  .cadastro-novo-servico {
+    display: none;
+  }
+
+  .cadastro-formulario-topo .cadastro-formulario-voltar {
+    display: none;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .cadastro-servicos:not([data-form-aberto]) .cadastro-formulario,
+  .cadastro-servicos[data-form-aberto] .painel-colunas-lista {
+    display: none;
+  }
+
+  .cadastro-servicos[data-form-aberto] .cadastro-novo-servico {
+    display: none;
+  }
+
+  .painel-conteudo:has(.cadastro-servicos[data-form-aberto]) > :not(.painel-colunas) {
+    display: none;
+  }
+
+  /* A tabela vira a lista de cartões do celular (E06): nome, "1 hora · soma com outro" e o preço à direita */
+  .tabela-servicos thead {
+    display: none;
+  }
+
+  .tabela-servicos,
+  .tabela-servicos tbody {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .tabela-servicos tr {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-areas:
+      "nome nome nome preco"
+      "duracao soma . preco";
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    border: var(--traco-1) solid var(--borda);
+    background: var(--superficie);
+  }
+
+  .tabela-servicos th,
+  .tabela-servicos td {
+    padding: 0;
+    border: 0;
+  }
+
+  .tabela-servicos th {
+    grid-area: nome;
+  }
+
+  .tabela-servicos .duracao {
+    grid-area: duracao;
+    color: var(--texto-suave);
+    font-size: var(--tipo-nota-tamanho);
+  }
+
+  .tabela-servicos .soma {
+    grid-area: soma;
+    color: var(--texto-suave);
+    font-size: 0;
+  }
+
+  .tabela-servicos .soma[data-soma="sim"]::before {
+    content: " · soma com outro";
+    font-size: var(--tipo-nota-tamanho);
+  }
+
+  .tabela-servicos .preco {
+    grid-area: preco;
+    font-size: var(--tipo-subtitulo-tamanho);
+    font-weight: var(--tipo-rotulo-peso);
+  }
+
+  .tabela-servicos .ativo {
+    display: none;
+  }
+
+  .tabela-servicos tr[data-ativo="false"] th::after {
+    content: " (inativo)";
+    color: var(--texto-apagado);
+    font-size: var(--tipo-nota-tamanho);
+  }
+
+  .cadastro-formulario {
+    padding: 0;
+    border: 0;
+  }
+
+  .cadastro-formulario .cadastro-formulario-topo {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    margin: calc(var(--space-6) * -1) calc(var(--space-4) * -1) var(--space-2);
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12);
+    min-height: var(--medida-topo-painel-celular);
+    border-block-end: var(--traco-1) solid var(--borda);
+  }
+
+  .cadastro-formulario .cadastro-formulario-voltar {
+    color: var(--texto-suave);
+    font-size: var(--tipo-legenda-tamanho);
+  }
+
+  .cadastro-formulario-acoes {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 5;
+    padding: var(--space-4);
+    border-block-start: var(--traco-1) solid var(--borda);
+    background: var(--superficie);
+  }
+}
+
+/* ---- Pendências (E05, F04) ---- */
+.pendencias-secao {
+  min-height: 0;
+}
+
+.pendencias-secao:first-of-type {
+  min-height: var(--medida-secao-pendencias-curta);
+}
+
+.pendencia-cartao {
+  background: var(--superficie);
+}
+
+.pendencia-cartao[data-aberta] {
+  background: var(--fundo);
+  border: var(--traco-2) solid var(--texto);
+}
+
+.pendencia-nome strong {
+  font-size: var(--tipo-subtitulo-tamanho);
+}
+
+.pendencia-nome .etiqueta {
+  padding: var(--space-1) var(--space-3);
+  border: var(--traco-1) solid var(--texto);
+  font-size: var(--medida-rotulo-campo);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+}
+
+@media (min-width: 60rem) {
+  .pendencia-cartao {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--space-6);
+    padding: var(--space-6) var(--space-6);
+  }
+
+  .pendencia-cartao > .pendencia-nome,
+  .pendencia-cartao > .pendencia-resumo {
+    grid-column: 1;
+  }
+
+  .pendencia-cartao > .pendencia-acoes {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    grid-template-columns: auto auto;
+  }
+
+  .pendencia-cartao > .pendencia-acoes .botao {
+    min-height: var(--medida-botao-pequeno);
+    padding-inline: var(--space-6);
+    font-size: var(--tipo-legenda-tamanho);
+  }
+
+  /* Devolvido: o selo fica à direita da linha, o resumo embaixo do nome */
+  .pendencia-cartao:not([data-aberta]) > .pendencia-nome {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .pendencia-cartao:not([data-aberta]) > .pendencia-resumo {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Reserva manual (E04, F04, E13, F07) ---- */
+.reserva-formulario {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.painel-conteudo .reserva-servicos,
+.painel-lateral .reserva-servicos {
+  min-height: 0;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reserva-servicos > .reserva-rotulo {
+  padding: 0;
+}
+
+.reserva-rotulo-micro {
+  display: block;
+  color: var(--texto-apagado);
+  font-size: var(--medida-rotulo-campo);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+  text-transform: uppercase;
+}
+
+.reserva-servicos > button {
+  border-style: dashed;
+  background: transparent;
+  justify-content: flex-start;
+}
+
+.reserva-servicos-resumo {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda);
+  background: var(--superficie);
+}
+
+.reserva-whatsapp,
+.reserva-outro-dia {
+  color: var(--texto-suave);
+}
+
+.reserva-whatsapp > summary,
+.reserva-outro-dia > summary {
+  min-height: var(--space-12);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.seletor-fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+.seletor-fichas .ficha {
+  min-height: var(--space-12);
+  padding-inline: var(--space-3);
+  border: var(--traco-1) solid var(--borda-forte);
+  background: transparent;
+  color: var(--texto);
+}
+
+.seletor-fichas .ficha[aria-pressed="true"] {
+  border-color: var(--texto);
+  background: var(--texto);
+  color: var(--fundo);
+}
+
+@media (min-width: 60rem) {
+  .reserva-servicos[data-recolhido] .servico-cartao {
+    display: none;
+  }
+
+  .reserva-servicos[data-recolhido] > .reserva-rotulo {
+    position: absolute;
+    inline-size: var(--traco-1);
+    block-size: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .reserva-servicos[data-recolhido] > button {
+    justify-self: start;
+    min-height: var(--medida-botao-pequeno);
+    padding-inline: var(--space-4);
+    font-size: var(--tipo-legenda-tamanho);
+  }
+
+  .reserva-horario {
+    position: relative;
+    display: block;
+  }
+
+  .reserva-horario .reserva-horario-cartao {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border: var(--traco-1) solid var(--borda);
+    background: var(--superficie);
+    min-height: var(--medida-campo-painel);
+  }
+
+  .reserva-horario > button {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    padding-inline: var(--space-4);
+    border: 0;
+    background: transparent;
+    color: var(--texto-suave);
+    min-height: 0;
+    font-size: var(--tipo-legenda-tamanho);
+  }
+
+  .reserva-rodape-fixo {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+}
+
+.pendencia-cartoes > .pendencia-cartao {
+  padding: var(--space-4);
+}
+
+.reserva-horario .reserva-horario-cartao {
+  display: block;
+  place-items: initial;
+  font-weight: var(--tipo-corpo-peso);
+  text-align: start;
+}
+
+.reserva-horario .reserva-horario-cartao .reserva-rotulo-micro {
+  margin-block-end: var(--space-1);
+}
+
+@media (min-width: 60rem) {
+  .pendencia-cartoes > .pendencia-cartao {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: var(--space-6) var(--space-6);
+  }
+
+  .pendencia-cartao > .pendencia-acoes .botao {
+    white-space: nowrap;
+    padding-inline: var(--space-4);
+  }
+}
+
+.painel-conteudo .pendencia-cartoes > li.pendencia-cartao {
+  padding: var(--space-4) var(--space-6);
+}
+
+.painel-lateral > h2,
+.painel-lateral #reserva-lateral-titulo {
+  font-size: var(--tipo-subtitulo-tamanho);
+  line-height: 1.3;
+}

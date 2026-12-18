@@ -128,6 +128,7 @@ describe("25D-1: menu do painel (E02, F01)", () => {
       "Novidades",
       "Notificações",
       "Auditoria",
+      "Voltar ao site",
     ]);
     const nav = screen.getByRole("navigation", { name: "Painel" });
     expect(nav.querySelectorAll("li a svg[aria-hidden='true']")).toHaveLength(9);
@@ -142,7 +143,7 @@ describe("25D-1: menu do painel (E02, F01)", () => {
   test("A74: o BARBEIRO vê Minha agenda, Agendar cliente, Alcance, Novidades e Notificações; o papel é Equipe", async () => {
     servidor.use(http.get(`${BFF}/admin/notificacoes`, () => HttpResponse.json({ naoLidas: 0, itens: [] })));
     barra(SESSAO_BARBEIRO);
-    expect(links()).toEqual(["Minha agenda", "Agendar cliente", "Alcance", "Novidades", "Notificações"]);
+    expect(links()).toEqual(["Minha agenda", "Agendar cliente", "Alcance", "Novidades", "Notificações", "Voltar ao site"]);
     expect(screen.getByRole("navigation", { name: "Painel" })).toHaveTextContent("Equipe");
   });
 
@@ -240,8 +241,8 @@ describe("25D-1: agenda do dia (E01, F01)", () => {
     expect(await within(grupo).findByRole("button", { name: "Rafael Teste" })).toBeInTheDocument();
     expect(within(grupo).getAllByRole("button").map((b) => b.textContent)).toEqual([
       "Todos",
-      "Eduardo Candido",
-      "Rafael Teste",
+      "Eduardo",
+      "Rafael",
     ]);
     await user.click(within(grupo).getByRole("button", { name: "Rafael Teste" }));
     await waitFor(() => expect(consultas.at(-1)?.searchParams.get("barbeiroId")).toBe(RAFAEL.id));
@@ -260,10 +261,10 @@ describe("25D-1: agenda do dia (E01, F01)", () => {
     renderizar(<PainelAgenda />, DONO);
     const linhaDa = async (hora: string) => (await screen.findByRole("rowheader", { name: hora })).closest("tr")!;
     const as0800 = await linhaDa("08:00");
-    expect(within(as0800).getByRole("button", { name: /Marcos Teste/ })).toHaveTextContent("Corte Degradê · pago");
+    expect(within(as0800).getByRole("button", { name: /Marcos Teste/ })).toHaveTextContent("Degradê · pago");
     const as1000 = await linhaDa("10:00");
     expect(within(as1000).getByRole("button", { name: /Lúcia Teste/ })).toHaveTextContent(
-      "Corte Clássico + Barba Completa · até 12:00 · pago",
+      "Corte + barba · até 12:00 · pago",
     );
     const as1100 = await linhaDa("11:00");
     expect(as1100).toHaveTextContent("Ocupado · Lúcia Teste");
@@ -272,7 +273,7 @@ describe("25D-1: agenda do dia (E01, F01)", () => {
     const as1400 = await linhaDa("14:00");
     expect(within(as1400).getByRole("button", { name: /Seu Antônio/ })).toHaveTextContent("marcado pelo Eduardo");
     const as0700 = await linhaDa("07:00");
-    expect(as0700).toHaveTextContent("Livre");
+    expect(as0700).toHaveTextContent(/livre/i);
     expect(within(as0700).getByRole("link", { name: /Marcar aqui/ })).toBeInTheDocument();
   });
 
@@ -285,15 +286,18 @@ describe("25D-1: agenda do dia (E01, F01)", () => {
     expect(within(reserva).getByRole("heading", { name: "Lúcia Teste" })).toBeInTheDocument();
     expect(reserva).toHaveTextContent("TER, 15/12 · 10:00 ÀS 12:00");
     expect(reserva).toHaveTextContent("Corte Clássico + Barba Completa");
-    expect(reserva).toHaveTextContent("2 horas · com Eduardo · R$ 75");
+    expect(reserva).toHaveTextContent("2 horas · com Eduardo");
+    expect(reserva).toHaveTextContent("R$ 75");
     expect(reserva).toHaveTextContent("Pix · pago às 21:14 de ontem");
-    expect(reserva).toHaveTextContent("com conta · 4º atendimento");
+    expect(reserva).toHaveTextContent("Cliente com conta");
+    expect(reserva).toHaveTextContent("4º atendimento");
 
     // sem conta, sem pagamento e sem WhatsApp: a reserva do Marcos mostra só o que há
     const marcos = (await screen.findByRole("rowheader", { name: "08:00" })).closest("tr")!;
     await user.click(within(marcos).getByRole("button", { name: /Marcos Teste/ }));
     const outra = await screen.findByRole("complementary", { name: "Reserva" });
-    expect(outra).toHaveTextContent("1 hora · com Eduardo · R$ 55");
+    expect(outra).toHaveTextContent("1 hora · com Eduardo");
+    expect(outra).toHaveTextContent("R$ 55");
     expect(outra).not.toHaveTextContent("com conta");
     expect(within(outra).queryByRole("link", { name: /Falar com/ })).toBeNull();
     // a API anterior (sem pagamento nem servicos): nada quebra
@@ -343,19 +347,22 @@ describe("25D-1: agenda do dia (E01, F01)", () => {
     expect(screen.queryByRole("complementary", { name: "Reserva" })).toBeNull();
   });
 
-  test("A82: a lista do dia mostra hora, cliente, 'Serviço (2 h) · barbeiro · estado' e a etiqueta PAGO ou MARCADO; o nome abre a reserva por teclado", async () => {
+  test("A82: a lista do dia (celular) mostra hora, cliente, 'Serviço (2 h) · barbeiro' e a etiqueta PAGO ou MARCADO; o nome abre a reserva por teclado", async () => {
     agenda([colunaDoDia([MARCOS, LUCIA, SEU_ANTONIO])]);
     const { user } = renderizar(<PainelAgenda />, DONO);
-    await screen.findByRole("button", { name: "Lúcia Teste" });
-    const itens = screen.getAllByRole("listitem").filter((i) => i.classList.contains("agenda-item"));
+    await screen.findByRole("rowheader", { name: "10:00" });
+    const lista = document.querySelector(".agenda-lista") as HTMLElement;
+    const itens = within(lista)
+      .getAllByRole("listitem")
+      .filter((i) => i.getAttribute("data-estado") !== "continuacao" && i.getAttribute("data-estado") !== "livre");
     expect(itens).toHaveLength(3);
     expect(itens[0]).toHaveTextContent("08:00");
     expect(itens[0]).toHaveTextContent("Marcos Teste");
     expect(itens[0]).toHaveTextContent("PAGO");
     expect(itens[1]).toHaveTextContent("10:00");
-    expect(itens[1]).toHaveTextContent("Corte Clássico + Barba Completa (2 h) · Eduardo · pago");
+    expect(itens[1]).toHaveTextContent("Corte + barba (2 h) · Eduardo");
     expect(itens[2]).toHaveTextContent("MARCADO");
-    expect(itens[2]).toHaveTextContent("marcado pelo Eduardo");
+    expect(itens[2]).toHaveTextContent("marcado no painel");
     const abrir = within(itens[1]).getByRole("button", { name: "Lúcia Teste" });
     abrir.focus();
     await user.keyboard("{Enter}");
@@ -386,12 +393,11 @@ describe("25D-1: serviços e preços (E06, E07, F03)", () => {
     renderizar(<CadastroDeServicos />, DONO);
     const tabela = await screen.findByRole("table", { name: /Serviços/ });
     expect(within(tabela).getAllByRole("columnheader").map((c) => c.textContent)).toEqual([
-      "Nome",
+      "Serviço",
       "Duração",
       "Preço",
       "Soma com outro",
       "Ativo",
-      "Ações",
     ]);
     const linhas = within(tabela).getAllByRole("row").slice(1);
     expect(linhas[0]).toHaveTextContent("Corte Clássico / Social1 horaR$ 45simsim");

@@ -8,6 +8,7 @@ import { Icone, type NomeDeIcone } from "./Icone";
 import { SeloDeNovidades } from "./Novidades";
 import { usePendencias } from "./PendenciasDoPainel";
 import { useSessao } from "./Sessao";
+import { useSair } from "./useSair";
 
 interface ItemDoPainel {
   href: string;
@@ -55,20 +56,22 @@ export function papelCurto(papeis: string[] | undefined): string | undefined {
 
 export function NavegacaoDoPainel() {
   const sessao = useSessao();
+  const sair = useSair();
   const caminho = usePathname();
   const { total: pendencias } = usePendencias();
   const admin = !!sessao.papeis?.includes("ADMIN");
   const itens = ITENS_DO_PAINEL.filter((i) => sessao.papeis?.some((p) => i.papeis.includes(p)));
   const naTelaMenu = caminho === "/painel/menu";
+  const naRaiz = caminho === "/painel" || caminho === "/painel/agenda";
   const primeiroNome = sessao.usuario?.nome?.split(" ")[0];
   return (
     <>
-      <header className="painel-topo">
+      <header className="painel-topo" data-raiz={naRaiz || undefined}>
         <Link href="/painel" className="painel-marca">
           Altas Horas
         </Link>
-        <Link href="/painel/menu" aria-current={naTelaMenu ? "page" : undefined}>
-          Menu
+        <Link href="/painel/menu" aria-current={naTelaMenu ? "page" : undefined} aria-label={naTelaMenu ? undefined : "Painel, abrir o menu"}>
+          {naTelaMenu ? "Menu" : naRaiz ? "Painel" : <span aria-hidden="true">‹</span>}
         </Link>
       </header>
       <nav aria-label="Painel" className="painel-menu" data-tela-menu={naTelaMenu || undefined}>
@@ -117,6 +120,12 @@ export function NavegacaoDoPainel() {
           {sessao.usuario?.nome && <strong>{sessao.usuario.nome}</strong>}
           {papelCurto(sessao.papeis) && <span aria-hidden="true">{papelCurto(sessao.papeis)}</span>}
           {rotuloDoPapel(sessao.papeis) && <p className="painel-papel so-leitor">Você entrou como {rotuloDoPapel(sessao.papeis)}</p>}
+          <div className="painel-usuario-acoes">
+            <Link href="/">Voltar ao site</Link>
+            <button type="button" onClick={sair}>
+              Sair
+            </button>
+          </div>
         </div>
       </nav>
     </>

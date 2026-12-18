@@ -10,7 +10,7 @@ import {
   resumoDoMes,
   SESSAO_BARBEIRO,
 } from "@/testes/painel";
-import { ADMIN, fixarRelogio, renderizar } from "@/testes/render";
+import { ADMIN, fixarRelogio, renderizar, abrirReserva } from "@/testes/render";
 import { SessaoProvider } from "@/componentes/Sessao";
 import { PainelAgenda } from "./PainelAgenda";
 import { PainelReservaManual } from "./PainelReservaManual";
@@ -35,21 +35,21 @@ describe("agenda do painel: dia de abertura", () => {
   test("/painel sem ?data abre hoje no fuso de São Paulo (terça, 24/11/2026, 16h17), mesmo com o relógio do navegador já em UTC do dia seguinte", async () => {
     fixarRelogio("2026-11-24T16:17:00-03:00");
     renderizar(<PainelAgenda />, ADMIN);
-    expect(await screen.findByText("Terça-feira, 24 de novembro")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Terça-feira, 24 de novembro" })).toBeInTheDocument();
     expect(screen.queryByText(/19 de novembro/)).toBeNull();
   });
 
   test("às 22h de São Paulo (já 25/11 em UTC) o dia ainda é 24", async () => {
     fixarRelogio("2026-11-24T22:30:00-03:00");
     renderizar(<PainelAgenda />, ADMIN);
-    expect(await screen.findByText("Terça-feira, 24 de novembro")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Terça-feira, 24 de novembro" })).toBeInTheDocument();
   });
 
   test("voltar de /painel?data=2026-11-19 para /painel (mesma tela montada, o componente não remonta sozinho) mostra hoje, não o dia guardado", async () => {
     fixarRelogio("2026-11-24T16:17:00-03:00");
     definirBusca("data=2026-11-19");
     const { rerender } = renderizar(<PainelAgenda />, ADMIN);
-    expect(await screen.findByText("Quinta-feira, 19 de novembro")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Quinta-feira, 19 de novembro" })).toBeInTheDocument();
 
     definirBusca("");
     rerender(
@@ -57,7 +57,7 @@ describe("agenda do painel: dia de abertura", () => {
         <PainelAgenda />
       </SessaoProvider>,
     );
-    expect(await screen.findByText("Terça-feira, 24 de novembro")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Terça-feira, 24 de novembro" })).toBeInTheDocument();
     expect(screen.queryByText(/19 de novembro/)).toBeNull();
   });
 });
@@ -118,7 +118,7 @@ describe("grade do dia do painel (Fatia 14C)", () => {
     const { unmount } = renderizar(<PainelAgenda />, ADMIN);
 
     const as0700 = await linhaDa("07:00");
-    expect(as0700).toHaveTextContent("Livre");
+    expect(as0700).toHaveTextContent(/livre/i);
     const marcar = within(as0700).getByRole("link", { name: /Marcar aqui/ });
     const destino = new URL(marcar.getAttribute("href")!, "http://localhost");
     expect(destino.pathname).toBe("/painel/reserva-manual");
@@ -130,13 +130,14 @@ describe("grade do dia do painel (Fatia 14C)", () => {
 
     const as0900 = await linhaDa("09:00");
     expect(as0900).toHaveTextContent("Maria Souza");
-    expect(as0900).toHaveTextContent("Corte Degradê");
+    expect(as0900).toHaveTextContent("Degradê"); // o nome curto do desenho (Corte, Degradê, Barba)
     expect(as0900).toHaveTextContent("pago"); // o estado em palavra (D-25D-5)
     expect(within(await linhaDa("09:30")).getByText("Maria Souza")).toBeInTheDocument();
     const as1500 = await linhaDa("15:00");
     expect(as1500).toHaveTextContent("Aguardando pagamento");
     expect(as1500).toHaveTextContent("Mais tempo pedido 3 vezes");
-    expect(await linhaDa("12:00")).toHaveTextContent("Almoço");
+    // o almoço de todos os profissionais não ganha linha: o desenho (F01) pula essa hora
+    expect(screen.queryByRole("rowheader", { name: "12:00" })).toBeNull();
     expect(await linhaDa("17:00")).toHaveTextContent("Folga");
     expect(within(await linhaDa("17:00")).queryByRole("link")).toBeNull();
     unmount();
@@ -171,7 +172,7 @@ describe("grade do dia do painel (Fatia 14C)", () => {
 
     // BARBEIRO: conclui; não vê Cancelar
     const barbeiro = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
-    let item = (await screen.findByText(/Maria Souza/, { selector: "li *" })).closest("li") as HTMLElement;
+    let item = await abrirReserva(/Maria Souza/);
     expect(within(item).queryByRole("button", { name: "Cancelar pela barbearia" })).toBeNull();
     await barbeiro.user.click(within(item).getByRole("button", { name: "Atendimento feito" }));
     expect(await screen.findByText("Atendimento concluído.")).toBeInTheDocument();
@@ -183,7 +184,7 @@ describe("grade do dia do painel (Fatia 14C)", () => {
 
     // Não compareceu: confirma antes, com o aviso de que o valor fica retido
     const falta = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
-    item = (await screen.findByText(/Maria Souza/, { selector: "li *" })).closest("li") as HTMLElement;
+    item = await abrirReserva(/Maria Souza/);
     await falta.user.click(within(item).getByRole("button", { name: "Não compareceu" }));
     const dialogo = screen.getByRole("dialog");
     expect(dialogo).toHaveTextContent("O valor pago fica retido");
@@ -195,7 +196,7 @@ describe("grade do dia do painel (Fatia 14C)", () => {
 
     // ADMIN cancela com motivo; o horário volta a Livre na grade
     const admin = renderizar(<PainelAgenda />, ADMIN);
-    item = (await screen.findByText(/Maria Souza/, { selector: "li *" })).closest("li") as HTMLElement;
+    item = await abrirReserva(/Maria Souza/);
     await admin.user.click(within(item).getByRole("button", { name: "Cancelar pela barbearia" }));
     await admin.user.type(
       within(screen.getByRole("dialog")).getByLabelText("Motivo do cancelamento"),
@@ -206,13 +207,13 @@ describe("grade do dia do painel (Fatia 14C)", () => {
       expect(corpos.at(-1)).toEqual({ status: "CANCELADO", version: 2, motivo: "Barbeiro doente" }),
     );
     expect(await screen.findByText(/Agendamento cancelado/)).toBeInTheDocument();
-    await vi.waitFor(async () => expect(await linhaDa("09:00")).toHaveTextContent("Livre"));
+    await vi.waitFor(async () => expect(await linhaDa("09:00")).toHaveTextContent(/livre/i));
     admin.unmount();
 
     // a mensagem de erro da 7B continua
     servidor.use(http.patch(`${BFF}/admin/agendamentos/:id/status`, () => erro(422, "TRANSICAO_INVALIDA")));
     const outra = renderizar(<PainelAgenda />, SESSAO_BARBEIRO);
-    item = (await screen.findByText(/Maria Souza/, { selector: "li *" })).closest("li") as HTMLElement;
+    item = await abrirReserva(/Maria Souza/);
     await outra.user.click(within(item).getByRole("button", { name: "Atendimento feito" }));
     expect(await screen.findByText("Só dá para fechar o atendimento depois do horário de início.")).toBeInTheDocument();
   });
@@ -233,13 +234,13 @@ describe("grade do dia do painel (Fatia 14C)", () => {
     const filtro = await screen.findByRole("group", { name: "Profissional" });
     expect(within(filtro).getByRole("button", { name: "Todos" })).toHaveAttribute("aria-pressed", "true");
     expect(await within(filtro).findByRole("button", { name: "Bruno Teste" })).toHaveAttribute("aria-pressed", "false");
-    expect(await screen.findByRole("columnheader", { name: "Bruno Teste" })).toHaveAttribute("data-visivel", "true");
-    expect(screen.getByRole("columnheader", { name: "Eduardo Teste" })).not.toHaveAttribute("data-visivel");
+    expect(await screen.findByRole("columnheader", { name: "Bruno" })).toHaveAttribute("data-visivel", "true");
+    expect(screen.getByRole("columnheader", { name: "Eduardo" })).not.toHaveAttribute("data-visivel");
     expect(screen.getByRole("table", { name: /Horários do dia/ })).toHaveAttribute("data-varias-colunas", "true");
     // no celular, o seletor troca a coluna visível
     await user.selectOptions(screen.getByLabelText("Ver a coluna de"), "b0000000-0000-4000-8000-000000000001");
-    expect(screen.getByRole("columnheader", { name: "Eduardo Teste" })).toHaveAttribute("data-visivel", "true");
-    expect(screen.getByRole("columnheader", { name: "Bruno Teste" })).not.toHaveAttribute("data-visivel");
+    expect(screen.getByRole("columnheader", { name: "Eduardo" })).toHaveAttribute("data-visivel", "true");
+    expect(screen.getByRole("columnheader", { name: "Bruno" })).not.toHaveAttribute("data-visivel");
     unmount();
 
     agendaDe([colunaDoDia([RESERVA_0900])]);

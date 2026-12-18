@@ -124,7 +124,7 @@ export function PainelPendencias() {
                         <li key={c.id} className="item pendencia-cartao" data-aberta="sim">
                           <p className="pendencia-nome">
                             <strong>{c.contato?.nome ?? "Cliente"}</strong>
-                            <span className="etiqueta">A DEVOLVER</span>
+                            <span className="etiqueta so-celular">A DEVOLVER</span>
                           </p>
                           <p className="pendencia-resumo">{resumoDaCobranca(c)}</p>
                           <div className="acoes pendencia-acoes">
@@ -153,7 +153,9 @@ export function PainelPendencias() {
                         </li>
                       ))}
                     </ul>
-                    <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPagina} />
+                    {p.total > p.tamanho && (
+                      <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPagina} />
+                    )}
                   </>
                 )
               }
@@ -190,13 +192,12 @@ export function PainelPendencias() {
 
           <p className="tela-apoio">Faça a devolução pelo app do banco e registre aqui. Fica no histórico.</p>
 
+          {(eventos.erro || (eventos.dados?.itens.length ?? 0) > 0) && (
           <section aria-labelledby="t-eventos" className="pendencias-secao">
             <h2 id="t-eventos">Avisos do gateway em revisão</h2>
             <EstadoDaConsulta consulta={eventos}>
               {(p) =>
-                p.itens.length === 0 ? (
-                  <p>Nada pendente.</p>
-                ) : (
+                p.itens.length === 0 ? null : (
                   <>
                     <p>
                       O sistema tentou processar estes avisos várias vezes e não conseguiu. Confira no painel do gateway
@@ -240,12 +241,15 @@ export function PainelPendencias() {
                         </tbody>
                       </table>
                     </div>
-                    <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPaginaEventos} />
+                    {p.total > p.tamanho && (
+                      <Paginacao pagina={p.pagina} tamanho={p.tamanho} total={p.total} aoMudar={setPaginaEventos} />
+                    )}
                   </>
                 )
               }
             </EstadoDaConsulta>
           </section>
+          )}
         </div>
         {/* PDF, F04: no computador o fechar horário do WhatsApp é o painel ao lado das pendências. */}
         {computador && (

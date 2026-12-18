@@ -153,8 +153,9 @@ test("A96: o admin fecha um horário de 2 horas com dois serviços pela tela (a 
   await formulario.getByRole("checkbox", { name: soma.servicos[0].nome }).check();
   await formulario.getByRole("button", { name: "+ Adicionar outro serviço" }).click();
   await formulario.getByRole("checkbox", { name: soma.servicos[1].nome }).check();
-  const barbeiro = formulario.getByLabel("Barbeiro");
+  const barbeiro = formulario.getByLabel("Profissional");
   if ((await barbeiro.count()) > 0) await barbeiro.selectOption(soma.barbeiroId);
+  await formulario.getByText("Outro dia ou horário").click();
   await formulario.getByLabel("Dia").fill(soma.dia);
   await formulario.getByLabel("Horário", { exact: true }).fill(soma.hora);
   await expect(formulario.locator(".reserva-rodape-horas")).toHaveText("2 h");

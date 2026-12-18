@@ -22,20 +22,20 @@ test("A59: troca da senha inicial, agenda, cancelar com motivo, devolução, aud
 
   // 3. a agenda do dia da reserva mostra o visitante (confirmado, com a cobrança paga) e nunca e-mail nem CPF
   await page.goto(`/painel?data=${horario.dia}`);
-  const item = page.getByRole("listitem").filter({ hasText: nome });
-  await expect(item).toBeVisible();
-  await expect(item).toHaveAttribute("data-estado", "confirmado");
-  await expect(item).toContainText("Pagamento: Paga");
+  // PDF (F01, F02): a grade mostra o cliente; a reserva abre ao lado, com o pagamento e as ações
+  const celula = page.getByRole("table").getByRole("button", { name: nome });
+  await expect(celula).toBeVisible();
+  await expect(celula).toContainText("pago");
   await expect(page.locator("main")).not.toContainText(/@|\d{3}\.\d{3}\.\d{3}-\d{2}/);
+  await celula.click();
+  const reserva = page.getByRole("complementary", { name: "Reserva" });
+  await expect(reserva).toContainText("Pago com Pix");
 
-  // 4. cancelar com motivo: o item deixa de ser confirmado e perde os botões de fechar
-  await item.getByRole("button", { name: "Cancelar pela barbearia" }).click();
+  // 4. cancelar com motivo: o horário volta a ficar livre na agenda
+  await reserva.getByRole("button", { name: "Cancelar pela barbearia" }).click();
   await page.getByLabel("Motivo do cancelamento").fill("Barbeiro com imprevisto (teste E2E)");
   await page.getByRole("button", { name: "Confirmar cancelamento" }).click();
-  await expect(item).toHaveAttribute("data-estado", "cancelado");
-  await expect(item).toContainText("Motivo: Barbeiro com imprevisto (teste E2E)");
-  await expect(item.getByRole("button", { name: "Atendimento feito" })).toHaveCount(0);
-  await expect(item.getByRole("button", { name: "Cancelar pela barbearia" })).toHaveCount(0);
+  await expect(page.getByRole("table").getByRole("button", { name: nome })).toHaveCount(0);
 
   // 5. a pendência de devolução aparece (a cobrança foi para DEVOLUCAO_PENDENTE) e é resolvida
   await page.goto("/painel/pendencias");
@@ -87,8 +87,9 @@ test("A59: reserva manual do painel trava o horário, aparece na agenda com a et
   // O rodapé do site também tem uma região "Horário" (PDF, pág. 2): os campos são buscados só dentro do conteúdo principal.
   const formulario = page.getByRole("main");
   await formulario.getByRole("checkbox").first().check();
-  const barbeiro = formulario.getByLabel("Barbeiro");
+  const barbeiro = formulario.getByLabel("Profissional");
   if ((await barbeiro.count()) > 0) await barbeiro.selectOption(horario.barbeiroId);
+  await formulario.getByText("Outro dia ou horário").click();
   await formulario.getByLabel("Dia").fill(horario.dia);
   await formulario.getByLabel("Horário", { exact: true }).fill(horario.hora);
   const nome = `Manual E2E ${Date.now()}`;

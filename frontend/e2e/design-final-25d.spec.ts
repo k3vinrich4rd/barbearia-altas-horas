@@ -137,7 +137,7 @@ test("A76: no celular a barra só aparece em /painel/menu, aberta pelo link Menu
   await esperarPainel(page, "/painel");
   const menu = page.getByRole("navigation", { name: "Painel" });
   await expect(menu).toBeHidden();
-  await page.getByRole("link", { name: "Menu", exact: true }).click();
+  await page.getByRole("link", { name: "Painel, abrir o menu" }).click();
   await expect(page).toHaveURL(/\/painel\/menu$/);
   await expect(menu).toBeVisible();
   await expect(menu.getByRole("heading", { name: "Menu" })).toBeVisible();
@@ -168,8 +168,9 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await page.goto("/painel/reserva-manual");
   const formulario = page.getByRole("main");
   await formulario.getByRole("checkbox", { name: servico?.nome ?? "" }).check();
-  const barbeiro = formulario.getByLabel("Barbeiro");
+  const barbeiro = formulario.getByLabel("Profissional");
   if ((await barbeiro.count()) > 0) await barbeiro.selectOption(horario.barbeiroId);
+  await formulario.getByText("Outro dia ou horário").click();
   await formulario.getByLabel("Dia").fill(horario.dia);
   await formulario.getByLabel("Horário", { exact: true }).fill(horario.hora);
   await formulario.getByLabel("Nome do cliente (opcional)").fill(`Reserva A86 ${Date.now()}`);
@@ -192,7 +193,9 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   // serviço novo que não soma com outro
   const nome = `Serviço E2E 25D ${Date.now()}`;
   await page.goto("/painel/cadastros");
-  await page.getByRole("button", { name: "Novo serviço" }).click();
+  // no computador o painel "Novo serviço" já está aberto ao lado da tabela; no celular abre pelo botão
+  const novo = page.getByRole("button", { name: "Novo serviço" });
+  if (await novo.isVisible()) await novo.click();
   await page.getByLabel("Nome").fill(nome);
   await page.getByLabel("Preço (R$)").fill("35");
   await page.getByLabel("Duração").selectOption("60");

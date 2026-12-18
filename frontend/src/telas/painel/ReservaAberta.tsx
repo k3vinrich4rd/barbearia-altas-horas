@@ -2,15 +2,17 @@
 // Reserva aberta (Fatia 25D, D-25D-6; telas E03 e F02): o painel com os dados da reserva e as três ações de sempre. Quem muda o
 // status é a agenda (a mesma função da lista); aqui só se mostra e se chama. Esc ou "Fechar" fecha e devolve o foco ao item.
 import { useEffect, useRef } from "react";
-import { formatarWhatsapp } from "@/api/formato-painel";
+import { formatarHora } from "@/api/formato";
 import { Icone } from "@/componentes/Icone";
 import { Botao } from "@/componentes/Botao";
 import {
   atendimentoEmTexto,
   duracaoEmTexto,
   faixaDaReserva,
+  faixaLongaDaReserva,
   nomeDosServicos,
   pagamentoEmTexto,
+  pagamentoNoPainel,
   primeiroNome,
   reais,
 } from "./formatos-25d";
@@ -46,6 +48,8 @@ export function ReservaAberta({ reserva, admin, ocupado, aoFechar, aoConcluir, a
   const duracao = reserva.duracaoMin ? duracaoEmTexto(reserva.duracaoMin) : null;
   const whatsapp = reserva.cliente.whatsapp?.replace(/\D/g, "");
   const nome = primeiroNome(reserva.cliente.nome);
+  const noPainel = pagamentoNoPainel(reserva);
+  const paga = reserva.pagamento?.status === "PAGA";
   return (
     <aside
       id="reserva-aberta"
@@ -53,50 +57,63 @@ export function ReservaAberta({ reserva, admin, ocupado, aoFechar, aoConcluir, a
       aria-label="Reserva"
       data-estado={ESTADO_DO_STATUS[reserva.status]}
     >
-      <div className="reserva-aberta-topo">
-        <h3 ref={titulo} tabIndex={-1}>
-          {reserva.cliente.nome}
-        </h3>
-        <Botao onClick={aoFechar}>Fechar</Botao>
-      </div>
-      <p className="reserva-aberta-faixa">{faixaDaReserva(reserva)}</p>
-      <dl className="reserva-aberta-dados">
-        <div>
-          <dt className="so-leitor">Serviços</dt>
-          <dd>
-            <strong>{nomeDosServicos(reserva)}</strong>
-            <span>
-              {[duracao, reserva.barbeiro ? `com ${primeiroNome(reserva.barbeiro.nomeExibicao)}` : null, reais(reserva.precoCentavos)]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
-          </dd>
+      <p className="reserva-aberta-cabecalho" aria-hidden="true">
+        <strong>Reserva</strong>
+        <span>{formatarHora(reserva.inicio)}</span>
+      </p>
+      <Botao className="botao botao-secundario rv-fechar" aria-label="Fechar" onClick={aoFechar}>
+        <span aria-hidden="true" className="so-computador">
+          ×
+        </span>
+        <span aria-hidden="true" className="so-celular">
+          ‹
+        </span>
+      </Botao>
+      <p className="reserva-aberta-faixa">
+        <span className="so-computador">{faixaDaReserva(reserva)}</span>
+        <span className="so-celular">{faixaLongaDaReserva(reserva)}</span>
+      </p>
+      <div className="rv-cliente">
+        <div className="reserva-aberta-topo">
+          <h3 ref={titulo} tabIndex={-1}>
+            {reserva.cliente.nome}
+          </h3>
         </div>
-        {pagamento && (
-          <div>
-            <dt>Pagamento</dt>
-            <dd>{pagamento}</dd>
-          </div>
-        )}
         {reserva.cliente.comConta && (
-          <div>
-            <dt>Cliente</dt>
-            <dd>{["com conta", atendimento].filter(Boolean).join(" · ")}</dd>
-          </div>
+          <p className="rv-cli">
+            <span>Cliente com conta</span>
+            {atendimento && <span className="rv-micro">{atendimento}</span>}
+          </p>
         )}
-        {reserva.cliente.whatsapp && (
-          <div>
-            <dt>WhatsApp</dt>
-            <dd>{formatarWhatsapp(reserva.cliente.whatsapp)}</dd>
+      </div>
+      <div className="rv-servicos">
+        <strong>{nomeDosServicos(reserva)}</strong>
+        <span className="rv-meta">
+          {[duracao, reserva.barbeiro ? `com ${primeiroNome(reserva.barbeiro.nomeExibicao)}` : null]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+        <span className="rv-preco">{reais(reserva.precoCentavos)}</span>
+      </div>
+      {pagamento && (
+        <div className="rv-pagamento">
+          <div className="so-celular">
+            <p>Pagamento</p>
+            <p className="rv-micro">{pagamento}</p>
           </div>
-        )}
-        {reserva.observacao && (
-          <div>
-            <dt>Observação</dt>
-            <dd>{reserva.observacao}</dd>
+          <div className="so-computador">
+            <p>{noPainel?.titulo}</p>
+            {noPainel?.quando && <p className="rv-micro">{noPainel.quando}</p>}
           </div>
-        )}
-      </dl>
+          {paga && <span className="selo-origem">PAGO</span>}
+        </div>
+      )}
+      {reserva.observacao && (
+        <div className="rv-obs">
+          <p>Observação</p>
+          <p className="rv-micro">{reserva.observacao}</p>
+        </div>
+      )}
       {(podeFechar || podeCancelar) && (
         <div className="acoes reserva-aberta-acoes">
           {podeFechar && (
@@ -117,8 +134,8 @@ export function ReservaAberta({ reserva, admin, ocupado, aoFechar, aoConcluir, a
         </div>
       )}
       {podeCancelar && (
-        <p className="campo-ajuda">
-          Pede um motivo e libera o horário. A devolução do Pix aparece em Pendências de pagamento.
+        <p className="campo-ajuda rv-nota">
+          Pede um motivo e libera o horário. A devolução do Pix aparece em Pendências<span className="so-celular"> de pagamento</span>.
         </p>
       )}
       {whatsapp && (

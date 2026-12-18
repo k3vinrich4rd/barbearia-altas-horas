@@ -57,24 +57,27 @@ test("A53: a agenda nova tem 0 violações do axe e dá para abrir um dia e fech
   }
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(new RegExp(`data=${horario.dia}`));
-  const item = page.getByRole("listitem").filter({ hasText: nome });
-  await expect(item).toBeVisible();
+  const celula = page.getByRole("table").getByRole("button", { name: nome });
+  await expect(celula).toBeVisible();
   await expect(page.getByRole("rowheader", { name: horario.hora })).toBeVisible();
   await semViolacoes(page, "dia com a reserva");
 
   // Atendimento feito (antes "Concluído") pelo teclado: antes do início a API responde a mensagem da 7B
-  await tabAte(page, item.getByRole("button", { name: "Atendimento feito" }));
+  await tabAte(page, celula);
+  await page.keyboard.press("Enter");
+  const reserva = page.getByRole("complementary", { name: "Reserva" });
+  await tabAte(page, reserva.getByRole("button", { name: "Atendimento feito" }));
   await page.keyboard.press("Enter");
   await expect(page.getByText("Só dá para fechar o atendimento depois do horário de início.")).toBeVisible();
 
   // cancelar pela barbearia, só pelo teclado
-  await tabAte(page, item.getByRole("button", { name: "Cancelar pela barbearia" }));
+  await tabAte(page, reserva.getByRole("button", { name: "Cancelar pela barbearia" }));
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await tabAte(page, page.getByLabel("Motivo do cancelamento"));
   await page.keyboard.type("Imprevisto (teste E2E pelo teclado)");
   await tabAte(page, page.getByRole("button", { name: "Confirmar cancelamento" }));
   await page.keyboard.press("Enter");
-  await expect(item).toHaveAttribute("data-estado", "cancelado");
+  await expect(page.getByRole("table").getByRole("button", { name: nome })).toHaveCount(0);
   await semViolacoes(page, "depois de cancelar");
 });
