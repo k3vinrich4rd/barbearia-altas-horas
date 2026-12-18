@@ -1,7 +1,8 @@
 -- =============================================================================
 -- Seed do perfil dev (só entra com spring.flyway.locations incluindo db/dev).
 -- NUNCA em prod. Catálogo, jornada e barbeiro reais da Barbearia Altas Horas
--- (16/11/2026, D36 e D37); nenhum dado pessoal de cliente.
+-- (16/11/2026, D36 e D37); nomes das telas finais desde a V21 (D241). Nenhum
+-- dado pessoal de cliente.
 -- Repetível (R__): roda de novo quando este arquivo muda; ON CONFLICT mantém
 -- o que o admin já alterou no painel (nome, preço, ativo), exceto a duração:
 -- todos os serviços duram 60 min desde 18/11/2026 (D38) e o upsert corrige
@@ -13,12 +14,12 @@ VALUES ('b0000000-0000-4000-8000-000000000001', 'Eduardo Candido')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO servico (id, nome, duracao_min, preco_centavos) VALUES
-    ('6f1c2a8e-0000-4000-8000-000000000001', 'Corte Clássico / Social',             60, 4500),
-    ('6f1c2a8e-0000-4000-8000-000000000002', 'Corte Degradê / Fade / Navalhado',    60, 5500),
-    ('6f1c2a8e-0000-4000-8000-000000000003', 'Corte Moderno / Visagismo (tesoura)', 60, 6000),
-    ('6f1c2a8e-0000-4000-8000-000000000004', 'Barba Completa / Desenhada',          60, 3000),
-    ('6f1c2a8e-0000-4000-8000-000000000005', 'Acabamento (pezinho) / Sobrancelha',  60, 2000),
-    ('6f1c2a8e-0000-4000-8000-000000000006', 'Descoloração / Platinado (química)',  60, 8000)
+    ('6f1c2a8e-0000-4000-8000-000000000001', 'Corte clássico / social',       60, 4500),
+    ('6f1c2a8e-0000-4000-8000-000000000002', 'Degradê / fade / navalhado',    60, 5500),
+    ('6f1c2a8e-0000-4000-8000-000000000003', 'Moderno / visagismo',           60, 6000),
+    ('6f1c2a8e-0000-4000-8000-000000000004', 'Barba completa / desenhada',    60, 3000),
+    ('6f1c2a8e-0000-4000-8000-000000000005', 'Acabamento / sobrancelha',      60, 2000),
+    ('6f1c2a8e-0000-4000-8000-000000000006', 'Descoloração / platinado',      60, 8000)
 ON CONFLICT (id) DO UPDATE
     SET duracao_min = EXCLUDED.duracao_min,
         version = servico.version + 1,
