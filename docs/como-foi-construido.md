@@ -51,6 +51,7 @@ Ordem fixa de toda entrega: **regra → spec → OK do Kevin → contrato → te
 | 18/12/2026 | **Fatia 25G-3** | WhatsApp opcional na reserva manual (`whatsappCliente`, só dígitos, V20); cadastro e visitante continuam exigindo o número; contrato segue 1.16.0; **772 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D240](planejamento/decisoes.md) |
 | 18/12/2026 | **Fatia 25G-4** | nomes dos seis serviços do catálogo (V21, telas A04/E06/F03); preço, duração e id ficam; reserva antiga guarda o nome congelado; contrato segue 1.16.0; **776 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D241](planejamento/decisoes.md) |
 | 18/12/2026 | **Fatia 25G-5** | próximo horário livre do dono (`GET /disponibilidade/proximo`, telas A01/B01); sem migração; contrato 1.17.0; **781 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D242](planejamento/decisoes.md) |
+| 18/12/2026 | **Fatia 25G-6** | GET do convite devolve o nome sem consumir (`GET /auth/convite`, tela E11); sem migração; contrato 1.18.0; **786 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D243](planejamento/decisoes.md) |
 
 ## 4. O que existe no código hoje (Fatia 1), arquivo por arquivo
 

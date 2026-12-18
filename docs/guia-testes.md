@@ -1618,3 +1618,17 @@ Com o relógio em terça 15/12/2026 09:30, o Eduardo livre e a grade de 60 min, 
 ```
 
 `Cache-Control: no-store`. O mesmo horário para quem está logado. O corpo não trouxe WhatsApp, e-mail nem CPF. Domingo 13/12 10:00 caiu em terça 15/12 07:00. Com as 10:00 e as 11:00 ocupadas, o próximo foi 13:00 (depois do almoço). Férias na terça e na quarta pularam para quinta 17/12 07:00. Sem dono, sem jornada ou com o horizonte fechado, `horario` veio `null` e o `200` continuou.
+
+## 5n. Leitura do convite (Fatia 25G-6)
+
+**O que muda para quem usa a API:** entra `GET /auth/convite?codigo=`, público. Devolve só o nome copiado na emissão do convite (a tela E11, "Nome que o cliente vai ver") e **não consome** o convite. Inexistente, vencido, usado ou revogado: o mesmo `422 CONVITE_INVALIDO` do POST. Contrato **1.18.0**. Nenhuma tela muda neste PR. Sem migração.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 786, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.772 de 29.978 instruções (96%) e 1.655 de 1.996 ramos (83%). `redocly lint`: válido, 0 avisos (7 já ignorados). `oasdiff` 1.41.0 contra a `main`: "No breaking changes to report, but the specs are different." (a `main` está em 1.14.3; esta pilha chega a 1.18.0). `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A248 com teste (34 critérios, 0 sem teste).
+
+Com o convite da Bianca ainda válido, a resposta foi:
+
+```json
+{ "nomeExibicao": "Bianca Teste" }
+```
+
+`Cache-Control: no-store`. O mesmo corpo para quem está logado. O corpo não trouxe WhatsApp, e-mail, CPF, id nem o código. Trocar o nome do barbeiro depois da emissão não mudou a resposta. Seis leituras deixaram `tentativas` em 0, e o `POST` seguinte ainda aceitou (`204`). Código usado, vencido (+48 h), revogado e inventado deram o mesmo `422 CONVITE_INVALIDO`, sem alterar a linha. O 11º código bem formado do mesmo IP foi `429 LIMITE_EXCEDIDO` com `Retry-After`; o POST desse IP ainda aceitou, porque a leitura tem limite próprio. Código ausente ou malformado foi `400 VALIDACAO_INVALIDA` em `codigo` e não contou no limite.
