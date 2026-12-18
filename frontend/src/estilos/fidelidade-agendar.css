@@ -10,7 +10,7 @@
   --medida-passo-app: 0.8125rem;
   --medida-chip-dia-app: 5.8125rem;
   --medida-chip-hora-app: 3.375rem;
-  --medida-botao-app: 3.5rem;
+  --medida-botao-app: 3.25rem;
   --medida-preco-app: 1.375rem;
   --medida-nome-app: 1.0625rem;
   --medida-cartao-app: 1.125rem;
@@ -37,7 +37,7 @@
 @media (max-width: 59.99rem) {
   main[data-fluxo] {
     display: flow-root; /* a margem do primeiro filho não sobe para o <main>: o topo não anda quando o conteúdo chega (CLS) */
-    padding: 0 0 var(--resumo-fixo-reserva);
+    padding: 0; /* a reserva da barra fixa já está no padding do rodapé (Fatia 20): não repetir aqui */
   }
 
   main[data-fluxo] .agendar-principal {

@@ -58,7 +58,7 @@ describe("Fatia 25, fidelidade do agendamento (celular, C01 a C11)", () => {
   test("A269: a medida de cada peça da tela de app é um token nomeado (nada de número solto no CSS novo)", () => {
     const css = lerCss("fidelidade-agendar.css");
     expect(css).toMatch(/--medida-barra-app: 4rem;/);
-    expect(css).toMatch(/--medida-botao-app: 3\.5rem;/);
+    expect(css).toMatch(/--medida-botao-app: 3\.25rem;/);
     const fora = css.replace(/:root \{[\s\S]*?\n\}/, "");
     expect(fora).not.toMatch(/(?<![\w-])\d+(\.\d+)?px/);
   });
