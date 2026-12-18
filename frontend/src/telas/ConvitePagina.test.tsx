@@ -31,7 +31,7 @@ describe("página do convite do barbeiro", () => {
     servidor.events.on("request:start", ({ request }) => void pedidos.push(request.url));
     renderizar(<Convite />, ANONIMO);
 
-    expect(await screen.findByRole("heading", { name: "Criar minha senha" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Criar meu acesso" })).toBeInTheDocument();
     await new Promise((r) => setTimeout(r, 50));
     expect(pedidos).toEqual([]);
     expect(window.location.hash).toBe("");
@@ -63,7 +63,7 @@ describe("página do convite do barbeiro", () => {
     await user.type(await screen.findByLabelText("Seu e-mail"), "barbeiro.novo@exemplo.test");
     await user.type(screen.getByLabelText("Senha"), SENHA);
     await user.type(screen.getByLabelText("Repita a senha"), SENHA);
-    await user.click(screen.getByRole("button", { name: "Criar minha senha" }));
+    await user.click(screen.getByRole("button", { name: "Criar meu acesso" }));
 
     await waitFor(() => expect(roteador.push).toHaveBeenCalledWith("/entrar?aviso=convite-aceito"));
     expect(corpos).toEqual([{ codigo: CODIGO, email: "barbeiro.novo@exemplo.test", senha: SENHA }]);
@@ -86,18 +86,18 @@ describe("página do convite do barbeiro", () => {
     await user.type(await screen.findByLabelText("Seu e-mail"), "barbeiro.novo@exemplo.test");
     await user.type(screen.getByLabelText("Senha"), "curta");
     await user.type(screen.getByLabelText("Repita a senha"), "curta");
-    await user.click(screen.getByRole("button", { name: "Criar minha senha" }));
+    await user.click(screen.getByRole("button", { name: "Criar meu acesso" }));
     expect(await screen.findByText(/A senha precisa ter de 10 a 72/)).toBeInTheDocument();
 
     await user.clear(screen.getByLabelText("Senha"));
     await user.type(screen.getByLabelText("Senha"), SENHA);
-    await user.click(screen.getByRole("button", { name: "Criar minha senha" }));
+    await user.click(screen.getByRole("button", { name: "Criar meu acesso" }));
     expect(await screen.findByText("As duas senhas precisam ser iguais.")).toBeInTheDocument();
     expect(chamadas).toBe(0);
 
     await user.clear(screen.getByLabelText("Repita a senha"));
     await user.type(screen.getByLabelText("Repita a senha"), SENHA);
-    await user.click(screen.getByRole("button", { name: "Criar minha senha" }));
+    await user.click(screen.getByRole("button", { name: "Criar meu acesso" }));
     await waitFor(() => expect(chamadas).toBe(1));
     expect(await screen.findByText(/deve ter de 10 a 72 bytes/)).toBeInTheDocument();
     expect(screen.getByLabelText("Senha")).toHaveAttribute("aria-invalid", "true");
@@ -111,7 +111,7 @@ describe("página do convite do barbeiro", () => {
     await user.type(await screen.findByLabelText("Seu e-mail"), "barbeiro.novo@exemplo.test");
     await user.type(screen.getByLabelText("Senha"), SENHA);
     await user.type(screen.getByLabelText("Repita a senha"), SENHA);
-    await user.click(screen.getByRole("button", { name: "Criar minha senha" }));
+    await user.click(screen.getByRole("button", { name: "Criar meu acesso" }));
 
     const alerta = await screen.findByRole("alert");
     expect(alerta).toHaveTextContent(
@@ -126,9 +126,9 @@ describe("página do convite do barbeiro", () => {
     resposta = () => erro(429, "LIMITE_EXCEDIDO", {}, { "retry-after": "30" });
     await user.type(screen.getByLabelText("Senha"), SENHA); // o envio apaga as senhas da tela
     await user.type(screen.getByLabelText("Repita a senha"), SENHA);
-    await user.click(screen.getByRole("button", { name: "Criar minha senha" }));
+    await user.click(screen.getByRole("button", { name: "Criar meu acesso" }));
     expect(await screen.findByText(/Tente de novo em [0-9]+ s/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Criar minha senha" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Criar meu acesso" })).toBeDisabled();
   });
 
   test("A37: quem já tem conta (logado) vê 'Aceitar convite', só o e-mail e nenhuma senha; o BFF recebe só { codigo, email } e o aceite leva ao login com o aviso do papel novo", async () => {
@@ -169,7 +169,7 @@ describe("página do convite do barbeiro", () => {
     expect(senha).toHaveAttribute("type", "text");
     expect(screen.getByRole("button", { name: "Esconder a senha" })).toHaveAttribute("aria-pressed", "true");
 
-    await user.click(screen.getByRole("button", { name: "Criar minha senha" }));
+    await user.click(screen.getByRole("button", { name: "Criar meu acesso" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Falta ajustar os campos marcados. Confira e envie de novo.",
     );

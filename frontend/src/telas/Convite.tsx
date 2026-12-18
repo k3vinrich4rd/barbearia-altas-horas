@@ -133,19 +133,22 @@ export function Convite() {
 
   return (
     <>
-      <h1>{conta ? "Aceitar convite" : "Criar minha senha"}</h1>
+      <h1>{conta ? "Aceitar convite" : "Criar meu acesso"}</h1>
       {conta ? (
         <p>
           Isto soma o papel de barbeiro à sua conta. Sua senha não muda. Digite o e-mail da sua conta para confirmar.
           Depois de aceitar, entre de novo para ver o painel.
         </p>
       ) : (
-        <p>
-          O dono da barbearia convidou você. Digite o seu e-mail e crie a sua senha: é com eles que você entra no
-          painel. A senha é só sua, nunca peça nem mande por mensagem.
-        </p>
+        <>
+          <p>O Eduardo convidou você para a equipe da Barbearia Altas Horas.</p>
+          <p>
+            Digite o seu e-mail e crie a sua senha: é com eles que você entra no painel. Só você conhece a sua senha.
+            Depois, entre pelo login normal.
+          </p>
+        </>
       )}
-      <form onSubmit={aoEnviar} noValidate aria-label={conta ? "Aceitar convite" : "Criar minha senha"}>
+      <form onSubmit={aoEnviar} noValidate aria-label={conta ? "Aceitar convite" : "Criar meu acesso"}>
         {aviso}
         <Campo
           id="convite-email"
@@ -179,7 +182,7 @@ export function Convite() {
         )}
         {envio.esperando && <Aviso tipo="aviso">Muitas tentativas. Tente de novo em {envio.restante} s.</Aviso>}
         <Botao type="submit" variante="principal" disabled={envio.enviando || envio.esperando}>
-          {conta ? "Aceitar convite" : "Criar minha senha"}
+          {conta ? "Aceitar convite" : "Criar meu acesso"}
         </Botao>
       </form>
       {!conta && (
