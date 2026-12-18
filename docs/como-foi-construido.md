@@ -48,6 +48,7 @@ Ordem fixa de toda entrega: **regra → spec → OK do Kevin → contrato → te
 | 23/11/2026 | **Fatia 10** | convite e login do barbeiro: política única `AcessoAgenda` com testes de isolamento A×B (10A) e convite de uso único, aceite com o próprio e-mail, desligamento que mantém o histórico e telas em layout neutro (10B); só o dono mexe na agenda de outro | [spec](sdd/fatia-10-convite-do-barbeiro.md), [D153 a D155](planejamento/decisoes.md) |
 | 18/12/2026 | **Fatia 25G-1** | código curto da reserva (`codigoCurto`, formato `K7Q-29M`), migração V19 e contrato 1.16.0; o token do visitante continua o segredo; **759 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D238](planejamento/decisoes.md) |
 | 18/12/2026 | **Fatia 25G-2** | 4º atendimento: posição da reserva entre as pagas da mesma conta (não é corte grátis); a grade do painel devolve o número; sem migração e sem mudança de contrato; **765 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D239](planejamento/decisoes.md) |
+| 18/12/2026 | **Fatia 25G-3** | WhatsApp opcional na reserva manual (`whatsappCliente`, só dígitos, V20); cadastro e visitante continuam exigindo o número; contrato segue 1.16.0; **772 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D240](planejamento/decisoes.md) |
 
 ## 4. O que existe no código hoje (Fatia 1), arquivo por arquivo
 

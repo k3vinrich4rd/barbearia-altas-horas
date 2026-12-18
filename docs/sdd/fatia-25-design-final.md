@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · **25C** (agendamento com um serviço) com critérios A40 a A58 propostos em 11/12/2026 (A30 a A39 ficam para o contrato 1.15.0), à mesa antes do código, em três PRs empilhados na 25B · 25D a 25F planejadas · **25G-1** (código curto da reserva, A215 a A221, contrato 1.16.0, D238) implementada no backend · **25G-2** (4º atendimento, A222 a A227, D239) implementada no backend |
+| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · **25C** (agendamento com um serviço) com critérios A40 a A58 propostos em 11/12/2026 (A30 a A39 ficam para o contrato 1.15.0), à mesa antes do código, em três PRs empilhados na 25B · 25D a 25F planejadas · **25G-1** (código curto da reserva, A215 a A221, contrato 1.16.0, D238) implementada no backend · **25G-2** (4º atendimento, A222 a A227, D239) implementada no backend · **25G-3** (WhatsApp opcional na reserva manual, A228 a A234, D240) implementada no backend |
 | **Base** | `develop` em 13fc778 (merge do PR #208, que trouxe `frontend/design/telas-versao-final/`) |
 | **Origem** | pedido do Kevin de 10/12/2026: site e painel **exatamente** iguais às telas A a F do PDF de 07/12/2026 (`frontend/design/telas-versao-final/`), inclusive E13 e F7 |
 | **Decisão** | D234: o design final de 07/12/2026 prevalece; as cores e os desenhos da Fatia 23 que não estão no PDF saem |
@@ -297,6 +297,30 @@ O campo existe desde a 1.15.0 (D235, A37). Esta fatia fecha a regra das telas E0
 | A226 | Mesmo horário | Duas pagas no mesmo instante, com barbeiros diferentes e sem outra paga, recebem 1 e 2, nessa ordem de `(início, id)` do banco, na lista e na grade, sem pular e sem repetir. | `QuartoAtendimentoIT` |
 | A227 | Contrato 1.16.0 | A versão continua `1.16.0`. `cliente.atendimentos` segue inteiro ou nulo, mínimo 1, exemplo 4, obrigatório junto de `nome` e `comConta`. O cliente do painel não ganha campo de gratuidade nem de fidelidade. | `QuartoAtendimentoContratoTest` |
 
+### 25G-3 · WhatsApp opcional na reserva manual (E13, F07) · backend · 18/12/2026
+
+**Base:** a branch da 25G-2 (PR #233). **Só o WhatsApp opcional de quem o barbeiro marca pelo painel.** Não é o cadastro da conta (`POST /auth/cadastro`) nem a reserva de visitante (`POST /agendamentos/guest`): nesses dois o WhatsApp continua obrigatório. Não é o WhatsApp comercial do barbeiro (Fatia 6D) nem o do convite (E11). Ficam para os PRs seguintes da 25G os nomes dos serviços por migração e o "próximo horário livre". O front não muda: a tela já manda `whatsappCliente` e lê `cliente.whatsapp`.
+
+O campo está no contrato desde a 1.15.0 (D235, A35). O backend ainda recusava o corpo (`400 CAMPO_DESCONHECIDO`), como a D125 mandava. Esta fatia cumpre o contrato.
+
+**Decisões da 25G-3** (D240):
+- **D-25G3-1 · O que é.** Nas telas E13 e F07 o profissional digita "WhatsApp (opcional)" ao travar um horário combinado fora do app. O campo é `whatsappCliente` em `POST /admin/agendamentos`. Ausente, `null`, vazio ou só espaços: a reserva nasce e `cliente.whatsapp` fica ausente. Com número, a resposta (o `POST`, a lista `GET /admin/agenda` e a grade `GET /admin/agenda/dia`) devolve só os dígitos.
+- **D-25G3-2 · O que não é.** O cadastro da conta e a reserva do visitante continuam exigindo WhatsApp. E-mail e CPF do cliente da reserva manual continuam de fora (`whatsapp` sem o sufixo, `email` e `cpf` são `400 CAMPO_DESCONHECIDO`). O número não vira conta, não entra em `reserva_guest` e não conta no alcance.
+- **D-25G3-3 · Formato.** Igual ao `PATCH /me`: até 20 caracteres na entrada, só dígitos e a máscara `^[0-9()+ .-]+$`, e de 10 a 13 dígitos depois de sanitizar. Fora disso, `400 VALIDACAO_INVALIDA` em `whatsappCliente` ("deve ter no máximo 20 caracteres", "formato inválido" ou "deve ter de 10 a 13 dígitos"), e nada é gravado. Número, booleano, objeto ou lista JSON: `400 JSON_MALFORMADO`, sem coerção. O banco guarda só os dígitos.
+- **D-25G3-4 · Onde fica.** Coluna nova `reserva.whatsapp_cliente` (`varchar(13)`, nula, só dígitos), só na origem `MANUAL` (o `CHECK` de contato passa a incluir a coluna). A V20 acrescenta; não edita a V7. Reserva antiga fica com nulo. O app anterior, num rollback, insere sem a coluna e o valor fica nulo.
+- **D-25G3-5 · Quem vê e por quanto tempo.** O `ADMIN` e o `BARBEIRO` daquela reserva veem o número na agenda. Outro barbeiro não vê a reserva. Cliente e visitante continuam recebendo `404` ao tentar ver ou pagar. É dado pessoal: o `toString`, a auditoria e o log não trazem o número. Noventa dias depois do fim, a retenção zera o WhatsApp junto com o nome e a observação, mesmo quando o número era o único dado; `version` e `atualizado_em` não mudam.
+- **D-25G3-6 · Contrato segue 1.16.0.** Nada de campo novo, de código de erro novo nem de versão nova. O `schema.d.ts` não muda. Nenhuma tela muda.
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A228 | Grava e devolve | `POST /admin/agendamentos` com `whatsappCliente` `(11) 90000-0002` devolve `201`, `cliente.whatsapp` `11900000002`, `comConta` falso e `atendimentos` nulo; o banco guarda só os dígitos, sem `reserva_guest` e sem cobrança. O mesmo número volta na lista e na grade. Só dígitos (`11900000003`) também grava. Sem o campo, em branco ou só espaços, a reserva nasce e o WhatsApp fica ausente. | `WhatsappOpcionalReservaManualIT` |
+| A229 | Validação e o que continua obrigatório | Menos de 10 dígitos, mais de 13, letra na máscara, 21 caracteres e um texto enorme dão `400 VALIDACAO_INVALIDA` em `whatsappCliente`, com uma mensagem só ("deve ter de 10 a 13 dígitos", "formato inválido" ou "deve ter no máximo 20 caracteres"), e nada é gravado. Número, booleano, objeto ou lista JSON dão `400 JSON_MALFORMADO`. `whatsapp`, `email` e `cpf` continuam `400 CAMPO_DESCONHECIDO`. `POST /auth/cadastro` e `POST /agendamentos/guest` sem WhatsApp continuam `400` no campo `whatsapp` e não criam conta nem reserva. | `WhatsappOpcionalReservaManualIT` |
+| A230 | Quem vê | O ADMIN e o BARBEIRO da reserva veem o número na lista e na grade. O outro BARBEIRO não vê a reserva nem o número. O cliente não vê a reserva manual (`404` e fora de Meus agendamentos). A reserva da conta continua devolvendo o WhatsApp da conta, e a do visitante o da `reserva_guest`. | `WhatsappOpcionalReservaManualIT` |
+| A231 | Retenção | Noventa dias depois do fim, `whatsapp_cliente` vira nulo junto com o nome, inclusive quando o número era o único dado pessoal. Um minuto antes, permanece. `version` e `atualizado_em` não mudam. Rodar de novo não altera nada. | `WhatsappOpcionalRetencaoIT` |
+| A232 | Privacidade | Criar (inclusive o `409` e o `400`), a auditoria e o `toString` não trazem o número nem a máscara. Não nasce `reserva_guest`. O `GET /admin/alcance` não devolve o número. | `WhatsappOpcionalReservaManualIT` |
+| A233 | Migração V20 | Partindo da V19, a coluna nasce nula nas reservas antigas; inserir sem a coluna deixa nulo; dígitos válidos cabem só na origem `MANUAL`; máscara, tamanho fora de 10 a 13 e o número numa reserva que não é manual são recusados; o índice da retenção passa a incluir `whatsapp_cliente`. | `V20MigracaoIT` |
+| A234 | Contrato 1.16.0 | A versão continua `1.16.0`. `whatsappCliente` segue opcional, `maxLength` 20, `pattern` `^[0-9()+ .-]+$`, fora do `required`. O cadastro e o visitante continuam com `whatsapp` obrigatório. | `WhatsappOpcionalContratoTest` |
+
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.
 - A guarda de montado do `Sessao.tsx` e o teste de regressão dela (sem mudança).
@@ -337,7 +361,7 @@ O campo existe desde a 1.15.0 (D235, A37). Esta fatia fecha a regra das telas E0
 ## 7. Testes e CI
 - Vitest `frontend/src/telas/design-final-25a.test.tsx` e E2E `frontend/e2e/design-final-25a.spec.ts` (390 e 1440, três temas, forced-colors claro e escuro, axe, LCP e CLS reais); a 25B tem `design-final-25b.test.tsx` e `design-final-25b.spec.ts`.
 - CI do front: `sh scripts/conferir-spec.sh 25 --exigir --ate 207` (25A, 25B e a passada de fidelidade até A207; 25C-1 → 44, 25C-2 → 51, 25C-3 → 73; os A30 a A39 são do contrato 1.15.0, no PR #215). A208 a A214 não são deste PR.
-- CI do backend (25G-1 e 25G-2): `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214` cobre A215 a A227.
+- CI do backend (25G-1, 25G-2 e 25G-3): `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214` cobre A215 a A234.
 
 ## 8a. Prints da 25B (design × implementação)
 Design final à esquerda e a 25B à direita, a 1440 e 390 px, em [`fatia-25-prints/`](fatia-25-prints/), com um par por seção (A01 a A08 e B01 a B08): topo, números, Como marcar, serviços, O salão, Quem somos, pagamento e Onde estamos, final e rodapé (arquivos `25b-<seção>-<largura>.jpg`).

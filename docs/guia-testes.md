@@ -1561,3 +1561,20 @@ O `QuartoAtendimentoIT` (PostgreSQL 18, MockMvc), com três pagas anteriores da 
 - a das 15:00 com **5**; uma paga na semana seguinte com **6**, sem mudar o 4 de hoje;
 - visitante e reserva manual com `atendimentos` nulo; conta sem nenhuma paga também nulo, nunca 0;
 - atendimento feito mantém o 4; não compareceu mantém o 5; cancelar uma paga posterior não mexe nesses dois.
+
+## 5k. WhatsApp opcional na reserva manual (Fatia 25G-3)
+
+**O que muda para quem usa a API:** o `POST /admin/agendamentos` passa a aceitar `whatsappCliente` (o campo já estava no contrato 1.16.0, desde a 1.15.0). Não é o cadastro da conta nem a reserva de visitante: nesses dois o WhatsApp continua obrigatório. O contrato não muda de versão. Migração V20.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 772, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.421 de 29.632 instruções (96%) e 1.640 de 1.984 ramos (83%). `redocly lint`: válido (6 avisos já ignorados). `oasdiff` 1.41.0 contra a `main`: "No breaking changes to report" (o `openapi.yaml` deste PR é o mesmo da 25G-2). `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A234 com teste (20 critérios, 0 sem teste).
+
+O `WhatsappOpcionalReservaManualIT` (PostgreSQL 18, MockMvc), na terça 01/12/2026:
+
+- `POST /admin/agendamentos` com `whatsappCliente` `(11) 90000-0002` respondeu `201`, `cliente.whatsapp` `11900000002`, `comConta` falso e `atendimentos` nulo; o banco guardou só os dígitos, sem `reserva_guest` e sem cobrança. O mesmo número voltou em `GET /admin/agenda` e `GET /admin/agenda/dia`;
+- só dígitos (`11900000003`) gravou igual; sem o campo, vazio ou só espaços, a reserva nasceu e o WhatsApp ficou ausente;
+- 9 dígitos, 14 dígitos, letra na máscara, 21 caracteres e um texto de 5000 noves deram `400 VALIDACAO_INVALIDA` em `whatsappCliente` (uma mensagem só) e nada foi gravado. Número, booleano, objeto e lista JSON deram `400 JSON_MALFORMADO`. `whatsapp`, `email` e `cpf` continuaram `400 CAMPO_DESCONHECIDO`;
+- `POST /auth/cadastro` e `POST /agendamentos/guest` sem WhatsApp continuaram `400` no campo `whatsapp`, sem criar conta nem reserva;
+- o ADMIN e o barbeiro da reserva viram `11900000002`; o outro barbeiro não viu a reserva; o cliente recebeu `404` e o número não entrou em Meus agendamentos. A reserva da conta continuou com `11988880001` e a do visitante com `11988880002`;
+- log, auditoria e `GET /admin/alcance` não trouxeram o número nem a máscara.
+
+A retenção, no mesmo relógio de 90 dias (02/09/2026 09:30), zerou o WhatsApp de duas reservas (uma delas só com o número, sem nome) e deixou a que termina um minuto depois. A segunda passada, no mesmo instante, limpou 0 linhas.
