@@ -1,4 +1,4 @@
-# 📑 Contrato da API · v1.17.0
+# 📑 Contrato da API · v1.18.0
 
 | | |
 |---|---|
@@ -54,6 +54,7 @@ Legenda de "Quem pode": 🌐 público · 👤 `CLIENTE` · 🧾 guest com `X-Gue
 | `GET` | `/disponibilidade/proximo` | próximo horário livre do dono, numa chamada (telas A01 e B01; **1.17.0**) | 🌐 | `200` | — | [4.17](#417-próximo-horário-livre-1170-d242) |
 | `GET` | `/cep/{cep}` | endereço pelo CEP (cache) | 🌐 | `200` | `400 CEP_INVALIDO`, `404 CEP_NAO_ENCONTRADO`, `503 CEP_INDISPONIVEL`, `429` | [4.3](#43-cep) |
 | `POST` | `/auth/cadastro` | cria conta de cliente | 🌐 | `201` | `400 VALIDACAO_INVALIDA`, `409 EMAIL_JA_CADASTRADO`, `429` | [4.4](#44-autenticação-e-conta) |
+| `GET` | `/auth/convite` | o nome copiado na emissão do convite, sem consumir (**1.18.0**, D243, tela E11) | 🌐 (10 por hora por IP, chave à parte da do POST) | `200` | `400 VALIDACAO_INVALIDA`, `422 CONVITE_INVALIDO` (o mesmo corpo do POST), `429 LIMITE_EXCEDIDO` | [4.18](#418-leitura-do-convite-1180-d243) |
 | `POST` | `/auth/convite` | o barbeiro aceita o convite do dono: digita o **próprio e-mail** e cria a senha (**novo na 1.8.0**, 10B). Conta que já existe: com o token dela e sem `senha` (H32) | 🌐 (10 por hora por IP; token do cliente opcional) | `204` | `400 VALIDACAO_INVALIDA`, `400 CAMPO_DESCONHECIDO`, `422 CONVITE_INVALIDO` (uma resposta só), `429 LIMITE_EXCEDIDO` | [4.12](#412-convite-do-barbeiro-18-fatia-10b) |
 | `POST` | `/auth/login` | login (cliente, barbeiro, admin) | 🌐 | `200` | `400`, `401 CREDENCIAIS_INVALIDAS`, `429 LIMITE_EXCEDIDO` | [4.4](#44-autenticação-e-conta) |
 | `POST` | `/auth/refresh` | troca o refresh (rotativo) | 🌐 (com refresh) | `200` | `401 REFRESH_INVALIDO`, `401 REFRESH_REUTILIZADO` | [4.4](#44-autenticação-e-conta) |
@@ -514,6 +515,25 @@ Sem e-mail, CPF, WhatsApp nem observação; `Cache-Control: no-store`; nunca em 
 
 **Compatibilidade.** Rota nova. Quem lê a 1.16.0 não a chama. Nenhum campo de resposta antiga muda e nenhum código de erro novo entra.
 
+### 4.18 Leitura do convite (1.18.0, D243)
+
+**Fonte:** a tela E11 mostra "Nome que o cliente vai ver" já com "Bianca Teste". Esse nome é o que o dono cadastrou; a emissão do convite copia para `convite_conta.nome` (Fatia 10). Abrir a página continua sem chamar a API (o código fica no fragmento). Esta rota é a leitura que a tela passa a poder fazer.
+
+`GET /auth/convite?codigo=<43 caracteres>` → `200`, `Cache-Control: no-store`
+
+```json
+{ "nomeExibicao": "Bianca Teste" }
+```
+
+- Uma chave só. Sem WhatsApp, e-mail, CPF, id do barbeiro, código, prazo nem quem gerou. Quem está logado recebe o mesmo corpo.
+- O nome é a cópia da emissão. Trocar o nome do barbeiro depois não muda a resposta.
+- Não consome e não altera: `usado_em`, `revogado_em` e `tentativas` ficam iguais, sem evento e sem auditoria. O `POST /auth/convite` seguinte ainda aceita.
+- Ordem: forma do `codigo` (`400 VALIDACAO_INVALIDA` em `codigo`, sem banco e sem contar no limite; ausente ou em branco é "obrigatório", outro formato é "código em formato inválido") → limite por IP → busca pelo SHA-256. Inexistente, vencido, usado ou revogado: o mesmo `422 CONVITE_INVALIDO` do POST, sem dizer qual e sem somar tentativa.
+- Limite: os mesmos 10 por hora (`app.limites.convite-max` e `convite-janela`), na chave `convite-leitura|{ip}`. Ler não gasta o POST e o POST não gasta a leitura. O 11º código bem formado é `429 LIMITE_EXCEDIDO` com `Retry-After`. Outro IP não é afetado.
+- O código e o nome não entram no log. A `instance` do erro é `/auth/convite`, sem a query.
+
+**Compatibilidade.** Rota nova. Quem lê a 1.17.0 não a chama. O `POST /auth/convite` não muda. Nenhum código de erro novo.
+
 ### 4.10 Regras de negócio citadas
 
 As regras R1 a R34 ficam no [dossiê, seção 3](../contexto.md#3-regras-de-negócio), para não duplicar. Testes e PRs citam o número.
@@ -577,7 +597,7 @@ O cliente decide pelo `status` e pelo `code`, nunca pelo texto. O `type` aponta 
 | 422 | <a id="idempotencia_conflito"></a>`IDEMPOTENCIA_CONFLITO` | mesma chave com corpo diferente | Chave de idempotência já usada |
 | 422 | <a id="jornada_sobreposta"></a>`JORNADA_SOBREPOSTA` | intervalos da jornada se sobrepõem | Jornada inválida |
 | 422 | <a id="folga_com_reservas"></a>`FOLGA_COM_RESERVAS` | folga sobre reservas que ocupam horário; desde a **1.12.0** traz a extensão `conflitos[]` (sem `manterReservas: true`) | Existem reservas no período |
-| 422 | <a id="convite_invalido"></a>`CONVITE_INVALIDO` | `POST /auth/convite`: convite inexistente, vencido, usado, revogado, e-mail que não pode usá-lo ou conta que já existe sem login; **o mesmo corpo em todos os casos** (**novo na 1.8.0**) | Convite inválido |
+| 422 | <a id="convite_invalido"></a>`CONVITE_INVALIDO` | `POST /auth/convite`: convite inexistente, vencido, usado, revogado, e-mail que não pode usá-lo ou conta que já existe sem login. `GET /auth/convite` (1.18.0): inexistente, vencido, usado ou revogado. **O mesmo corpo em todos os casos** (**novo na 1.8.0**) | Convite inválido |
 | 429 | <a id="limite_excedido"></a>`LIMITE_EXCEDIDO` | limite de tentativas (H14), com `Retry-After` | Muitas tentativas |
 | 503 | <a id="gateway_indisponivel"></a>`GATEWAY_INDISPONIVEL` | gateway fora ou lento | Pagamento indisponível no momento |
 | 503 | <a id="cep_indisponivel"></a>`CEP_INDISPONIVEL` | ViaCEP e BrasilAPI fora | Consulta de CEP indisponível |
@@ -603,6 +623,7 @@ Além do lint do Redocly e do `ContratoExemplosDeErroTest`, o job **"Quebras do 
 
 | Versão | Data | Mudança | Quebra o front? |
 |---|---|---|---|
+| 1.18.0 | 2026-12-18 | **Leitura do convite (D243, Fatia 25G-6):** rota nova `GET /auth/convite?codigo=` (`ConviteConsulta`: só `nomeExibicao`). Pública, `Cache-Control: no-store`. Devolve o nome copiado na emissão e não consome o convite. Inexistente, vencido, usado ou revogado: o mesmo `422 CONVITE_INVALIDO`. Limite de 10 por hora por IP, numa chave à parte da do `POST`. Sem código de erro novo e sem mudança no `POST`. | não (só acrescenta rota) |
 | 1.17.0 | 2026-12-18 | **Próximo horário livre do dono (D242, Fatia 25G-5):** rota nova `GET /disponibilidade/proximo` (`ProximoHorarioLivre`: `fuso`, `horario`, `duracaoMin`, `servicoId`, `barbeiroId`, `nomeExibicao`). Pública, sem parâmetro, sempre `200`, `Cache-Control: no-store`. O chip das telas A01 e B01 numa chamada só. Sem código de erro novo e sem mudança nas rotas que já existiam. | não (só acrescenta rota) |
 | 1.16.0 | 2026-12-18 | **Código curto da reserva (D238, Fatia 25G-1):** `Agendamento.codigoCurto` (`K7Q-29M`, 3 + hífen + 3, sem I, L, O, U), obrigatório na resposta, herdado por `AgendamentoGuest` e `AgendamentoAdmin`. Referência humana; o `tokenGuest` continua o segredo do visitante. Sem rota nova e sem código de erro novo. | não (só acrescenta campo de resposta) |
 | 1.15.0 | 2026-12-11 | **Até 3 serviços por reserva e equipe só com o dia do dono completo (D235, ADR 0016; decidido pela arquitetura com base nas telas finais, D234):** `AgendamentoRequest` e `ReservaManualRequest` ganham `servicoIds` (1 a 3, sem repetir) e `servicoId` fica `deprecated`, com exatamente um dos dois (`oneOf`); `GET /disponibilidade` aceita `servicoIds` e devolve `servicoIds`, `servicos[]`, `duracaoMin` e `precoCentavos` somados e `equipeLiberada`; `Servico.somaComOutro` (e `ServicoRequest.somaComOutro`, opcional); `BarbeiroPublico.dono`; `Agendamento` ganha `servicos[]` (`ServicoDaReserva`) e `duracaoMin`, e `servico` fica `deprecated`; dois códigos novos, `SERVICO_NAO_SOMA` e `EQUIPE_SO_COM_AGENDA_CHEIA` (422). Só acrescenta (campos novos na resposta, todos `required` nos schemas de resposta e opcionais nos de requisição); a única diferença que o `oasdiff` aponta contra a `main` é o enum `CodigoErro` ganhar dois valores (aceita, D235). O **comportamento** muda para quem já usa a API: com o dono livre, a equipe some da disponibilidade e a reserva pública com ela dá `422`. Também muda o que já existe: o `servico` (texto) das respostas do painel, do "meus dados" e do aviso passa a juntar os nomes, na ordem da reserva e separados por " + ", quando houver vários serviços; e `Agendamento.servico` (objeto, `deprecated`) é o **1º serviço**, com a `duracaoMin` só dele (o fim da reserva é `inicio` + `duracaoMin` **da reserva**, não a do `servico`). | não (no schema) Com as telas finais: `ServicoRequest.duracaoMin` em horas cheias (`multipleOf: 60`, 60 a 120); `Disponibilidade.proximoHorarioDoDono`; `ConviteAceiteRequest.nomeExibicao` e `whatsapp`; `ReservaManualRequest.whatsappCliente`; `Agendamento.pagamento {metodo, status, pagoEm}`; `AgendamentoAdmin.cliente.comConta` e `atendimentos`; `CobrancaAdmin.reserva.canceladaEm`; o painel usa `GET /admin/agenda/dia` para os horários livres da reserva manual; exemplos de meia hora corrigidos para 1 em 1 hora. |

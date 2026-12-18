@@ -5,7 +5,7 @@
 openapi: 3.1.0
 info:
   title: Barbearia Altas Horas API
-  version: 1.17.0
+  version: 1.18.0
   summary: Agendamento online da Barbearia Altas Horas (beta de portfólio)
   description: |
     API da agenda online da Barbearia Altas Horas (Jardim Bonança, Osasco, desde 1997).
@@ -46,6 +46,9 @@ info:
 
     Versão 1.17.0 (Fatia 25G-5, D242): `GET /disponibilidade/proximo` devolve o próximo horário livre do dono
     (telas A01 e B01, "terça, 15/12, às 10:00") numa chamada só. Sem parâmetro e sem código de erro novo.
+
+    Versão 1.18.0 (Fatia 25G-6, D243): `GET /auth/convite?codigo=` devolve o nome copiado na emissão do convite
+    (tela E11, "Nome que o cliente vai ver") e não consome o convite. Sem código de erro novo.
   license:
     name: Uso de portfólio (todos os direitos reservados)
     url: https://github.com/k3vinrich4rd/barbearia-altas-horas#-autor
@@ -257,6 +260,51 @@ paths:
         '409': { $ref: '#/components/responses/Erro409' }
         '429': { $ref: '#/components/responses/Erro429' }
   /auth/convite:
+    get:
+      tags: [conta]
+      operationId: consultarConvite
+      summary: Lê o nome do convite sem consumi-lo (Fatia 25G-6)
+      description: |
+        1.18.0 (D243; tela E11, "Nome que o cliente vai ver"). Pública, com limite de 10 pedidos por hora por IP
+        (`429` com `Retry-After`), numa chave à parte da do `POST`: ler não gasta o limite do aceite e o aceite não
+        gasta o da leitura. O código é o do link `/convite#<codigo>`, aqui na query. A página continua lendo o
+        fragmento; esta chamada é o que a tela faz depois, de propósito.
+
+        Não consome e não altera: é uma leitura. `usado_em`, `revogado_em`, `tentativas` e o nome copiado ficam
+        iguais, sem evento e sem auditoria. O `POST` seguinte ainda aceita.
+
+        Ordem: (1) a forma do `codigo`, sem tocar no banco e sem contar no limite (`400 VALIDACAO_INVALIDA` em
+        `codigo`: ausente ou em branco é "obrigatório"; outro formato é "código em formato inválido"); (2) o limite
+        por IP; (3) a busca pelo SHA-256, com o relógio. Inexistente, vencido, usado ou revogado é o mesmo
+        `422 CONVITE_INVALIDO` do `POST`, com o mesmo corpo, título e mensagem, sem dizer qual dos quatro e sem
+        somar tentativa.
+
+        `200` traz uma chave só, `nomeExibicao`: o nome copiado na emissão (o que a conta nasce usando se o aceite
+        não mandar outro). Sem WhatsApp, e-mail, CPF, id do barbeiro, código, prazo nem quem gerou. Quem está
+        logado recebe o mesmo corpo. O código e o nome não entram no log; a `instance` do erro é o caminho, sem a query.
+        `Cache-Control: no-store`. Sem código de erro novo.
+      security: []
+      parameters:
+        - name: codigo
+          in: query
+          required: true
+          description: 43 caracteres base64url (32 bytes), o mesmo código do link /convite#<codigo>
+          schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$', example: q3tD7mYb2uVn0pLwXc8sKfHrJ1aZgE5iO9vTyNdB4Mk }
+      responses:
+        '200':
+          description: Convite ainda válido; só o nome, e o convite continua valendo
+          headers:
+            Cache-Control: { schema: { type: string }, example: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConviteConsulta' }
+              examples:
+                bianca:
+                  summary: "E11: o nome que o dono cadastrou, Bianca Teste"
+                  value: {"nomeExibicao": "Bianca Teste"}
+        '400': { $ref: '#/components/responses/Erro400' }
+        '422': { $ref: '#/components/responses/Erro422' }
+        '429': { $ref: '#/components/responses/Erro429' }
     post:
       tags: [conta]
       operationId: aceitarConvite
@@ -265,7 +313,8 @@ paths:
         Pública, com limite de 10 pedidos por hora por IP (`429` com `Retry-After`). O dono gera o convite em
         `POST /admin/barbeiros/{id}/convite` e entrega o link `/convite#<codigo>` por WhatsApp ou em pessoa; o barbeiro abre a
         página (abrir **não** consome: o código vai no fragmento da URL, que nem o servidor nem a prévia de link recebem),
-        digita o **próprio e-mail** e cria a senha. Desde a 1.15.0 (D235, tela E11) pode mandar também o nome que o cliente vai
+        digita o **próprio e-mail** e cria a senha. O `GET` (1.18.0, D243) devolve o nome e também não consome.
+        Desde a 1.15.0 (D235, tela E11) pode mandar também o nome que o cliente vai
         ver (`nomeExibicao`) e o WhatsApp de atendimento (`whatsapp`), os dois opcionais; eles só são gravados num aceite certo.
 
         Ordem das checagens: (1) a forma do corpo, sem tocar no banco (`400`; a senha segue a regra do cadastro, de 10 a
@@ -1849,7 +1898,7 @@ components:
               summary: "Pediu mais 1 minuto antes do último minuto (POST /agendamentos/{id}/prorrogacao)"
               value: {"detail": "Só dá para acrescentar tempo no último minuto.", "instance": "/agendamentos/0baf3fc1-4b92-458e-baed-c07646d94692/prorrogacao", "status": 422, "title": "Fora da janela de prorrogação", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#prorrogacao_fora_da_janela", "code": "PRORROGACAO_FORA_DA_JANELA", "traceId": "7c1e0d52b4a94f6c8e2f31a9d05b6c18", "errors": []}
             conviteInvalido:
-              summary: "Convite que não vale (POST /auth/convite): inexistente, vencido, usado, revogado ou e-mail que não serve; o corpo é o mesmo nos seis casos"
+              summary: "Convite que não vale (POST /auth/convite e, desde a 1.18.0, GET /auth/convite): inexistente, vencido, usado ou revogado (no POST, também e-mail que não serve); o corpo é o mesmo"
               value: {"detail": "Este convite não vale mais ou não pode ser usado aqui.", "instance": "/auth/convite", "status": 422, "title": "Convite inválido", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#convite_invalido", "code": "CONVITE_INVALIDO", "traceId": "0f6c1d2e9a4b4c58b7d3a1e5c9f20b64", "errors": []}
             aceiteObrigatorio:
               summary: "Cobrança sem aceitar a política de pagamento"
@@ -2038,6 +2087,15 @@ components:
               readOnly: true
               description: 'em que pé está o login do barbeiro (só leitura, 1.8.0); o e-mail dele nunca volta aqui'
             conviteExpiraEm: { type: [string, 'null'], format: date-time, readOnly: true, description: 'só quando acesso = CONVITE_PENDENTE' }
+    ConviteConsulta:
+      type: object
+      additionalProperties: false
+      required: [nomeExibicao]
+      description: |
+        1.18.0 (D243; tela E11). O nome copiado na emissão do convite. Uma chave só: sem WhatsApp, e-mail, CPF,
+        id, código nem prazo. `maxLength` 120 é o tamanho da coluna `convite_conta.nome`.
+      properties:
+        nomeExibicao: { type: string, maxLength: 120, example: Bianca Teste }
     ConviteAceiteRequest:
       type: object
       additionalProperties: false
