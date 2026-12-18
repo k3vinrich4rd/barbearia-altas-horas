@@ -20,6 +20,7 @@ import { AreaDeTexto, Selecao } from "@/componentes/CamposDoPainel";
 import { Dialogo } from "@/componentes/Dialogo";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { EtiquetaDeStatus } from "@/componentes/EtiquetaDeStatus";
+import { diasDeAtendimento, intervaloPorExtenso, primeiroNome } from "./formatos-25d";
 import type { BarbeiroAdmin, Folga } from "./tipos";
 
 type Conflito = components["schemas"]["ConflitoDeFolga"];
@@ -162,7 +163,7 @@ function FolgasDoBarbeiro({ barbeiro }: { barbeiro: BarbeiroAdmin }) {
         )}
         {removida && <Aviso tipo="sucesso">Folga removida.</Aviso>}
         <Botao variante="principal" onClick={() => abrir("nova")}>
-          Marcar férias ou folga
+          + Marcar folga ou férias
         </Botao>
         <EstadoDaConsulta consulta={lista}>
           {(folgas) =>
@@ -172,10 +173,7 @@ function FolgasDoBarbeiro({ barbeiro }: { barbeiro: BarbeiroAdmin }) {
               <ul className="lista folgas-cartoes">
                 {folgas.map((f) => (
                   <li key={f.id} className="item">
-                    <p>
-                      <span className="etiqueta">{nomeDoTipo(f.tipo)}</span> {descreverPeriodo(f)}
-                      {f.motivo ? ` · ${f.motivo}` : ""}
-                    </p>
+                    <CartaoDaFolga folga={f} barbeiro={barbeiro} />
                     <div className="acoes">
                       <Botao aria-label={`Editar ${descreverPeriodo(f)}`} onClick={() => abrir(f)}>
                         Editar
@@ -227,6 +225,32 @@ function FolgasDoBarbeiro({ barbeiro }: { barbeiro: BarbeiroAdmin }) {
         </Dialogo>
       )}
     </div>
+  );
+}
+
+/** O cartão da folga (E08, F05): tipo, intervalo, dias de atendimento e a etiqueta FECHADO; o período exato fica por escrito. */
+function CartaoDaFolga({ folga, barbeiro }: { folga: Folga; barbeiro: BarbeiroAdmin }) {
+  const inteiro = ehMeiaNoite(folga.inicio) && ehMeiaNoite(folga.fim);
+  const primeiro = diaDe(folga.inicio);
+  const ultimo = inteiro ? somarDias(diaDe(folga.fim), -1) : diaDe(folga.fim);
+  const comExpediente = new Set((barbeiro.jornada ?? []).map((j) => j.diaSemana));
+  const dias = diasDeAtendimento(primeiro, ultimo, comExpediente);
+  const nome = primeiroNome(barbeiro.nomeExibicao);
+  return (
+    <>
+      <p className="folga-titulo">
+        <strong>{nomeDoTipo(folga.tipo)}</strong> · {intervaloPorExtenso(primeiro, ultimo)}
+        {inteiro && ` · ${dias} ${dias === 1 ? "dia" : "dias"} de atendimento`}{" "}
+        <span className="etiqueta">FECHADO</span>
+      </p>
+      <p>
+        {inteiro ? "Nesses dias" : "Nesse período"}, o site não mostra horários {barbeiro.dono ? "do" : "de"} {nome}.
+      </p>
+      <p className="campo-ajuda">
+        {descreverPeriodo(folga)}
+        {folga.motivo ? ` · ${folga.motivo}` : ""}
+      </p>
+    </>
   );
 }
 
@@ -351,7 +375,7 @@ function FormularioDeFolga({
   const erroDoPeriodo = "erro" in periodo && (periodo.erro || (tentou ? "Informe o início e o fim." : ""));
   return (
     <section aria-labelledby="t-folga-form" className="folgas-formulario">
-      <h2 id="t-folga-form">{folga ? "Editar férias ou folga" : "Marcar férias ou folga"}</h2>
+      <h2 id="t-folga-form">{folga ? "Editar férias ou folga" : "Nova folga ou férias"}</h2>
       <form onSubmit={enviar} noValidate aria-labelledby="t-folga-form">
         <div role="group" aria-label="Tipo" className="acoes">
           {(["FOLGA", "FERIAS"] as const).map((t) => (

@@ -84,7 +84,7 @@ function servir(o: Opcoes = {}) {
 
 async function abrirFormulario() {
   const tela = renderizar(<PainelFolgas />, ADMIN);
-  await tela.user.click(await screen.findByRole("button", { name: "Marcar férias ou folga" }));
+  await tela.user.click(await screen.findByRole("button", { name: "+ Marcar folga ou férias" }));
   return tela;
 }
 type Usuario = Awaited<ReturnType<typeof abrirFormulario>>["user"];
@@ -100,12 +100,12 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("férias e folgas no painel (Fatia 15)", () => {
-  test("FF-1: sem folgas, a página diz 'Nenhuma folga de hoje em diante.' e tem o botão 'Marcar férias ou folga'", async () => {
+  test("FF-1: sem folgas, a página diz 'Nenhuma folga de hoje em diante.' e tem o botão '+ Marcar folga ou férias'", async () => {
     servir();
     renderizar(<PainelFolgas />, ADMIN);
     expect(await screen.findByRole("heading", { name: "Férias e folgas" })).toBeInTheDocument();
     expect(await screen.findByText("Nenhuma folga de hoje em diante.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Marcar férias ou folga" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "+ Marcar folga ou férias" })).toBeInTheDocument();
   });
 
   test("FF-10 e FF-3: ao escolher as datas, antes de salvar, a prévia já chamou GET .../folgas/conflitos e mostra os 2 clientes (horário, serviço, nome, origem, status)", async () => {
@@ -188,7 +188,8 @@ describe("férias e folgas no painel (Fatia 15)", () => {
     const chamadas = servir({ folgas: [FOLGA_DE_HOJE] });
     const { user } = renderizar(<PainelFolgas />, ADMIN);
     const item = (await screen.findByText(/Médico/)).closest("li")!;
-    expect(item).toHaveTextContent("Folga de quarta, 25/11 às 09:00 até quarta, 25/11 às 12:00 · Médico");
+    expect(item).toHaveTextContent("de quarta, 25/11 às 09:00 até quarta, 25/11 às 12:00 · Médico");
+    expect(item).toHaveTextContent("Folga · 25 de novembro");
     await user.click(within(item).getByRole("button", { name: /^Editar/ }));
     expect(screen.getByRole("heading", { name: "Editar férias ou folga" })).toBeInTheDocument();
     expect(screen.getByLabelText("Dia inteiro")).not.toBeChecked();
