@@ -33,7 +33,7 @@ export function SeletorDeDiaEHora({
   const dias = useMemo(() => Array.from({ length: 14 }, (_, i) => somarDias(hoje, i)), [hoje]);
   return (
     <div className="seletor-dia-hora">
-      <div role="group" aria-label="Próximos dias" className="seletor-fichas">
+      <div role="group" aria-label="Datas próximas" className="seletor-fichas">
         {dias.map((d) => (
           <button key={d} type="button" className="ficha" aria-pressed={data === d} onClick={() => aoEscolherDia(d)}>
             {rotuloDoDia(d)}

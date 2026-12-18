@@ -137,6 +137,7 @@ test("A54: zero violações serious ou critical nas telas do painel, nos dois te
   // cadastros com o editor de jornada e as folgas abertos
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/painel/cadastros");
+  await page.getByText("Barbeiros, jornada e folgas").click(); // recolhido (PDF, F03)
   await page
     .getByRole("button", { name: /^Jornada e folgas de/ })
     .first()

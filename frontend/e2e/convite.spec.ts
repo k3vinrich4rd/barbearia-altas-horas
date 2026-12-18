@@ -14,6 +14,7 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   await entrarComoAdmin(page);
   await page.goto("/painel/cadastros");
   await expect(page.getByText("Você entrou como Dono/Admin")).toBeVisible();
+  await page.getByText("Barbeiros, jornada e folgas").click(); // recolhido na tela de Cadastros (PDF, F03)
   await page.getByRole("button", { name: "Novo barbeiro" }).click();
   await page.getByLabel("Nome de exibição").fill(nome);
   await page.getByRole("button", { name: "Salvar barbeiro" }).click();
@@ -86,6 +87,7 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
 
   // 5. o dono vê "Acesso ativo", desliga (com confirmação) e a sessão do barbeiro cai na hora
   await page.reload();
+  await page.getByText("Barbeiros, jornada e folgas").click(); // recolhido na tela de Cadastros (PDF, F03)
   const linha = page.getByRole("row").filter({ hasText: nome });
   await expect(linha).toContainText("Acesso ativo");
   await linha.getByRole("button", { name: `Editar ${nome}` }).click();

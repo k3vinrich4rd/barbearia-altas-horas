@@ -14,7 +14,8 @@
   --medida-marca-painel: 1.375rem;
   --medida-botao-painel: 3.25rem;
   --medida-numero-celular: 4.625rem;
-  --medida-secao-pendencias-curta: 6rem;
+  --medida-secao-pendencias-curta: 12rem;
+  --medida-secao-pendencias-curta-larga: 6rem;
   --medida-botao-pequeno: 2.75rem;
   --medida-campo-painel: 4.25rem;
   --medida-cabecalho-agenda: 4.75rem;
@@ -22,6 +23,7 @@
 }
 
 /* ---- Chrome do painel: sem cabeçalho nem rodapé do site (A208) ---- */
+main[data-painel],
 main:has(> .painel) {
   max-width: none;
   padding: 0;
@@ -207,7 +209,7 @@ main:has(> .painel) {
 
 .painel-conteudo .campo label,
 .painel-lateral .campo label {
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
   font-size: var(--medida-rotulo-campo);
   font-weight: var(--tipo-corpo-peso);
   letter-spacing: var(--tipo-rotulo-espacamento);
@@ -333,7 +335,7 @@ main:has(> .painel) {
 }
 
 .grade-do-dia td[data-estado="livre"] a {
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
   font-size: var(--tipo-nota-tamanho);
   text-decoration: none;
 }
@@ -427,12 +429,12 @@ button.grade-cartao[data-aberta] {
 }
 
 .agenda-lista [data-estado="livre"] {
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 .agenda-lista [data-estado="livre"] .hora,
 .agenda-lista [data-estado="livre"] a:first-child {
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
   text-decoration: none;
 }
 
@@ -948,7 +950,7 @@ button.grade-cartao[data-aberta] {
 }
 
 .tabela-profissional thead th {
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
   font-size: var(--medida-rotulo-campo);
   letter-spacing: var(--tipo-rotulo-espacamento);
   text-transform: uppercase;
@@ -987,7 +989,7 @@ button.grade-cartao[data-aberta] {
 }
 
 .tabela-profissional tr[data-estado="livre"] a {
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
   text-decoration: none;
 }
 
@@ -1059,7 +1061,7 @@ button.grade-cartao[data-aberta] {
 }
 
 .tabela-servicos thead th {
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
   font-size: var(--medida-rotulo-campo);
   letter-spacing: var(--tipo-rotulo-espacamento);
   text-transform: uppercase;
@@ -1076,7 +1078,7 @@ button.grade-cartao[data-aberta] {
 
 .tabela-servicos tr[data-ativo="false"] th button,
 .tabela-servicos tr[data-ativo="false"] td {
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
 }
 
 .cadastro-formulario {
@@ -1213,7 +1215,7 @@ button.grade-cartao[data-aberta] {
 
   .tabela-servicos tr[data-ativo="false"] th::after {
     content: " (inativo)";
-    color: var(--texto-apagado);
+    color: var(--texto-suave);
     font-size: var(--tipo-nota-tamanho);
   }
 
@@ -1260,6 +1262,12 @@ button.grade-cartao[data-aberta] {
 
 .pendencia-cartao {
   background: var(--superficie);
+}
+
+@media (min-width: 60rem) {
+  .pendencias-secao:first-of-type {
+    min-height: var(--medida-secao-pendencias-curta-larga);
+  }
 }
 
 .pendencia-cartao[data-aberta] {
@@ -1336,7 +1344,7 @@ button.grade-cartao[data-aberta] {
 
 .reserva-rotulo-micro {
   display: block;
-  color: var(--texto-apagado);
+  color: var(--texto-suave);
   font-size: var(--medida-rotulo-campo);
   letter-spacing: var(--tipo-rotulo-espacamento);
   text-transform: uppercase;

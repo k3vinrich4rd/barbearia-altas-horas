@@ -274,7 +274,7 @@ describe("25D-1: agenda do dia (E01, F01)", () => {
     expect(within(as1400).getByRole("button", { name: /Seu Antônio/ })).toHaveTextContent("marcado pelo Eduardo");
     const as0700 = await linhaDa("07:00");
     expect(as0700).toHaveTextContent(/livre/i);
-    expect(within(as0700).getByRole("link", { name: /Marcar aqui/ })).toBeInTheDocument();
+    expect(within(as0700).getByRole("link", { name: /marcar aqui/i })).toBeInTheDocument();
   });
 
   test("A80: tocar na reserva abre a região Reserva com faixa, serviços, soma, pagamento e atendimento; sem esses dados as linhas somem", async () => {

@@ -119,7 +119,7 @@ describe("grade do dia do painel (Fatia 14C)", () => {
 
     const as0700 = await linhaDa("07:00");
     expect(as0700).toHaveTextContent(/livre/i);
-    const marcar = within(as0700).getByRole("link", { name: /Marcar aqui/ });
+    const marcar = within(as0700).getByRole("link", { name: /marcar aqui/i });
     const destino = new URL(marcar.getAttribute("href")!, "http://localhost");
     expect(destino.pathname).toBe("/painel/reserva-manual");
     expect(Object.fromEntries(destino.searchParams)).toEqual({

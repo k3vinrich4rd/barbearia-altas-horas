@@ -319,7 +319,7 @@ export function PainelAgenda() {
                   <span className="hora">{h.inicio}</span>
                   {admin ? (
                     <span className="agenda-linha-texto">
-                      <Link href={destino} aria-label={`Marcar aqui: ${c.nomeExibicao}, ${horaCurta(h.inicio)}`}>
+                      <Link href={destino} aria-label={`Livre, marcar aqui: ${c.nomeExibicao}, ${horaCurta(h.inicio)}`}>
                         Livre
                       </Link>
                       <span className="agenda-titulo">{primeiroNome(c.nomeExibicao)}</span>

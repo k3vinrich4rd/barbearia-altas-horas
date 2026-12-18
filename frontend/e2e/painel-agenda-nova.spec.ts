@@ -43,6 +43,7 @@ test("A53: a agenda nova tem 0 violações do axe e dá para abrir um dia e fech
   await entrarComoAdmin(page);
 
   await page.goto("/painel");
+  await page.getByText("Outro dia", { exact: true }).click(); // o calendário abre por "Outro dia" (PDF, E01)
   await expect(page.locator(".calendario-dia[tabindex='0']")).toBeVisible();
   await semViolacoes(page, "agenda de hoje");
 

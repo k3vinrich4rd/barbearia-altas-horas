@@ -126,6 +126,7 @@ test("A74: a barra lateral lista o menu na ordem do PDF, com a marca, o nome e o
     "Novidades",
     "Notificações",
     "Auditoria",
+    "Voltar ao site",
   ]);
   await expect(menu.getByRole("link", { name: "Agenda" })).toHaveAttribute("aria-current", "page");
   await expect(menu).toContainText("PAINEL");
@@ -154,7 +155,7 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await esperarPainel(page, "/painel");
   const numeros = page.getByRole("list", { name: "Números do dia" });
   await expect(numeros).toBeVisible();
-  for (const rotulo of ["atendimentos", "pagos", "livres", "devolução pendente"])
+  for (const rotulo of ["atendimentos hoje", "pagos", "horários livres", "devolução pendente"])
     await expect(numeros.getByText(rotulo, { exact: true })).toBeVisible();
   await expect(
     page.getByRole("group", { name: "Profissional" }).getByRole("button", { name: "Todos" }),

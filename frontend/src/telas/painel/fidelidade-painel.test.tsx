@@ -87,8 +87,8 @@ describe("fidelidade do painel (A208 a A214)", () => {
     expect(screen.getByRole("button", { name: "Escolher" })).toHaveAttribute("aria-controls", "m-horario-campos");
     expect(document.querySelector(".reserva-horario-cartao")).toHaveTextContent("Dia e hora");
     // o seletor tem os próximos 14 dias e as horas cheias; o campo de data nativo fica em "Outro dia ou horário"
-    expect(within(screen.getByRole("group", { name: "Próximos dias" })).getAllByRole("button")).toHaveLength(14);
-    await user.click(within(screen.getByRole("group", { name: "Próximos dias" })).getAllByRole("button")[1]);
+    expect(within(screen.getByRole("group", { name: "Datas próximas" })).getAllByRole("button")).toHaveLength(14);
+    await user.click(within(screen.getByRole("group", { name: "Datas próximas" })).getAllByRole("button")[1]);
     await user.click(within(screen.getByRole("group", { name: "Horas cheias" })).getByRole("button", { name: "15:00" }));
     expect(screen.getByRole("button", { name: "Trocar" })).toBeInTheDocument();
   });

@@ -10,3 +10,12 @@ export const ehRotaDoPainel = (caminho: string) => /^\/painel(\/|$)/.test(caminh
 export function SoForaDoPainel({ children }: { children: ReactNode }) {
   return ehRotaDoPainel(usePathname()) ? null : <>{children}</>;
 }
+
+/** O <main> do site; nas rotas /painel ele já nasce sem a medida de leitura e sem respiro (o painel ocupa a janela), para a tela não mudar de largura quando o painel monta (CLS). */
+export function Principal({ children }: { children: ReactNode }) {
+  return (
+    <main id="conteudo" data-painel={ehRotaDoPainel(usePathname()) || undefined}>
+      {children}
+    </main>
+  );
+}

@@ -62,7 +62,7 @@ function celula(coluna: Coluna, inicio: string, data: string, visivel: boolean, 
   const destino = `/painel/reserva-manual?${new URLSearchParams({ barbeiroId: coluna.barbeiroId, data, hora: inicio })}`;
   return (
     <td key={coluna.barbeiroId} {...v} data-estado="livre">
-      <Link href={destino} aria-label={`Marcar aqui: ${coluna.nomeExibicao}, ${horaCurta(inicio)}`}>
+      <Link href={destino} aria-label={`Livre, marcar aqui: ${coluna.nomeExibicao}, ${horaCurta(inicio)}`}>
         livre
       </Link>
     </td>
@@ -210,7 +210,7 @@ export function TabelaDoProfissional({ coluna, data, acoes }: { coluna: Coluna; 
                 <td colSpan={3}>
                   <Link
                     href={`/painel/reserva-manual?${new URLSearchParams({ barbeiroId: coluna.barbeiroId, data, hora })}`}
-                    aria-label={`Marcar aqui: ${coluna.nomeExibicao}, ${horaCurta(hora)}`}
+                    aria-label={`Livre, marcar aqui: ${coluna.nomeExibicao}, ${horaCurta(hora)}`}
                   >
                     livre
                   </Link>

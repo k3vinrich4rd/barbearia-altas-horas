@@ -10,7 +10,7 @@ import "@/estilos/design-final-painel-2.css";
 import "@/estilos/fidelidade.css";
 import "@/estilos/fidelidade-painel.css";
 import { BarraAgendar } from "@/componentes/BarraAgendar";
-import { SoForaDoPainel } from "@/componentes/FimDoPainel";
+import { Principal, SoForaDoPainel } from "@/componentes/FimDoPainel";
 import { FocoNoTitulo } from "@/componentes/FocoNoTitulo";
 import { Menu } from "@/componentes/Menu";
 import { NavegacaoPorAncora } from "@/componentes/NavegacaoPorAncora";
@@ -90,7 +90,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </SoForaDoPainel>
           <FocoNoTitulo />
           <NavegacaoPorAncora />
-          <main id="conteudo">{children}</main>
+          <Principal>{children}</Principal>
           <SoForaDoPainel>
             <Rodape />
           </SoForaDoPainel>
