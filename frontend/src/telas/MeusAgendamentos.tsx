@@ -77,7 +77,7 @@ export function MeusAgendamentos() {
   }, [totalDaConta]);
   const todas = useConsulta(buscarTodas, [], maisDeUmaPagina);
   // CLS (A56): a lista e o cartão "Atalhos" ficam invisíveis no lugar até a primeira leitura chegar.
-  const revelado = useRevelado(!consulta.carregando);
+  const revelado = useRevelado(!consulta.carregando && !(maisDeUmaPagina && todas.carregando));
 
   useEffect(() => {
     if (consulta.erro?.status === 401) roteador.push("/entrar?voltar=%2Fmeus-agendamentos");
