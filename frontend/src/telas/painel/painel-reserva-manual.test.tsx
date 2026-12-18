@@ -33,13 +33,13 @@ describe("reserva manual", () => {
   test("PF-2: o título e o texto de apoio usam os nomes do PDF, e o envio se chama Fechar horário", async () => {
     servidor.use(http.get(`${BFF}/barbeiros`, () => HttpResponse.json([BARBEIRO])));
     renderizar(<PainelReservaManual />, ADMIN);
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Fechar horário combinado no WhatsApp");
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Fechar horário do WhatsApp");
     expect(
       screen.getByText(
         "O cliente pediu o horário pelo WhatsApp e você confirmou na conversa? Feche o horário aqui. Confira na agenda se ele ainda está livre. A reserva nasce confirmada, sem pagamento pelo app, e o horário sai na hora da lista de horários livres.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("form", { name: "Fechar horário combinado no WhatsApp" })).toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "Fechar horário do WhatsApp" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Fechar horário" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voltar à agenda" })).toHaveAttribute("href", "/painel");
   });
