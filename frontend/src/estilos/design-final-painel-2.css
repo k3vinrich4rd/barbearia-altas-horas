@@ -1,0 +1,144 @@
+/* Fatia 25D-2 (D-25D-9 a D-25D-14): fechar horário somado, pendências, férias, equipe, convite e Minha agenda. Só tokens: cor,
+ * espaço, traço e tipo vêm de tokens.css; medidas que não são token ficam em variáveis --medida-*. Preto, branco e cinzas: o
+ * estado vem da forma e do texto. Altura reservada (A95): cada seção que carrega dados já tem o lugar que vai ocupar. */
+
+:root {
+  --medida-secao-pendencias: 14rem;
+  --medida-secao-equipe: 24rem;
+  --medida-lista-folgas: 14rem;
+  --medida-lista-minha-agenda: 40rem;
+  --medida-dia-semana: 3.5rem;
+}
+
+/* ---- Fechar horário somado (E04, F04, E13, F07) ---- */
+.reserva-soma {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-block-end: var(--space-4);
+}
+
+.reserva-soma > button {
+  border-style: dashed;
+}
+
+.reserva-adicionais {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda);
+}
+
+.reserva-rodape {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  font-weight: var(--tipo-rotulo-peso);
+}
+
+/* ---- Pendências (E05, F04) ---- */
+.pendencias-secao {
+  min-height: var(--medida-secao-pendencias);
+  align-content: start;
+}
+
+.pendencia-cartoes,
+.equipe-cartoes {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pendencia-cartao,
+.equipe-cartao,
+.folgas-cartoes .item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  background: var(--fundo);
+}
+
+.pendencia-cartao p,
+.equipe-cartao p,
+.folgas-cartoes .item p {
+  margin: 0;
+}
+
+.pendencia-nome,
+.equipe-nome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ---- Férias e folgas (E08, F05) ---- */
+.folgas-lista {
+  min-height: var(--medida-lista-folgas);
+  align-content: start;
+}
+
+.folga-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* ---- Equipe e convite (E09, E10, F06) ---- */
+.equipe-corpo {
+  display: grid;
+  gap: var(--space-4);
+  min-height: var(--medida-secao-equipe);
+  align-content: start;
+}
+
+.equipe-nota {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.convite-link {
+  padding: var(--space-3);
+  border: var(--traco-2) dashed var(--borda-forte);
+}
+
+/* ---- Minha agenda do barbeiro (E12, F07) ---- */
+.agenda-semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.agenda-dia-botao {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  min-height: var(--medida-dia-semana);
+  padding-inline: var(--space-1);
+  font-size: var(--tipo-nota-tamanho);
+}
+
+.agenda-dia-botao[aria-pressed="true"] {
+  border-width: var(--traco-3);
+  background: var(--acao-fundo);
+  color: var(--acao-texto);
+}
+
+.agenda-livre .selo-origem {
+  color: var(--texto-apagado);
+}
+
+.agenda-livre {
+  border-style: dashed;
+}
+
+.agenda-corpo[data-minha] {
+  min-height: var(--medida-lista-minha-agenda);
+}
