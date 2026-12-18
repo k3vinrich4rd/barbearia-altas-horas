@@ -22,6 +22,9 @@ import { useComputador } from "@/componentes/useComputador";
 type Reserva = components["schemas"]["Agendamento"];
 
 const TAMANHO = 10;
+const TAMANHO_MAXIMO = 50; // máximo do contrato (`tamanho`)
+const PAGINAS_NO_MAXIMO = 20;
+const ATUALIZA_O_AGORA_MS = 15_000;
 const PROXIMOS = ["AGUARDANDO_PAGAMENTO", "CONFIRMADO"];
 const PAGAS = ["CONFIRMADO", "CONCLUIDO", "NAO_COMPARECEU"];
 
@@ -35,17 +38,44 @@ function linkDeAgendarDeNovo(a: Reserva): string {
   return `/agendar?${params}`;
 }
 
+/** Todas as reservas da conta, página por página (a API ordena por início decrescente e só entrega até 50 por vez). */
+async function buscarTodas(): Promise<Reserva[]> {
+  const todas: Reserva[] = [];
+  for (let p = 0; p < PAGINAS_NO_MAXIMO; p++) {
+    const r = await chamar(
+      api().GET("/me/agendamentos", { params: { query: { pagina: p, tamanho: TAMANHO_MAXIMO } } }),
+    );
+    todas.push(...r.itens);
+    // a última página vem incompleta (ou vazia): acabou
+    if (r.itens.length < TAMANHO_MAXIMO || todas.length >= r.total) break;
+  }
+  return todas;
+}
+
 export function MeusAgendamentos() {
   const roteador = useRouter();
   const sessao = useSessao();
   const computador = useComputador();
   const [pagina, setPagina] = useState(0);
-  /** O "agora" da leitura: o "Pagar" some quando o prazo da reserva já passou. */
-  const [agora] = useState(() => Date.now());
+  /** O "agora": o "Pagar" some quando o prazo da reserva passa, mesmo com a tela aberta (o relógio anda a cada 15 s). */
+  const [agora, setAgora] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setAgora(Date.now()), ATUALIZA_O_AGORA_MS);
+    return () => clearInterval(t);
+  }, []);
   const consulta = useConsulta(
     () => chamar(api().GET("/me/agendamentos", { params: { query: { pagina, tamanho: TAMANHO } } })),
     [pagina],
   );
+  // O "Próximo" e os atalhos valem para a conta inteira, não para a página de 10 que está na tela: com mais de uma página, a
+  // lista completa vem numa segunda leitura e é ela que se ordena.
+  // (a marca fica ligada: trocar de página zera `consulta.dados` por um instante e não pode refazer a leitura completa)
+  const [maisDeUmaPagina, setMaisDeUmaPagina] = useState(false);
+  const totalDaConta = consulta.dados?.total ?? 0;
+  useEffect(() => {
+    if (totalDaConta > TAMANHO) setMaisDeUmaPagina(true);
+  }, [totalDaConta]);
+  const todas = useConsulta(buscarTodas, [], maisDeUmaPagina);
   // CLS (A56): a lista e o cartão "Atalhos" ficam invisíveis no lugar até a primeira leitura chegar.
   const revelado = useRevelado(!consulta.carregando);
 
@@ -54,21 +84,25 @@ export function MeusAgendamentos() {
   }, [consulta.erro, roteador]);
 
   const itens = consulta.dados?.itens ?? [];
-  const proximos = itens
+  const conjunto = maisDeUmaPagina && todas.dados ? todas.dados : itens;
+  const proximos = conjunto
     .filter((a) => PROXIMOS.includes(a.status))
     .sort((a, b) => new Date(a.inicio).getTime() - new Date(b.inicio).getTime());
   const historico = itens
     .filter((a) => !PROXIMOS.includes(a.status))
     .sort((a, b) => new Date(b.inicio).getTime() - new Date(a.inicio).getTime());
   const proximo = proximos.find((a) => a.status === "CONFIRMADO");
-  const ultimo = historico[0] ?? proximos[0];
+  const ultimo =
+    conjunto
+      .filter((a) => !PROXIMOS.includes(a.status))
+      .sort((a, b) => new Date(b.inicio).getTime() - new Date(a.inicio).getTime())[0] ?? proximos[0];
   const vazio = consulta.dados !== undefined && itens.length === 0;
 
-  const quando = (a: Reserva) =>
-    `${diaEHoraCurtos(a.inicio)}${computador ? ` às ${formatarHora(a.fim)}` : ""}`;
+  const quando = (a: Reserva) => `${diaEHoraCurtos(a.inicio)}${computador ? ` às ${formatarHora(a.fim)}` : ""}`;
   const detalhe = (a: Reserva) => {
     const { nomes } = servicosDaReserva(a);
-    const metodo = a.pagamento?.metodo === "CARTAO_CREDITO" ? "cartão" : a.pagamento?.metodo === "PIX" ? "Pix" : undefined;
+    const metodo =
+      a.pagamento?.metodo === "CARTAO_CREDITO" ? "cartão" : a.pagamento?.metodo === "PIX" ? "Pix" : undefined;
     return [
       nomes,
       totalSemCentavos(a),
@@ -174,13 +208,15 @@ export function MeusAgendamentos() {
           {vazio || !ultimo ? "Agendar horário" : "Agendar de novo"}
         </LinkBotao>
         {proximo && (
-          <button type="button" className="botao botao-secundario atalho-so-computador" onClick={() => adicionarAAgenda(proximo)}>
+          <button
+            type="button"
+            className="botao botao-secundario atalho-so-computador"
+            onClick={() => adicionarAAgenda(proximo)}
+          >
             Adicionar à agenda
           </button>
         )}
-        <p className="nota seu-agendamento-nota">
-          Para mudar um horário pago, fale com o Eduardo pelo WhatsApp.
-        </p>
+        <p className="nota seu-agendamento-nota">Para mudar um horário pago, fale com o Eduardo pelo WhatsApp.</p>
       </aside>
     </div>
   );

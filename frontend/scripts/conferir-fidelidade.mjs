@@ -1,0 +1,74 @@
+// Conferência de fidelidade ao PDF (PR "fidelidade"): renderiza cada tela do site e do painel com uma API FALSA (as chamadas do
+// navegador ao BFF, `/api/**`, são respondidas aqui; nenhum banco nem API real) e gera um PNG com a imagem do PDF à esquerda e
+// a tela renderizada à direita em frontend/design/conferencia-fidelidade/.
+//
+// Uso (com o front no ar, por exemplo `npx next start -p 3100` depois do build):
+//   BASE=http://localhost:3100 node scripts/conferir-fidelidade.mjs [A01 B03 ...]   (sem argumento: todas as telas)
+// O relógio do navegador fica fixo em terça, 15/12/2026, 08:00 (a data dos prints do PDF).
+import { mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
+import { TELAS } from "./fidelidade/telas.mjs";
+
+const aqui = dirname(fileURLToPath(import.meta.url));
+const raiz = resolve(aqui, "..");
+const BASE = process.env.BASE ?? "http://localhost:3100";
+const PDF = join(raiz, "design/telas-versao-final");
+const SAIDA = join(raiz, "design/conferencia-fidelidade");
+mkdirSync(SAIDA, { recursive: true });
+
+const pedidas = process.argv.slice(2);
+const imagens = readdirSync(PDF).filter((f) => f.endsWith(".jpg"));
+const imagemDe = (id) => imagens.find((f) => f.startsWith(`${id}-`));
+const dataUrl = (arquivo) => `data:image/jpeg;base64,${readFileSync(join(PDF, arquivo)).toString("base64")}`;
+
+const navegador = await chromium.launch();
+const resultado = [];
+for (const tela of TELAS) {
+  if (pedidas.length && !pedidas.includes(tela.id)) continue;
+  const contexto = await navegador.newContext({
+    viewport: { width: process.env.LARGURA ? Number(process.env.LARGURA) : tela.largura, height: tela.altura ?? 900 },
+    locale: "pt-BR",
+    timezoneId: "America/Sao_Paulo",
+    deviceScaleFactor: tela.largura < 600 ? 694 / 390 : 1,
+  });
+  const pagina = await contexto.newPage();
+  await pagina.clock.install({ time: new Date("2026-12-15T08:00:00-03:00") });
+  await tela.api(pagina);
+  await pagina.goto(`${BASE}${tela.url}`, { waitUntil: "networkidle" });
+  await pagina.clock.resume();
+  if (tela.preparar) await tela.preparar(pagina);
+  await pagina.waitForTimeout(600);
+  const arquivoTela = join(SAIDA, `${tela.id}-tela.png`);
+  if (tela.recorte) {
+    const caixa = await tela.recorte(pagina);
+    await pagina.screenshot({ path: arquivoTela, fullPage: true, clip: caixa });
+  } else if (tela.seletor) {
+    await pagina.locator(tela.seletor).first().screenshot({ path: arquivoTela });
+  } else {
+    await pagina.screenshot({ path: arquivoTela, fullPage: tela.paginaInteira !== false });
+  }
+  await contexto.close();
+
+  // Mesma escala dos dois lados: o PDF desenha o computador em 1440 px (moldura de 71 a 1529 na imagem de 1600) e o celular
+  // em 390 px (moldura de 453 a 1147), então o celular é renderizado com deviceScaleFactor 694/390 e o PDF fica sem reduzir.
+  const pdf = imagemDe(tela.id);
+  const celular = tela.largura < 600;
+  const comp = await navegador.newPage({ viewport: { width: 1600, height: 1000 } });
+  const tela64 = readFileSync(arquivoTela).toString("base64");
+  await comp.setContent(`<body style="margin:0;background:#222;display:flex;flex-direction:${celular ? "row" : "column"};gap:12px;padding:12px;font:14px sans-serif;color:#fff;align-items:flex-start">
+    <div><div>PDF · ${tela.id}</div><div style="overflow:hidden;${celular ? "width:694px" : "width:1458px"}"><img id="a" src="${dataUrl(pdf)}" style="display:block;margin-left:${celular ? -453 : -71}px;margin-top:-118px"></div></div>
+    <div><div>Renderizado · ${tela.id} (${tela.largura}px${celular ? ", ×1,78" : ""})</div><img id="b" src="data:image/png;base64,${tela64}" style="display:block;${celular ? "width:694px" : "width:" + tela.largura + "px"}"></div></body>`);
+  await comp.locator("img#b").evaluate((i) => i.decode());
+  await comp.locator("img#a").evaluate((i) => i.decode());
+  await comp.addStyleTag({ content: "#a{max-width:none}" });
+  const [larg, alt] = await comp.evaluate(() => [document.body.scrollWidth, document.body.scrollHeight]);
+  await comp.setViewportSize({ width: larg, height: alt });
+  await comp.screenshot({ path: join(SAIDA, `${tela.id}.png`) });
+  await comp.close();
+  resultado.push(tela.id);
+  console.log("ok", tela.id);
+}
+await navegador.close();
+console.log(`${resultado.length} comparações em ${SAIDA}`);

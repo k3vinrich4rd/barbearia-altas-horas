@@ -302,3 +302,44 @@
   text-decoration-thickness: var(--traco-2);
   text-underline-offset: var(--traco-3);
 }
+
+/* Menu entre 60rem (960 px) e 75rem (1200 px), e com conta a partir de 60rem: as seções da home não cabem na linha do cabeçalho
+ * (marca, seções, Entrar e Agendar passam de 1200 px; com conta, mais ainda), e antes elas simplesmente SUMIAM (o botão Menu
+ * também ficava escondido a partir de 60rem). Agora o botão "Menu" fica visível nesses casos, na coluna central do cabeçalho
+ * (que já é 1fr: o botão aparecer não desloca nada, então o CLS não muda) e abre as seções num painel logo abaixo do cabeçalho.
+ * A partir de 75rem sem conta as seções continuam na linha, como no PDF (A01). */
+@media (min-width: 60rem) {
+  .cabecalho {
+    position: relative;
+  }
+
+  .cabecalho-interno:has(.menu-conta) .botao-menu {
+    display: inline-flex;
+    grid-area: principal;
+    justify-self: end;
+  }
+
+  .menu-do-site[data-aberto="true"] .menu-principal {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: var(--space-4);
+    z-index: 30;
+    display: block;
+    padding: var(--space-3) var(--space-4);
+    border: var(--traco-1) solid var(--borda-forte);
+    background: var(--fundo);
+  }
+
+  .menu-do-site[data-aberto="true"] .menu-principal ul {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 60rem) and (max-width: 74.999rem) {
+  .botao-menu {
+    display: inline-flex;
+    grid-area: principal;
+    justify-self: end;
+  }
+}

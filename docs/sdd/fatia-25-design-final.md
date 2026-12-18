@@ -147,7 +147,7 @@ Só front. Larguras de teste: 390 e 1440 px. A imagem manda no layout e a transc
 | A59 | Retrato de Quem somos | O retrato (`figure.retrato-eduardo img`) aparece em **4:5** (largura/altura ~0,8), por recorte CSS (`aspect-ratio: 4 / 5`, `object-fit: cover`, `object-position: 40% 50%`, que mantém o rosto inteiro) do arquivo quadrado `eduardo-candido.jpg` (480×480, sem troca nem ampliação), sem atributo `style` (CSP) e com a altura reservada pelo `aspect-ratio` (sem CLS). Decisão de 11/12/2026; vale a 360 e a 1280 px. | `design-final-25b.test.tsx`, `fotos-retrato-sem-faixa.spec.ts` |
 
 ### 25D a 25G
-Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C usa A40 a A59, a 25E usa A60 a A73, a **25D reserva A74 a A99** (seção abaixo) e a 25F e a 25G começam em **A100**.
+Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C usa A40 a A59, a 25E usa A60 a A73, a **25D reserva A74 a A99** (seção abaixo) e a 25F e a 25G começam em **A100** (A100 a A199) e a **passada de fidelidade ao PDF** usa **A200 em diante** (seção "Passada de fidelidade").
 
 ### 25D (painel visual: E e F) · 11/12/2026
 
@@ -232,6 +232,21 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 | A72 | Ponta a ponta | Reservar corte + barba pela tela dá uma reserva de **2 horas** (o `fim` é 2 h depois do início) e a tela de pagamento mostra o total somado (R$ 75,00). | `design-final-25e.spec.ts` |
 | A73 | Visual | As regras novas de CSS usam só tokens (nenhuma cor, tamanho ou espaço escrito à mão), o código novo não usa `style=` (a CSP bloqueia) e a tela só tem preto, branco e cinzas (as regras novas ficam sem cor). | `design-final-25e.test.tsx` |
 
+## 4b. Passada de fidelidade ao PDF (A200 em diante)
+
+**Ordem do Kevin (18/12/2026):** site e painel, no computador e no celular, **totalmente iguais ao PDF** (`frontend/design/telas-versao-final/`, 63 telas). Só pode diferir o que depende de backend que não existe (a lista vai no PR). **Exceção mantida:** a barra de acessibilidade (A−, A+, tema claro, alto contraste, sem animação) continua. Numeração própria (A200+) para não colidir com os A100 a A199 reservados à 25F e à 25G. As comparações lado a lado (PDF × tela renderizada) ficam em `frontend/design/conferencia-fidelidade/` e são geradas por `frontend/scripts/conferir-fidelidade.mjs` (API simulada no navegador, sem backend). O CSS novo é `frontend/src/estilos/fidelidade.css` e só usa tokens (o A27 da 25B já varre todos os `.css`).
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A200 | Fontes | O Inter vem do `next/font` (`display: swap`, sem CLS) e é a fonte do corpo (`--font-sans`); o mono (`--font-mono`, JetBrains Mono) é um token e vale no link do convite do painel. | `fidelidade-pdf.test.tsx` |
+| A201 | Cabeçalho | Entre 60rem e 75rem (960 a 1199 px) o botão Menu continua visível e o menu aberto vira um painel sob o cabeçalho, sem mudar a altura dele. | `fidelidade-pdf.test.tsx` |
+| A202 | Confirmação (QA do #226) | "Guarde o código" só aparece com a reserva paga; aguardando pagamento não mostra. | `fidelidade-pdf.test.tsx` |
+| A203 | Meus agendamentos (QA do #226) | Com mais de uma página, o "Próximo" e a ordem vêm da conta inteira (leitura de páginas de 50), não só da página de 10 da tela. | `fidelidade-pdf.test.tsx` |
+| A204 | Meus agendamentos (QA do #226) | O "agora" anda com o relógio (a cada 15 s): o link "Pagar" some quando o prazo passa, sem recarregar. | `fidelidade-pdf.test.tsx` |
+| A205 | Painel F04, F06, F07 | No computador o painel de convite, de convidar profissional e de reserva manual fica **ao lado da lista** (duas colunas), sem fundo escuro nem foco preso; no celular segue como diálogo. | `fidelidade-pdf.test.tsx` |
+| A206 | `scripts/verificar-no-ar.sh` | A conferência do CORS (passo 3) compara o **nome** do cabeçalho sem diferenciar maiúsculas e o **valor** exato. | `fidelidade-pdf.test.tsx` (roda `scripts/testar-verificar-no-ar.sh`) |
+| A207 | Cabeçalho (E2E) | A 960, 1024, 1100 e 1200 px o menu está acessível (links direto ou pelo botão Menu) e a altura do cabeçalho não muda ao abrir. | `fidelidade-menu.spec.ts` |
+
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.
 - A guarda de montado do `Sessao.tsx` e o teste de regressão dela (sem mudança).
@@ -271,7 +286,7 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 
 ## 7. Testes e CI
 - Vitest `frontend/src/telas/design-final-25a.test.tsx` e E2E `frontend/e2e/design-final-25a.spec.ts` (390 e 1440, três temas, forced-colors claro e escuro, axe, LCP e CLS reais); a 25B tem `design-final-25b.test.tsx` e `design-final-25b.spec.ts`.
-- CI: `sh scripts/conferir-spec.sh 25 --exigir --ate 29` (25A e 25B); cada fatia seguinte sobe o `--ate` (25C-1 → 44, 25C-2 → 51, 25C-3 → 73 (A55 a A73 já têm teste); os A30 a A39 são do contrato 1.15.0, no PR #215).
+- CI: `sh scripts/conferir-spec.sh 25 --exigir --ate 29` (25A e 25B); a passada de fidelidade sobe para 207; cada fatia seguinte sobe o `--ate` (25C-1 → 44, 25C-2 → 51, 25C-3 → 73 (A55 a A73 já têm teste); os A30 a A39 são do contrato 1.15.0, no PR #215).
 
 ## 8a. Prints da 25B (design × implementação)
 Design final à esquerda e a 25B à direita, a 1440 e 390 px, em [`fatia-25-prints/`](fatia-25-prints/), com um par por seção (A01 a A08 e B01 a B08): topo, números, Como marcar, serviços, O salão, Quem somos, pagamento e Onde estamos, final e rodapé (arquivos `25b-<seção>-<largura>.jpg`).

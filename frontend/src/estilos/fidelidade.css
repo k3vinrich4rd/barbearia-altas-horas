@@ -1,0 +1,342 @@
+/* Passada de fidelidade ao PDF (spec da Fatia 25, critérios A200 em diante). Só tokens; as medidas novas têm nome (--medida-*).
+ * Importado por último no layout: acerta o que os CSS anteriores deixaram diferente das imagens de design/telas-versao-final. */
+:root {
+  --medida-painel-lateral: 23.5rem;
+  --medida-titulo-heroi-celular: 2.6rem;
+  --medida-coluna-heroi: 33rem;
+  --medida-texto-heroi: 28.5rem;
+  --medida-risco-sobretitulo: 5rem;
+}
+
+/* ---- Painel ao lado da lista (F04, F06 e F07, computador) ---- */
+.painel-colunas {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.painel-colunas-lista {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  align-content: start;
+}
+
+@media (min-width: 60rem) {
+  .painel-colunas {
+    grid-template-columns: minmax(0, 1fr) var(--medida-painel-lateral);
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .agenda-corpo[data-minha] {
+    grid-template-columns: minmax(0, 1fr) var(--medida-painel-lateral);
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  /* o painel é um cartão com borda, como no PDF: nada de fundo que cobre a página */
+  .painel-lateral,
+  .dialogo-fundo.painel-lateral {
+    position: static;
+    inset: auto;
+    z-index: auto;
+    display: block;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .painel-lateral > .dialogo,
+  aside.painel-lateral {
+    max-width: none;
+    max-height: none;
+    padding: var(--space-6);
+    border: var(--traco-1) solid var(--borda-forte);
+    border-radius: 0;
+    background: var(--fundo);
+    overflow: visible;
+  }
+
+  aside.painel-lateral {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  .painel-lateral h2 {
+    margin: 0;
+    font-family: var(--tipo-titulo-agenda-familia);
+    font-size: var(--tipo-titulo-banner-tamanho);
+    line-height: var(--tipo-titulo-banner-altura);
+  }
+}
+
+/* O rodapé "grudado" do formulário (celular) fica no fluxo dentro do painel ao lado */
+.painel-lateral .reserva-rodape-fixo {
+  position: static;
+  margin-block-start: var(--space-2);
+  padding-block: 0;
+  border-block-start: 0;
+}
+
+/* ---- Cabeçalho do site (A01, B01): links das seções sem sublinhado, em cinza, como no PDF ---- */
+.menu a {
+  color: var(--texto-suave);
+  font-size: var(--tipo-legenda-tamanho);
+  text-decoration: none;
+}
+
+.menu a:hover,
+.menu a[aria-current="page"] {
+  color: var(--texto);
+  text-decoration: underline;
+}
+
+.marca-sub {
+  font-size: var(--tipo-micro-tamanho);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+  color: var(--texto-apagado);
+}
+
+/* ---- Herói (A01, B01) ---- */
+.heroi-texto .sobretitulo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+  color: var(--texto-apagado);
+}
+
+.heroi-texto .sobretitulo::after {
+  content: "";
+  flex: 1 0 var(--space-6);
+  max-width: var(--medida-risco-sobretitulo);
+  border-block-start: var(--traco-1) solid var(--borda);
+}
+
+.heroi-texto h1.tipo-titulo-hero {
+  font-size: var(--medida-titulo-heroi-celular);
+  line-height: var(--tipo-titulo-hero-altura);
+}
+
+.heroi-texto .destaque {
+  letter-spacing: 0;
+}
+
+.fatos-heroi {
+  padding-block-start: var(--space-6);
+  border-block-start: var(--traco-1) solid var(--borda);
+  gap: var(--space-6);
+}
+
+.fatos-heroi li,
+.fatos-heroi li:first-child {
+  padding-inline: 0;
+  border-inline-start: 0;
+}
+
+.fatos-heroi strong {
+  font-size: var(--tipo-legenda-tamanho);
+}
+
+.fatos-heroi span {
+  font-size: var(--tipo-nota-tamanho);
+  color: var(--texto-apagado);
+}
+
+@media (min-width: 60rem) {
+  .heroi-texto h1.tipo-titulo-hero {
+    font-size: var(--tipo-titulo-hero-tamanho);
+  }
+
+  .heroi-texto {
+    max-width: var(--medida-coluna-heroi);
+  }
+
+  .heroi-texto .destaque {
+    max-width: var(--medida-texto-heroi);
+  }
+
+  .heroi {
+    margin-top: var(--space-16);
+  }
+
+  .fatos-heroi {
+    grid-template-columns: repeat(3, max-content);
+    gap: var(--space-8);
+  }
+}
+
+.heroi-texto .sobretitulo {
+  margin-block-end: var(--space-8);
+}
+
+.heroi-texto h1.tipo-titulo-hero {
+  margin-block-end: var(--space-6);
+}
+
+.acoes-heroi {
+  margin-block: var(--space-8);
+}
+
+@media (min-width: 60rem) {
+  .menu-principal ul {
+    gap: var(--space-2) var(--space-8);
+  }
+}
+
+/* ---- Seções da home (A02 a A08, B02 a B08): tipografia e ritmo do PDF ---- */
+.secao-apoio {
+  font-size: var(--tipo-legenda-tamanho);
+  line-height: var(--tipo-subtitulo-altura);
+  color: var(--texto-apagado);
+}
+
+.rotulo-secao .numero-secao {
+  font-size: var(--tipo-legenda-tamanho);
+  color: var(--texto-apagado);
+}
+
+.rotulo-secao {
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+  color: var(--texto-apagado);
+}
+
+.rotulo-secao::after {
+  content: "";
+  flex: 1 0 var(--space-6);
+  max-width: var(--medida-risco-sobretitulo);
+  align-self: center;
+  border-block-start: var(--traco-1) solid var(--borda);
+}
+
+.passos li {
+  border-top-style: solid;
+  border-top-color: var(--borda);
+}
+
+.passos span {
+  color: var(--texto-apagado);
+  font-size: var(--tipo-nota-tamanho);
+}
+
+.jeito h3 {
+  font-family: var(--tipo-corpo-familia);
+  font-size: var(--tipo-subtitulo-tamanho);
+  line-height: var(--tipo-subtitulo-altura);
+}
+
+.jeito h3 + p {
+  font-size: var(--tipo-legenda-tamanho);
+  color: var(--texto-apagado);
+}
+
+.jeito-invertido h3 + p {
+  color: var(--acao-texto);
+}
+
+.rotulo-jeito {
+  font-size: var(--tipo-micro-tamanho);
+  color: var(--texto-apagado);
+}
+
+.jeito-invertido .rotulo-jeito {
+  color: var(--acao-texto);
+}
+
+@media (min-width: 60rem) {
+  .secao {
+    margin-top: var(--space-16);
+    padding-block-start: var(--space-16);
+  }
+
+  /* Como marcar: um bloco só com três células separadas por filete, sem cantos arredondados (A03) */
+  .tres-jeitos {
+    gap: 0;
+    border: var(--traco-1) solid var(--borda);
+  }
+
+  .tres-jeitos .jeito {
+    height: 100%;
+    padding: var(--space-8);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .tres-jeitos .jeito-invertido {
+    background: var(--acao-fundo);
+  }
+}
+
+/* ---- Números e frase (A02, B02) ---- */
+.numeros .numero {
+  font-size: var(--tipo-titulo-banner-tamanho);
+}
+
+.numeros .legenda {
+  font-size: var(--tipo-nota-tamanho);
+  color: var(--texto-apagado);
+}
+
+.frase {
+  font-size: var(--tipo-titulo-banner-tamanho);
+}
+
+.rotulo-frase {
+  font-size: var(--tipo-micro-tamanho);
+  color: var(--texto-apagado);
+}
+
+/* ---- Tabela de preços (A04, B04): sem cartão de fundo, filete cheio, preço e "Agendar" na mesma linha ---- */
+.secao-servicos {
+  padding-inline: 0;
+  margin-inline: 0;
+  background: transparent;
+}
+
+.tabela-precos > li {
+  border-top-style: solid;
+  border-top-color: var(--borda);
+}
+
+.tabela-precos .hora {
+  font-size: var(--tipo-nota-tamanho);
+  color: var(--texto-apagado);
+}
+
+.tabela-precos .linha-servico-nome {
+  font-family: var(--tipo-corpo-familia);
+}
+
+.preco {
+  font-size: var(--tipo-subtitulo-tamanho);
+}
+
+.agendar-servico {
+  font-size: var(--tipo-nota-tamanho);
+}
+
+@media (min-width: 60rem) {
+  .numeros li {
+    padding-block: var(--space-8);
+  }
+
+  .tabela-precos > li {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "icone corpo preco agendar";
+    gap: 0 var(--space-4);
+    padding-block: var(--space-4);
+  }
+
+  .tabela-precos .agendar-servico {
+    margin-inline-start: var(--space-2);
+  }
+}
+
+.tabela-precos a:not(.agendar-servico) {
+  text-decoration: none;
+}

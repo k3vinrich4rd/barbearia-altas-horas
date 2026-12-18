@@ -338,7 +338,7 @@
   border: 0;
   background: transparent;
   color: var(--texto);
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   text-overflow: ellipsis;
 }
 

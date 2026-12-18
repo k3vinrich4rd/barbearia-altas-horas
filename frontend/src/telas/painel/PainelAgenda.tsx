@@ -19,6 +19,8 @@ import { CabecalhoDaTela } from "@/componentes/CabecalhoDaTela";
 import { Campo } from "@/componentes/Campo";
 import { AreaDeTexto } from "@/componentes/CamposDoPainel";
 import { Dialogo } from "@/componentes/Dialogo";
+import { useComputador } from "@/componentes/useComputador";
+import { PainelReservaManual } from "./PainelReservaManual";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { EtiquetaDeStatus } from "@/componentes/EtiquetaDeStatus";
 import { usePendencias } from "@/componentes/PendenciasDoPainel";
@@ -117,6 +119,7 @@ export function numerosDoDia(grade: GradeDoDia) {
  * `/painel?data=X` e `/painel` o Next mantém a mesma tela montada: o efeito abaixo traz o dia do endereço de volta.
  */
 export function PainelAgenda() {
+  const computador = useComputador();
   const roteador = useRouter();
   const busca = useSearchParams();
   const doEndereco = busca.get("data");
@@ -494,6 +497,12 @@ export function PainelAgenda() {
                     )}
                   </section>
                 </div>
+                {/* PDF, F07: no computador o formulário é o painel ao lado da agenda; no celular continua a tela própria (E13). */}
+                {!admin && computador && (
+                  <aside className="painel-lateral" aria-labelledby="reserva-lateral-titulo">
+                    <PainelReservaManual lateral />
+                  </aside>
+                )}
                 {reservaAberta && (
                   <ReservaAberta
                     reserva={reservaAberta}
@@ -527,11 +536,13 @@ export function PainelAgenda() {
             <summary>Outro dia</summary>
             {controles}
           </details>
-          <div className="reserva-rodape-fixo">
-            <Link href={`/painel/reserva-manual?data=${data}`} className="botao botao-principal">
-              Agendar para um cliente
-            </Link>
-          </div>
+          {!computador && (
+            <div className="reserva-rodape-fixo">
+              <Link href={`/painel/reserva-manual?data=${data}`} className="botao botao-principal">
+                Agendar para um cliente
+              </Link>
+            </div>
+          )}
         </>
       )}
 

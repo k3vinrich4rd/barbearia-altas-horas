@@ -1,11 +1,31 @@
 "use client";
 // Diálogo modal acessível (E17): role="dialog", foco preso, Esc fecha e o foco volta ao botão de origem.
+// `lateral` (PDF, telas F04, F06 e F07): no computador (a partir de 60rem) o diálogo vira o painel ao lado da lista da tela, como
+// no desenho: não cobre a página (sem fundo escuro), não prende o foco (`aria-modal="false"`) e vai para o fim da `.painel-colunas`
+// da tela (a coluna do lado, em duas colunas pelo CSS). No celular continua sendo o diálogo de sempre.
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useComputador } from "./useComputador";
 
 const FOCAVEIS =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function Dialogo({ titulo, aoFechar, children }: { titulo: string; aoFechar: () => void; children: ReactNode }) {
+export function Dialogo({
+  titulo,
+  aoFechar,
+  lateral = false,
+  children,
+}: {
+  titulo: string;
+  aoFechar: () => void;
+  lateral?: boolean;
+  children: ReactNode;
+}) {
+  const computador = useComputador();
+  // o painel ao lado só existe onde a tela tem a coluna dele (`.painel-colunas`); sem ela o diálogo segue modal
+  const destino =
+    lateral && computador && typeof document !== "undefined" ? document.querySelector(".painel-colunas") : null;
+  const aoLado = destino !== null;
   const ref = useRef<HTMLDivElement>(null);
   const tituloId = useId();
   const origem = useRef<Element | null>(null);
@@ -33,7 +53,7 @@ export function Dialogo({ titulo, aoFechar, children }: { titulo: string; aoFech
   }, []);
 
   function aoTeclar(e: React.KeyboardEvent) {
-    if (e.key !== "Tab") return;
+    if (e.key !== "Tab" || aoLado) return;
     const itens = Array.from(ref.current?.querySelectorAll<HTMLElement>(FOCAVEIS) ?? []);
     if (itens.length === 0) {
       e.preventDefault();
@@ -51,12 +71,12 @@ export function Dialogo({ titulo, aoFechar, children }: { titulo: string; aoFech
     }
   }
 
-  return (
-    <div className="dialogo-fundo">
+  const corpo = (
+    <div className={aoLado ? "dialogo-fundo painel-lateral" : "dialogo-fundo"} data-lateral={aoLado || undefined}>
       <div
         ref={ref}
         role="dialog"
-        aria-modal="true"
+        aria-modal={aoLado ? "false" : "true"}
         aria-labelledby={tituloId}
         tabIndex={-1}
         className="dialogo"
@@ -67,4 +87,5 @@ export function Dialogo({ titulo, aoFechar, children }: { titulo: string; aoFech
       </div>
     </div>
   );
+  return destino ? createPortal(corpo, destino) : corpo;
 }

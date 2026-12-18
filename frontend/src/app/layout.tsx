@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display } from "next/font/google";
+import { Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import type { ReactNode } from "react";
 import "@/estilos/tokens.css";
 import "@/estilos/globais.css";
@@ -7,6 +7,7 @@ import "@/estilos/navegacao.css";
 import "@/estilos/design-final.css";
 import "@/estilos/design-final-painel.css";
 import "@/estilos/design-final-painel-2.css";
+import "@/estilos/fidelidade.css";
 import { BarraAgendar } from "@/componentes/BarraAgendar";
 import { FocoNoTitulo } from "@/componentes/FocoNoTitulo";
 import { Menu } from "@/componentes/Menu";
@@ -26,6 +27,12 @@ const playfair = Playfair_Display({
   display: "swap",
   variable: "--fonte-playfair",
 });
+
+// Fidelidade ao PDF: o texto do site e do painel é Inter (variável --fonte-inter, que alimenta --font-sans) e o link do
+// convite usa a mono (--fonte-mono, que alimenta --font-mono). As duas vêm do build (next/font), com display: swap e
+// ajuste de métrica da fonte de reserva (adjustFontFallback, padrão do next/font), que mantém o CLS abaixo de 0,01.
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--fonte-inter" });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--fonte-mono" });
 
 // Fatia 19 (D223, decisão 3): prévia ao compartilhar (WhatsApp, LinkedIn), ícones e cor do navegador. Cada página
 // acrescenta o seu `title`, a sua `description` e o seu `alternates.canonical` (relativo a `metadataBase`).
@@ -65,7 +72,7 @@ export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" data-theme="escuro" className={playfair.variable}>
+    <html lang="pt-BR" data-theme="escuro" className={`${playfair.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body>
         <a href="#conteudo" className="pular-conteudo">
           Pular para o conteúdo
