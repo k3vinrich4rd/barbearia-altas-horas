@@ -1,4 +1,4 @@
-# 📑 Contrato da API · v1.16.0
+# 📑 Contrato da API · v1.17.0
 
 | | |
 |---|---|
@@ -51,6 +51,7 @@ Legenda de "Quem pode": 🌐 público · 👤 `CLIENTE` · 🧾 guest com `X-Gue
 | `GET` | `/servicos` | serviços ativos com duração e preço e `somaComOutro` (**1.15.0**) | 🌐 | `200` | — | [4.1](#41-catálogo) |
 | `GET` | `/barbeiros` | barbeiros ativos, com o `whatsapp` comercial (**muda na 1.6.0**, 6D) e `dono` (**1.15.0**) | 🌐 | `200` | — | [4.1](#41-catálogo) |
 | `GET` | `/disponibilidade` | horários livres de um dia e, por barbeiro, o `expediente` (aberto ou fechado e por quê, início, fim e almoço; **novo na 1.12.0**). **1.15.0:** de 1 a 3 serviços em `servicoIds` (duração e preço somados) e `equipeLiberada` | 🌐 | `200` | `400 VALIDACAO_INVALIDA`, `404 RECURSO_NAO_ENCONTRADO`, `422 ANTECEDENCIA_INSUFICIENTE` (data que já passou; **1.11.0**), `422 SERVICO_INATIVO`, `422 SERVICO_NAO_SOMA` (**1.15.0**) | [4.2](#42-disponibilidade) |
+| `GET` | `/disponibilidade/proximo` | próximo horário livre do dono, numa chamada (telas A01 e B01; **1.17.0**) | 🌐 | `200` | — | [4.17](#417-próximo-horário-livre-1170-d242) |
 | `GET` | `/cep/{cep}` | endereço pelo CEP (cache) | 🌐 | `200` | `400 CEP_INVALIDO`, `404 CEP_NAO_ENCONTRADO`, `503 CEP_INDISPONIVEL`, `429` | [4.3](#43-cep) |
 | `POST` | `/auth/cadastro` | cria conta de cliente | 🌐 | `201` | `400 VALIDACAO_INVALIDA`, `409 EMAIL_JA_CADASTRADO`, `429` | [4.4](#44-autenticação-e-conta) |
 | `POST` | `/auth/convite` | o barbeiro aceita o convite do dono: digita o **próprio e-mail** e cria a senha (**novo na 1.8.0**, 10B). Conta que já existe: com o token dela e sem `senha` (H32) | 🌐 (10 por hora por IP; token do cliente opcional) | `204` | `400 VALIDACAO_INVALIDA`, `400 CAMPO_DESCONHECIDO`, `422 CONVITE_INVALIDO` (uma resposta só), `429 LIMITE_EXCEDIDO` | [4.12](#412-convite-do-barbeiro-18-fatia-10b) |
@@ -115,6 +116,7 @@ Legenda de "Quem pode": 🌐 público · 👤 `CLIENTE` · 🧾 guest com `X-Gue
 | Rota | Dono do recurso (BOLA) | Campos que o cliente escreve (BOPLA) | Paginação | Limite de taxa (H14) | Idempotência | p95 esperado (meta, sem medição) |
 |---|---|---|---|---|---|---|
 | `GET /disponibilidade` | — | — | um dia por chamada | — | — | < 300 ms |
+| `GET /disponibilidade/proximo` | — | — | — | — | — | < 300 ms |
 | `POST /auth/login` | — | `email`, `senha` | — | 5 erros/15 min por e-mail + IP | — | — |
 | `POST /auth/cadastro` | — | `nome`, `email`, `whatsapp`, `senha`, `cep?`, `aceitaMarketing`, `autorizaRegiao?`, `versaoTextoRegiao?` | — | 5/h por IP | — | — |
 | `PATCH /me` | identidade do token (`sub`); sem id na rota (R23) | `whatsapp` | — | 10/h por conta | repetir o mesmo número válido é `200` com o perfil | — |
@@ -486,6 +488,32 @@ Sem e-mail, CPF, WhatsApp nem observação; `Cache-Control: no-store`; nunca em 
 
 **Compatibilidade.** Campo novo obrigatório na **resposta**. Acrescentar propriedade obrigatória a uma resposta não quebra quem lê (o `oasdiff` não aponta como quebra). Nenhum campo novo de requisição e nenhum código de erro novo.
 
+### 4.17 Próximo horário livre (1.17.0, D242)
+
+**Fonte:** as telas A01 e B01 mostram "● Próximo horário livre: **terça, 15/12, às 10:00** →" no herói. A D237 deixou o chip de fora até o back responder numa chamada só.
+
+`GET /disponibilidade/proximo` (sem parâmetro) → `200`, `Cache-Control: no-store`
+
+```json
+{
+  "fuso": "America/Sao_Paulo",
+  "horario": "2026-12-15T10:00:00-03:00",
+  "duracaoMin": 60,
+  "servicoId": "6f1c2a8e-0000-4000-8000-000000000001",
+  "barbeiroId": "b0000000-0000-4000-8000-000000000001",
+  "nomeExibicao": "Eduardo Candido"
+}
+```
+
+- `horario` é o primeiro início livre de um **dono** ativo (barbeiro da conta ADMIN), a partir de agora, inclusive hoje, até a data-limite da agenda, no fuso de `configuracao_agenda`. Grade, intervalo e a regra de "depois de agora" são as de `GET /disponibilidade`.
+- A duração é a do serviço ativo mais curto (empate: o menor id). No catálogo oficial os seis duram 60 min, então vale o corte …0001. Serviço inativo não entra.
+- Almoço, dia sem jornada (domingo e segunda), folga, férias e reserva que ocupa horário bloqueiam. Ocupa: `CONFIRMADO`, ou `AGUARDANDO_PAGAMENTO` com o prazo aberto. `CANCELADO`, `EXPIRADO`, `CONCLUIDO` e `NAO_COMPARECEU` não ocupam.
+- A equipe não entra, mesmo com um horário mais cedo. Com mais de um dono, vale o início mais cedo; empate de instante, o menor `barbeiroId`.
+- Sem horário no horizonte, sem dono ativo ou dono sem jornada: `horario`, `barbeiroId` e `nomeExibicao` são `null`. Sem serviço ativo, esses três e também `duracaoMin` e `servicoId` são `null`. O `fuso` sempre vem. A home esconde o chip quando `horario` é `null`. Sempre `200`: não é `404` nem `422`.
+- Não personaliza por quem chama. Não devolve WhatsApp, e-mail nem CPF. Não é o `proximoHorarioDoDono` (aquele só existe com o dia do dono já completo e começa no dia seguinte).
+
+**Compatibilidade.** Rota nova. Quem lê a 1.16.0 não a chama. Nenhum campo de resposta antiga muda e nenhum código de erro novo entra.
+
 ### 4.10 Regras de negócio citadas
 
 As regras R1 a R34 ficam no [dossiê, seção 3](../contexto.md#3-regras-de-negócio), para não duplicar. Testes e PRs citam o número.
@@ -575,6 +603,7 @@ Além do lint do Redocly e do `ContratoExemplosDeErroTest`, o job **"Quebras do 
 
 | Versão | Data | Mudança | Quebra o front? |
 |---|---|---|---|
+| 1.17.0 | 2026-12-18 | **Próximo horário livre do dono (D242, Fatia 25G-5):** rota nova `GET /disponibilidade/proximo` (`ProximoHorarioLivre`: `fuso`, `horario`, `duracaoMin`, `servicoId`, `barbeiroId`, `nomeExibicao`). Pública, sem parâmetro, sempre `200`, `Cache-Control: no-store`. O chip das telas A01 e B01 numa chamada só. Sem código de erro novo e sem mudança nas rotas que já existiam. | não (só acrescenta rota) |
 | 1.16.0 | 2026-12-18 | **Código curto da reserva (D238, Fatia 25G-1):** `Agendamento.codigoCurto` (`K7Q-29M`, 3 + hífen + 3, sem I, L, O, U), obrigatório na resposta, herdado por `AgendamentoGuest` e `AgendamentoAdmin`. Referência humana; o `tokenGuest` continua o segredo do visitante. Sem rota nova e sem código de erro novo. | não (só acrescenta campo de resposta) |
 | 1.15.0 | 2026-12-11 | **Até 3 serviços por reserva e equipe só com o dia do dono completo (D235, ADR 0016; decidido pela arquitetura com base nas telas finais, D234):** `AgendamentoRequest` e `ReservaManualRequest` ganham `servicoIds` (1 a 3, sem repetir) e `servicoId` fica `deprecated`, com exatamente um dos dois (`oneOf`); `GET /disponibilidade` aceita `servicoIds` e devolve `servicoIds`, `servicos[]`, `duracaoMin` e `precoCentavos` somados e `equipeLiberada`; `Servico.somaComOutro` (e `ServicoRequest.somaComOutro`, opcional); `BarbeiroPublico.dono`; `Agendamento` ganha `servicos[]` (`ServicoDaReserva`) e `duracaoMin`, e `servico` fica `deprecated`; dois códigos novos, `SERVICO_NAO_SOMA` e `EQUIPE_SO_COM_AGENDA_CHEIA` (422). Só acrescenta (campos novos na resposta, todos `required` nos schemas de resposta e opcionais nos de requisição); a única diferença que o `oasdiff` aponta contra a `main` é o enum `CodigoErro` ganhar dois valores (aceita, D235). O **comportamento** muda para quem já usa a API: com o dono livre, a equipe some da disponibilidade e a reserva pública com ela dá `422`. Também muda o que já existe: o `servico` (texto) das respostas do painel, do "meus dados" e do aviso passa a juntar os nomes, na ordem da reserva e separados por " + ", quando houver vários serviços; e `Agendamento.servico` (objeto, `deprecated`) é o **1º serviço**, com a `duracaoMin` só dele (o fim da reserva é `inicio` + `duracaoMin` **da reserva**, não a do `servico`). | não (no schema) Com as telas finais: `ServicoRequest.duracaoMin` em horas cheias (`multipleOf: 60`, 60 a 120); `Disponibilidade.proximoHorarioDoDono`; `ConviteAceiteRequest.nomeExibicao` e `whatsapp`; `ReservaManualRequest.whatsappCliente`; `Agendamento.pagamento {metodo, status, pagoEm}`; `AgendamentoAdmin.cliente.comConta` e `atendimentos`; `CobrancaAdmin.reserva.canceladaEm`; o painel usa `GET /admin/agenda/dia` para os horários livres da reserva manual; exemplos de meia hora corrigidos para 1 em 1 hora. |
 | 1.14.3 | 2026-12-04 | Só documentação: o `400` do `PATCH /me` passa a citar `JSON_MALFORMADO` (exemplo RFC 9457 `whatsappNaoTexto`), devolvido quando `whatsapp` vem como número, booleano, objeto ou lista JSON, sem coerção para texto (D226). Entra o job de CI "Quebras do contrato contra a main (oasdiff)" com o arquivo de exceções (D229). | não |

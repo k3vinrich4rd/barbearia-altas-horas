@@ -5,7 +5,7 @@
 openapi: 3.1.0
 info:
   title: Barbearia Altas Horas API
-  version: 1.16.0
+  version: 1.17.0
   summary: Agendamento online da Barbearia Altas Horas (beta de portfólio)
   description: |
     API da agenda online da Barbearia Altas Horas (Jardim Bonança, Osasco, desde 1997).
@@ -43,6 +43,9 @@ info:
 
     Versão 1.16.0 (Fatia 25G-1, D238): toda reserva ganha `codigoCurto` (`K7Q-29M`), referência humana da confirmação
     (telas C09 e D06). Não substitui o `tokenGuest` nem autentica. Só acrescenta o campo na resposta.
+
+    Versão 1.17.0 (Fatia 25G-5, D242): `GET /disponibilidade/proximo` devolve o próximo horário livre do dono
+    (telas A01 e B01, "terça, 15/12, às 10:00") numa chamada só. Sem parâmetro e sem código de erro novo.
   license:
     name: Uso de portfólio (todos os direitos reservados)
     url: https://github.com/k3vinrich4rd/barbearia-altas-horas#-autor
@@ -172,6 +175,40 @@ paths:
         '400': { $ref: '#/components/responses/Erro400' }
         '404': { $ref: '#/components/responses/Erro404Servico' }
         '422': { $ref: '#/components/responses/Erro422' }
+  /disponibilidade/proximo:
+    get:
+      tags: [agenda]
+      operationId: consultarProximoHorario
+      summary: Próximo horário livre do dono
+      description: |
+        1.17.0 (D242; telas A01 e B01: "Próximo horário livre: terça, 15/12, às 10:00"). Uma chamada só, sem parâmetro.
+        O `horario` é o primeiro início livre de um barbeiro **dono** ativo, a partir de agora (inclusive hoje) até
+        `ultimaDataAgendavel`, no fuso da barbearia. A conta é a mesma de `GET /disponibilidade`: grade e intervalo
+        vêm da configuração, a duração é a do serviço ativo mais curto (empate: o menor id) e o início tem de ser
+        **depois de agora**. Almoço, dia sem jornada, folga, férias e reserva que ocupa horário
+        (`CONFIRMADO`, ou `AGUARDANDO_PAGAMENTO` com o prazo ainda aberto) bloqueiam. `CANCELADO`, `EXPIRADO`,
+        `CONCLUIDO` e `NAO_COMPARECEU` não ocupam. A equipe não entra, mesmo com um horário mais cedo.
+        Sem horário no horizonte, sem dono ativo ou dono sem jornada: `horario`, `barbeiroId` e `nomeExibicao` são
+        `null` (a home esconde o chip). Sem serviço ativo, esses três e também `duracaoMin` e `servicoId` são `null`.
+        O `fuso` sempre vem. Não personaliza por quem chama e não devolve WhatsApp, e-mail nem CPF.
+        Não é o `proximoHorarioDoDono` (aquele só aparece com o dia do dono já completo e começa no dia seguinte).
+        Sempre `200`, sem código de erro novo. Resposta com Cache-Control no-store.
+      security: []
+      responses:
+        '200':
+          description: Próximo horário livre do dono, ou nulo quando não há
+          headers:
+            Cache-Control: { schema: { type: string }, example: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProximoHorarioLivre' }
+              examples:
+                tercaAsDez:
+                  summary: "A01/B01: terça, 15/12, às 10:00, com o dono livre e o corte de 60 min"
+                  value: {"fuso": "America/Sao_Paulo", "horario": "2026-12-15T10:00:00-03:00", "duracaoMin": 60, "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}
+                semHorarioNoHorizonte:
+                  summary: "Nenhum início do dono até a data-limite: a home esconde o chip"
+                  value: {"fuso": "America/Sao_Paulo", "horario": null, "duracaoMin": 60, "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "barbeiroId": null, "nomeExibicao": null}
   /cep/{cep}:
     get:
       tags: [cep]
@@ -2169,6 +2206,37 @@ components:
                 description: inícios livres em ordem crescente, sempre com segundos e offset; vazio quando não há horário
                 items: { type: string, format: date-time, example: '2026-12-01T07:00:00-03:00' }
               expediente: { $ref: '#/components/schemas/ExpedienteDoDia' }
+    ProximoHorarioLivre:
+      type: object
+      description: |
+        1.17.0 (D242; telas A01 e B01). O próximo início livre do dono. Todos os campos são sempre enviados;
+        `null` é a resposta quando não há o que mostrar (a home esconde o chip), nunca a ausência da propriedade.
+      required: [fuso, horario, duracaoMin, servicoId, barbeiroId, nomeExibicao]
+      properties:
+        fuso: { type: string, example: America/Sao_Paulo, description: 'o fuso de configuracao_agenda; na barbearia, America/Sao_Paulo' }
+        horario:
+          type: [string, 'null']
+          format: date-time
+          example: '2026-12-15T10:00:00-03:00'
+          description: |
+            O primeiro início livre de um dono ativo, com segundos e offset. `null` sem horário no horizonte, sem dono
+            ativo ou com o dono sem jornada.
+        duracaoMin:
+          type: [integer, 'null']
+          description: 'duração, em minutos, do serviço ativo mais curto (empate: o menor id). `null` sem serviço ativo.'
+          example: 60
+        servicoId:
+          type: [string, 'null']
+          format: uuid
+          description: 'o serviço cuja duração definiu o bloco. `null` sem serviço ativo. A home não precisa pré-selecioná-lo.'
+        barbeiroId:
+          type: [string, 'null']
+          format: uuid
+          description: 'o dono desse início. Com mais de um, o do horário mais cedo; empate, o menor id. `null` quando `horario` é `null`.'
+        nomeExibicao:
+          type: [string, 'null']
+          description: 'o nome público desse dono, o mesmo de GET /barbeiros. `null` quando `horario` é `null`.'
+          example: Eduardo Candido
     ExpedienteDoDia:
       type: object
       description: |

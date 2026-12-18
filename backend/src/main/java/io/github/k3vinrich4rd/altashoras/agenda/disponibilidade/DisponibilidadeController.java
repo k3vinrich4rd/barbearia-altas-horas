@@ -20,9 +20,11 @@ import io.github.k3vinrich4rd.altashoras.agenda.ListaDeServicos;
 class DisponibilidadeController {
 
     private final ConsultaDisponibilidade consulta;
+    private final ConsultaProximoHorario proximo;
 
-    DisponibilidadeController(ConsultaDisponibilidade consulta) {
+    DisponibilidadeController(ConsultaDisponibilidade consulta, ConsultaProximoHorario proximo) {
         this.consulta = consulta;
+        this.proximo = proximo;
     }
 
     @GetMapping("/disponibilidade")
@@ -35,5 +37,11 @@ class DisponibilidadeController {
         List<UUID> servicos = ListaDeServicos.validar(servicoId, servicoIds);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(consulta.consultar(servicos, data, barbeiroId));
+    }
+
+    /** O chip da home (1.17.0, D242): o próximo início livre do dono, numa chamada, sem cache. */
+    @GetMapping("/disponibilidade/proximo")
+    ResponseEntity<ProximoHorarioLivre> proximo() {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(proximo.consultar());
     }
 }
