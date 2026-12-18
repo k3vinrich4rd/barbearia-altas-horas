@@ -38,7 +38,7 @@ test('A9: tocar uma linha de "O que fazemos" abre /agendar?servicoId=<id> com o 
   request,
 }) => {
   const servicos: { id: string; nome: string }[] = await (await request.get(`${API_URL}/servicos`)).json();
-  const corte = servicos.find((s) => s.nome === "Corte Clássico / Social") ?? servicos[0];
+  const corte = servicos.find((s) => s.nome === "Corte clássico / social") ?? servicos[0];
 
   await page.goto("/");
   const secao = page.locator("#servicos");
