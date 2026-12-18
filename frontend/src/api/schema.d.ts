@@ -82,6 +82,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/disponibilidade/proximo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Próximo horário livre do dono
+         * @description 1.17.0 (D242; telas A01 e B01: "Próximo horário livre: terça, 15/12, às 10:00"). Uma chamada só, sem parâmetro.
+         *     O `horario` é o primeiro início livre de um barbeiro **dono** ativo, a partir de agora (inclusive hoje) até
+         *     `ultimaDataAgendavel`, no fuso da barbearia. A conta é a mesma de `GET /disponibilidade`: grade e intervalo
+         *     vêm da configuração, a duração é a do serviço ativo mais curto (empate: o menor id) e o início tem de ser
+         *     **depois de agora**. Almoço, dia sem jornada, folga, férias e reserva que ocupa horário
+         *     (`CONFIRMADO`, ou `AGUARDANDO_PAGAMENTO` com o prazo ainda aberto) bloqueiam. `CANCELADO`, `EXPIRADO`,
+         *     `CONCLUIDO` e `NAO_COMPARECEU` não ocupam. A equipe não entra, mesmo com um horário mais cedo.
+         *     Sem horário no horizonte, sem dono ativo ou dono sem jornada: `horario`, `barbeiroId` e `nomeExibicao` são
+         *     `null` (a home esconde o chip). Sem serviço ativo, esses três e também `duracaoMin` e `servicoId` são `null`.
+         *     O `fuso` sempre vem. Não personaliza por quem chama e não devolve WhatsApp, e-mail nem CPF.
+         *     Não é o `proximoHorarioDoDono` (aquele só aparece com o dia do dono já completo e começa no dia seguinte).
+         *     Sempre `200`, sem código de erro novo. Resposta com Cache-Control no-store.
+         */
+        get: operations["consultarProximoHorario"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cep/{cep}": {
         parameters: {
             query?: never;
@@ -1665,6 +1696,44 @@ export interface components {
             }[];
         };
         /**
+         * @description 1.17.0 (D242; telas A01 e B01). O próximo início livre do dono. Todos os campos são sempre enviados;
+         *     `null` é a resposta quando não há o que mostrar (a home esconde o chip), nunca a ausência da propriedade.
+         */
+        ProximoHorarioLivre: {
+            /**
+             * @description o fuso de configuracao_agenda; na barbearia, America/Sao_Paulo
+             * @example America/Sao_Paulo
+             */
+            fuso: string;
+            /**
+             * Format: date-time
+             * @description O primeiro início livre de um dono ativo, com segundos e offset. `null` sem horário no horizonte, sem dono
+             *     ativo ou com o dono sem jornada.
+             * @example 2026-12-15T10:00:00-03:00
+             */
+            horario: string | null;
+            /**
+             * @description duração, em minutos, do serviço ativo mais curto (empate: o menor id). `null` sem serviço ativo.
+             * @example 60
+             */
+            duracaoMin: number | null;
+            /**
+             * Format: uuid
+             * @description o serviço cuja duração definiu o bloco. `null` sem serviço ativo. A home não precisa pré-selecioná-lo.
+             */
+            servicoId: string | null;
+            /**
+             * Format: uuid
+             * @description o dono desse início. Com mais de um, o do horário mais cedo; empate, o menor id. `null` quando `horario` é `null`.
+             */
+            barbeiroId: string | null;
+            /**
+             * @description o nome público desse dono, o mesmo de GET /barbeiros. `null` quando `horario` é `null`.
+             * @example Eduardo Candido
+             */
+            nomeExibicao: string | null;
+        };
+        /**
          * @description 1.12.0 (ADR 0015). O expediente do barbeiro no dia consultado, tirado da jornada semanal e das folgas. Sempre enviado
          *     desde a 1.12.0 (opcional no schema só para não quebrar quem lê a 1.11.0). Datas com segundos e offset, no fuso da
          *     barbearia, como `horarios`. Fechado (`aberto: false`): `inicio`, `fim` e `almoco` são `null`. Folga que cobre só
@@ -2807,6 +2876,28 @@ export interface operations {
             400: components["responses"]["Erro400"];
             404: components["responses"]["Erro404Servico"];
             422: components["responses"]["Erro422"];
+        };
+    };
+    consultarProximoHorario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Próximo horário livre do dono, ou nulo quando não há */
+            200: {
+                headers: {
+                    /** @example no-store */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProximoHorarioLivre"];
+                };
+            };
         };
     };
     buscarCep: {

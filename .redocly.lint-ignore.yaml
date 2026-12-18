@@ -15,3 +15,5 @@ docs/contrato/openapi.yaml:
     - '#/paths/~1barbeiros/get/responses'
     - '#/paths/~1politica-pagamento/get/responses'
     - '#/paths/~1politica-privacidade/get/responses'
+    # GET /disponibilidade/proximo (1.17.0, D242) também é leitura pública sem parâmetro: sempre 200, com horário nulo quando não há.
+    - '#/paths/~1disponibilidade~1proximo/get/responses'
