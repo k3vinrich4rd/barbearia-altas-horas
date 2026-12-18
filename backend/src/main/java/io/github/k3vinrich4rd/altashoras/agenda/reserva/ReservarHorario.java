@@ -169,9 +169,12 @@ public class ReservarHorario {
         return new ReservaDoVisitante(id, token);
     }
 
-    /** O que a barbearia informa ao travar um horário combinado por fora (Fatia 6D). Nome e observação são dado pessoal. */
+    /**
+     * O que a barbearia informa ao travar um horário combinado por fora (Fatia 6D). Nome, observação e o WhatsApp
+     * opcional (D240, já só dígitos ou nulo) são dado pessoal.
+     */
     public record Manual(List<UUID> servicoIds, UUID barbeiroId, OffsetDateTime inicio, @Nullable String nomeCliente,
-            @Nullable String observacao, UUID criadoPor) {
+            @Nullable String observacao, @Nullable String whatsappCliente, UUID criadoPor) {
 
         @Override
         public String toString() {
@@ -271,7 +274,7 @@ public class ReservarHorario {
                     Reserva reserva = manual == null
                             ? Reserva.nova(horario, clienteId, servicosAtuais.precoCentavos(), expiraEm, agora)
                             : Reserva.manual(horario, servicosAtuais.precoCentavos(), manual.nomeCliente(),
-                                    manual.observacao(), manual.criadoPor(), agora);
+                                    manual.observacao(), manual.whatsappCliente(), manual.criadoPor(), agora);
                     reserva.definirCodigoCurto(CodigoCurto.gerar());
                     if (regiao != null) {
                         reserva.definirRegiao(regiao);

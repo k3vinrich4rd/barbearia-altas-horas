@@ -96,10 +96,11 @@ public class PainelDaAgenda {
 
     /**
      * O horário combinado por WhatsApp que a barbearia trava no painel (Fatia 6D). Nome e observação são opcionais, já
-     * aparados e com tamanho conferido pela rota; são dado pessoal, então o toString não os imprime (R30).
+     * aparados e com tamanho conferido pela rota. {@code whatsappCliente} (D240) já vem só com dígitos, ou nulo. São
+     * dado pessoal, então o toString não os imprime (R30).
      */
     public record NovaReservaManual(List<UUID> servicoIds, UUID barbeiroId, OffsetDateTime inicio, @Nullable String nomeCliente,
-            @Nullable String observacao) {
+            @Nullable String observacao, @Nullable String whatsappCliente) {
 
         @Override
         public String toString() {
@@ -208,7 +209,7 @@ public class PainelDaAgenda {
                    r.barbeiro_id, b.nome_exibicao AS barbeiro_nome, r.inicio, r.fim, r.preco_centavos, r.expira_em,
                    r.motivo_cancelamento, r.version,
                    COALESCE(g.nome, u.nome, r.nome_cliente) AS cliente_nome,
-                   COALESCE(g.whatsapp, u.whatsapp) AS cliente_whatsapp, r.observacao, r.prorrogacoes,
+                   COALESCE(g.whatsapp, u.whatsapp, r.whatsapp_cliente) AS cliente_whatsapp, r.observacao, r.prorrogacoes,
                    ARRAY(SELECT rsv.servico_id FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_ids,
                    ARRAY(SELECT rsv.nome FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_nomes,
                    ARRAY(SELECT rsv.duracao_min FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_duracoes,
@@ -346,7 +347,8 @@ public class PainelDaAgenda {
     public Item criarReservaManual(Escopo escopo, NovaReservaManual pedido, Consumer<UUID> aoGravar) {
         acesso.alvo(escopo, pedido.barbeiroId());
         UUID id = reservas.comoBarbearia(new ReservarHorario.Manual(pedido.servicoIds(), pedido.barbeiroId(),
-                pedido.inicio(), pedido.nomeCliente(), pedido.observacao(), escopo.usuarioId()), aoGravar);
+                pedido.inicio(), pedido.nomeCliente(), pedido.observacao(), pedido.whatsappCliente(), escopo.usuarioId()),
+                aoGravar);
         return jdbc.sql(selecionar(escopo) + " WHERE r.id = :id").param("id", id).query(LINHA).single();
     }
 
