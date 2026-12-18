@@ -236,7 +236,8 @@ class ArquiteturaTest {
                 .check(CLASSES);
         String seguranca = java.nio.file.Files.readString(java.nio.file.Path.of(
                 "src/main/java/io/github/k3vinrich4rd/altashoras/plataforma/seguranca/SegurancaConfig.java"));
-        org.assertj.core.api.Assertions.assertThat(seguranca.split("\"/auth/convite\"", -1)).hasSize(2);
+        // GET e POST são as duas liberações da mesma rota (25G-6). Nenhuma outra rota de convite é pública.
+        org.assertj.core.api.Assertions.assertThat(seguranca.split("\"/auth/convite\"", -1)).hasSize(3);
         org.assertj.core.api.Assertions.assertThat(seguranca).doesNotContain("\"/auth/**\"").doesNotContain("\"/admin/barbeiros/*/convite\"");
     }
 

@@ -24,9 +24,11 @@ export const ROTAS_PERMITIDAS: readonly string[] = [
   "GET /agendamentos/guest/{id}",
   "GET /agendamentos/{id}",
   "GET /alcance",
+  "GET /auth/convite",
   "GET /barbeiros",
   "GET /cep/{cep}",
   "GET /disponibilidade",
+  "GET /disponibilidade/proximo",
   "GET /me",
   "GET /me/agendamentos",
   "GET /me/consentimentos",
@@ -71,9 +73,11 @@ export const ROTAS_PERMITIDAS: readonly string[] = [
 // Rotas sem segurança no contrato (security: []): o BFF não manda token.
 export const ROTAS_PUBLICAS: readonly string[] = [
   "GET /alcance",
+  "GET /auth/convite",
   "GET /barbeiros",
   "GET /cep/{cep}",
   "GET /disponibilidade",
+  "GET /disponibilidade/proximo",
   "GET /politica-pagamento",
   "GET /politica-privacidade",
   "GET /servicos",

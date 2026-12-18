@@ -129,15 +129,15 @@ Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi
 
 <table>
 <tr><th align="left">Serviço</th><th>Tempo</th><th align="right">Valor</th></tr>
-<tr><td>✂️ Corte Clássico / Social</td><td align="center">60 min</td><td align="right"><kbd>R$ 45,00</kbd></td></tr>
-<tr><td>✂️ Corte Degradê / Fade / Navalhado</td><td align="center">60 min</td><td align="right"><kbd>R$ 55,00</kbd></td></tr>
-<tr><td>✂️ Corte Moderno / Visagismo (tesoura)</td><td align="center">60 min</td><td align="right"><kbd>R$ 60,00</kbd></td></tr>
-<tr><td>🪒 Barba Completa / Desenhada</td><td align="center">60 min</td><td align="right"><kbd>R$ 30,00</kbd></td></tr>
-<tr><td>🪒 Acabamento (pezinho) / Sobrancelha</td><td align="center">60 min</td><td align="right"><kbd>R$ 20,00</kbd></td></tr>
-<tr><td>✂️ Descoloração / Platinado (química)</td><td align="center">60 min</td><td align="right"><kbd>R$ 80,00</kbd></td></tr>
+<tr><td>✂️ Corte clássico / social</td><td align="center">60 min</td><td align="right"><kbd>R$ 45,00</kbd></td></tr>
+<tr><td>✂️ Degradê / fade / navalhado</td><td align="center">60 min</td><td align="right"><kbd>R$ 55,00</kbd></td></tr>
+<tr><td>✂️ Moderno / visagismo</td><td align="center">60 min</td><td align="right"><kbd>R$ 60,00</kbd></td></tr>
+<tr><td>🪒 Barba completa / desenhada</td><td align="center">60 min</td><td align="right"><kbd>R$ 30,00</kbd></td></tr>
+<tr><td>🪒 Acabamento / sobrancelha</td><td align="center">60 min</td><td align="right"><kbd>R$ 20,00</kbd></td></tr>
+<tr><td>✂️ Descoloração / platinado</td><td align="center">60 min</td><td align="right"><kbd>R$ 80,00</kbd></td></tr>
 </table>
 
-<sub>Sem combos. Preços, horários e regras são dados que o Eduardo muda no painel, sem mexer no código. Os cinco primeiros entram na migração V8 (20/11/2026); a descoloração/platinado entra na V10.</sub>
+<sub>Sem combos. Preços, horários e regras são dados que o Eduardo muda no painel, sem mexer no código. Os cinco primeiros entram na migração V8 (20/11/2026); a descoloração/platinado entra na V10; os nomes das telas finais entram na V21 (18/12/2026).</sub>
 
 <img src="docs/assets/agenda-semana.svg" width="100%" alt="Página da agenda: terça a sábado, das 7h às 20h, com a faixa do almoço das 12h às 13h e exemplos de horários confirmados e aguardando pagamento; todos em hora cheia (7h às 11h e 13h às 19h), com serviços de 60 minutos"/>
 
@@ -953,6 +953,7 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | [ADRs](docs/adr/README.md) | as decisões de arquitetura, uma por arquivo |
 | [Painel admin](docs/admin/painel-admin.md) | matriz de acesso |
 | [Guia de testes](docs/guia-testes.md) | teste você mesmo, à mão: o banco, os erros e os cenários de visitante, cliente e admin |
+| [Roteiro do visitante no beta](docs/testes-manuais-beta.md) | passo a passo no site publicado, com a persona Lúcia Teste |
 | [Como foi construído](docs/como-foi-construido.md) | o projeto de ponta a ponta: método, linha do tempo, skills e o papel de cada IA |
 | [SDD](docs/sdd/README.md) | o processo, o modelo de spec e a spec de cada fatia |
 | [Automação](docs/automacao.md) | por que cada Action existe, o papel do Copilot e a regra de recuperação de contexto |

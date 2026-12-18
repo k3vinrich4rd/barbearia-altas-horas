@@ -101,30 +101,48 @@ public class RegraDaEquipe {
      */
     Optional<ZonedDateTime> proximoHorarioDoDono(List<Barbeiro> donosAtivos, LocalDate data, LocalDate ultimaData,
             ZoneId fuso, int duracaoMin, Regras regras, Instant agora) {
-        if (donosAtivos.isEmpty() || donosAtivos.stream().allMatch(d -> d.getJornadas().isEmpty())) {
+        return primeiroDoDonoDesde(donosAtivos, data.plusDays(1), ultimaData, fuso, duracaoMin, regras, agora)
+                .map(InicioLivre::inicio);
+    }
+
+    /**
+     * O primeiro início livre de algum dono a partir de {@code desde} inclusive, até {@code ultimaData} inclusive
+     * (D242, o chip da home). A mesma leitura de mês em mês de {@link #proximoHorarioDoDono}: uma consulta por mês, só
+     * dos donos, e o dia sem turno nem é calculado. Com mais de um dono no mesmo instante, fica o de menor id. Vazio sem
+     * dono, com todos sem jornada, ou sem horário no horizonte.
+     */
+    Optional<InicioLivre> primeiroDoDonoDesde(List<Barbeiro> donosAtivos, LocalDate desde, LocalDate ultimaData,
+            ZoneId fuso, int duracaoMin, Regras regras, Instant agora) {
+        if (donosAtivos.isEmpty() || desde.isAfter(ultimaData)
+                || donosAtivos.stream().allMatch(d -> d.getJornadas().isEmpty())) {
             return Optional.empty();
         }
         Set<UUID> ids = Set.copyOf(donosAtivos.stream().map(Barbeiro::getId).toList());
-        for (LocalDate desde = data.plusDays(1); !desde.isAfter(ultimaData); desde = desde.plusDays(DIAS_POR_LEITURA)) {
-            LocalDate ate = desde.plusDays(DIAS_POR_LEITURA - 1L);
+        for (LocalDate janela = desde; !janela.isAfter(ultimaData); janela = janela.plusDays(DIAS_POR_LEITURA)) {
+            LocalDate ate = janela.plusDays(DIAS_POR_LEITURA - 1L);
             if (ate.isAfter(ultimaData)) {
                 ate = ultimaData;
             }
-            Map<UUID, List<Bloqueio>> lidos = bloqueios.noPeriodo(desde.atStartOfDay(fuso).toInstant(),
+            Map<UUID, List<Bloqueio>> lidos = bloqueios.noPeriodo(janela.atStartOfDay(fuso).toInstant(),
                     ate.plusDays(1).atStartOfDay(fuso).toInstant(), agora, ids);
-            for (LocalDate dia = desde; !dia.isAfter(ate); dia = dia.plusDays(1)) {
+            for (LocalDate dia = janela; !dia.isAfter(ate); dia = dia.plusDays(1)) {
                 LocalDate esteDia = dia;
-                Optional<ZonedDateTime> primeiro = donosAtivos.stream()
+                Optional<InicioLivre> primeiro = donosAtivos.stream()
                         .map(dono -> primeiroLivre(dono, esteDia, fuso, lidos.getOrDefault(dono.getId(), List.of()),
-                                duracaoMin, regras, agora))
+                                duracaoMin, regras, agora)
+                                .map(inicio -> new InicioLivre(inicio, dono.getId(), dono.getNomeExibicao())))
                         .flatMap(Optional::stream)
-                        .min(Comparator.naturalOrder());
+                        .min(Comparator.comparing(InicioLivre::inicio).thenComparing(InicioLivre::barbeiroId));
                 if (primeiro.isPresent()) {
                     return primeiro;
                 }
             }
         }
         return Optional.empty();
+    }
+
+    /** Um início livre de um dono. O id desempata dois donos no mesmo instante (D242). */
+    record InicioLivre(ZonedDateTime inicio, UUID barbeiroId, String nomeExibicao) {
     }
 
     /**

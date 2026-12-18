@@ -82,6 +82,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/disponibilidade/proximo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Próximo horário livre do dono
+         * @description 1.17.0 (D242; telas A01 e B01: "Próximo horário livre: terça, 15/12, às 10:00"). Uma chamada só, sem parâmetro.
+         *     O `horario` é o primeiro início livre de um barbeiro **dono** ativo, a partir de agora (inclusive hoje) até
+         *     `ultimaDataAgendavel`, no fuso da barbearia. A conta é a mesma de `GET /disponibilidade`: grade e intervalo
+         *     vêm da configuração, a duração é a do serviço ativo mais curto (empate: o menor id) e o início tem de ser
+         *     **depois de agora**. Almoço, dia sem jornada, folga, férias e reserva que ocupa horário
+         *     (`CONFIRMADO`, ou `AGUARDANDO_PAGAMENTO` com o prazo ainda aberto) bloqueiam. `CANCELADO`, `EXPIRADO`,
+         *     `CONCLUIDO` e `NAO_COMPARECEU` não ocupam. A equipe não entra, mesmo com um horário mais cedo.
+         *     Sem horário no horizonte, sem dono ativo ou dono sem jornada: `horario`, `barbeiroId` e `nomeExibicao` são
+         *     `null` (a home esconde o chip). Sem serviço ativo, esses três e também `duracaoMin` e `servicoId` são `null`.
+         *     O `fuso` sempre vem. Não personaliza por quem chama e não devolve WhatsApp, e-mail nem CPF.
+         *     Não é o `proximoHorarioDoDono` (aquele só aparece com o dia do dono já completo e começa no dia seguinte).
+         *     Sempre `200`, sem código de erro novo. Resposta com Cache-Control no-store.
+         */
+        get: operations["consultarProximoHorario"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cep/{cep}": {
         parameters: {
             query?: never;
@@ -131,14 +162,36 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Lê o nome do convite sem consumi-lo (Fatia 25G-6)
+         * @description 1.18.0 (D243; tela E11, "Nome que o cliente vai ver"). Pública, com limite de 10 pedidos por hora por IP
+         *     (`429` com `Retry-After`), numa chave à parte da do `POST`: ler não gasta o limite do aceite e o aceite não
+         *     gasta o da leitura. O código é o do link `/convite#<codigo>`, aqui na query. A página continua lendo o
+         *     fragmento; esta chamada é o que a tela faz depois, de propósito.
+         *
+         *     Não consome e não altera: é uma leitura. `usado_em`, `revogado_em`, `tentativas` e o nome copiado ficam
+         *     iguais, sem evento e sem auditoria. O `POST` seguinte ainda aceita.
+         *
+         *     Ordem: (1) a forma do `codigo`, sem tocar no banco e sem contar no limite (`400 VALIDACAO_INVALIDA` em
+         *     `codigo`: ausente ou em branco é "obrigatório"; outro formato é "código em formato inválido"); (2) o limite
+         *     por IP; (3) a busca pelo SHA-256, com o relógio. Inexistente, vencido, usado ou revogado é o mesmo
+         *     `422 CONVITE_INVALIDO` do `POST`, com o mesmo corpo, título e mensagem, sem dizer qual dos quatro e sem
+         *     somar tentativa.
+         *
+         *     `200` traz uma chave só, `nomeExibicao`: o nome copiado na emissão (o que a conta nasce usando se o aceite
+         *     não mandar outro). Sem WhatsApp, e-mail, CPF, id do barbeiro, código, prazo nem quem gerou. Quem está
+         *     logado recebe o mesmo corpo. O código e o nome não entram no log; a `instance` do erro é o caminho, sem a query.
+         *     `Cache-Control: no-store`. Sem código de erro novo.
+         */
+        get: operations["consultarConvite"];
         put?: never;
         /**
          * O barbeiro aceita o convite e cria o próprio login (Fatia 10B)
          * @description Pública, com limite de 10 pedidos por hora por IP (`429` com `Retry-After`). O dono gera o convite em
          *     `POST /admin/barbeiros/{id}/convite` e entrega o link `/convite#<codigo>` por WhatsApp ou em pessoa; o barbeiro abre a
          *     página (abrir **não** consome: o código vai no fragmento da URL, que nem o servidor nem a prévia de link recebem),
-         *     digita o **próprio e-mail** e cria a senha. Desde a 1.15.0 (D235, tela E11) pode mandar também o nome que o cliente vai
+         *     digita o **próprio e-mail** e cria a senha. O `GET` (1.18.0, D243) devolve o nome e também não consome.
+         *     Desde a 1.15.0 (D235, tela E11) pode mandar também o nome que o cliente vai
          *     ver (`nomeExibicao`) e o WhatsApp de atendimento (`whatsapp`), os dois opcionais; eles só são gravados num aceite certo.
          *
          *     Ordem das checagens: (1) a forma do corpo, sem tocar no banco (`400`; a senha segue a regra do cadastro, de 10 a
@@ -1466,6 +1519,14 @@ export interface components {
              */
             readonly conviteExpiraEm?: string | null;
         };
+        /**
+         * @description 1.18.0 (D243; tela E11). O nome copiado na emissão do convite. Uma chave só: sem WhatsApp, e-mail, CPF,
+         *     id, código nem prazo. `maxLength` 120 é o tamanho da coluna `convite_conta.nome`.
+         */
+        ConviteConsulta: {
+            /** @example Bianca Teste */
+            nomeExibicao: string;
+        };
         ConviteAceiteRequest: {
             /** @description 43 caracteres base64url (32 bytes de SecureRandom), do link /convite#<codigo> */
             codigo: string;
@@ -1665,6 +1726,44 @@ export interface components {
             }[];
         };
         /**
+         * @description 1.17.0 (D242; telas A01 e B01). O próximo início livre do dono. Todos os campos são sempre enviados;
+         *     `null` é a resposta quando não há o que mostrar (a home esconde o chip), nunca a ausência da propriedade.
+         */
+        ProximoHorarioLivre: {
+            /**
+             * @description o fuso de configuracao_agenda; na barbearia, America/Sao_Paulo
+             * @example America/Sao_Paulo
+             */
+            fuso: string;
+            /**
+             * Format: date-time
+             * @description O primeiro início livre de um dono ativo, com segundos e offset. `null` sem horário no horizonte, sem dono
+             *     ativo ou com o dono sem jornada.
+             * @example 2026-12-15T10:00:00-03:00
+             */
+            horario: string | null;
+            /**
+             * @description duração, em minutos, do serviço ativo mais curto (empate: o menor id). `null` sem serviço ativo.
+             * @example 60
+             */
+            duracaoMin: number | null;
+            /**
+             * Format: uuid
+             * @description o serviço cuja duração definiu o bloco. `null` sem serviço ativo. A home não precisa pré-selecioná-lo.
+             */
+            servicoId: string | null;
+            /**
+             * Format: uuid
+             * @description o dono desse início. Com mais de um, o do horário mais cedo; empate, o menor id. `null` quando `horario` é `null`.
+             */
+            barbeiroId: string | null;
+            /**
+             * @description o nome público desse dono, o mesmo de GET /barbeiros. `null` quando `horario` é `null`.
+             * @example Eduardo Candido
+             */
+            nomeExibicao: string | null;
+        };
+        /**
          * @description 1.12.0 (ADR 0015). O expediente do barbeiro no dia consultado, tirado da jornada semanal e das folgas. Sempre enviado
          *     desde a 1.12.0 (opcional no schema só para não quebrar quem lê a 1.11.0). Datas com segundos e offset, no fuso da
          *     barbearia, como `horarios`. Fechado (`aberto: false`): `inicio`, `fim` e `almoco` são `null`. Folga que cobre só
@@ -1850,6 +1949,13 @@ export interface components {
         Agendamento: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description 1.16.0 (D238; telas C09 e D06, a caixa tracejada `K7Q-29M`). Referência humana da reserva, gerada na criação
+             *     (cliente, visitante e reserva manual), única e imutável. Alfabeto sem I, L, O e U, para ler em voz alta.
+             *     Não substitui o `tokenGuest`, não autentica e não serve de chave de consulta. Sempre enviado desde a 1.16.0.
+             * @example K7Q-29M
+             */
+            codigoCurto: string;
             status: components["schemas"]["StatusReserva"];
             /**
              * @description MANUAL só aparece no painel (reserva travada pela barbearia, 1.6.0)
@@ -2802,6 +2908,28 @@ export interface operations {
             422: components["responses"]["Erro422"];
         };
     };
+    consultarProximoHorario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Próximo horário livre do dono, ou nulo quando não há */
+            200: {
+                headers: {
+                    /** @example no-store */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProximoHorarioLivre"];
+                };
+            };
+        };
+    };
     buscarCep: {
         parameters: {
             query?: never;
@@ -2855,6 +2983,34 @@ export interface operations {
             };
             400: components["responses"]["Erro400"];
             409: components["responses"]["Erro409"];
+            429: components["responses"]["Erro429"];
+        };
+    };
+    consultarConvite: {
+        parameters: {
+            query: {
+                /** @description 43 caracteres base64url (32 bytes), o mesmo código do link /convite#<codigo> */
+                codigo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Convite ainda válido; só o nome, e o convite continua valendo */
+            200: {
+                headers: {
+                    /** @example no-store */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConviteConsulta"];
+                };
+            };
+            400: components["responses"]["Erro400"];
+            422: components["responses"]["Erro422"];
             429: components["responses"]["Erro429"];
         };
     };
@@ -3345,6 +3501,7 @@ export interface operations {
             /**
              * @description Reserva do guest criada; tokenGuest aparece só aqui. A API continua devolvendo o campo `tokenGuest` neste corpo;
              *     o BFF do Next grava o token num cookie HttpOnly e tira o campo antes de responder ao navegador (D150).
+             *     Desde a 1.16.0 (D238) o corpo também traz `codigoCurto`: é a referência humana, não o segredo de acesso.
              */
             201: {
                 headers: {

@@ -18,8 +18,10 @@ import io.github.k3vinrich4rd.altashoras.agenda.ServicoReservado;
  * O "AgendamentoAdmin" do contrato (1.6.0 acrescentou {@code observacao} e a origem {@code MANUAL}): o Agendamento mais o contato de quem vem (nome e WhatsApp, nunca e-mail
  * nem CPF, D-4) e o status da cobrança. O toString só mostra o id e o status (R30). Desde a 1.15.0 (D235):
  * {@code servicos} congelados, {@code duracaoMin} somada, {@code pagamento} e {@code cliente.comConta}/{@code atendimentos}.
+ * Desde a 1.16.0 (D238): {@code codigoCurto}, a mesma referência humana da confirmação.
  */
-public record AgendamentoAdmin(UUID id, String status, String origem, Servico servico, List<ServicoReservado> servicos,
+public record AgendamentoAdmin(UUID id, String codigoCurto, String status, String origem, Servico servico,
+        List<ServicoReservado> servicos,
         Barbeiro barbeiro, String inicio, String fim, int duracaoMin, long precoCentavos, @Nullable String expiraEm,
         @Nullable String motivoCancelamento, long version, Cliente cliente, @Nullable String cobrancaStatus,
         @Nullable String observacao, @Nullable Pagamento pagamento, @Nullable Prorrogacao prorrogacao) {
@@ -65,7 +67,7 @@ public record AgendamentoAdmin(UUID id, String status, String origem, Servico se
         ProrrogacaoDoPagamento janela = agora == null || prorrogacao == null ? null
                 : ProrrogacaoDoPagamento.de(item.status(), item.origem(), item.expiraEm(), item.prorrogacoes(), agora,
                         prorrogacao, maximoDeProrrogacoes);
-        return new AgendamentoAdmin(item.id(), item.status(), item.origem(),
+        return new AgendamentoAdmin(item.id(), item.codigoCurto(), item.status(), item.origem(),
                 new Servico(item.servicoId(), item.servicoNome(), item.duracaoMin()), item.servicos(),
                 new Barbeiro(item.barbeiroId(), item.barbeiroNome()), FormatoDeData.formatar(item.inicio(), fuso),
                 FormatoDeData.formatar(item.fim(), fuso), ServicoReservado.duracaoMin(item.servicos()),

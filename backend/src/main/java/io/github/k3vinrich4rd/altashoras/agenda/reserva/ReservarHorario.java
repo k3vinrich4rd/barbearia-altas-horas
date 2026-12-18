@@ -169,9 +169,12 @@ public class ReservarHorario {
         return new ReservaDoVisitante(id, token);
     }
 
-    /** O que a barbearia informa ao travar um horário combinado por fora (Fatia 6D). Nome e observação são dado pessoal. */
+    /**
+     * O que a barbearia informa ao travar um horário combinado por fora (Fatia 6D). Nome, observação e o WhatsApp
+     * opcional (D240, já só dígitos ou nulo) são dado pessoal.
+     */
     public record Manual(List<UUID> servicoIds, UUID barbeiroId, OffsetDateTime inicio, @Nullable String nomeCliente,
-            @Nullable String observacao, UUID criadoPor) {
+            @Nullable String observacao, @Nullable String whatsappCliente, UUID criadoPor) {
 
         @Override
         public String toString() {
@@ -248,6 +251,7 @@ public class ReservarHorario {
         // Conferência rápida, sem trava: recusa cedo (e com os mesmos códigos) o que já está errado.
         validar(pedido, config, agora);
 
+        int tentativasDeCodigo = 0;
         for (int tentativa = 1; ; tentativa++) {
             try {
                 return transacao.execute(status -> {
@@ -270,7 +274,8 @@ public class ReservarHorario {
                     Reserva reserva = manual == null
                             ? Reserva.nova(horario, clienteId, servicosAtuais.precoCentavos(), expiraEm, agora)
                             : Reserva.manual(horario, servicosAtuais.precoCentavos(), manual.nomeCliente(),
-                                    manual.observacao(), manual.criadoPor(), agora);
+                                    manual.observacao(), manual.whatsappCliente(), manual.criadoPor(), agora);
+                    reserva.definirCodigoCurto(CodigoCurto.gerar());
                     if (regiao != null) {
                         reserva.definirRegiao(regiao);
                     }
@@ -303,6 +308,11 @@ public class ReservarHorario {
                         continue; // uma vez só (E4, D27): o PostgreSQL já desfez a transação que perdeu
                     }
                     throw new ExcecaoDeNegocio(CodigoErro.CONFLITO_CONCORRENTE);
+                }
+                // D238: o código curto colidiu na unique. Sorteia outro (o gerar() está dentro da transação).
+                tentativasDeCodigo++;
+                if (colisaoDeCodigoCurto(falha) && CodigoCurto.cabeOutraTentativa(tentativasDeCodigo)) {
+                    continue;
                 }
                 throw falha;
             }
@@ -407,6 +417,23 @@ public class ReservarHorario {
                 ? "Este horário não está na grade: os inícios são de " + passo + " em " + passo
                         + " minutos a partir do começo de cada turno. " + jornada
                 : "O barbeiro não atende neste horário (fora da jornada, no almoço ou de folga). " + jornada;
+    }
+
+    /**
+     * Só a unique do código curto (V19). A do hash do token do visitante e a EXCLUDE do horário não entram aqui:
+     * retry de token não muda o token já sorteado, e horário ocupado é {@code 409}.
+     */
+    static boolean colisaoDeCodigoCurto(Throwable erro) {
+        if (!"23505".equals(sqlState(erro))) {
+            return false;
+        }
+        for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
+            String mensagem = causa.getMessage();
+            if (mensagem != null && mensagem.contains("reserva_codigo_curto_uk")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static @Nullable String sqlState(Throwable erro) {

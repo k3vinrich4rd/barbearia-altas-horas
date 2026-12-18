@@ -5,7 +5,7 @@
 openapi: 3.1.0
 info:
   title: Barbearia Altas Horas API
-  version: 1.15.0
+  version: 1.18.0
   summary: Agendamento online da Barbearia Altas Horas (beta de portfólio)
   description: |
     API da agenda online da Barbearia Altas Horas (Jardim Bonança, Osasco, desde 1997).
@@ -40,6 +40,15 @@ info:
     em vez de sumir, e a vitrine pública mostra só **faixas de porcentagem**, nunca número. O painel ganha o seletor de nível
     (`nivel`), a UF e o período. Só acréscimos e `deprecated`: nenhuma remoção (exceção documentada: `AlcancePainel.semRegiao`
     passou de número a objeto; o painel foi atualizado junto).
+
+    Versão 1.16.0 (Fatia 25G-1, D238): toda reserva ganha `codigoCurto` (`K7Q-29M`), referência humana da confirmação
+    (telas C09 e D06). Não substitui o `tokenGuest` nem autentica. Só acrescenta o campo na resposta.
+
+    Versão 1.17.0 (Fatia 25G-5, D242): `GET /disponibilidade/proximo` devolve o próximo horário livre do dono
+    (telas A01 e B01, "terça, 15/12, às 10:00") numa chamada só. Sem parâmetro e sem código de erro novo.
+
+    Versão 1.18.0 (Fatia 25G-6, D243): `GET /auth/convite?codigo=` devolve o nome copiado na emissão do convite
+    (tela E11, "Nome que o cliente vai ver") e não consome o convite. Sem código de erro novo.
   license:
     name: Uso de portfólio (todos os direitos reservados)
     url: https://github.com/k3vinrich4rd/barbearia-altas-horas#-autor
@@ -169,6 +178,40 @@ paths:
         '400': { $ref: '#/components/responses/Erro400' }
         '404': { $ref: '#/components/responses/Erro404Servico' }
         '422': { $ref: '#/components/responses/Erro422' }
+  /disponibilidade/proximo:
+    get:
+      tags: [agenda]
+      operationId: consultarProximoHorario
+      summary: Próximo horário livre do dono
+      description: |
+        1.17.0 (D242; telas A01 e B01: "Próximo horário livre: terça, 15/12, às 10:00"). Uma chamada só, sem parâmetro.
+        O `horario` é o primeiro início livre de um barbeiro **dono** ativo, a partir de agora (inclusive hoje) até
+        `ultimaDataAgendavel`, no fuso da barbearia. A conta é a mesma de `GET /disponibilidade`: grade e intervalo
+        vêm da configuração, a duração é a do serviço ativo mais curto (empate: o menor id) e o início tem de ser
+        **depois de agora**. Almoço, dia sem jornada, folga, férias e reserva que ocupa horário
+        (`CONFIRMADO`, ou `AGUARDANDO_PAGAMENTO` com o prazo ainda aberto) bloqueiam. `CANCELADO`, `EXPIRADO`,
+        `CONCLUIDO` e `NAO_COMPARECEU` não ocupam. A equipe não entra, mesmo com um horário mais cedo.
+        Sem horário no horizonte, sem dono ativo ou dono sem jornada: `horario`, `barbeiroId` e `nomeExibicao` são
+        `null` (a home esconde o chip). Sem serviço ativo, esses três e também `duracaoMin` e `servicoId` são `null`.
+        O `fuso` sempre vem. Não personaliza por quem chama e não devolve WhatsApp, e-mail nem CPF.
+        Não é o `proximoHorarioDoDono` (aquele só aparece com o dia do dono já completo e começa no dia seguinte).
+        Sempre `200`, sem código de erro novo. Resposta com Cache-Control no-store.
+      security: []
+      responses:
+        '200':
+          description: Próximo horário livre do dono, ou nulo quando não há
+          headers:
+            Cache-Control: { schema: { type: string }, example: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProximoHorarioLivre' }
+              examples:
+                tercaAsDez:
+                  summary: "A01/B01: terça, 15/12, às 10:00, com o dono livre e o corte de 60 min"
+                  value: {"fuso": "America/Sao_Paulo", "horario": "2026-12-15T10:00:00-03:00", "duracaoMin": 60, "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "barbeiroId": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}
+                semHorarioNoHorizonte:
+                  summary: "Nenhum início do dono até a data-limite: a home esconde o chip"
+                  value: {"fuso": "America/Sao_Paulo", "horario": null, "duracaoMin": 60, "servicoId": "6f1c2a8e-0000-4000-8000-000000000001", "barbeiroId": null, "nomeExibicao": null}
   /cep/{cep}:
     get:
       tags: [cep]
@@ -217,6 +260,51 @@ paths:
         '409': { $ref: '#/components/responses/Erro409' }
         '429': { $ref: '#/components/responses/Erro429' }
   /auth/convite:
+    get:
+      tags: [conta]
+      operationId: consultarConvite
+      summary: Lê o nome do convite sem consumi-lo (Fatia 25G-6)
+      description: |
+        1.18.0 (D243; tela E11, "Nome que o cliente vai ver"). Pública, com limite de 10 pedidos por hora por IP
+        (`429` com `Retry-After`), numa chave à parte da do `POST`: ler não gasta o limite do aceite e o aceite não
+        gasta o da leitura. O código é o do link `/convite#<codigo>`, aqui na query. A página continua lendo o
+        fragmento; esta chamada é o que a tela faz depois, de propósito.
+
+        Não consome e não altera: é uma leitura. `usado_em`, `revogado_em`, `tentativas` e o nome copiado ficam
+        iguais, sem evento e sem auditoria. O `POST` seguinte ainda aceita.
+
+        Ordem: (1) a forma do `codigo`, sem tocar no banco e sem contar no limite (`400 VALIDACAO_INVALIDA` em
+        `codigo`: ausente ou em branco é "obrigatório"; outro formato é "código em formato inválido"); (2) o limite
+        por IP; (3) a busca pelo SHA-256, com o relógio. Inexistente, vencido, usado ou revogado é o mesmo
+        `422 CONVITE_INVALIDO` do `POST`, com o mesmo corpo, título e mensagem, sem dizer qual dos quatro e sem
+        somar tentativa.
+
+        `200` traz uma chave só, `nomeExibicao`: o nome copiado na emissão (o que a conta nasce usando se o aceite
+        não mandar outro). Sem WhatsApp, e-mail, CPF, id do barbeiro, código, prazo nem quem gerou. Quem está
+        logado recebe o mesmo corpo. O código e o nome não entram no log; a `instance` do erro é o caminho, sem a query.
+        `Cache-Control: no-store`. Sem código de erro novo.
+      security: []
+      parameters:
+        - name: codigo
+          in: query
+          required: true
+          description: 43 caracteres base64url (32 bytes), o mesmo código do link /convite#<codigo>
+          schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$', example: q3tD7mYb2uVn0pLwXc8sKfHrJ1aZgE5iO9vTyNdB4Mk }
+      responses:
+        '200':
+          description: Convite ainda válido; só o nome, e o convite continua valendo
+          headers:
+            Cache-Control: { schema: { type: string }, example: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConviteConsulta' }
+              examples:
+                bianca:
+                  summary: "E11: o nome que o dono cadastrou, Bianca Teste"
+                  value: {"nomeExibicao": "Bianca Teste"}
+        '400': { $ref: '#/components/responses/Erro400' }
+        '422': { $ref: '#/components/responses/Erro422' }
+        '429': { $ref: '#/components/responses/Erro429' }
     post:
       tags: [conta]
       operationId: aceitarConvite
@@ -225,7 +313,8 @@ paths:
         Pública, com limite de 10 pedidos por hora por IP (`429` com `Retry-After`). O dono gera o convite em
         `POST /admin/barbeiros/{id}/convite` e entrega o link `/convite#<codigo>` por WhatsApp ou em pessoa; o barbeiro abre a
         página (abrir **não** consome: o código vai no fragmento da URL, que nem o servidor nem a prévia de link recebem),
-        digita o **próprio e-mail** e cria a senha. Desde a 1.15.0 (D235, tela E11) pode mandar também o nome que o cliente vai
+        digita o **próprio e-mail** e cria a senha. O `GET` (1.18.0, D243) devolve o nome e também não consome.
+        Desde a 1.15.0 (D235, tela E11) pode mandar também o nome que o cliente vai
         ver (`nomeExibicao`) e o WhatsApp de atendimento (`whatsapp`), os dois opcionais; eles só são gravados num aceite certo.
 
         Ordem das checagens: (1) a forma do corpo, sem tocar no banco (`400`; a senha segue a regra do cadastro, de 10 a
@@ -645,6 +734,7 @@ paths:
           description: |
             Reserva do guest criada; tokenGuest aparece só aqui. A API continua devolvendo o campo `tokenGuest` neste corpo;
             o BFF do Next grava o token num cookie HttpOnly e tira o campo antes de responder ao navegador (D150).
+            Desde a 1.16.0 (D238) o corpo também traz `codigoCurto`: é a referência humana, não o segredo de acesso.
           headers:
             Location: { schema: { type: string }, example: /agendamentos/guest/3fa85f64-5717-4562-b3fc-2c963f66afa6 }
           content:
@@ -653,10 +743,10 @@ paths:
               examples:
                 reservaCriada:
                   summary: "Reserva criada: AGUARDANDO_PAGAMENTO, com o prazo em expiraEm (o token real aparece só aqui)"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "codigoCurto": "K7Q-29M", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
                 doisServicos:
                   summary: "1.15.0: Corte + Barba, 2 h e R$ 75: servicos[], duracaoMin e precoCentavos são a soma; fim = inicio + 2 h (exemplo ilustrativo)"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}, {"id": "6f1c2a8e-0000-4000-8000-000000000004", "nome": "Barba Completa / Desenhada", "duracaoMin": 60, "precoCentavos": 3000}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-12-15T10:00:00-03:00", "fim": "2026-12-15T12:00:00-03:00", "duracaoMin": 120, "precoCentavos": 7500, "expiraEm": "2026-12-11T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "codigoCurto": "K7Q-29M", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}, {"id": "6f1c2a8e-0000-4000-8000-000000000004", "nome": "Barba Completa / Desenhada", "duracaoMin": 60, "precoCentavos": 3000}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-12-15T10:00:00-03:00", "fim": "2026-12-15T12:00:00-03:00", "duracaoMin": 120, "precoCentavos": 7500, "expiraEm": "2026-12-11T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null, "tokenGuest": "g1_<token-mostrado-uma-única-vez>"}
         '400': { $ref: '#/components/responses/Erro400' }
         '404': { $ref: '#/components/responses/Erro404Servico' }
         '409': { $ref: '#/components/responses/Erro409Agendamento' }
@@ -678,10 +768,10 @@ paths:
               examples:
                 aguardando:
                   summary: "Antes de pagar"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "codigoCurto": "K7Q-29M", "status": "AGUARDANDO_PAGAMENTO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": "2026-11-20T11:25:07-03:00", "motivoCancelamento": null, "version": 0, "pagamento": null}
                 confirmado:
                   summary: "Depois do pagamento: CONFIRMADO, sem prazo"
-                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "status": "CONFIRMADO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": null, "motivoCancelamento": null, "version": 2, "pagamento": {"metodo": "PIX", "status": "PAGA", "pagoEm": "2026-11-20T11:24:30-03:00"}}
+                  value: {"id": "0baf3fc1-4b92-458e-baed-c07646d94692", "codigoCurto": "K7Q-29M", "status": "CONFIRMADO", "origem": "GUEST", "servico": {"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60}, "servicos": [{"id": "6f1c2a8e-0000-4000-8000-000000000001", "nome": "Corte Clássico / Social", "duracaoMin": 60, "precoCentavos": 4500}], "barbeiro": {"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido"}, "inicio": "2026-11-24T10:00:00-03:00", "fim": "2026-11-24T11:00:00-03:00", "duracaoMin": 60, "precoCentavos": 4500, "expiraEm": null, "motivoCancelamento": null, "version": 2, "pagamento": {"metodo": "PIX", "status": "PAGA", "pagoEm": "2026-11-20T11:24:30-03:00"}}
         '404': { $ref: '#/components/responses/Erro404' }
   /agendamentos/{id}/prorrogacao:
     post:
@@ -1808,7 +1898,7 @@ components:
               summary: "Pediu mais 1 minuto antes do último minuto (POST /agendamentos/{id}/prorrogacao)"
               value: {"detail": "Só dá para acrescentar tempo no último minuto.", "instance": "/agendamentos/0baf3fc1-4b92-458e-baed-c07646d94692/prorrogacao", "status": 422, "title": "Fora da janela de prorrogação", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#prorrogacao_fora_da_janela", "code": "PRORROGACAO_FORA_DA_JANELA", "traceId": "7c1e0d52b4a94f6c8e2f31a9d05b6c18", "errors": []}
             conviteInvalido:
-              summary: "Convite que não vale (POST /auth/convite): inexistente, vencido, usado, revogado ou e-mail que não serve; o corpo é o mesmo nos seis casos"
+              summary: "Convite que não vale (POST /auth/convite e, desde a 1.18.0, GET /auth/convite): inexistente, vencido, usado ou revogado (no POST, também e-mail que não serve); o corpo é o mesmo"
               value: {"detail": "Este convite não vale mais ou não pode ser usado aqui.", "instance": "/auth/convite", "status": 422, "title": "Convite inválido", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#convite_invalido", "code": "CONVITE_INVALIDO", "traceId": "0f6c1d2e9a4b4c58b7d3a1e5c9f20b64", "errors": []}
             aceiteObrigatorio:
               summary: "Cobrança sem aceitar a política de pagamento"
@@ -1997,6 +2087,15 @@ components:
               readOnly: true
               description: 'em que pé está o login do barbeiro (só leitura, 1.8.0); o e-mail dele nunca volta aqui'
             conviteExpiraEm: { type: [string, 'null'], format: date-time, readOnly: true, description: 'só quando acesso = CONVITE_PENDENTE' }
+    ConviteConsulta:
+      type: object
+      additionalProperties: false
+      required: [nomeExibicao]
+      description: |
+        1.18.0 (D243; tela E11). O nome copiado na emissão do convite. Uma chave só: sem WhatsApp, e-mail, CPF,
+        id, código nem prazo. `maxLength` 120 é o tamanho da coluna `convite_conta.nome`.
+      properties:
+        nomeExibicao: { type: string, maxLength: 120, example: Bianca Teste }
     ConviteAceiteRequest:
       type: object
       additionalProperties: false
@@ -2165,6 +2264,37 @@ components:
                 description: inícios livres em ordem crescente, sempre com segundos e offset; vazio quando não há horário
                 items: { type: string, format: date-time, example: '2026-12-01T07:00:00-03:00' }
               expediente: { $ref: '#/components/schemas/ExpedienteDoDia' }
+    ProximoHorarioLivre:
+      type: object
+      description: |
+        1.17.0 (D242; telas A01 e B01). O próximo início livre do dono. Todos os campos são sempre enviados;
+        `null` é a resposta quando não há o que mostrar (a home esconde o chip), nunca a ausência da propriedade.
+      required: [fuso, horario, duracaoMin, servicoId, barbeiroId, nomeExibicao]
+      properties:
+        fuso: { type: string, example: America/Sao_Paulo, description: 'o fuso de configuracao_agenda; na barbearia, America/Sao_Paulo' }
+        horario:
+          type: [string, 'null']
+          format: date-time
+          example: '2026-12-15T10:00:00-03:00'
+          description: |
+            O primeiro início livre de um dono ativo, com segundos e offset. `null` sem horário no horizonte, sem dono
+            ativo ou com o dono sem jornada.
+        duracaoMin:
+          type: [integer, 'null']
+          description: 'duração, em minutos, do serviço ativo mais curto (empate: o menor id). `null` sem serviço ativo.'
+          example: 60
+        servicoId:
+          type: [string, 'null']
+          format: uuid
+          description: 'o serviço cuja duração definiu o bloco. `null` sem serviço ativo. A home não precisa pré-selecioná-lo.'
+        barbeiroId:
+          type: [string, 'null']
+          format: uuid
+          description: 'o dono desse início. Com mais de um, o do horário mais cedo; empate, o menor id. `null` quando `horario` é `null`.'
+        nomeExibicao:
+          type: [string, 'null']
+          description: 'o nome público desse dono, o mesmo de GET /barbeiros. `null` quando `horario` é `null`.'
+          example: Eduardo Candido
     ExpedienteDoDia:
       type: object
       description: |
@@ -2333,9 +2463,19 @@ components:
             versaoTextoRegiao: { type: [string, 'null'], maxLength: 20, description: 'obrigatória e vigente com `autorizaRegiao = true` (`400 VALIDACAO_INVALIDA`)' }
     Agendamento:
       type: object
-      required: [id, status, origem, servicos, inicio, fim, duracaoMin, precoCentavos, pagamento]
+      required: [id, codigoCurto, status, origem, servicos, inicio, fim, duracaoMin, precoCentavos, pagamento]
       properties:
         id: { type: string, format: uuid }
+        codigoCurto:
+          type: string
+          minLength: 7
+          maxLength: 7
+          pattern: '^[0-9A-HJKMNP-TV-Z]{3}-[0-9A-HJKMNP-TV-Z]{3}$'
+          example: K7Q-29M
+          description: |
+            1.16.0 (D238; telas C09 e D06, a caixa tracejada `K7Q-29M`). Referência humana da reserva, gerada na criação
+            (cliente, visitante e reserva manual), única e imutável. Alfabeto sem I, L, O e U, para ler em voz alta.
+            Não substitui o `tokenGuest`, não autentica e não serve de chave de consulta. Sempre enviado desde a 1.16.0.
         status: { $ref: '#/components/schemas/StatusReserva' }
         origem: { type: string, enum: [CLIENTE, GUEST, MANUAL], description: 'MANUAL só aparece no painel (reserva travada pela barbearia, 1.6.0)' }
         servico:

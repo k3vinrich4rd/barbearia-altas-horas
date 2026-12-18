@@ -33,6 +33,10 @@ public class Reserva {
     @Id
     private UUID id;
 
+    /** Referência humana da confirmação (25G-1, D238). Única e imutável; não autentica. */
+    @Column(name = "codigo_curto", nullable = false, updatable = false, length = 7)
+    private String codigoCurto;
+
     @Column(name = "barbeiro_id", nullable = false)
     private UUID barbeiroId;
 
@@ -117,6 +121,10 @@ public class Reserva {
     @Column(name = "observacao")
     private @Nullable String observacao;
 
+    /** WhatsApp opcional de quem foi marcado na reserva manual (D240): só dígitos, ou nulo. Dado pessoal; zera na retenção. */
+    @Column(name = "whatsapp_cliente", length = 13)
+    private @Nullable String whatsappCliente;
+
     @Column(name = "criado_por")
     private @Nullable UUID criadoPor;
 
@@ -149,6 +157,14 @@ public class Reserva {
         this.atualizadoEm = agora;
     }
 
+    /** O código curto nasce junto com a reserva e não muda (D238). Formato inválido não chega ao banco. */
+    void definirCodigoCurto(String codigo) {
+        if (!CodigoCurto.valido(codigo)) {
+            throw new IllegalArgumentException("código curto fora do formato");
+        }
+        this.codigoCurto = codigo;
+    }
+
     /** Toda reserva nasce aguardando o pagamento de 100%, com prazo (R6, R7). Sem cliente = visitante. */
     static Reserva nova(Horario horario, @Nullable UUID clienteId, long precoCentavos, Instant expiraEm, Instant agora) {
         return new Reserva(horario, clienteId, precoCentavos, expiraEm, agora);
@@ -157,15 +173,17 @@ public class Reserva {
     /**
      * Reserva manual (Fatia 6D): o horário foi combinado por WhatsApp e a barbearia só o trava. Nasce {@code CONFIRMADO},
      * sem cliente, sem prazo e sem aceite de política; o preço do serviço fica só como referência (nenhuma cobrança nasce).
+     * {@code whatsappCliente} (D240) já vem só com dígitos, ou nulo.
      */
     static Reserva manual(Horario horario, long precoCentavos, @Nullable String nomeCliente, @Nullable String observacao,
-            UUID criadoPor, Instant agora) {
+            @Nullable String whatsappCliente, UUID criadoPor, Instant agora) {
         Reserva reserva = new Reserva(horario, null, precoCentavos, agora, agora);
         reserva.origem = Origem.MANUAL;
         reserva.status = StatusReserva.CONFIRMADO;
         reserva.expiraEm = null;
         reserva.nomeCliente = nomeCliente;
         reserva.observacao = observacao;
+        reserva.whatsappCliente = whatsappCliente;
         reserva.criadoPor = criadoPor;
         return reserva;
     }
@@ -217,6 +235,10 @@ public class Reserva {
 
     public UUID getId() {
         return id;
+    }
+
+    public String getCodigoCurto() {
+        return codigoCurto;
     }
 
     public UUID getBarbeiroId() {

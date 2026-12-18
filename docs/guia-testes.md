@@ -1527,3 +1527,116 @@ Os testes antigos que esperavam o :30 ou "sem limite" **mudaram de valor**: os q
 7. `/entrar`: abaixo do formulário, "Esqueceu a senha?" com os links "Consulte sua reserva" e "fale com o Eduardo no WhatsApp".
 8. `/agendar`: toque no domingo ou na segunda da tira: "Fechado aos domingos e segundas.".
 9. `/cadastro`: "Ao marcar, aparece o campo CEP." sob a caixa de região; ao marcar, o campo CEP aparece.
+
+## 5i. Código curto da reserva (Fatia 25G-1)
+
+**O que muda para quem usa a API:** toda reserva nasce com `codigoCurto`, no formato `K7Q-29M` (3 caracteres, hífen, 3 caracteres, sem I, L, O nem U). É a referência humana da confirmação. O `tokenGuest` do visitante continua sendo o segredo de acesso. O site ainda não mostra esse campo: a tela entra num PR seguinte.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 759, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.362 de 29.573 instruções (96%) e 1.631 de 1.974 ramos (83%). `redocly lint`: 0 erros (6 avisos já ignorados). `oasdiff` 1.41.0 contra a `main`: nenhuma quebra nova.
+
+Respostas reais do `CodigoCurtoReservaIT` (PostgreSQL 18, MockMvc):
+
+```json
+POST /agendamentos → 201
+{"codigoCurto":"A01-VVG","status":"AGUARDANDO_PAGAMENTO","origem":"CLIENTE"}
+
+POST /agendamentos/guest → 201
+{"codigoCurto":"S4N-EB9","origem":"GUEST","tokenGuest":"g1_…"}
+
+POST /admin/agendamentos → 201
+{"codigoCurto":"4YK-4RC","status":"CONFIRMADO","origem":"MANUAL"}
+```
+
+O código muda a cada reserva. Mandar o `codigoCurto` no `X-Guest-Token` responde `404 RECURSO_NAO_ENCONTRADO`. Corpo com `codigoCurto` responde `400 CAMPO_DESCONHECIDO`.
+
+## 5j. 4º atendimento (Fatia 25G-2)
+
+**O que muda para quem usa a API:** nada no contrato (continua 1.16.0; o campo é da 1.15.0). Esta fatia trava a regra das telas E03 e F02: o número é a posição da reserva entre as pagas da mesma conta, não um corte grátis. O preço não muda. Sem migração nova.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 765, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.362 de 29.573 instruções (96%) e 1.631 de 1.974 ramos (83%). `redocly lint`: válido (6 avisos já ignorados). `oasdiff` 1.41.0 contra a `main`: nenhuma quebra nova. `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A227 com teste.
+
+O `QuartoAtendimentoIT` (PostgreSQL 18, MockMvc), com três pagas anteriores da Lúcia, leu na grade `GET /admin/agenda/dia?data=2026-12-01`:
+
+- a das 10:00 (corte + barba, 120 min, `precoCentavos` 7500) com `cliente.atendimentos` **4** para o ADMIN e **3** para o barbeiro dela (a falta com o outro profissional fica de fora);
+- a das 15:00 com **5**; uma paga na semana seguinte com **6**, sem mudar o 4 de hoje;
+- visitante e reserva manual com `atendimentos` nulo; conta sem nenhuma paga também nulo, nunca 0;
+- atendimento feito mantém o 4; não compareceu mantém o 5; cancelar uma paga posterior não mexe nesses dois.
+
+## 5k. WhatsApp opcional na reserva manual (Fatia 25G-3)
+
+**O que muda para quem usa a API:** o `POST /admin/agendamentos` passa a aceitar `whatsappCliente` (o campo já estava no contrato 1.16.0, desde a 1.15.0). Não é o cadastro da conta nem a reserva de visitante: nesses dois o WhatsApp continua obrigatório. O contrato não muda de versão. Migração V20.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 772, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.421 de 29.632 instruções (96%) e 1.640 de 1.984 ramos (83%). `redocly lint`: válido (6 avisos já ignorados). `oasdiff` 1.41.0 contra a `main`: "No breaking changes to report" (o `openapi.yaml` deste PR é o mesmo da 25G-2). `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A234 com teste (20 critérios, 0 sem teste).
+
+O `WhatsappOpcionalReservaManualIT` (PostgreSQL 18, MockMvc), na terça 01/12/2026:
+
+- `POST /admin/agendamentos` com `whatsappCliente` `(11) 90000-0002` respondeu `201`, `cliente.whatsapp` `11900000002`, `comConta` falso e `atendimentos` nulo; o banco guardou só os dígitos, sem `reserva_guest` e sem cobrança. O mesmo número voltou em `GET /admin/agenda` e `GET /admin/agenda/dia`;
+- só dígitos (`11900000003`) gravou igual; sem o campo, vazio ou só espaços, a reserva nasceu e o WhatsApp ficou ausente;
+- 9 dígitos, 14 dígitos, letra na máscara, 21 caracteres e um texto de 5000 noves deram `400 VALIDACAO_INVALIDA` em `whatsappCliente` (uma mensagem só) e nada foi gravado. Número, booleano, objeto e lista JSON deram `400 JSON_MALFORMADO`. `whatsapp`, `email` e `cpf` continuaram `400 CAMPO_DESCONHECIDO`;
+- `POST /auth/cadastro` e `POST /agendamentos/guest` sem WhatsApp continuaram `400` no campo `whatsapp`, sem criar conta nem reserva;
+- o ADMIN e o barbeiro da reserva viram `11900000002`; o outro barbeiro não viu a reserva; o cliente recebeu `404` e o número não entrou em Meus agendamentos. A reserva da conta continuou com `11988880001` e a do visitante com `11988880002`;
+- log, auditoria e `GET /admin/alcance` não trouxeram o número nem a máscara.
+
+A retenção, no mesmo relógio de 90 dias (02/09/2026 09:30), zerou o WhatsApp de duas reservas (uma delas só com o número, sem nome) e deixou a que termina um minuto depois. A segunda passada, no mesmo instante, limpou 0 linhas.
+
+## 5l. Nomes dos serviços (Fatia 25G-4)
+
+**O que muda para quem usa a API:** `GET /servicos` passa a devolver os nomes das telas finais. Preço, duração, id e a chave "soma com outro" não mudam. O contrato continua 1.16.0. Reserva já feita guarda o nome antigo em `reserva_servico`. Nenhuma tela muda neste PR.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 776, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.421 de 29.632 instruções (96%) e 1.640 de 1.984 ramos (83%). `redocly lint`: válido (6 avisos já ignorados). `oasdiff` 1.41.0 contra a `main`: "No breaking changes to report, but the specs are different." (o `openapi.yaml` deste PR é o mesmo da 25G-3; a diferença é a 1.16.0 da pilha contra a `main` em 1.14.3). `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A238 com teste (24 critérios, 0 sem teste).
+
+A V21 (`V21__nomes_dos_servicos.sql`), partindo da V20 num PostgreSQL 18, deixou:
+
+| Id | Nome | Preço | Soma |
+|---|---|---|---|
+| …0001 | Corte clássico / social | R$ 45,00 | sim |
+| …0002 | Degradê / fade / navalhado | R$ 55,00 | sim |
+| …0003 | Moderno / visagismo | R$ 60,00 | não |
+| …0004 | Barba completa / desenhada | R$ 30,00 | sim |
+| …0005 | Acabamento / sobrancelha | R$ 20,00 | sim |
+| …0006 | Descoloração / platinado | R$ 80,00 | sim |
+
+Os seis continuam com 60 min. O nome congelado da reserva de teste ficou `Corte Clássico / Social`. Rodar o script de novo não mudou `version` nem `atualizado_em`. Nome que o admin já tinha trocado, nome de destino já ocupado por outro serviço e serviço de outro id ficaram como estavam; o moderno e o platinado, que ainda estavam no texto antigo e com o destino livre, foram renomeados.
+
+## 5m. Próximo horário livre (Fatia 25G-5)
+
+**O que muda para quem usa a API:** entra `GET /disponibilidade/proximo`, público, sem parâmetro. Devolve o primeiro início livre do dono (o chip "terça, 15/12, às 10:00" das telas A01 e B01) numa chamada só. Sem horário, `horario` vem `null` e a home esconde o chip. A equipe não entra. Contrato **1.17.0**. Nenhuma tela muda neste PR. Sem migração.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 781, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.652 de 29.841 instruções (96%) e 1.651 de 1.988 ramos (83%). `redocly lint`: válido, 0 avisos (7 já ignorados, o novo é o `GET` sem 4xx, igual a `/servicos`). `oasdiff` 1.41.0 contra a `main`: "No breaking changes to report, but the specs are different." (a `main` está em 1.14.3; esta pilha chega a 1.17.0). `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A243 com teste (29 critérios, 0 sem teste).
+
+Com o relógio em terça 15/12/2026 09:30, o Eduardo livre e a grade de 60 min, a resposta foi:
+
+```json
+{
+  "fuso": "America/Sao_Paulo",
+  "horario": "2026-12-15T10:00:00-03:00",
+  "duracaoMin": 60,
+  "servicoId": "6f1c2a8e-0000-4000-8000-000000000001",
+  "barbeiroId": "b0000000-0000-4000-8000-000000000001",
+  "nomeExibicao": "Eduardo Candido"
+}
+```
+
+`Cache-Control: no-store`. O mesmo horário para quem está logado. O corpo não trouxe WhatsApp, e-mail nem CPF. Domingo 13/12 10:00 caiu em terça 15/12 07:00. Com as 10:00 e as 11:00 ocupadas, o próximo foi 13:00 (depois do almoço). Férias na terça e na quarta pularam para quinta 17/12 07:00. Sem dono, sem jornada ou com o horizonte fechado, `horario` veio `null` e o `200` continuou.
+
+## 5n. Leitura do convite (Fatia 25G-6)
+
+**O que muda para quem usa a API:** entra `GET /auth/convite?codigo=`, público. Devolve só o nome copiado na emissão do convite (a tela E11, "Nome que o cliente vai ver") e **não consome** o convite. Inexistente, vencido, usado ou revogado: o mesmo `422 CONVITE_INVALIDO` do POST. Contrato **1.18.0**. Nenhuma tela muda neste PR. Sem migração.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 786, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.772 de 29.978 instruções (96%) e 1.655 de 1.996 ramos (83%). `redocly lint`: válido, 0 avisos (7 já ignorados). `oasdiff` 1.41.0 contra a `main`: "No breaking changes to report, but the specs are different." (a `main` está em 1.14.3; esta pilha chega a 1.18.0). `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A248 com teste (34 critérios, 0 sem teste).
+
+Com o convite da Bianca ainda válido, a resposta foi:
+
+```json
+{ "nomeExibicao": "Bianca Teste" }
+```
+
+`Cache-Control: no-store`. O mesmo corpo para quem está logado. O corpo não trouxe WhatsApp, e-mail, CPF, id nem o código. Trocar o nome do barbeiro depois da emissão não mudou a resposta. Seis leituras deixaram `tentativas` em 0, e o `POST` seguinte ainda aceitou (`204`). Código usado, vencido (+48 h), revogado e inventado deram o mesmo `422 CONVITE_INVALIDO`, sem alterar a linha. O 11º código bem formado do mesmo IP foi `429 LIMITE_EXCEDIDO` com `Retry-After`; o POST desse IP ainda aceitou, porque a leitura tem limite próprio. Código ausente ou malformado foi `400 VALIDACAO_INVALIDA` em `codigo` e não contou no limite.
+
+## 5o. Equipe só com o dia cheio (Fatia 25F)
+
+**O que muda para quem usa a API:** nada de campo novo. A regra da D235 passa a ser conferida no CI do backend, dia a dia (D244). Encher a terça libera a equipe só na terça; a quarta, com o dono livre, continua fechada. Contrato continua **1.18.0**. Sem migração. Nenhuma tela muda neste PR.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 791, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.772 de 29.978 instruções (96%) e 1.655 de 1.996 ramos (83%). `redocly lint`: válido, 0 avisos (7 já ignorados). `oasdiff` 1.41.0 contra a `main`: "No breaking changes to report, but the specs are different." (a `main` está em 1.14.3; esta pilha continua em 1.18.0; o `openapi.yaml` não mudou neste PR). `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A264 com teste (50 critérios, 0 sem teste).
+
+Com a terça 01/12/2026 cheia (a última hora só `AGUARDANDO_PAGAMENTO` no prazo), `GET /disponibilidade` devolveu `equipeLiberada` verdadeiro, o dono sem horários, a equipe com 12 horários e `proximoHorarioDoDono` `2026-12-02T07:00:00-03:00`. Cliente e visitante reservaram com a equipe nesse dia (`201`). Na quarta, com o dono livre, `equipeLiberada` veio falso, só o dono apareceu e a reserva com a equipe foi `422 EQUIPE_SO_COM_AGENDA_CHEIA`, sem gravar. Folga só da manhã não abriu o dia. `CANCELADO`, `EXPIRADO`, `CONCLUIDO`, `NAO_COMPARECEU` e pagamento vencido não encheram o dia. Às 18:30 o 19:00 do dono ainda fechava a equipe; às 19:00 o dia de hoje abriu e a quarta continuou fechada. `GET /disponibilidade/proximo`, com o dia de hoje cheio para o dono e a equipe livre mais cedo, devolveu `2026-11-18T07:00:00-03:00` do dono (`Cache-Control: no-store`). A reserva manual passou com o dono livre (`201`) e a grade do dia mostrou 10:00 `LIVRE` na coluna da equipe. Com a chave `app.agenda.equipe-so-com-agenda-cheia=false`, a equipe apareceu mesmo com o dono livre.

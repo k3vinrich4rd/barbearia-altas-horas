@@ -58,8 +58,10 @@ public class PainelDaAgenda {
      * imprime nada além do id e do status (R30). Desde a 1.15.0 (D235): {@code servicoId}, {@code servicoNome} e
      * {@code duracaoMin} são os do PRIMEIRO serviço (o {@code servico} deprecated); {@code servicos} traz todos,
      * congelados; {@code comConta} e {@code atendimentos} são do "cliente com conta · 4º atendimento" (E03, F02).
+     * {@code codigoCurto} (1.16.0, D238) é a referência humana, a mesma do cliente.
      */
-    public record Item(UUID id, String status, String origem, UUID servicoId, String servicoNome, int duracaoMin,
+    public record Item(UUID id, String codigoCurto, String status, String origem, UUID servicoId, String servicoNome,
+            int duracaoMin,
             UUID barbeiroId, String barbeiroNome, Instant inicio, Instant fim, long precoCentavos,
             @Nullable Instant expiraEm, @Nullable String motivoCancelamento, long version, @Nullable String clienteNome,
             @Nullable String clienteWhatsapp, @Nullable String observacao, int prorrogacoes,
@@ -94,10 +96,11 @@ public class PainelDaAgenda {
 
     /**
      * O horário combinado por WhatsApp que a barbearia trava no painel (Fatia 6D). Nome e observação são opcionais, já
-     * aparados e com tamanho conferido pela rota; são dado pessoal, então o toString não os imprime (R30).
+     * aparados e com tamanho conferido pela rota. {@code whatsappCliente} (D240) já vem só com dígitos, ou nulo. São
+     * dado pessoal, então o toString não os imprime (R30).
      */
     public record NovaReservaManual(List<UUID> servicoIds, UUID barbeiroId, OffsetDateTime inicio, @Nullable String nomeCliente,
-            @Nullable String observacao) {
+            @Nullable String observacao, @Nullable String whatsappCliente) {
 
         @Override
         public String toString() {
@@ -194,17 +197,19 @@ public class PainelDaAgenda {
 
     /**
      * Os serviços congelados vêm em quatro arrays na ordem da reserva (V18), na mesma consulta (E6). {@code atendimentos}
-     * (D235, seguimento ii): as reservas pagas da mesma conta (CONFIRMADO, CONCLUIDO e NAO_COMPARECEU) com início
-     * antes desta, mais esta se ela também estiver paga. Sem conta, ou com zero: nulo (o contrato pede mínimo 1). O
-     * BARBEIRO da equipe só conta as reservas com ele mesmo; o ADMIN (dono) vê o total ({@link #selecionar}).
+     * (D235 item ii, fechado na D239): a posição desta reserva entre as pagas da mesma conta. Paga é CONFIRMADO,
+     * CONCLUIDO ou NAO_COMPARECEU. A ordem é {@code (início, id)}, até esta inclusive; dois serviços na mesma linha
+     * contam um, e o preço não entra na conta. Sem conta, ou com zero: nulo (o contrato pede mínimo 1, nunca 0). O
+     * número sai da leitura (não há coluna: cancelar uma paga anterior muda os seguintes). O BARBEIRO da equipe só
+     * conta as reservas com ele mesmo; o ADMIN vê o total da barbearia ({@link #selecionar}).
      */
     static final String SELECIONAR = """
-            SELECT r.id, r.status, r.origem, r.servico_id, s.nome AS servico_nome,
+            SELECT r.id, r.codigo_curto, r.status, r.origem, r.servico_id, s.nome AS servico_nome,
                    (EXTRACT(EPOCH FROM (r.fim - r.inicio)) / 60)::integer AS duracao_reserva,
                    r.barbeiro_id, b.nome_exibicao AS barbeiro_nome, r.inicio, r.fim, r.preco_centavos, r.expira_em,
                    r.motivo_cancelamento, r.version,
                    COALESCE(g.nome, u.nome, r.nome_cliente) AS cliente_nome,
-                   COALESCE(g.whatsapp, u.whatsapp) AS cliente_whatsapp, r.observacao, r.prorrogacoes,
+                   COALESCE(g.whatsapp, u.whatsapp, r.whatsapp_cliente) AS cliente_whatsapp, r.observacao, r.prorrogacoes,
                    ARRAY(SELECT rsv.servico_id FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_ids,
                    ARRAY(SELECT rsv.nome FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_nomes,
                    ARRAY(SELECT rsv.duracao_min FROM reserva_servico rsv WHERE rsv.reserva_id = r.id ORDER BY rsv.ordem) AS rs_duracoes,
@@ -212,7 +217,7 @@ public class PainelDaAgenda {
                    CASE WHEN r.origem = 'CLIENTE' AND r.cliente_id IS NOT NULL THEN
                        NULLIF((SELECT count(*) FROM reserva o
                         WHERE o.cliente_id = r.cliente_id AND o.status IN ('CONFIRMADO', 'CONCLUIDO', 'NAO_COMPARECEU')
-                          AND (o.inicio < r.inicio OR (o.inicio = r.inicio AND o.id < r.id))/*MESMO_BARBEIRO*/)
+                          AND (o.inicio, o.id) < (r.inicio, r.id)/*MESMO_BARBEIRO*/)
                          + CASE WHEN r.status IN ('CONFIRMADO', 'CONCLUIDO', 'NAO_COMPARECEU') THEN 1 ELSE 0 END, 0)
                    END AS atendimentos
             FROM reserva r
@@ -238,7 +243,7 @@ public class PainelDaAgenda {
         List<ServicoReservado> servicos = servicos(rs);
         ServicoReservado primeiro = servicos.getFirst();
         Long atendimentos = rs.getObject("atendimentos", Long.class);
-        return new Item(rs.getObject("id", UUID.class), status, rs.getString("origem"),
+        return new Item(rs.getObject("id", UUID.class), rs.getString("codigo_curto"), status, rs.getString("origem"),
                 primeiro.id(), primeiro.nome(), primeiro.duracaoMin(),
                 rs.getObject("barbeiro_id", UUID.class), rs.getString("barbeiro_nome"),
                 rs.getObject("inicio", OffsetDateTime.class).toInstant(),
@@ -342,7 +347,8 @@ public class PainelDaAgenda {
     public Item criarReservaManual(Escopo escopo, NovaReservaManual pedido, Consumer<UUID> aoGravar) {
         acesso.alvo(escopo, pedido.barbeiroId());
         UUID id = reservas.comoBarbearia(new ReservarHorario.Manual(pedido.servicoIds(), pedido.barbeiroId(),
-                pedido.inicio(), pedido.nomeCliente(), pedido.observacao(), escopo.usuarioId()), aoGravar);
+                pedido.inicio(), pedido.nomeCliente(), pedido.observacao(), pedido.whatsappCliente(), escopo.usuarioId()),
+                aoGravar);
         return jdbc.sql(selecionar(escopo) + " WHERE r.id = :id").param("id", id).query(LINHA).single();
     }
 

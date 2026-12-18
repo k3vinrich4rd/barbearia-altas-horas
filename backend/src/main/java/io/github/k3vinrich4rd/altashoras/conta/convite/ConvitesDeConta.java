@@ -49,6 +49,17 @@ public class ConvitesDeConta {
                 .param("expira", utc(expiraEm)).param("criador", criadoPor).update();
     }
 
+    /**
+     * O nome copiado na emissão, só se o convite ainda vale em {@code agora}. Sem {@code FOR UPDATE} e sem
+     * {@code UPDATE}: a leitura do GET (25G-6) não trava o aceite e não muda a linha.
+     */
+    public Optional<String> nomeSeAindaVale(String hash, Instant agora) {
+        return jdbc.sql("""
+                SELECT nome FROM convite_conta
+                WHERE token_hash = :hash AND usado_em IS NULL AND revogado_em IS NULL AND expira_em > :agora
+                """).param("hash", hash).param("agora", utc(agora)).query(String.class).optional();
+    }
+
     /** O convite desse código, só se ainda vale em {@code agora}: não usado, não revogado e não vencido (E4). */
     public Optional<Pendente> travarValido(String hash, Instant agora) {
         return jdbc.sql("""
