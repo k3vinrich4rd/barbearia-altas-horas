@@ -162,7 +162,7 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
 
   // a reserva aberta: o teste cria a sua própria reserva (reserva manual) num horário livre da API e abre o cartão dela;
   // sem cartão o teste falha, em vez de pular
-  const horario = await horarioLivre(request);
+  const horario = await horarioLivre(request, { aPartirDeDias: 5, ultimo: true });
   const servicos: { id: string; nome: string }[] = await (await request.get(`${API_URL}/servicos`)).json();
   const servico = servicos.find((s) => s.id === horario.servicoId);
   await page.goto("/painel/reserva-manual");

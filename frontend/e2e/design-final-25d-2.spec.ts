@@ -114,7 +114,7 @@ interface Soma {
   hora: string;
 }
 
-/** Dois serviços que somam e o primeiro dia (a partir de amanhã) com 2 horas seguidas livres, escolhidos pela própria API. */
+/** Dois serviços que somam e o primeiro dia (a partir do 6º dia, longe dos outros testes) com 2 horas seguidas livres, escolhidos pela própria API. */
 async function horarioDeDuasHoras(request: APIRequestContext): Promise<Soma> {
   const catalogo: { id: string; nome: string; somaComOutro?: boolean }[] = await (
     await request.get(`${API_URL}/servicos`)
@@ -122,7 +122,7 @@ async function horarioDeDuasHoras(request: APIRequestContext): Promise<Soma> {
   const servicos = catalogo.filter((s) => s.somaComOutro !== false).slice(0, 2);
   expect(servicos, "o catálogo precisa de dois serviços que somam").toHaveLength(2);
   const ids = servicos.map((s) => s.id).join(",");
-  for (let n = 1; n <= 28; n++) {
+  for (let n = 6; n <= 28; n++) {
     const d = new Date();
     d.setUTCDate(d.getUTCDate() + n);
     const dia = new Intl.DateTimeFormat("en-CA", {
@@ -136,7 +136,7 @@ async function horarioDeDuasHoras(request: APIRequestContext): Promise<Soma> {
     const corpo = await r.json();
     const barbeiro = corpo.barbeiros.find((b: { horarios: string[] }) => b.horarios.length > 0);
     if (!barbeiro) continue;
-    const inicio: string = barbeiro.horarios[Math.floor(barbeiro.horarios.length / 2)];
+    const inicio: string = barbeiro.horarios[barbeiro.horarios.length - 1];
     return { servicos, barbeiroId: barbeiro.barbeiroId, dia, hora: inicio.slice(11, 16) };
   }
   throw new Error("a API não tem 2 horas seguidas livres nos próximos 28 dias");
