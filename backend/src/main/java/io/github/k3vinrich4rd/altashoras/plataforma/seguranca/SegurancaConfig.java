@@ -93,8 +93,9 @@ class SegurancaConfig {
                                 "/pagamentos/simulacao/*/confirmar").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/cadastro", "/auth/login", "/auth/refresh",
                                 "/auth/logout").permitAll()
-                        // Convite do barbeiro (Fatia 10B): público, com limite por IP; o código vale por si só e o token do
-                        // cliente é opcional (conta que já existe, H32). Só esta rota de /auth/convite é pública.
+                        // Convite do barbeiro: público, com limite por IP. O POST aceita (Fatia 10B; o token do cliente é
+                        // opcional, H32). O GET só lê o nome e não consome (25G-6, D243). Só esta rota é pública.
+                        .requestMatchers(HttpMethod.GET, "/auth/convite").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/convite").permitAll()
                         // Só ADMIN (E2): pagamentos, auditoria e, na 5B, os cadastros. A senha inicial continua barrada.
                         .requestMatchers("/admin/pagamentos/**", "/admin/pagamentos", "/admin/auditoria",

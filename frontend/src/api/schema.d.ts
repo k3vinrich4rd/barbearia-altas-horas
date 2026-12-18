@@ -162,14 +162,36 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Lê o nome do convite sem consumi-lo (Fatia 25G-6)
+         * @description 1.18.0 (D243; tela E11, "Nome que o cliente vai ver"). Pública, com limite de 10 pedidos por hora por IP
+         *     (`429` com `Retry-After`), numa chave à parte da do `POST`: ler não gasta o limite do aceite e o aceite não
+         *     gasta o da leitura. O código é o do link `/convite#<codigo>`, aqui na query. A página continua lendo o
+         *     fragmento; esta chamada é o que a tela faz depois, de propósito.
+         *
+         *     Não consome e não altera: é uma leitura. `usado_em`, `revogado_em`, `tentativas` e o nome copiado ficam
+         *     iguais, sem evento e sem auditoria. O `POST` seguinte ainda aceita.
+         *
+         *     Ordem: (1) a forma do `codigo`, sem tocar no banco e sem contar no limite (`400 VALIDACAO_INVALIDA` em
+         *     `codigo`: ausente ou em branco é "obrigatório"; outro formato é "código em formato inválido"); (2) o limite
+         *     por IP; (3) a busca pelo SHA-256, com o relógio. Inexistente, vencido, usado ou revogado é o mesmo
+         *     `422 CONVITE_INVALIDO` do `POST`, com o mesmo corpo, título e mensagem, sem dizer qual dos quatro e sem
+         *     somar tentativa.
+         *
+         *     `200` traz uma chave só, `nomeExibicao`: o nome copiado na emissão (o que a conta nasce usando se o aceite
+         *     não mandar outro). Sem WhatsApp, e-mail, CPF, id do barbeiro, código, prazo nem quem gerou. Quem está
+         *     logado recebe o mesmo corpo. O código e o nome não entram no log; a `instance` do erro é o caminho, sem a query.
+         *     `Cache-Control: no-store`. Sem código de erro novo.
+         */
+        get: operations["consultarConvite"];
         put?: never;
         /**
          * O barbeiro aceita o convite e cria o próprio login (Fatia 10B)
          * @description Pública, com limite de 10 pedidos por hora por IP (`429` com `Retry-After`). O dono gera o convite em
          *     `POST /admin/barbeiros/{id}/convite` e entrega o link `/convite#<codigo>` por WhatsApp ou em pessoa; o barbeiro abre a
          *     página (abrir **não** consome: o código vai no fragmento da URL, que nem o servidor nem a prévia de link recebem),
-         *     digita o **próprio e-mail** e cria a senha. Desde a 1.15.0 (D235, tela E11) pode mandar também o nome que o cliente vai
+         *     digita o **próprio e-mail** e cria a senha. O `GET` (1.18.0, D243) devolve o nome e também não consome.
+         *     Desde a 1.15.0 (D235, tela E11) pode mandar também o nome que o cliente vai
          *     ver (`nomeExibicao`) e o WhatsApp de atendimento (`whatsapp`), os dois opcionais; eles só são gravados num aceite certo.
          *
          *     Ordem das checagens: (1) a forma do corpo, sem tocar no banco (`400`; a senha segue a regra do cadastro, de 10 a
@@ -1496,6 +1518,14 @@ export interface components {
              * @description só quando acesso = CONVITE_PENDENTE
              */
             readonly conviteExpiraEm?: string | null;
+        };
+        /**
+         * @description 1.18.0 (D243; tela E11). O nome copiado na emissão do convite. Uma chave só: sem WhatsApp, e-mail, CPF,
+         *     id, código nem prazo. `maxLength` 120 é o tamanho da coluna `convite_conta.nome`.
+         */
+        ConviteConsulta: {
+            /** @example Bianca Teste */
+            nomeExibicao: string;
         };
         ConviteAceiteRequest: {
             /** @description 43 caracteres base64url (32 bytes de SecureRandom), do link /convite#<codigo> */
@@ -2953,6 +2983,34 @@ export interface operations {
             };
             400: components["responses"]["Erro400"];
             409: components["responses"]["Erro409"];
+            429: components["responses"]["Erro429"];
+        };
+    };
+    consultarConvite: {
+        parameters: {
+            query: {
+                /** @description 43 caracteres base64url (32 bytes), o mesmo código do link /convite#<codigo> */
+                codigo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Convite ainda válido; só o nome, e o convite continua valendo */
+            200: {
+                headers: {
+                    /** @example no-store */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConviteConsulta"];
+                };
+            };
+            400: components["responses"]["Erro400"];
+            422: components["responses"]["Erro422"];
             429: components["responses"]["Erro429"];
         };
     };

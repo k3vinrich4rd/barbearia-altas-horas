@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
-/** O chip da home entra no contrato 1.17.0 (D242): rota nova, sem código de erro novo. */
+/** O chip da home entrou no contrato 1.17.0 (D242). A versão do arquivo está em 1.18.0 desde a 25G-6. */
 class ProximoHorarioContratoTest {
 
     private static final Path OPENAPI = Path.of("..", "docs", "contrato", "openapi.yaml").toAbsolutePath().normalize();
@@ -27,13 +27,13 @@ class ProximoHorarioContratoTest {
     }
 
     @Test
-    @DisplayName("A243: o contrato é 1.17.0 e GET /disponibilidade/proximo é público, sem parâmetro, com ProximoHorarioLivre")
+    @DisplayName("A243: o contrato está em 1.18.0 desde a 25G-6 e GET /disponibilidade/proximo é público, sem parâmetro, com ProximoHorarioLivre")
     void contratoDoProximoHorario() throws IOException {
         Map<String, Object> raiz;
         try (Reader r = Files.newBufferedReader(OPENAPI, StandardCharsets.UTF_8)) {
             raiz = new Yaml().load(r);
         }
-        assertThat(mapa(raiz, "info")).containsEntry("version", "1.17.0");
+        assertThat(mapa(raiz, "info")).containsEntry("version", "1.18.0");
 
         Map<String, Object> caminho = mapa(mapa(raiz, "paths"), "/disponibilidade/proximo");
         Map<String, Object> get = mapa(caminho, "get");
