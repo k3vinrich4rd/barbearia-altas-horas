@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · **25C** (agendamento com um serviço) com critérios A40 a A58 propostos em 11/12/2026 (A30 a A39 ficam para o contrato 1.15.0), à mesa antes do código, em três PRs empilhados na 25B · 25D a 25F planejadas · **25G-1** (código curto da reserva, A215 a A221, contrato 1.16.0, D238) implementada no backend |
+| **Status** | fatiamento proposto em 10/12/2026 · **25A** (base visual, só front) na branch `feature/ux-design-final-25a` (PR #211) · **25B** (home, só front) em implementação na branch `feature/ux-design-final-25b`, que sai da 25A (e7e30f6) · **25C** (agendamento com um serviço) com critérios A40 a A58 propostos em 11/12/2026 (A30 a A39 ficam para o contrato 1.15.0), à mesa antes do código, em três PRs empilhados na 25B · 25D a 25F planejadas · **25G-1** (código curto da reserva, A215 a A221, contrato 1.16.0, D238) implementada no backend · **25G-2** (4º atendimento, A222 a A227, D239) implementada no backend |
 | **Base** | `develop` em 13fc778 (merge do PR #208, que trouxe `frontend/design/telas-versao-final/`) |
 | **Origem** | pedido do Kevin de 10/12/2026: site e painel **exatamente** iguais às telas A a F do PDF de 07/12/2026 (`frontend/design/telas-versao-final/`), inclusive E13 e F7 |
 | **Decisão** | D234: o design final de 07/12/2026 prevalece; as cores e os desenhos da Fatia 23 que não estão no PDF saem |
@@ -249,7 +249,7 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 
 ### 25G-1 · Código curto da reserva (C09, D06) · backend · 18/12/2026
 
-**Base:** `develop`. **Só o código curto.** Ficam para os PRs seguintes da 25G o "4º atendimento", o WhatsApp opcional na reserva manual, os nomes dos serviços por migração e o "próximo horário livre". O front (telas) não muda neste PR: a confirmação continua mostrando o código de hoje até o PR de tela ler `codigoCurto`.
+**Base:** `develop`. **Só o código curto.** O "4º atendimento" está na 25G-2, abaixo. Ficam para os PRs seguintes da 25G o WhatsApp opcional na reserva manual, os nomes dos serviços por migração e o "próximo horário livre". O front (telas) não muda neste PR: a confirmação continua mostrando o código de hoje até o PR de tela ler `codigoCurto`.
 
 **Decisões da 25G-1** (D238):
 - **D-25G1-1 · O que é.** O código da caixa tracejada das telas C09 e D06 (`K7Q-29M`) é uma referência humana da reserva, para a pessoa guardar e falar na barbearia. Formato fixo: 3 caracteres, hífen, 3 caracteres, sempre maiúsculo. Alfabeto Crockford, sem as letras que se confundem ao ler em voz alta (sem I, L, O e U): `0123456789ABCDEFGHJKMNPQRSTVWXYZ`. O exemplo do PDF, `K7Q-29M`, cabe nesse alfabeto.
@@ -267,6 +267,28 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 | A219 | Migração V19 | Partindo da V18, cada reserva antiga ganha um código único no formato; a coluna fica `NOT NULL`, com `CHECK`, `UNIQUE` e `DEFAULT`; inserir sem a coluna completa um código novo; repetir um código ou gravar `I0O-LU1` é recusado. | `V19MigracaoIT` |
 | A220 | Colisão | SQLSTATE `23505` na constraint `reserva_codigo_curto_uk` é colisão de código curto (a criação tenta de novo, até 8 sorteios); a unique do token do visitante e o `23P01` do horário ocupado não são. | `CodigoCurtoTest` |
 | A221 | Não autentica | `GET /agendamentos/guest/{id}` com o `X-Guest-Token` igual ao `codigoCurto` responde `404 RECURSO_NAO_ENCONTRADO`; corpo de reserva com o campo `codigoCurto` responde `400 CAMPO_DESCONHECIDO` e não cria reserva. | `CodigoCurtoReservaIT` |
+
+### 25G-2 · 4º atendimento (E03, F02) · backend · 18/12/2026
+
+**Base:** a branch da 25G-1 (PR #232). **Só o número do atendimento.** Ficam para os PRs seguintes da 25G o WhatsApp opcional na reserva manual, os nomes dos serviços por migração e o "próximo horário livre". O front não muda: a tela já escreve "4º atendimento" a partir de `cliente.atendimentos` quando `cliente.comConta` é verdadeiro.
+
+O campo existe desde a 1.15.0 (D235, A37). Esta fatia fecha a regra das telas E03 e F02 e prova o caminho que o painel lê de verdade (`GET /admin/agenda/dia`), mais os casos que o A37 não trancou. Não é programa de fidelidade e não é corte grátis: o preço da reserva não muda, e dois serviços na mesma reserva contam um atendimento.
+
+**Decisões da 25G-2** (D239):
+- **D-25G2-1 · O que é.** "4º atendimento" é a posição desta reserva entre as reservas pagas da mesma conta, em ordem de início, até esta inclusive. Paga aqui é `CONFIRMADO`, `CONCLUIDO` ou `NAO_COMPARECEU` (a falta foi paga e o valor ficou retido). 1 é a primeira. O exemplo do PDF, a Lúcia no 4º, é três pagas anteriores mais esta.
+- **D-25G2-2 · O que não conta.** `AGUARDANDO_PAGAMENTO`, `EXPIRADO` e `CANCELADO` não entram, nem como reserva anterior. Numa reserva assim o número é o das pagas antes dela, sem somar ela; se não há nenhuma, é `null` (o contrato pede mínimo 1, nunca 0). Uma visita com início futuro não entra na conta de uma anterior. Visita de outra conta não entra. Visitante e reserva manual não têm conta: `comConta` falso e `atendimentos` nulo, porque essas reservas não se ligam entre si.
+- **D-25G2-3 · Quem vê.** O `ADMIN` vê o total da barbearia, mesmo quando filtra um barbeiro. O `BARBEIRO` vê só as reservas daquela conta com ele. O cliente, em `GET /agendamentos/{id}` e `GET /me/agendamentos`, não recebe o número: a tela dele não mostra isso.
+- **D-25G2-4 · Conta na leitura, sem coluna nova.** O número muda se uma paga anterior for cancelada (ela deixa de contar). Por isso não há coluna nem migração: a V18 já tem o índice `reserva_cliente_status_inicio_ix`. Empate de início: o menor `id` vem antes, sem pular e sem repetir. Marcar `CONCLUIDO` ou `NAO_COMPARECEU` mantém o número, porque os dois continuam pagos.
+- **D-25G2-5 · Contrato segue 1.16.0.** Nada de campo novo, de código de erro novo nem de versão nova. `cliente.atendimentos` continua inteiro a partir de 1 ou nulo, com exemplo 4. O `schema.d.ts` não muda. Nenhuma tela muda.
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A222 | Grade E03/F02 | Três pagas anteriores (concluída, confirmada e falta, esta com outro barbeiro) e a de hoje às 10:00, com dois serviços e preço cheio de R$ 75: o ADMIN lê `comConta` verdadeiro e `atendimentos` 4 na grade `GET /admin/agenda/dia` e na lista `GET /admin/agenda`. A das 15:00 do mesmo dia é o 5º. Uma paga na semana seguinte não muda o 4 de hoje, e ela mesma é o 6º. | `QuartoAtendimentoIT` |
+| A223 | O que não entra | Uma cancelada e uma expirada no meio, e as pagas de outra conta, não aumentam o 4. A cancelada mostra só as pagas antes dela. A de hoje que ainda aguarda pagamento mostra as pagas antes, sem somar ela. Conta sem nenhuma paga: `comConta` verdadeiro e `atendimentos` nulo, nunca 0. | `QuartoAtendimentoIT` |
+| A224 | Quem vê | O ADMIN, filtrando o barbeiro da reserva, continua vendo 4. O BARBEIRO dessa reserva vê 3 (a falta com o outro fica de fora). Visitante e reserva manual: `comConta` falso e `atendimentos` nulo. `GET /agendamentos/{id}` e `GET /me/agendamentos` da cliente não trazem `atendimentos` nem `comConta`. | `QuartoAtendimentoIT` |
+| A225 | Fechamento | Marcar a das 10:00 como atendimento feito mantém o 4. Marcar a das 15:00 como não compareceu mantém o 5. Cancelar uma paga posterior tira só ela da conta: a resposta do cancelamento traz as pagas anteriores, e o 4 e o 5 não mudam. | `QuartoAtendimentoIT` |
+| A226 | Mesmo horário | Duas pagas no mesmo instante, com barbeiros diferentes e sem outra paga, recebem 1 e 2, nessa ordem de `(início, id)` do banco, na lista e na grade, sem pular e sem repetir. | `QuartoAtendimentoIT` |
+| A227 | Contrato 1.16.0 | A versão continua `1.16.0`. `cliente.atendimentos` segue inteiro ou nulo, mínimo 1, exemplo 4, obrigatório junto de `nome` e `comConta`. O cliente do painel não ganha campo de gratuidade nem de fidelidade. | `QuartoAtendimentoContratoTest` |
 
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.
@@ -308,7 +330,7 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 ## 7. Testes e CI
 - Vitest `frontend/src/telas/design-final-25a.test.tsx` e E2E `frontend/e2e/design-final-25a.spec.ts` (390 e 1440, três temas, forced-colors claro e escuro, axe, LCP e CLS reais); a 25B tem `design-final-25b.test.tsx` e `design-final-25b.spec.ts`.
 - CI do front: `sh scripts/conferir-spec.sh 25 --exigir --ate 207` (25A, 25B e a passada de fidelidade até A207; 25C-1 → 44, 25C-2 → 51, 25C-3 → 73; os A30 a A39 são do contrato 1.15.0, no PR #215). A208 a A214 não são deste PR.
-- CI do backend (25G-1): `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214` cobre A215 a A221.
+- CI do backend (25G-1 e 25G-2): `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214` cobre A215 a A227.
 
 ## 8a. Prints da 25B (design × implementação)
 Design final à esquerda e a 25B à direita, a 1440 e 390 px, em [`fatia-25-prints/`](fatia-25-prints/), com um par por seção (A01 a A08 e B01 a B08): topo, números, Como marcar, serviços, O salão, Quem somos, pagamento e Onde estamos, final e rodapé (arquivos `25b-<seção>-<largura>.jpg`).
