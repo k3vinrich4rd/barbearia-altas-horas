@@ -123,6 +123,7 @@ describe("25D-1: menu do painel (E02, F01)", () => {
       "Reserva manual",
       "Pendências",
       "Cadastros",
+      "Equipe",
       "Férias e folgas",
       "Alcance",
       "Novidades",
@@ -130,7 +131,7 @@ describe("25D-1: menu do painel (E02, F01)", () => {
       "Auditoria",
     ]);
     const nav = screen.getByRole("navigation", { name: "Painel" });
-    expect(nav.querySelectorAll("li a svg[aria-hidden='true']")).toHaveLength(9);
+    expect(nav.querySelectorAll("li a svg[aria-hidden='true']")).toHaveLength(10);
     expect(within(nav).getByRole("link", { name: "Cadastros" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Agenda" })).not.toHaveAttribute("aria-current");
     expect(nav).toHaveTextContent("PAINEL");

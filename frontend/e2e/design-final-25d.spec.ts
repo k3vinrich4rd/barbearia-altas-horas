@@ -117,6 +117,7 @@ test("A74: a barra lateral lista o menu na ordem do PDF, com a marca, o nome e o
     "Reserva manual",
     "Pendências",
     "Cadastros",
+    "Equipe",
     "Férias e folgas",
     "Alcance",
     "Novidades",

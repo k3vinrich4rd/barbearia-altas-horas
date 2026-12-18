@@ -50,8 +50,11 @@ export function AcoesDeConvite({
   barbeiro,
   aoMudar,
   aoAvisar,
+  rotulos = "cadastros",
 }: {
   barbeiro: BarbeiroAdmin;
+  /** "equipe" (25D-2): o botão que desfaz o convite se chama "Cancelar convite", como no desenho. */
+  rotulos?: "cadastros" | "equipe";
   aoMudar: () => void;
   aoAvisar: (texto: string) => void;
 }) {
@@ -83,7 +86,7 @@ export function AcoesDeConvite({
       return true;
     });
     if (feito) {
-      aoAvisar(`Convite de ${barbeiro.nomeExibicao} revogado.`);
+      aoAvisar(`Convite de ${barbeiro.nomeExibicao} ${rotulos === "equipe" ? "cancelado" : "revogado"}.`);
       aoMudar();
     }
   }
@@ -102,19 +105,38 @@ export function AcoesDeConvite({
         {pendente ? "Gerar outro" : "Gerar convite"}
       </Botao>
       {pendente && (
-        <Botao aria-label={`Revogar o convite de ${barbeiro.nomeExibicao}`} disabled={envio.enviando} onClick={revogar}>
-          Revogar
+        <Botao
+          aria-label={
+            rotulos === "equipe"
+              ? `Cancelar convite de ${barbeiro.nomeExibicao}`
+              : `Revogar o convite de ${barbeiro.nomeExibicao}`
+          }
+          disabled={envio.enviando}
+          onClick={revogar}
+        >
+          {rotulos === "equipe" ? "Cancelar convite" : "Revogar"}
         </Botao>
       )}
       {envio.erro && !gerado && <AvisoDeErro erro={envio.erro} focar={false} />}
       {gerado && (
-        <Dialogo titulo={`Convite de ${barbeiro.nomeExibicao}`} aoFechar={fechar}>
+        <Dialogo titulo={`Convite para ${barbeiro.nomeExibicao}`} aoFechar={fechar}>
           <Aviso tipo="aviso">
-            Este link aparece só agora e vale até {formatarDataEHora(gerado.expiraEm)}. Entregue em pessoa ou pelo WhatsApp. Quem
-            abrir o link digita o próprio e-mail e cria a própria senha; senha nunca vai por mensagem.
+            O link vale uma vez, por 48 horas. Ele aparece só agora. Vale até {formatarDataEHora(gerado.expiraEm)}.
+            Entregue em pessoa ou pelo WhatsApp. Quem abrir o link digita o próprio e-mail e cria a própria senha; senha
+            nunca vai por mensagem.
           </Aviso>
-          <CopiarTexto id={`convite-link-${barbeiro.id}`} rotulo="Link do convite" texto={gerado.link} botao="Copiar link" />
-          <QrPix copiaECola={gerado.link} descricao={`QR Code do convite de ${barbeiro.nomeExibicao}: aponte a câmera para abrir o link`} />
+          <QrPix
+            copiaECola={gerado.link}
+            descricao={`QR Code do convite de ${barbeiro.nomeExibicao}: aponte a câmera para abrir o link`}
+          />
+          <div className="convite-link">
+            <CopiarTexto
+              id={`convite-link-${barbeiro.id}`}
+              rotulo="Link do convite"
+              texto={gerado.link}
+              botao="Copiar link"
+            />
+          </div>
           <div className="acoes">
             <a
               className="botao botao-secundario"

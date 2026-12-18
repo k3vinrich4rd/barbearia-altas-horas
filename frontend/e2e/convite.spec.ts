@@ -19,7 +19,7 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   await page.getByRole("button", { name: "Salvar barbeiro" }).click();
   await expect(page.getByText("Barbeiro salvo.")).toBeVisible();
   await page.getByRole("button", { name: `Gerar convite para ${nome}` }).click();
-  const dialogo = page.getByRole("dialog", { name: `Convite de ${nome}` });
+  const dialogo = page.getByRole("dialog", { name: `Convite para ${nome}` });
   await expect(dialogo.getByRole("button", { name: "Copiar link" })).toBeVisible();
   await expect(dialogo.getByRole("link", { name: "Enviar pelo WhatsApp" })).toBeVisible();
   await expect(dialogo.getByRole("img", { name: /QR Code do convite/ })).toBeVisible();
@@ -41,7 +41,7 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   const resposta = await barbeiro.goto(link);
   expect(resposta?.headers()["referrer-policy"]).toBe("no-referrer");
   expect(resposta?.headers()["cache-control"]).toContain("no-store");
-  await expect(barbeiro.getByRole("heading", { name: "Criar minha senha" })).toBeVisible();
+  await expect(barbeiro.getByRole("heading", { name: "Criar meu acesso" })).toBeVisible();
   await expect.poll(() => new URL(barbeiro.url()).hash).toBe("");
   expect(pedidosComCodigo).toEqual([]);
 
@@ -60,7 +60,7 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   await barbeiro.getByLabel("Seu e-mail").fill(email);
   await barbeiro.getByLabel("Senha", { exact: true }).fill(SENHA_DE_TESTE);
   await barbeiro.getByLabel("Repita a senha").fill(SENHA_DE_TESTE);
-  await barbeiro.getByRole("button", { name: "Criar minha senha" }).click();
+  await barbeiro.getByRole("button", { name: "Criar meu acesso" }).click();
   await expect(barbeiro).toHaveURL(/\/entrar\?aviso=convite-aceito/);
   await expect(barbeiro.getByText("Senha criada. Entre com seu e-mail e a nova senha.")).toBeVisible();
   await barbeiro.getByLabel("E-mail").fill(email);
@@ -80,8 +80,8 @@ test("A36: convite de ponta a ponta: gerar, abrir sem consumir, criar a senha, e
   await outraAba.getByLabel("Seu e-mail").fill(emailUnico("barbeiro-intruso"));
   await outraAba.getByLabel("Senha", { exact: true }).fill(SENHA_DE_TESTE);
   await outraAba.getByLabel("Repita a senha").fill(SENHA_DE_TESTE);
-  await outraAba.getByRole("button", { name: "Criar minha senha" }).click();
-  await expect(outraAba.getByRole("form", { name: "Criar minha senha" }).getByRole("alert")).toContainText(
+  await outraAba.getByRole("button", { name: "Criar meu acesso" }).click();
+  await expect(outraAba.getByRole("form", { name: "Criar meu acesso" }).getByRole("alert")).toContainText(
     "Este link não vale mais ou não pode ser usado aqui.",
   );
   await expect(outraAba.getByRole("link", { name: "Já tenho conta no site: entrar" })).toBeVisible();

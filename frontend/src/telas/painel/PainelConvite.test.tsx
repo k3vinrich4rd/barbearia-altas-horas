@@ -40,12 +40,12 @@ describe("convite do barbeiro no painel (Cadastros → Barbeiros)", () => {
     lista(barbeiroAdmin({ id: "b2", nomeExibicao: "Rafa", acesso: "CONVITE_PENDENTE", conviteExpiraEm: "2026-11-20T08:00:00-03:00" }));
     await user.click(screen.getByRole("button", { name: "Gerar convite para Rafa" }));
 
-    const dialogo = await screen.findByRole("dialog", { name: "Convite de Rafa" });
+    const dialogo = await screen.findByRole("dialog", { name: "Convite para Rafa" });
     expect(corpos).toEqual([""]); // sem corpo: o dono não informa e-mail
     expect(within(dialogo).queryByLabelText(/e-mail/i)).not.toBeInTheDocument();
     expect(within(dialogo).getByLabelText("Link do convite")).toHaveValue(`http://localhost:3000/convite#${CODIGO}`);
     expect(within(dialogo).getByRole("button", { name: "Copiar link" })).toBeInTheDocument();
-    expect(within(dialogo).getByText(/aparece só agora e vale até .*20\/11 às 08:00/)).toBeInTheDocument();
+    expect(within(dialogo).getByText(/Ele aparece só agora\. Vale até .*20\/11 às 08:00/)).toBeInTheDocument();
     expect(within(dialogo).getByText(/senha nunca vai por mensagem/)).toBeInTheDocument();
     const whatsapp = within(dialogo).getByRole("link", { name: "Enviar pelo WhatsApp" });
     expect(whatsapp.getAttribute("href")).toContain("https://wa.me/?text=");

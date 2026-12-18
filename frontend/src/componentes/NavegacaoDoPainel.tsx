@@ -32,6 +32,7 @@ export const ITENS_DO_PAINEL: ItemDoPainel[] = [
   },
   { href: "/painel/pendencias", texto: "Pendências", papeis: ["ADMIN"], icone: "documento", descricao: "devoluções de pagamento" },
   { href: "/painel/cadastros", texto: "Cadastros", papeis: ["ADMIN"], icone: "tesoura", descricao: "serviços, horários" },
+  { href: "/painel/equipe", texto: "Equipe", papeis: ["ADMIN"], icone: "pessoas", descricao: "acessos e convites" },
   { href: "/painel/folgas", texto: "Férias e folgas", papeis: ["ADMIN"], icone: "sol" },
   { href: "/painel/alcance", texto: "Alcance", papeis: ["ADMIN", "BARBEIRO"], icone: "pino", descricao: "de onde vêm os clientes" },
   { href: "/painel/novidades", texto: "Novidades", papeis: ["ADMIN", "BARBEIRO"], icone: "estrela" },
