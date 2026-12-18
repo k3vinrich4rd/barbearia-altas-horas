@@ -1597,3 +1597,24 @@ A V21 (`V21__nomes_dos_servicos.sql`), partindo da V20 num PostgreSQL 18, deixou
 | …0006 | Descoloração / platinado | R$ 80,00 | sim |
 
 Os seis continuam com 60 min. O nome congelado da reserva de teste ficou `Corte Clássico / Social`. Rodar o script de novo não mudou `version` nem `atualizado_em`. Nome que o admin já tinha trocado, nome de destino já ocupado por outro serviço e serviço de outro id ficaram como estavam; o moderno e o platinado, que ainda estavam no texto antigo e com o destino livre, foram renomeados.
+
+## 5m. Próximo horário livre (Fatia 25G-5)
+
+**O que muda para quem usa a API:** entra `GET /disponibilidade/proximo`, público, sem parâmetro. Devolve o primeiro início livre do dono (o chip "terça, 15/12, às 10:00" das telas A01 e B01) numa chamada só. Sem horário, `horario` vem `null` e a home esconde o chip. A equipe não entra. Contrato **1.17.0**. Nenhuma tela muda neste PR. Sem migração.
+
+`./mvnw verify` em 18/12/2026: **Tests run: 781, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.652 de 29.841 instruções (96%) e 1.651 de 1.988 ramos (83%). `redocly lint`: válido, 0 avisos (7 já ignorados, o novo é o `GET` sem 4xx, igual a `/servicos`). `oasdiff` 1.41.0 contra a `main`: "No breaking changes to report, but the specs are different." (a `main` está em 1.14.3; esta pilha chega a 1.17.0). `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A243 com teste (29 critérios, 0 sem teste).
+
+Com o relógio em terça 15/12/2026 09:30, o Eduardo livre e a grade de 60 min, a resposta foi:
+
+```json
+{
+  "fuso": "America/Sao_Paulo",
+  "horario": "2026-12-15T10:00:00-03:00",
+  "duracaoMin": 60,
+  "servicoId": "6f1c2a8e-0000-4000-8000-000000000001",
+  "barbeiroId": "b0000000-0000-4000-8000-000000000001",
+  "nomeExibicao": "Eduardo Candido"
+}
+```
+
+`Cache-Control: no-store`. O mesmo horário para quem está logado. O corpo não trouxe WhatsApp, e-mail nem CPF. Domingo 13/12 10:00 caiu em terça 15/12 07:00. Com as 10:00 e as 11:00 ocupadas, o próximo foi 13:00 (depois do almoço). Férias na terça e na quarta pularam para quinta 17/12 07:00. Sem dono, sem jornada ou com o horizonte fechado, `horario` veio `null` e o `200` continuou.
