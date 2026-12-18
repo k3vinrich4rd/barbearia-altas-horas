@@ -26,7 +26,7 @@ import io.github.k3vinrich4rd.altashoras.PostgresTestcontainers;
 import io.github.k3vinrich4rd.altashoras.RelogioFixoDeTeste;
 
 /**
- * Fatia 25F (ADR 0016, escolha 4): com {@code app.agenda.equipe-so-com-agenda-cheia=false} a regra da equipe some sem
+ * Fatia 25F (D244, A263; ADR 0016, escolha 4): com {@code app.agenda.equipe-so-com-agenda-cheia=false} a regra da equipe some sem
  * deploy de código: {@code equipeLiberada} sempre {@code true}, {@code proximoHorarioDoDono} nulo e nenhum 422
  * EQUIPE_SO_COM_AGENDA_CHEIA, mesmo com o dono livre. A disponibilidade nem lê as contas do dono ({@code barbeiros[].dono}
  * sai false); o rótulo real continua em {@code GET /barbeiros}. Contexto e banco próprios.
@@ -43,7 +43,7 @@ class EquipeRegraDesligadaIT {
     JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("A32: propriedade desligada → com o dono livre, equipeLiberada=true, a equipe aparece, proximoHorarioDoDono nulo, dono só no GET /barbeiros e a reserva pública com a equipe passa (201)")
+    @DisplayName("A263: propriedade desligada → com o dono livre, equipeLiberada=true, a equipe aparece, proximoHorarioDoDono nulo, dono só no GET /barbeiros e a reserva pública com a equipe passa (201)")
     void regraDesligada() throws Exception {
         jdbc.update("UPDATE configuracao_agenda SET granularidade_min = 60, intervalo_entre_atendimentos_min = 0, "
                 + "horizonte_dias = 365 WHERE id = 1");
