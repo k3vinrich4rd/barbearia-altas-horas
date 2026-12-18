@@ -146,6 +146,10 @@ export function PainelReservaManual() {
 
   const erroApi = envio.erro;
   const doCampo = erroApi ? erroDoCampo(erroApi) : null;
+  const campoDoErro = doCampo?.campo;
+  useEffect(() => {
+    if (campoDoErro === "data" || campoDoErro === "hora") setTrocando(true); // o erro do servidor não pode ficar escondido
+  }, [campoDoErro]);
   const texto = (campo: Campos) =>
     faltando[campo] ??
     (doCampo?.campo === campo ? doCampo.texto : undefined) ??
@@ -192,11 +196,7 @@ export function PainelReservaManual() {
               ajuda="Só para você falar com o cliente. Sai da agenda junto com o nome."
             />
 
-            <fieldset
-              className="reserva-servicos"
-              aria-describedby={erroDoServico ? "m-servicos-erro" : undefined}
-              aria-invalid={erroDoServico ? true : undefined}
-            >
+            <fieldset className="reserva-servicos" aria-describedby={erroDoServico ? "m-servicos-erro" : undefined}>
               <legend className="reserva-rotulo">Serviços</legend>
               {visiveis.map((s) => {
                 const ligado = marcados.includes(s.id);

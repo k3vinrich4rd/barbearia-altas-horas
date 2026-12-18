@@ -151,7 +151,10 @@ export function PainelEquipe() {
                             barbeiro={b}
                             rotulos="equipe"
                             gerarAoMontar={b.id === novoId}
-                            aoMudar={lista.recarregar}
+                            aoMudar={() => {
+                              setNovoId(null);
+                              lista.recarregar();
+                            }}
                             aoAvisar={setMensagem}
                           />
                         </div>
