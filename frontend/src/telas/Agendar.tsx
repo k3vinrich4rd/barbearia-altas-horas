@@ -21,6 +21,7 @@ import {
 import { useConsulta } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
 import { listaDeIds, MAXIMO_DE_SERVICOS } from "@/api/lista-de-servicos";
+import { ordenarComoOCardapio } from "@/api/ordem-do-cardapio";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { AbrirWhatsapp, linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
@@ -575,7 +576,7 @@ export function Agendar() {
   const hrefDoEduardo = linkDoEduardo?.whatsapp ? linkDoWhatsapp(linkDoEduardo.whatsapp) : undefined;
   const primeiroNomeDoEduardo = linkDoEduardo?.nomeExibicao.split(" ")[0];
 
-  const lista = servicos.dados ?? [];
+  const lista = ordenarComoOCardapio(servicos.dados ?? []);
   const servicosDaLista =
     computador && !modoWhatsapp && !todosOsServicos && lista.length > SERVICOS_NO_COMPUTADOR
       ? (() => {

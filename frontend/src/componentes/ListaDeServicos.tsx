@@ -6,6 +6,7 @@ import { api, chamar } from "@/api/cliente";
 import type { components } from "@/api/schema";
 import { formatarPreco } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
+import { ordenarComoOCardapio } from "@/api/ordem-do-cardapio";
 import { useAposCarregar } from "./useAposCarregar";
 import { ORDEM_DA_TABELA, TEXTO_DA_ESPERA } from "@/conteudo/historia";
 import { EstadoDaConsulta } from "./EstadoDaConsulta";
@@ -55,7 +56,7 @@ export function ordenarParaTabela(servicos: Servico[]): Servico[] {
     const i = ORDEM_DA_TABELA.findIndex((r) => r.test(normalizar(s.nome)));
     return i === -1 ? ORDEM_DA_TABELA.length : i;
   };
-  return servicos
+  return ordenarComoOCardapio(servicos)
     .map((s, i) => ({ s, i }))
     .sort((a, b) => posicao(a.s) - posicao(b.s) || a.i - b.i)
     .map(({ s }) => s);
