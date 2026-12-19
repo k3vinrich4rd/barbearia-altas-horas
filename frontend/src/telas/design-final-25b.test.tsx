@@ -94,7 +94,11 @@ describe("Fatia 25B: a home do design final (D237)", () => {
     expect(whats).toHaveClass("botao-secundario");
     expect(whats).not.toHaveClass("botao-principal");
     const fatos = Array.from(heroi.querySelectorAll(".fatos-heroi li")).map((li) => texto(li));
-    expect(fatos).toEqual(["Ter a sáb 7h às 20h", "60 min por atendimento", "Pix ou cartão confirmação na hora"]);
+    expect(fatos).toEqual([
+      "Ter a sáb 7h às 22h · último horário às 21h",
+      "60 min por atendimento",
+      "Pix ou cartão confirmação na hora",
+    ]);
     const selo = heroi.querySelector(".selo-1997")!;
     expect(selo).toHaveAttribute("aria-hidden", "true");
     expect(texto(selo)).toBe("Est. 1997 Osasco");
@@ -240,18 +244,18 @@ describe("Fatia 25B: a home do design final (D237)", () => {
     const linhas = Array.from(secao.querySelectorAll(".tabela-precos > li"));
     expect(linhas.map((l) => texto(l.querySelector(".linha-servico-nome")))).toEqual([
       "Corte Clássico / Social",
-      "Barba Completa / Desenhada",
       "Corte Degradê / Fade / Navalhado",
-      "Acabamento (Pezinho) / Sobrancelha",
       "Corte Moderno / Visagismo (Tesoura)",
+      "Acabamento (Pezinho) / Sobrancelha",
+      "Barba Completa / Desenhada",
       "Descoloração / Platinado (química)",
     ]);
     expect(linhas.map((l) => texto(l.querySelector(".preco")))).toEqual([
       "R$ 45",
-      "R$ 30",
       "R$ 55",
-      "R$ 20",
       "R$ 60",
+      "R$ 20",
+      "R$ 30",
       "R$ 80",
     ]);
     for (const l of linhas) {
@@ -403,7 +407,7 @@ describe("Fatia 25B: a home do design final (D237)", () => {
     expect(texto(secao.querySelector(".dados-local"))).toContain(
       "Rua São Judas Tadeu, 313 Jardim Bonança · Osasco · SP",
     );
-    expect(texto(secao.querySelector(".dados-local"))).toContain("Terça a sábado 7h às 20h");
+    expect(texto(secao.querySelector(".dados-local"))).toContain("Terça a sábado 7h às 22h · último horário às 21h");
     expect(texto(secao.querySelector(".dados-local"))).toContain("Almoço 12h às 13h");
     expect(texto(secao.querySelector(".dados-local"))).toContain("Domingo e segunda fechado");
     expect(texto(secao.querySelector(".dados-local"))).toContain("WhatsApp do Eduardo");

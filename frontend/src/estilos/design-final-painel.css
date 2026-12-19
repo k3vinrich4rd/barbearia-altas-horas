@@ -422,7 +422,8 @@ button.grade-cartao[data-aberta] {
 }
 
 .chave input[role="switch"]:disabled {
-  opacity: 0.6;
+  border-style: dashed; /* A290: desabilitado sem opacidade (ela baixa o contraste); o traço e o cursor dizem o estado */
+  cursor: not-allowed;
 }
 
 /* ---- Altura reservada (D-25D-8, A85) ---- */

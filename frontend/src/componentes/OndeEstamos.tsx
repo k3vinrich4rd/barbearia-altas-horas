@@ -33,7 +33,7 @@ export function dadosEstruturados(numero: string | undefined) {
         "@type": "OpeningHoursSpecification",
         dayOfWeek: ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
         opens: "07:00",
-        closes: "20:00",
+        closes: "22:00",
       },
     ],
   };
@@ -83,7 +83,7 @@ function OndeEstamosComContato() {
             <div>
               <dt>Horário</dt>
               <dd>
-                <span>Terça a sábado 7h às 20h</span> <span>Almoço 12h às 13h</span>{" "}
+                <span>Terça a sábado 7h às 22h · último horário às 21h</span> <span>Almoço 12h às 13h</span>{" "}
                 <span>Domingo e segunda fechado</span>
               </dd>
             </div>

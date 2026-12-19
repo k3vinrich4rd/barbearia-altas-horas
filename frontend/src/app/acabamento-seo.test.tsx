@@ -30,17 +30,17 @@ describe("SEO local (Fatia 19)", () => {
     const ld = JSON.parse(scripts[0].textContent ?? "");
     expect(ld["@type"]).toBe("HairSalon");
     expect(ld.name).toBe("Barbearia Altas Horas");
-    // o mesmo que a seção mostra: rua e número, Osasco/SP, terça a sábado das 7h às 20h e o WhatsApp público
+    // o mesmo que a seção mostra: rua e número, Osasco/SP, terça a sábado das 7h às 22h (último horário às 21h) e o WhatsApp público
     const onde = container.querySelector("#onde-estamos")!.textContent ?? "";
     expect(onde).toContain("São Judas Tadeu, 313");
     expect(ld.address.streetAddress).toContain("São Judas Tadeu, 313");
     expect([ld.address.addressLocality, ld.address.addressRegion]).toEqual(["Osasco", "SP"]);
-    expect(onde).toContain("Terça a sábado 7h às 20h");
+    expect(onde).toContain("Terça a sábado 7h às 22h · último horário às 21h");
     expect(ld.openingHoursSpecification).toEqual([
       expect.objectContaining({
         dayOfWeek: ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
         opens: "07:00",
-        closes: "20:00",
+        closes: "22:00",
       }),
     ]);
     expect(ld.telephone).toBe("+5511900000009");

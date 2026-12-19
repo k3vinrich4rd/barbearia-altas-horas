@@ -29,10 +29,10 @@ export const agendamentoAdmin = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-/** Terça a sábado, 07:00 às 12:00 e 13:00 às 20:00 (a lacuna é o almoço). */
+/** Terça a sábado, 07:00 às 12:00 e 13:00 às 22:00 (a lacuna é o almoço). */
 export const JORNADA_PADRAO = [2, 3, 4, 5, 6].flatMap((diaSemana) => [
   { diaSemana, horaInicio: "07:00", horaFim: "12:00" },
-  { diaSemana, horaInicio: "13:00", horaFim: "20:00" },
+  { diaSemana, horaInicio: "13:00", horaFim: "22:00" },
 ]);
 
 export const barbeiroAdmin = (extra: Record<string, unknown> = {}) => ({
@@ -100,7 +100,7 @@ const minutosDe = (iso: string) => {
 };
 
 /**
- * Uma coluna da `GradeDoDia` com a jornada padrão (07:00–12:00 e 13:00–20:00, de 30 em 30 min): OCUPADO nos horários
+ * Uma coluna da `GradeDoDia` com a jornada padrão (07:00–12:00 e 13:00–22:00, de 30 em 30 min): OCUPADO nos horários
  * das reservas (até o fim), ALMOCO no vão, FOLGA nos `folgas` ("HH:mm") e LIVRE no resto. Dia sem expediente: `vazio`.
  */
 export function colunaDoDia(

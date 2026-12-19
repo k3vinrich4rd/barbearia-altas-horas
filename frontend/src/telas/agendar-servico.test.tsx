@@ -41,8 +41,8 @@ describe("escolha de serviço", () => {
     expect(within(grupo).getByText("R$ 60,00")).toBeInTheDocument();
     expect(grupo).toHaveTextContent("60 min");
 
-    await user.click(within(grupo).getByRole("radio", { name: /Visagismo/ })); // A278: na ordem do cardápio o Moderno é o 5º
-    expect(opcoes[4]).toBeChecked();
+    await user.click(within(grupo).getByRole("radio", { name: /Visagismo/ })); // D245: na ordem do cardápio o Moderno é o 3º
+    expect(opcoes[2]).toBeChecked();
     fireEvent.change(screen.getByLabelText(/Outro dia/), { target: { value: "2026-11-24" } });
     await waitFor(() => expect(consulta?.get("servicoId")).toBe(CINCO_SERVICOS[2].id));
 

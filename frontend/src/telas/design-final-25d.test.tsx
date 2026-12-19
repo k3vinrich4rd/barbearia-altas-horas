@@ -9,7 +9,15 @@ import { NavegacaoDoPainel } from "@/componentes/NavegacaoDoPainel";
 import { PendenciasProvider } from "@/componentes/PendenciasDoPainel";
 import { BFF, erro, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { definirBusca, definirCaminho, zerarNavegacao } from "@/testes/navegacao";
-import { agendamentoAdmin, barbeiroAdmin, colunaDoDia, gradeDoDia, resumoDoMes, servicoAdmin, SESSAO_BARBEIRO } from "@/testes/painel";
+import {
+  agendamentoAdmin,
+  barbeiroAdmin,
+  colunaDoDia,
+  gradeDoDia,
+  resumoDoMes,
+  servicoAdmin,
+  SESSAO_BARBEIRO,
+} from "@/testes/painel";
 import { fixarRelogio, renderizar } from "@/testes/render";
 import { PainelAgenda, numerosDoDia } from "./painel/PainelAgenda";
 import { CadastroDeServicos } from "./painel/CadastroDeServicos";
@@ -143,7 +151,14 @@ describe("25D-1: menu do painel (E02, F01)", () => {
   test("A74: o BARBEIRO vê Minha agenda, Agendar cliente, Alcance, Novidades e Notificações; o papel é Equipe", async () => {
     servidor.use(http.get(`${BFF}/admin/notificacoes`, () => HttpResponse.json({ naoLidas: 0, itens: [] })));
     barra(SESSAO_BARBEIRO);
-    expect(links()).toEqual(["Minha agenda", "Agendar cliente", "Alcance", "Novidades", "Notificações", "Voltar ao site"]);
+    expect(links()).toEqual([
+      "Minha agenda",
+      "Agendar cliente",
+      "Alcance",
+      "Novidades",
+      "Notificações",
+      "Voltar ao site",
+    ]);
     expect(screen.getByRole("navigation", { name: "Painel" })).toHaveTextContent("Equipe");
   });
 
@@ -193,7 +208,9 @@ describe("25D-1: menu do painel (E02, F01)", () => {
     expect(celular).toMatch(/\.painel-menu \{\s*display: none;/);
     expect(celular).toMatch(/\.painel-menu\[data-tela-menu\] \{\s*display: block;/);
     expect(celular).toMatch(/\.painel:has\(\.painel-menu\[data-tela-menu\]\) \.painel-conteudo \{\s*display: none;/);
-    expect(css).toMatch(/@media \(min-width: 60rem\) \{\s*\.painel \{\s*grid-template-columns: var\(--medida-menu-lateral\)/);
+    expect(css).toMatch(
+      /@media \(min-width: 60rem\) \{\s*\.painel \{\s*grid-template-columns: var\(--medida-menu-lateral\)/,
+    );
   });
 });
 
@@ -220,7 +237,9 @@ describe("25D-1: agenda do dia (E01, F01)", () => {
       "/painel/reserva-manual",
     );
     const numeros = await screen.findByRole("list", { name: "Números do dia" });
-    await waitFor(() => expect(within(numeros).getByText("devolução pendente").previousElementSibling).toHaveTextContent("1"));
+    await waitFor(() =>
+      expect(within(numeros).getByText("devolução pendente").previousElementSibling).toHaveTextContent("1"),
+    );
     const de = (rotulo: string) => within(numeros).getByText(rotulo).previousElementSibling?.textContent;
     expect(de("atendimentos")).toBe("3"); // Marcos, Lúcia e Seu Antônio; a cancelada fica de fora
     expect(de("pagos")).toBe("R$ 130"); // 55 + 75; o manual não soma
@@ -239,11 +258,11 @@ describe("25D-1: agenda do dia (E01, F01)", () => {
     const { user, unmount } = renderizar(<PainelAgenda />, DONO);
     const grupo = await screen.findByRole("group", { name: "Profissional" });
     expect(await within(grupo).findByRole("button", { name: "Rafael Teste" })).toBeInTheDocument();
-    expect(within(grupo).getAllByRole("button").map((b) => b.textContent)).toEqual([
-      "Todos",
-      "Eduardo",
-      "Rafael",
-    ]);
+    expect(
+      within(grupo)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["Todos", "Eduardo", "Rafael"]);
     await user.click(within(grupo).getByRole("button", { name: "Rafael Teste" }));
     await waitFor(() => expect(consultas.at(-1)?.searchParams.get("barbeiroId")).toBe(RAFAEL.id));
     expect(within(grupo).getByRole("button", { name: "Rafael Teste" })).toHaveAttribute("aria-pressed", "true");
@@ -392,13 +411,11 @@ describe("25D-1: serviços e preços (E06, E07, F03)", () => {
     servidor.use(http.get(`${BFF}/admin/servicos`, () => HttpResponse.json([CORTE, MODERNO, ANTIGO])));
     renderizar(<CadastroDeServicos />, DONO);
     const tabela = await screen.findByRole("table", { name: /Serviços/ });
-    expect(within(tabela).getAllByRole("columnheader").map((c) => c.textContent)).toEqual([
-      "Serviço",
-      "Duração",
-      "Preço",
-      "Soma com outro",
-      "Ativo",
-    ]);
+    expect(
+      within(tabela)
+        .getAllByRole("columnheader")
+        .map((c) => c.textContent),
+    ).toEqual(["Serviço", "Duração", "Preço", "Soma com outro", "Ativo"]);
     const linhas = within(tabela).getAllByRole("row").slice(1);
     expect(linhas[0]).toHaveTextContent("Corte Clássico / Social1 horaR$ 45simsim");
     expect(linhas[1]).toHaveTextContent("Corte Moderno / Visagismo (Tesoura)1 horaR$ 60nãosim");
@@ -444,6 +461,8 @@ describe("25D-1: serviços e preços (E06, E07, F03)", () => {
         duracaoMin: 120,
         precoCentavos: 3500,
         somaComOutro: false,
+        categorias: ["CABELO"],
+        grupoExclusivo: "NENHUM",
       }),
     );
 
@@ -460,11 +479,11 @@ describe("25D-1: serviços e preços (E06, E07, F03)", () => {
     // serviço antigo (45 min): a lista ganha a opção extra e a duração de hoje é mantida
     await user.click(await screen.findByRole("button", { name: "Editar Hidratação" }));
     const duracao = screen.getByLabelText("Duração");
-    expect(within(duracao).getAllByRole("option").map((o) => o.textContent)).toEqual([
-      "1 hora",
-      "2 horas",
-      "45 min (ajuste para hora cheia)",
-    ]);
+    expect(
+      within(duracao)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["1 hora", "2 horas", "45 min (ajuste para hora cheia)"]);
     expect(duracao).toHaveValue("45");
   });
 });

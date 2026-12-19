@@ -67,7 +67,7 @@ export interface paths {
          *     semana) ou `FECHADO` (folga ou férias cobrem o expediente inteiro do dia). O tipo (`FOLGA` ou `FERIAS`) e o `motivo`
          *     da folga **nunca** saem aqui: só no `/admin`. Folga que cobre só parte do dia não aparece: o dia continua `aberto` e
          *     só os horários somem.
-         *     Desde a 1.15.0 (D235) aceita de 1 a 3 serviços em `servicoIds`: a duração e o preço são a soma, e só aparece o início em
+         *     Desde a 1.15.0 (D235) aceita de 1 a 4 serviços em `servicoIds`: a duração e o preço são a soma, e só aparece o início em
          *     que as horas seguidas cabem e estão livres. Lista com serviço que não soma com outro (`somaComOutro = false`):
          *     `422 SERVICO_NAO_SOMA`. A equipe só aparece quando o dia do dono está completo: veja `equipeLiberada`; nesse caso
          *     `proximoHorarioDoDono` diz o próximo início livre do dono (telas C04 e D02). Esta regra é só do site: os horários
@@ -502,7 +502,7 @@ export interface paths {
         put?: never;
         /**
          * Reserva como cliente logado (nasce AGUARDANDO_PAGAMENTO, trava o horário por 3 min)
-         * @description Desde a 1.15.0 (D235): de 1 a 3 serviços em `servicoIds` (ou um só em `servicoId`, deprecated; **exatamente um** dos
+         * @description Desde a 1.15.0 (D235): de 1 a 4 serviços em `servicoIds` (ou um só em `servicoId`, deprecated; **exatamente um** dos
          *     dois). O horário trava o bloco inteiro: a soma das durações, em horas seguidas. Qualquer hora do bloco ocupada:
          *     `409 HORARIO_INDISPONIVEL`. Bloco que não cabe na jornada, atravessa o almoço ou cai numa folga (inclusive folga só de parte do dia, do dono ou da equipe): `422 FORA_DO_EXPEDIENTE`. Serviço que não
          *     soma com outro: `422 SERVICO_NAO_SOMA`. Barbeiro da equipe em dia em que o dono ainda tem horário livre para a duração:
@@ -561,7 +561,7 @@ export interface paths {
         put?: never;
         /**
          * Reserva sem conta (nasce AGUARDANDO_PAGAMENTO, trava o horário por 3 min)
-         * @description Mesmas regras de `POST /agendamentos` para os serviços (1.15.0, D235): `servicoIds` de 1 a 3, ou `servicoId`
+         * @description Mesmas regras de `POST /agendamentos` para os serviços (1.15.0, D235): `servicoIds` de 1 a 4, ou `servicoId`
          *     (deprecated), exatamente um dos dois, e a mesma ordem de erros.
          */
         post: operations["agendarComoGuest"];
@@ -793,7 +793,7 @@ export interface paths {
          *
          *     Desde a 1.15.0 (D235, decisão 5; telas E13 e F07) é daqui que o painel tira os horários livres para a reserva manual,
          *     inclusive os do profissional da equipe, que só vê a própria coluna: a regra "equipe só com a agenda do dono
-         *     completa" é do site e não vale aqui. Para um bloco de 2 ou 3 serviços, o painel procura horas `LIVRE` seguidas; o
+         *     completa" é do site e não vale aqui. Para um bloco de 2 a 4 serviços, o painel procura horas `LIVRE` seguidas; o
          *     `POST /admin/agendamentos` confere de novo e responde `409 HORARIO_INDISPONIVEL` se o bloco não couber.
          */
         get: operations["gradeDoDia"];
@@ -826,7 +826,7 @@ export interface paths {
          *     `PATCH /admin/agendamentos/{id}/status`; só o ADMIN cancela (sem cobrança, nada vai para devolução). Não guarda
          *     WhatsApp, e-mail nem CPF do cliente; `nomeCliente` e `observacao` são anonimizados 90 dias depois do fim da
          *     reserva. Pagamento por fora (dinheiro, Pix direto) não gera registro financeiro. Não conta no alcance.
-         *     Desde a 1.15.0 (D235; telas E13 e F07) aceita de 1 a 3 serviços em `servicoIds` (ou `servicoId`, deprecated; exatamente
+         *     Desde a 1.15.0 (D235; telas E13 e F07) aceita de 1 a 4 serviços em `servicoIds` (ou `servicoId`, deprecated; exatamente
          *     um dos dois), com a mesma soma de duração e `422 SERVICO_NAO_SOMA`. **A regra da equipe não vale aqui**: o barbeiro da
          *     equipe marca os próprios clientes mesmo com o dono livre (só o fluxo público espera o dia do dono completar).
          */
@@ -1418,11 +1418,11 @@ export interface components {
          * @description `FORA_DO_HORIZONTE` ficou deprecated na 1.11.0 (D197) e **voltou na 1.13.0** (D222): a reserva (cliente, visitante e manual)
          *     em data depois de hoje + `horizonteDias` é `422 FORA_DO_HORIZONTE`, com a data-limite no `detail` ("Dá para marcar até
          *     DD/MM/AAAA."). `ANTECEDENCIA_INSUFICIENTE` continua só para "o horário já passou".
-         *     1.15.0 (D235): `SERVICO_NAO_SOMA` (422, serviço que não soma com outro numa lista de 2 ou 3) e
+         *     1.15.0 (D235): `SERVICO_NAO_SOMA` (422, serviço que não soma com outro numa lista de 2 a 4) e
          *     `EQUIPE_SO_COM_AGENDA_CHEIA` (422, reserva com a equipe enquanto o dono ainda tem horário livre no dia).
          * @enum {string}
          */
-        CodigoErro: "VALIDACAO_INVALIDA" | "JSON_MALFORMADO" | "CAMPO_DESCONHECIDO" | "CEP_INVALIDO" | "CPF_INVALIDO" | "IDEMPOTENCY_KEY_AUSENTE" | "NAO_AUTENTICADO" | "CREDENCIAIS_INVALIDAS" | "REFRESH_INVALIDO" | "REFRESH_REUTILIZADO" | "WEBHOOK_NAO_AUTENTICADO" | "ACESSO_NEGADO" | "RECURSO_NAO_ENCONTRADO" | "TROCA_DE_SENHA_OBRIGATORIA" | "CEP_NAO_ENCONTRADO" | "FUNCIONALIDADE_DESLIGADA" | "METODO_NAO_PERMITIDO" | "MIDIA_NAO_SUPORTADA" | "EMAIL_JA_CADASTRADO" | "HORARIO_INDISPONIVEL" | "CONFLITO_DE_VERSAO" | "CONFLITO_CONCORRENTE" | "NOME_JA_EXISTE" | "FORA_DO_EXPEDIENTE" | "ANTECEDENCIA_INSUFICIENTE" | "FORA_DO_HORIZONTE" | "ACEITE_POLITICA_OBRIGATORIO" | "TRANSICAO_INVALIDA" | "MOTIVO_OBRIGATORIO" | "PRORROGACAO_FORA_DA_JANELA" | "PRORROGACAO_ESGOTADA" | "RESERVA_EXPIRADA" | "COBRANCA_EM_ANDAMENTO" | "SERVICO_INATIVO" | "IDEMPOTENCIA_CONFLITO" | "JORNADA_SOBREPOSTA" | "FOLGA_COM_RESERVAS" | "USUARIO_JA_VINCULADO" | "LIMITE_EXCEDIDO" | "GATEWAY_INDISPONIVEL" | "CEP_INDISPONIVEL" | "BANCO_INDISPONIVEL" | "EXCLUSAO_BLOQUEADA_POR_RESERVA" | "CONVITE_INVALIDO" | "SERVICO_NAO_SOMA" | "EQUIPE_SO_COM_AGENDA_CHEIA" | "ERRO_INTERNO";
+        CodigoErro: "VALIDACAO_INVALIDA" | "JSON_MALFORMADO" | "CAMPO_DESCONHECIDO" | "CEP_INVALIDO" | "CPF_INVALIDO" | "IDEMPOTENCY_KEY_AUSENTE" | "NAO_AUTENTICADO" | "CREDENCIAIS_INVALIDAS" | "REFRESH_INVALIDO" | "REFRESH_REUTILIZADO" | "WEBHOOK_NAO_AUTENTICADO" | "ACESSO_NEGADO" | "RECURSO_NAO_ENCONTRADO" | "TROCA_DE_SENHA_OBRIGATORIA" | "CEP_NAO_ENCONTRADO" | "FUNCIONALIDADE_DESLIGADA" | "METODO_NAO_PERMITIDO" | "MIDIA_NAO_SUPORTADA" | "EMAIL_JA_CADASTRADO" | "HORARIO_INDISPONIVEL" | "CONFLITO_DE_VERSAO" | "CONFLITO_CONCORRENTE" | "NOME_JA_EXISTE" | "FORA_DO_EXPEDIENTE" | "ANTECEDENCIA_INSUFICIENTE" | "FORA_DO_HORIZONTE" | "ACEITE_POLITICA_OBRIGATORIO" | "TRANSICAO_INVALIDA" | "MOTIVO_OBRIGATORIO" | "PRORROGACAO_FORA_DA_JANELA" | "PRORROGACAO_ESGOTADA" | "RESERVA_EXPIRADA" | "COBRANCA_EM_ANDAMENTO" | "SERVICO_INATIVO" | "IDEMPOTENCIA_CONFLITO" | "JORNADA_SOBREPOSTA" | "FOLGA_COM_RESERVAS" | "USUARIO_JA_VINCULADO" | "LIMITE_EXCEDIDO" | "GATEWAY_INDISPONIVEL" | "CEP_INDISPONIVEL" | "BANCO_INDISPONIVEL" | "EXCLUSAO_BLOQUEADA_POR_RESERVA" | "CONVITE_INVALIDO" | "SERVICO_NAO_SOMA" | "SERVICOS_INCOMPATIVEIS" | "EQUIPE_SO_COM_AGENDA_CHEIA" | "ERRO_INTERNO";
         /** @enum {string} */
         StatusReserva: "AGUARDANDO_PAGAMENTO" | "CONFIRMADO" | "CONCLUIDO" | "NAO_COMPARECEU" | "CANCELADO" | "EXPIRADO";
         /** @enum {string} */
@@ -1442,11 +1442,29 @@ export interface components {
              */
             precoFormatado?: string;
             /**
-             * @description 1.15.0 (D235; telas E06 e E07): `false` = o serviço só entra sozinho (hoje, o Moderno / visagismo); numa lista de 2 ou 3 serviços ele dá `422 SERVICO_NAO_SOMA`. Sempre enviado desde a 1.15.0; ausente = `true`
+             * @description 1.15.0 (D235; telas E06 e E07): `false` = o serviço só entra sozinho; numa lista de 2 a 4 serviços ele dá `422 SERVICO_NAO_SOMA`. Desde a 1.19.0 (D245) o Moderno / visagismo soma. Sempre enviado desde a 1.15.0; ausente = `true`
              * @default true
              */
             somaComOutro: boolean;
+            /** @description 1.19.0 (D245): as abas do site em que o serviço aparece, na ordem (a primeira é a principal). Um serviço pode estar em mais de uma (Acabamento / sobrancelha: Cabelo e Barba); no `Todos` aparece uma vez só. Na leitura vem sempre; no `POST` ausente vale `[CABELO]`; no `PUT` ausente mantém o valor de hoje */
+            categorias?: components["schemas"]["CategoriaServico"][];
+            grupoExclusivo?: components["schemas"]["GrupoExclusivo"];
         };
+        /**
+         * @description 1.19.0 (D245): uma aba do site para navegar (Todos · Cabelo · Barba · Tratamentos). Só organiza a tela, não muda nenhuma regra
+         * @enum {string}
+         */
+        CategoriaServico: "CABELO" | "BARBA" | "TRATAMENTOS";
+        /**
+         * @description 1.19.0 (D245): a regra de sentido. No máximo UM serviço de cada grupo por reserva (um corte; um serviço de barba principal): dois do mesmo grupo dão `422 SERVICOS_INCOMPATIVEIS`. Ausente/nulo = soma livremente com tudo.
+         * @enum {string}
+         */
+        GrupoExclusivo: "CORTE" | "BARBA";
+        /**
+         * @description 1.19.0 (D245): o `grupoExclusivo` no `POST`/`PUT` de serviço. `NENHUM` tira o serviço do grupo (a leitura devolve o campo ausente). Ausente no `PUT` mantém o valor de hoje
+         * @enum {string}
+         */
+        GrupoExclusivoPedido: "CORTE" | "BARBA" | "NENHUM";
         ServicoAdmin: components["schemas"]["Servico"] & {
             descricao?: string | null;
             ativo: boolean;
@@ -1478,6 +1496,9 @@ export interface components {
              * @description pelo menos 1 centavo: a reserva exige preço maior que zero
              */
             precoCentavos: number;
+            /** @description 1.19.0 (D245): as abas do site em que o serviço aparece, na ordem (a primeira é a principal). Um serviço pode estar em mais de uma (Acabamento / sobrancelha: Cabelo e Barba); no `Todos` aparece uma vez só. Na leitura vem sempre; no `POST` ausente vale `[CABELO]`; no `PUT` ausente mantém o valor de hoje */
+            categorias?: components["schemas"]["CategoriaServico"][];
+            grupoExclusivo?: components["schemas"]["GrupoExclusivoPedido"];
             /** @description 1.15.0 (D235; tela E07, "Pode somar com outro serviço"). Opcional: no `POST` ausente vale `true`; no `PUT` ausente **mantém** o valor de hoje (não volta para `true`, para não mudar o serviço sem querer). Vale só para as reservas novas */
             somaComOutro?: boolean;
         };
@@ -1660,7 +1681,7 @@ export interface components {
             status: "CONFIRMADO" | "AGUARDANDO_PAGAMENTO";
         };
         /**
-         * @description Desde a 1.15.0 (D235) vale para 1 a 3 serviços: `duracaoMin` e `precoCentavos` são a **soma**, e os horários oferecidos
+         * @description Desde a 1.15.0 (D235) vale para 1 a 4 serviços: `duracaoMin` e `precoCentavos` são a **soma**, e os horários oferecidos
          *     são só os inícios em que o bloco inteiro (a soma das horas seguidas) cabe e está livre.
          */
         Disponibilidade: {
@@ -1913,7 +1934,7 @@ export interface components {
              */
             servicoId?: string;
             /**
-             * @description de 1 a 3 serviços diferentes (tela C03: "Some até 3 serviços"); a reserva dura a soma das durações e custa a soma dos preços. Mais de um só se todos têm `somaComOutro = true` (`422 SERVICO_NAO_SOMA`)
+             * @description de 1 a 4 serviços diferentes (tela C03: "Some até 4 serviços"; no máximo um corte e uma barba principal, `422 SERVICOS_INCOMPATIVEIS`); a reserva dura a soma das durações e custa a soma dos preços. Mais de um só se todos têm `somaComOutro = true` (`422 SERVICO_NAO_SOMA`)
              * @example [
              *       "6f1c2a8e-0000-4000-8000-000000000001",
              *       "6f1c2a8e-0000-4000-8000-000000000004"
@@ -2151,7 +2172,7 @@ export interface components {
              */
             servicoId?: string;
             /**
-             * @description de 1 a 3 serviços diferentes (tela C03: "Some até 3 serviços"); a reserva dura a soma das durações e custa a soma dos preços. Mais de um só se todos têm `somaComOutro = true` (`422 SERVICO_NAO_SOMA`)
+             * @description de 1 a 4 serviços diferentes (tela C03: "Some até 4 serviços"; no máximo um corte e uma barba principal, `422 SERVICOS_INCOMPATIVEIS`); a reserva dura a soma das durações e custa a soma dos preços. Mais de um só se todos têm `somaComOutro = true` (`422 SERVICO_NAO_SOMA`)
              * @example [
              *       "6f1c2a8e-0000-4000-8000-000000000001",
              *       "6f1c2a8e-0000-4000-8000-000000000004"
@@ -2747,8 +2768,9 @@ export interface components {
             };
         };
         /**
-         * @description Regra de negócio: o pedido está bem formado, mas a regra não deixa. 1.15.0 (D235): `SERVICO_NAO_SOMA` = a lista tem 2 ou 3
-         *     serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). `EQUIPE_SO_COM_AGENDA_CHEIA`
+         * @description Regra de negócio: o pedido está bem formado, mas a regra não deixa. 1.15.0 (D235): `SERVICO_NAO_SOMA` = a lista tem 2 a 4
+         *     serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). 1.19.0 (D245): `SERVICOS_INCOMPATIVEIS` = a lista tem dois ou mais
+         *     serviços do mesmo grupo exclusivo (`CORTE` ou `BARBA`: um corte e um serviço de barba principal por horário; o resto soma). `EQUIPE_SO_COM_AGENDA_CHEIA`
          *     só sai nas duas reservas públicas, que usam o `Erro422Equipe` (nunca aqui, no `GET /disponibilidade` nem na reserva manual).
          */
         Erro422: {
@@ -2877,7 +2899,7 @@ export interface operations {
                  */
                 servicoId?: string;
                 /**
-                 * @description de 1 a 3 serviços diferentes, separados por vírgula (1.15.0, D235). Informe **exatamente um** entre `servicoId` e `servicoIds`: os dois juntos, nenhum, mais de 3 ou repetido é `400 VALIDACAO_INVALIDA`
+                 * @description de 1 a 4 serviços diferentes, separados por vírgula (1.15.0, D235). Informe **exatamente um** entre `servicoId` e `servicoIds`: os dois juntos, nenhum, mais de 4 ou repetido é `400 VALIDACAO_INVALIDA`
                  * @example [
                  *       "6f1c2a8e-0000-4000-8000-000000000001",
                  *       "6f1c2a8e-0000-4000-8000-000000000004"

@@ -73,10 +73,11 @@ describe("serviços do painel", () => {
     await user.click(screen.getByRole("button", { name: "Novo serviço" }));
     await user.type(screen.getByLabelText("Nome"), "Hidratação");
     // a duração é sempre em horas cheias (D-25D-7): só "1 hora" e "2 horas"
-    expect(within(screen.getByLabelText("Duração")).getAllByRole("option").map((o) => o.textContent)).toEqual([
-      "1 hora",
-      "2 horas",
-    ]);
+    expect(
+      within(screen.getByLabelText("Duração"))
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["1 hora", "2 horas"]);
     await user.type(screen.getByLabelText("Preço (R$)"), "0");
     await user.click(screen.getByRole("button", { name: "Salvar serviço" }));
     expect(screen.getByText("Informe um preço maior que zero, como 55,90.")).toBeInTheDocument();
@@ -96,13 +97,24 @@ describe("serviços do painel", () => {
       duracaoMin: 120,
       precoCentavos: 5590,
       somaComOutro: true,
+      categorias: ["CABELO"],
+      grupoExclusivo: "NENHUM",
     });
 
     // criar de verdade: centavos inteiros no corpo e a lista é lida de novo
     await user.clear(screen.getByLabelText("Nome"));
     await user.type(screen.getByLabelText("Nome"), "Hidratação");
     await user.click(screen.getByRole("button", { name: "Salvar serviço" }));
-    await vi.waitFor(() => expect(posts[1]).toEqual({ nome: "Hidratação", duracaoMin: 120, precoCentavos: 5590, somaComOutro: true }));
+    await vi.waitFor(() =>
+      expect(posts[1]).toEqual({
+        nome: "Hidratação",
+        duracaoMin: 120,
+        precoCentavos: 5590,
+        somaComOutro: true,
+        categorias: ["CABELO"],
+        grupoExclusivo: "NENHUM",
+      }),
+    );
     expect(Number.isInteger(posts[1].precoCentavos)).toBe(true);
     await vi.waitFor(() => expect(leituras).toBe(2));
 
@@ -113,7 +125,9 @@ describe("serviços do painel", () => {
     versaoAtual = 9; // outra pessoa salvou antes: a lista que a tela vai ler de novo já traz a version 9
     lista = [servicoAdmin({ version: 9 }), INATIVO];
     await user.click(screen.getByRole("button", { name: "Salvar serviço" }));
-    await vi.waitFor(() => expect(puts[0]).toMatchObject({ ativo: false, version: 2, precoCentavos: 5500, somaComOutro: true }));
+    await vi.waitFor(() =>
+      expect(puts[0]).toMatchObject({ ativo: false, version: 2, precoCentavos: 5500, somaComOutro: true }),
+    );
     expect(await screen.findByText(/Alguém alterou este serviço antes de você/)).toBeInTheDocument();
     await vi.waitFor(() => expect(leituras).toBe(3));
 

@@ -146,7 +146,7 @@ describe("25D-2: fechar horário com serviços somados (E04, E13, F04, F07)", ()
     expect(await screen.findByRole("heading", { level: 1, name: "Agendar cliente" })).toBeInTheDocument();
     expect(screen.getByText("Carlos")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Fechar horário" })).toBeNull();
-    expect(screen.getByText("Até 3 serviços, 1 hora cada. Só aparecem os seus horários livres.")).toBeInTheDocument();
+    expect(screen.getByText("Até 4 serviços, 1 hora cada. Só aparecem os seus horários livres.")).toBeInTheDocument();
     await screen.findByRole("group", { name: "Serviços" });
     expect(screen.queryByLabelText("Barbeiro")).toBeNull(); // só a própria agenda: não há o que escolher
     await marcar(user, /Corte Clássico/);
