@@ -115,10 +115,10 @@ sequenceDiagram
 
 | Passo | Rota | Classes |
 |---|---|---|
-| Catálogo | `GET /servicos` · `GET /barbeiros` | `CatalogoController` |
+| Catálogo | `GET /servicos` · `GET /barbeiros` | `CatalogoController` (22 serviços; cada um com `categorias` para as abas e `grupoExclusivo` para a regra "um corte e uma barba principal por horário", D245) |
 | Política | `GET /politica-pagamento` | `PoliticaPagamentoController` |
 | Disponibilidade | `GET /disponibilidade` | `DisponibilidadeController` → `ConsultaDisponibilidade` → `CalculadoraDeHorarios` (regra pura, sem banco) |
-| Reservar | `POST /agendamentos/guest` | `AgendamentosController` → `ReservarHorario.comoVisitante` (até 3 reservas por hora por IP, `LimitadorDeTentativas`) → `Reserva.nova` |
+| Reservar | `POST /agendamentos/guest` | `AgendamentosController` → `ReservarHorario.comoVisitante` (de 1 a 4 serviços; `ServicosDoPedido.conferir` recusa dois cortes ou duas barbas com `422 SERVICOS_INCOMPATIVEIS`) (até 3 reservas por hora por IP, `LimitadorDeTentativas`) → `Reserva.nova` |
 | CEP opcional ✅ (6C) | o mesmo `POST`, campo `cep` | formato errado: `400 CEP_INVALIDO`, antes do limite e de qualquer chamada. Formato certo: `ReservarHorario.resolverRegiao` pergunta ao `CepApi` **fora da transação** (gasta a cota `cep\|IP` de 30 por minuto) e `Reserva.definirRegiao` copia bairro, cidade e uf (`RegiaoDaReserva`); `ReservaGuest` guarda o `cep`. CEP inexistente, provedor fora ou cota estourada: a reserva sai igual, **sem região** (R31). O log diz só "região resolvida: sim/não" |
 | Token | (devolvido na resposta do `POST`) | `TokenGuest`: 32 bytes aleatórios, prefixo `g1_`, só o hash SHA-256 é guardado, conferido com `MessageDigest.isEqual` |
 | Cobrança | `POST /pagamentos/cobrancas` | `CobrancaController` → `CriarCobranca` → `GatewayDePagamento` (aqui `GatewaySimulado`) |

@@ -70,7 +70,7 @@ Legenda de "Quem pode": 🌐 público · 👤 `CLIENTE` · 🧾 guest com `X-Gue
 | `PUT` | `/me` | autoriza (CEP + `versaoTextoRegiao`) ou retira o uso da região do perfil; o CEP não é guardado (**novo na 1.9.0**, 11A) | 👤 | `200` | `400 VALIDACAO_INVALIDA`, `401` | [4.4](#44-autenticação-e-conta) |
 | `GET` | `/politica-privacidade` | política de privacidade, texto da caixa de marketing e **texto da caixinha de região**, com a versão vigente (**1.2**) | 🌐 | `200` | — | [4.9](#49-privacidade) |
 | `GET` | `/politica-pagamento` | texto e versão da política (sem cancelamento, remarcação ou estorno) | 🌐 | `200` | — | [4.7](#47-pagamento-100-antecipado) |
-| `POST` | `/agendamentos` | reserva como cliente (`AGUARDANDO_PAGAMENTO`, 3 min); de 1 a 3 serviços em `servicoIds` (**1.15.0**) | 👤 | `201` | `400`, `401`, `403`, `404`, `409 HORARIO_INDISPONIVEL`, `409 CONFLITO_CONCORRENTE`, `422 FORA_DO_EXPEDIENTE`, `422 ANTECEDENCIA_INSUFICIENTE`, `422 SERVICO_INATIVO`, `422 SERVICO_NAO_SOMA`, `422 EQUIPE_SO_COM_AGENDA_CHEIA` (**1.15.0**) | [4.5](#45-agendamentos-do-cliente) |
+| `POST` | `/agendamentos` | reserva como cliente (`AGUARDANDO_PAGAMENTO`, 3 min); de 1 a 4 serviços em `servicoIds` (**1.15.0**; teto de 4 na **1.19.0**) | 👤 | `201` | `400`, `401`, `403`, `404`, `409 HORARIO_INDISPONIVEL`, `409 CONFLITO_CONCORRENTE`, `422 FORA_DO_EXPEDIENTE`, `422 ANTECEDENCIA_INSUFICIENTE`, `422 SERVICO_INATIVO`, `422 SERVICO_NAO_SOMA`, `422 EQUIPE_SO_COM_AGENDA_CHEIA` (**1.15.0**) | [4.5](#45-agendamentos-do-cliente) |
 | `POST` | `/agendamentos/{id}/prorrogacao` | acrescenta tempo ao prazo do Pix só no último minuto; sem corpo (**novo na 1.11.0**, 14A). **1.12.0:** +2 minutos por pedido, até 10 vezes; `X-Idempotency-Key` opcional | 👤 | `201` (`200` na repetição com a mesma chave) | `400 CAMPO_DESCONHECIDO`, `401`, `404` (inclusive de outro dono e reserva manual), `409 CONFLITO_CONCORRENTE`, `422 PRORROGACAO_FORA_DA_JANELA`, `422 PRORROGACAO_ESGOTADA` (**1.12.0**), `422 RESERVA_EXPIRADA`, `422 TRANSICAO_INVALIDA` | [4.5](#45-agendamentos-do-cliente) |
 | `GET` | `/me/agendamentos` | meus agendamentos (paginado) | 👤 | `200` | `401` | [4.5](#45-agendamentos-do-cliente) |
 | `GET` | `/agendamentos/{id}` | um agendamento meu | 👤 | `200` | `401`, `404` (inclusive de outro dono) | [4.5](#45-agendamentos-do-cliente) |
@@ -136,6 +136,8 @@ Legenda de "Quem pode": 🌐 público · 👤 `CLIENTE` · 🧾 guest com `X-Gue
 ## 4. Recursos e payloads
 
 ### 4.1 Catálogo
+
+> **1.19.0 (D245):** cada serviço traz também `categorias` (ex.: `["CABELO","BARBA"]` no Acabamento / sobrancelha) e `grupoExclusivo` (`"CORTE"`, `"BARBA"` ou ausente). O catálogo oficial tem 22 serviços de 60 min; o exemplo abaixo é só o formato.
 
 `GET /servicos` → `200`
 ```json
@@ -439,7 +441,7 @@ Sem e-mail, CPF, WhatsApp nem observação; `Cache-Control: no-store`; nunca em 
 
 **Fonte das regras:** as telas finais de 07/12/2026 ([`frontend/design/telas-versao-final/`](../../frontend/design/telas-versao-final/README.md)), que pela D234 são a referência oficial: o contrato segue cada tela e dá caminho na API a toda funcionalidade que elas mostram. A D235 está **aceita**, decidida pela arquitetura com base nas telas finais (D234); o ADR 0016 traz as cinco escolhas e o ponto aberto.
 
-**1. Até 3 serviços por reserva.**
+**1. Até 3 serviços por reserva** (**4 desde a 1.19.0**, D245; um corte e uma barba principal por horário, `SERVICOS_INCOMPATIVEIS`).
 - `AgendamentoRequest` (cliente e visitante) e `ReservaManualRequest` (painel) ganham `servicoIds`: lista de 1 a 3 `uuid`, sem repetir. `servicoId` fica `deprecated` (sai na próxima versão maior). Os dois são opcionais e **mutuamente exclusivos, com exatamente um obrigatório** (`oneOf` no schema): os dois juntos, nenhum, lista vazia, mais de 3 ou serviço repetido é `400 VALIDACAO_INVALIDA`, com `errors[].field = servicoIds`. Quem manda só `servicoId` continua funcionando.
 - `GET /disponibilidade` aceita `servicoIds` (separados por vírgula) no lugar de `servicoId`, com a mesma exclusividade.
 - A reserva ocupa **horas seguidas**: a soma das `duracaoMin`, a partir do `inicio`. Custa a soma dos `precoCentavos`. A resposta traz `servicos[]` (`ServicoDaReserva`: nome, duração e preço **como estavam na hora de reservar**), `duracaoMin` e `precoCentavos` somados; `fim` = `inicio` + `duracaoMin`. O `servico` antigo fica `deprecated` e é o **primeiro** da lista. Onde o contrato mostra só o nome (`servico: string` do painel, do "meus dados" e do aviso), vêm os nomes na ordem da reserva, separados por ` + `.
@@ -593,6 +595,7 @@ O cliente decide pelo `status` e pelo `code`, nunca pelo texto. O `type` aponta 
 | 422 | <a id="reserva_expirada"></a>`RESERVA_EXPIRADA` | cobrança de reserva vencida | Reserva expirada |
 | 422 | <a id="servico_inativo"></a>`SERVICO_INATIVO` | serviço ou barbeiro inativo | Serviço indisponível |
 | 422 | <a id="servico_nao_soma"></a>`SERVICO_NAO_SOMA` | **1.15.0 (D235):** lista de 2 ou 3 serviços em que algum tem `somaComOutro = false`; lista de 1 serviço nunca dá este erro. Em `GET /disponibilidade`, `POST /agendamentos`, `POST /agendamentos/guest` e `POST /admin/agendamentos` | Serviço não soma com outro |
+| 422 | <a id="servicos_incompativeis"></a>`SERVICOS_INCOMPATIVEIS` | **1.19.0 (D245):** a lista tem dois serviços do grupo `CORTE`, ou dois do grupo `BARBA`. O `detail` diz qual: "Escolha só um corte por horário…" ou "…só um serviço de barba principal por horário…". Os demais serviços somam. Também em `GET /disponibilidade` | Serviços incompatíveis |
 | 422 | <a id="equipe_so_com_agenda_cheia"></a>`EQUIPE_SO_COM_AGENDA_CHEIA` | **1.15.0 (D235):** reserva **pública** (`POST /agendamentos` e `/agendamentos/guest`) com barbeiro que não é dono, em dia em que o dono ainda tem horário livre para a duração pedida. Nunca no `GET /disponibilidade` nem na reserva manual | Equipe ainda não liberada |
 | 422 | <a id="idempotencia_conflito"></a>`IDEMPOTENCIA_CONFLITO` | mesma chave com corpo diferente | Chave de idempotência já usada |
 | 422 | <a id="jornada_sobreposta"></a>`JORNADA_SOBREPOSTA` | intervalos da jornada se sobrepõem | Jornada inválida |
@@ -623,6 +626,7 @@ Além do lint do Redocly e do `ContratoExemplosDeErroTest`, o job **"Quebras do 
 
 | Versão | Data | Mudança | Quebra o front? |
 |---|---|---|---|
+| 1.19.0 | 2026-12-19 | **Serviços combináveis e catálogo de 22 (D245, Fatia 27, migration V22):** `Servico` e `ServicoAdmin` ganham `categorias` (1 a 3 de `CABELO`, `BARBA`, `TRATAMENTOS`; só navegação) e `grupoExclusivo` (`CORTE`, `BARBA` ou ausente; no máximo um de cada por reserva). `ServicoRequest` aceita os dois (`NENHUM` tira do grupo; ausente mantém). Novo `422 SERVICOS_INCOMPATIVEIS`. O teto de serviços por reserva passa de 3 para 4 (`maxItems` 4). Mudança **compatível**: campos novos opcionais na resposta e limite mais largo. | 
 | 1.18.0 | 2026-12-18 | **Leitura do convite (D243, Fatia 25G-6):** rota nova `GET /auth/convite?codigo=` (`ConviteConsulta`: só `nomeExibicao`). Pública, `Cache-Control: no-store`. Devolve o nome copiado na emissão e não consome o convite. Inexistente, vencido, usado ou revogado: o mesmo `422 CONVITE_INVALIDO`. Limite de 10 por hora por IP, numa chave à parte da do `POST`. Sem código de erro novo e sem mudança no `POST`. | não (só acrescenta rota) |
 | 1.17.0 | 2026-12-18 | **Próximo horário livre do dono (D242, Fatia 25G-5):** rota nova `GET /disponibilidade/proximo` (`ProximoHorarioLivre`: `fuso`, `horario`, `duracaoMin`, `servicoId`, `barbeiroId`, `nomeExibicao`). Pública, sem parâmetro, sempre `200`, `Cache-Control: no-store`. O chip das telas A01 e B01 numa chamada só. Sem código de erro novo e sem mudança nas rotas que já existiam. | não (só acrescenta rota) |
 | 1.16.0 | 2026-12-18 | **Código curto da reserva (D238, Fatia 25G-1):** `Agendamento.codigoCurto` (`K7Q-29M`, 3 + hífen + 3, sem I, L, O, U), obrigatório na resposta, herdado por `AgendamentoGuest` e `AgendamentoAdmin`. Referência humana; o `tokenGuest` continua o segredo do visitante. Sem rota nova e sem código de erro novo. | não (só acrescenta campo de resposta) |

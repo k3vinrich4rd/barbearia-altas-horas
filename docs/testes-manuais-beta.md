@@ -84,7 +84,7 @@ A ordem das seções é fixa. Os códigos A01–A08 são as telas do computador 
 - Título **Seu horário com o Eduardo,** *garantido.*
 - Texto: "Escolha o serviço, veja os horários livres e pague na hora, por Pix ou cartão, com conta ou sem cadastro. Pagou, o horário é seu."
 - Botão branco **Agendar sem cadastro** (vai para `/agendar`) e, se a agenda tiver WhatsApp do Eduardo, o botão de contorno **Combinar pelo WhatsApp**. Sem número vindo da agenda, esse botão não aparece.
-- Três fatos: **Ter a sáb** 7h às 20h · **60 min** por atendimento · **Pix ou cartão** confirmação na hora.
+- Três fatos: **Ter a sáb** 7h às 22h · último horário às 21h · **60 min** por atendimento · **Pix ou cartão** confirmação na hora.
 - Foto da porta com o selo **Est. 1997 Osasco** e a faixa xadrez no fim do bloco.
 - Não há a linha "Próximo horário livre" neste topo. O próximo horário livre aparece depois, na tela de agendar.
 
@@ -114,18 +114,37 @@ O caminho deste roteiro é o **ii**. O **iii** fica para o [passo 9](#9-horário
 
 Os nomes e os preços vêm da agenda. No catálogo que entrou com o beta (e que o painel pode ter alterado depois), a tabela mostra, nesta ordem:
 
-| Serviço na agenda | Duração | Na tabela | No Pix |
+| Serviço na agenda | Duração | Na tabela | Regra |
 |---|---|---|---|
-| Corte Clássico / Social | 60 min | R$ 45 | R$ 45,00 |
-| Barba Completa / Desenhada | 60 min | R$ 30 | R$ 30,00 |
-| Corte Degradê / Fade / Navalhado | 60 min | R$ 55 | R$ 55,00 |
-| Acabamento (pezinho) / Sobrancelha | 60 min | R$ 20 | R$ 20,00 |
-| Corte Moderno / Visagismo (tesoura) | 60 min | R$ 60 | R$ 60,00 |
-| Descoloração / Platinado (química) | 60 min | R$ 80 | R$ 80,00 |
+| **Cabelo** (subtítulo na tabela) | | | |
+| Corte clássico / social | 60 min | R$ 45 | um corte por horário |
+| Degradê / fade / navalhado | 60 min | R$ 55 | um corte por horário |
+| Moderno / visagismo | 60 min | R$ 60 | um corte por horário (agora soma com os outros serviços) |
+| Corte na tesoura | 60 min | R$ 60 | um corte por horário |
+| Corte na máquina | 60 min | R$ 40 | um corte por horário |
+| Cabeça raspada na navalha | 60 min | R$ 45 | um corte por horário |
+| Corte infantil (até 12 anos) | 60 min | R$ 40 | um corte por horário |
+| Desenho / risco no cabelo | 60 min | R$ 20 | soma com tudo |
+| Penteado / finalização | 60 min | R$ 35 | soma com tudo |
+| Penteado para evento (noivo, formatura) | 60 min | R$ 60 | soma com tudo |
+| Lavagem e massagem capilar | 60 min | R$ 30 | soma com tudo |
+| Acabamento / sobrancelha | 60 min | R$ 40 | soma com tudo; aparece também em Barba ("também em Barba") |
+| **Barba** | | | |
+| Barba completa / desenhada | 60 min | R$ 40 | uma barba principal por horário |
+| Barboterapia (toalha quente) | 60 min | R$ 60 | uma barba principal por horário |
+| Contorno de barba | 60 min | R$ 30 | uma barba principal por horário |
+| Pigmentação de barba | 60 min | R$ 50 | soma com tudo |
+| Hidratação de barba | 60 min | R$ 40 | soma com tudo |
+| **Tratamentos** | | | |
+| Hidratação capilar | 60 min | R$ 45 | soma com tudo |
+| Pigmentação de cabelo | 60 min | R$ 50 | soma com tudo |
+| Luzes / reflexo | 60 min | R$ 100 | soma com tudo |
+| Descoloração / platinado | 60 min | R$ 80 | soma com tudo |
+| Selagem / relaxamento | 60 min | R$ 90 | soma com tudo |
 
 Cada linha tem o link **Agendar**, que abre `/agendar` já com aquele serviço. Enquanto a agenda responde, pode aparecer "Abrindo a agenda do Eduardo… os horários aparecem em instantes."
 
-**Confira:** seis linhas, cada uma com nome, 60 min e preço sem os centavos `,00`. Se a tela mostrar outro preço, vale a tela: o Eduardo muda isso no painel, sem deploy.
+**Confira:** 22 linhas em três grupos (Cabelo 12, Barba 5, Tratamentos 5), cada uma com nome, 60 min e preço sem os centavos `,00`. Se a tela mostrar outro preço, vale a tela: o Eduardo muda isso no painel, sem deploy.
 
 ### A05 / B05 · O salão
 
@@ -144,7 +163,7 @@ Faixa de quatro itens: **Pix em 3 minutos** e mais tempo, se precisar · **Pagou
 **Confira**
 
 - Endereço: Rua São Judas Tadeu, 313 · Jardim Bonança · Osasco · SP.
-- Horário: terça a sábado, 7h às 20h · almoço 12h às 13h · domingo e segunda fechado.
+- Horário: terça a sábado, 7h às 22h (último horário às 21h) · almoço 12h às 13h · domingo e segunda fechado.
 - Contato: **WhatsApp do Eduardo**, sem o número escrito na página.
 - **Abrir no mapa** (branco) e **Chamar no WhatsApp** (contorno). Não envie a mensagem.
 
@@ -158,18 +177,18 @@ Rótulo **Sua vez**. Título **Marque agora.** *Leva menos de um minuto.* Botõe
 
 1. Clique em **Agendar sem cadastro** (no topo, no cartão ii ou na chamada final).
 2. A página `/agendar` abre com o sobretítulo **Agenda · Eduardo Candido**, o passo **1 · Horário** marcado e o título **Escolha o serviço e o horário**. O texto logo abaixo diz: "Sem cadastro: só nome, e-mail e WhatsApp no próximo passo."
-3. Em **Serviços**, marque **Corte Clássico / Social** (60 min · R$ 45,00). No celular, o serviço escolhido vira um cartão com **Trocar**. No computador, a lista começa com três serviços e **+ Ver todos os serviços** abre o resto.
-4. Opcional, se quiser ver a soma: **+ Adicionar outro serviço**. Dá para somar até 3. Cada um ocupa horas seguidas. Corte clássico + barba completa, com os preços do catálogo, fica 2 horas e R$ 75. Para este roteiro, siga só com o corte.
+3. Em **Serviços**, marque **Corte Clássico / Social** (60 min · R$ 45,00). No celular, o serviço escolhido vira um cartão com **Trocar**. No computador, a lista começa com três serviços e **+ Ver todos os serviços** abre o resto. Acima da lista há as abas **Todos · Cabelo · Barba · Tratamentos** (setas, Home e End mudam de aba; o Acabamento / sobrancelha está em Cabelo e em Barba; o que você marcou continua à vista em qualquer aba).
+4. Opcional, se quiser ver a soma: **+ Adicionar outro serviço**. Dá para somar até **4**. Cada um ocupa horas seguidas. Regra: **só um corte por horário** e **só um serviço de barba principal** (Barba completa, Barboterapia ou Contorno); marcado um, os outros do mesmo grupo ficam desligados com o motivo escrito. O resto soma. Corte clássico + barba completa fica 2 horas e R$ 85. Exemplo de 4 serviços: Descoloração + Corte clássico + Barba completa + Acabamento / sobrancelha = 4 horas e **R$ 205**; o 5º fica desligado. Para este roteiro, siga só com o corte.
 5. Em **Próximo dia livre**, escolha um dia de terça a sábado que ainda tenha vaga. O primeiro dia com horário pode já vir marcado. Há também o botão **Próximo livre:** com o dia e a hora.
 6. Em **Horários de …**, escolha uma hora cheia que esteja livre.
 
 **Confira**
 
 - Domingo e segunda não oferecem hora. O texto de dia fechado é "Fechado nesse dia. Veja o próximo dia com horário." e, no toque, "Fechado aos domingos e segundas."
-- As horas livres são 07:00, 08:00, 09:00, 10:00 e 11:00 de manhã e, depois do almoço, 13:00, 14:00, 15:00, 16:00, 17:00, 18:00 e 19:00. Não existe horário :30. O último começo é 19:00 porque o expediente vai até 20h e o serviço dura 60 min.
+- As horas livres são 07:00, 08:00, 09:00, 10:00 e 11:00 de manhã e, depois do almoço, 13:00, 14:00, 15:00, 16:00, 17:00, 18:00, 19:00, 20:00 e 21:00. Não existe horário :30. O último começo é 21:00 porque o expediente vai até 22h e o serviço dura 60 min. A **Noite** é 18:00, 19:00, 20:00 e 21:00.
 - Os horários ficam em **Manhã**, **Tarde** e **Noite**, debaixo do nome **Eduardo Candido**, com a contagem "N horários livres". Entre o primeiro e o último horário livre, um buraco (hora ocupada) aparece como chip desligado; o leitor de tela diz "indisponível". O almoço não é um chip de 12:00: entra a faixa **Fechado · 12h às 13h**.
 - Hora já passada no dia de hoje não aparece. O campo **Outro dia** escolhe uma data fora da fila. O calendário não passa da data-limite (365 dias à frente, salvo o painel tenha mudado).
-- **Continuar** só habilita com serviço e horário. O resumo **Seu agendamento** mostra serviço, duração (1 hora), **Eduardo Candido**, o dia e a hora, e o total **R$ 45**.
+- **Continuar** só habilita com serviço e horário. Desabilitado, ele é branco com borda preta tracejada e texto preto (legível), com o cursor de "não pode"; os outros botões desabilitados seguem o mesmo padrão. O resumo **Seu agendamento** mostra serviço, duração (1 hora), **Eduardo Candido**, o dia e a hora, e o total **R$ 45**.
 - Se o dia do Eduardo estiver completo e houver equipe, aparece "Os horários do Eduardo neste dia já estão completos", o próximo horário dele e a faixa **Ou …, com a equipe**. Sem o dia cheio, a equipe não aparece. Para este roteiro, marque com o Eduardo.
 - Se outra pessoa pegar a mesma hora no meio do caminho, a volta mostra: "Alguém pegou esse horário agorinha. Escolha outro logo abaixo."
 

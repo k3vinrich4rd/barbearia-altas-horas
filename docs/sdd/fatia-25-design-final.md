@@ -425,6 +425,36 @@ As telas A01 e B01 escrevem "● Próximo horário livre: **terça, 15/12, às 1
 | A263 | Chave desligada | Com `app.agenda.equipe-so-com-agenda-cheia=false` e o dono livre: `equipeLiberada` verdadeiro, a equipe aparece, `proximoHorarioDoDono` nulo, `dono` da disponibilidade falso e `GET /barbeiros` continua com `dono` verdadeiro. Cliente e visitante reservam com a equipe (`201`). | `EquipeRegraDesligadaIT` |
 | A264 | Contrato 1.18.0 | A versão continua `1.18.0`. `equipeLiberada` e `proximoHorarioDoDono` seguem obrigatórios em `Disponibilidade`; as descrições falam em “neste dia” e em “depois deste dia”. `EQUIPE_SO_COM_AGENDA_CHEIA` segue no enum. A grade do dia diz que a regra não vale nela. `GET /disponibilidade/proximo` continua. Sem código de erro novo. | `EquipeDiaCheioContratoTest` |
 
+### 27 · Serviços combináveis, 22 serviços, até 4 por horário e expediente até as 22h (D245) · 19/12/2026
+
+**Base:** `fix/d01-nome-acessivel-ordem` (PR empilhada). **Migration V22.** Pedido do dono: "todo serviço pode somar com outro quando faz sentido"; mais serviços de barbearia de alto padrão, com abas por categoria; "Continuar" desabilitado legível; noite até as 21:00. O visual continua preto e branco (o dourado foi reprovado; nenhuma cor nova).
+
+**Regras**
+- **Dois campos por serviço.** `categorias` (de 1 a 3 de CABELO, BARBA e TRATAMENTOS) só serve à navegação: abas do agendar e grupos da tabela de preços. `grupoExclusivo` (CORTE, BARBA ou nenhum) é a regra de sentido: no máximo **um serviço de cada grupo por horário**. O resto soma livremente.
+- **Limite:** de 3 para **4 serviços** por horário (4 horas).
+- **Catálogo (22, 60 min cada, todos somam):** Cabelo, 12: Corte clássico 45, Degradê 55, Moderno 60, Corte na tesoura 60, Corte na máquina 40, Cabeça raspada na navalha 45, Corte infantil 40 (todos CORTE), Desenho/risco 20, Penteado 35, Penteado para evento 60, Lavagem e massagem 30 e Acabamento/sobrancelha 40 (também em Barba). Barba, 5 (+ Acabamento): Barba completa 40 e Barboterapia 60 e Contorno 30 (BARBA), Pigmentação de barba 50, Hidratação de barba 40. Tratamentos, 5: Hidratação capilar 45, Pigmentação de cabelo 50, Luzes 100, Descoloração 80, Selagem 90. Limpeza de pele e depilação ficam de fora (o Eduardo não faz). Nomes e preços iniciais: ele edita no painel.
+- **Exemplo:** Descoloração 80 + Corte clássico 45 + Barba completa 40 + Acabamento 40 = **4 h e R$ 205**. Corte + barba = R$ 85.
+- **Expediente até as 22h:** terça a sábado 7h às 12h e 13h às 22h; o **último horário começa às 21:00** porque o serviço dura 60 min. "Noite" = 18:00, 19:00, 20:00 e 21:00.
+- **"Continuar" desabilitado:** fundo branco, borda preta tracejada de 2 px, texto preto (contraste acima de 4,5:1), cursor not-allowed, sem hover. Todo botão desabilitado do site e do painel segue o mesmo padrão (sem opacidade nem texto apagado).
+
+| # | Onde | Critério | Teste |
+|---|---|---|---|
+| A279 | V22, Moderno | O Moderno / visagismo passa a somar com outro serviço (`soma_com_outro = true`). | `V22MigracaoIT` |
+| A280 | Reserva, regra de sentido | Dois cortes, ou duas barbas principais, na mesma reserva → 422 `SERVICOS_INCOMPATIVEIS` (problem+json em português, uma mensagem para corte e outra para barba); a disponibilidade segue a mesma regra. | `CombosIT` |
+| A281 | Reserva, 4 serviços | Descoloração + Corte clássico + Barba completa + Acabamento = 201, 240 min, R$ 205, ordem 1 a 4; corte + barba + pigmentação de barba somam 180 min; 5 serviços → 400. | `CombosIT` |
+| A282 | Categorias e grupos | A V22 grava `categorias` e `grupo_exclusivo` dos 22 serviços (cortes: 7; barbas principais: 3; Acabamento em Cabelo e Barba) e `GET /servicos` expõe os dois campos. | `V22MigracaoIT` · `CombosIT` |
+| A283 | V22, catálogo | A V22 cria os 16 serviços novos com os preços combinados, ajusta só o que ainda tem o preço antigo (Barba 30→40, Acabamento 20→40) e rodada de novo não duplica nada. | `V22MigracaoIT` |
+| A284 | V22, jornada | A jornada que terminava às 20:00 passa a terminar às 22:00; jornada personalizada fica como está. | `V22MigracaoIT` |
+| A285 | Painel, cadastro (API) | `POST` e `PUT /admin/servicos` aceitam `categorias` (1 a 3) e `grupoExclusivo` (NENHUM tira do grupo); ausentes ficam como estão; categoria desconhecida ou lista vazia → 400. | `ServicoAdminIT` |
+| A286 | A04 e D01, ordem e tabela | A ordem do cardápio tem os 22 serviços por categoria; a tabela de preços da home é agrupada em Cabelo, Barba e Tratamentos, e o Acabamento aparece uma vez, em Cabelo, com "também em Barba". | `combos-27.test.tsx` |
+| A287 | D01, celular e WhatsApp, abas | A escolha de serviço tem abas Todos, Cabelo, Barba e Tratamentos (tablist, setas, Home e End); o Acabamento está em Cabelo e em Barba; os serviços marcados ficam à vista em qualquer aba; no celular e no modo WhatsApp as abas também existem. | `combos-27.test.tsx` |
+| A288 | D01 e somar, regra de sentido | Marcado um corte, os outros cortes ficam desligados com "Só um corte por horário"; marcada uma barba principal, as outras com "Só um serviço de barba principal por horário"; a nota liga ao campo por `aria-describedby`; o resto soma. | `combos-27.test.tsx` |
+| A289 | D01, 4 serviços | Descoloração + Corte clássico + Barba completa + Acabamento = 4 horas e R$ 205 no resumo; o 5º serviço fica desligado. | `combos-27.test.tsx` |
+| A290 | Botões desabilitados | "Continuar" desabilitado é branco com borda preta tracejada de 2 px e texto preto (contraste de pelo menos 4,5:1), cursor not-allowed e sem hover; o habilitado não muda; nenhuma regra `:disabled` do site ou do painel usa opacidade ou texto apagado. | `combos-27.test.tsx` |
+| A291 | Expediente até as 22h | A noite vai de 18:00 a 21:00; Onde estamos e os dados estruturados dizem "7h às 22h", com "último horário às 21h". | `combos-27.test.tsx` |
+| A292 | Painel, cadastro de serviço | Novo serviço e Editar têm as categorias (sempre uma marcada) e a Regra de sentido; o POST leva `categorias` e `grupoExclusivo`. | `painel-combos-27.test.tsx` |
+| A293 | Painel, Agendar cliente | Agendar cliente aceita até 4 serviços e segue a regra de sentido (o outro corte fica desligado, com a nota). | `painel-combos-27.test.tsx` |
+
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.
 - A guarda de montado do `Sessao.tsx` e o teste de regressão dela (sem mudança).
