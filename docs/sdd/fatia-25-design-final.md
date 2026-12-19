@@ -262,6 +262,10 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 | A271 | Computador (D01 a D08) | A 960 px ou mais o cartão lateral é reto e sem fundo, o contador do Pix usa a fonte do corpo e o sobretítulo fica só para o leitor de tela. | `fidelidade-agendar.test.tsx` |
 | A272 | Site (A05 a A08, B02 a B08) | As fotos do salão são retas, com moldura fina, e a legenda é translúcida sobre a foto. | `fidelidade-agendar.test.tsx` |
 | A273 | LCP da home | O que a home não precisa para o primeiro quadro só é pedido depois do evento `load`: a foto do herói e o logo (`ImagemApos`: no HTML com alt, mas `display: none` e uma caixa do mesmo tamanho no lugar), a lista de serviços, o número do WhatsApp e a sessão (só na home). O título é o LCP e o Lighthouse do CI fica abaixo de 2700 ms. | `fidelidade-agendar.test.tsx` |
+| A274 | C03: Adicionar serviço | Os serviços escolhidos vêm primeiro na lista, na ordem da escolha; "Quanto tempo ocupa" mostra o total de cada etapa (1 h, 2 h, 3 h) com a combinação atual marcada (✓) e sem quebrar o preço; a linha do WhatsApp fica dentro do painel, depois do bloco, abaixo de uma linha tracejada. | `fidelidade-agendar-2.test.tsx` |
+| A275 | D01: serviços com caixa de marcar | A 60 rem ou mais os serviços são cartões com caixa de marcar (`role="group"`), três por linha, até 3 marcados; "Não soma com outro serviço" fica sozinho (marcar troca a seleção); o último marcado não sai; não há "Adicionar outro serviço". No celular continua a seleção única. | `fidelidade-agendar-2.test.tsx` |
+| A276 | D04: Copiar código Pix | No computador o botão fica na coluna do QR, embaixo do código; no celular continua no cartão lateral (barra fixa). Só um botão por vez na árvore. | `fidelidade-agendar-2.test.tsx` |
+| A277 | C04: próximo horário | No dia cheio do Eduardo o próximo horário dele fica dentro do cartão, o botão "Agendar com o Eduardo na terça" logo abaixo e a equipe depois; a conferência com o PDF usa essa resposta. | `fidelidade-agendar-2.test.tsx` |
 
 ### 25G-1 · Código curto da reserva (C09, D06) · backend · 18/12/2026
 

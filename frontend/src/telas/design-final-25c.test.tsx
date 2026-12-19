@@ -212,13 +212,13 @@ describe("Fatia 25C-1: /agendar no computador (D01)", () => {
     ]);
     await waitFor(() => expect(within(fila).getByRole("radio", { name: "ter 15 dez" })).toBeChecked());
 
-    // a lista de serviços (3 de início) com o escolhido marcado, e "+ Ver todos os serviços" abre os demais
-    const lista = await screen.findByRole("radiogroup", { name: "Serviços" });
-    expect(within(lista).getAllByRole("radio")).toHaveLength(3);
-    expect(within(lista).getByRole("radio", { name: new RegExp(CORTE.nome.replace(/[()/]/g, "\\$&")) })).toBeChecked();
+    // a lista de serviços (3 de início, cartões com caixa de marcar: D01) com o escolhido marcado, e "+ Ver todos os serviços" abre os demais
+    const lista = await screen.findByRole("group", { name: "Serviços" });
+    expect(within(lista).getAllByRole("checkbox")).toHaveLength(3);
+    expect(within(lista).getByRole("checkbox", { name: new RegExp(CORTE.nome.replace(/[()/]/g, "\\$&")) })).toBeChecked();
     expect(screen.queryByRole("button", { name: "Trocar" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "+ Ver todos os serviços" }));
-    expect(within(lista).getAllByRole("radio")).toHaveLength(5);
+    expect(within(lista).getAllByRole("checkbox")).toHaveLength(5);
     expect(screen.queryByRole("button", { name: "+ Ver todos os serviços" })).toBeNull();
 
     // a linha do WhatsApp do Eduardo

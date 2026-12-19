@@ -614,6 +614,16 @@
     font-size: var(--medida-nome-app);
   }
 
+  /* nome longo quebra na esquerda; "2 h · R$ 75" nunca parte no meio */
+  main[data-fluxo] .quanto-tempo li > span:first-child {
+    min-width: 0;
+  }
+
+  main[data-fluxo] .quanto-tempo li > span:last-child {
+    flex: none;
+    white-space: nowrap;
+  }
+
   main[data-fluxo] .painel-somar .linha-whatsapp {
     margin-block: var(--space-6) var(--space-6);
     padding-block-start: var(--space-4);
@@ -1325,5 +1335,94 @@ main[data-fluxo] h1:focus-visible {
 
   main[data-fluxo] .pix-tela {
     align-items: start;
+  }
+}
+
+/* ---- D01: no computador os serviços são cartões com caixa de marcar (até 3), três por linha ---- */
+@media (min-width: 60rem) {
+  main[data-fluxo] .opcoes-multi {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao {
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--medida-cartao-app);
+    border: var(--traco-1) solid var(--borda);
+    border-radius: 0;
+    background: transparent;
+    color: var(--texto);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao:has(input:checked) {
+    border: var(--traco-2) solid var(--texto);
+    padding: calc(var(--medida-cartao-app) - var(--traco-1));
+    background: transparent;
+    color: var(--texto);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao[data-desabilitado="true"]:not(:has(input:checked)) {
+    border-style: dashed;
+    color: var(--texto-suave);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao input {
+    appearance: none;
+    order: 2;
+    display: grid;
+    place-content: center;
+    flex: none;
+    width: var(--medida-caixa-app);
+    height: var(--medida-caixa-app);
+    margin: 0;
+    border: var(--traco-1) solid var(--borda-forte);
+    border-radius: var(--radius-xs);
+    background: transparent;
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao input:checked {
+    border-color: var(--texto);
+    background: var(--texto);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao input:checked::after {
+    content: "✓";
+    color: var(--fundo);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao:focus-within {
+    outline: var(--traco-2) solid var(--foco);
+    outline-offset: var(--traco-2);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao > span {
+    flex: 1;
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao strong {
+    font-size: var(--medida-nome-app);
+    font-weight: var(--tipo-corpo-peso);
+  }
+
+  main[data-fluxo] .opcoes-multi .hora,
+  main[data-fluxo] .opcoes-multi .preco,
+  main[data-fluxo] .opcoes-multi .nota {
+    color: var(--texto-suave);
+    font-family: var(--font-sans);
+    font-size: var(--tipo-legenda-tamanho);
+    font-weight: var(--tipo-corpo-peso);
+  }
+}
+
+/* ---- D04: "Copiar código Pix" na coluna do QR, embaixo do código, reto e do tamanho do texto ---- */
+@media (min-width: 60rem) {
+  main[data-fluxo] .pix-detalhes > .botao {
+    justify-self: start;
+    width: auto;
+    border-radius: 0;
   }
 }

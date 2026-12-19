@@ -49,6 +49,7 @@ const equipe = (url) => {
   return {
     ...base,
     equipeLiberada: true,
+    proximoHorarioDoDono: "2026-12-22T08:00:00-03:00", // o cartão do Eduardo (dia cheio) traz o próximo horário dele (C04)
     barbeiros: [
       { ...base.barbeiros[0], horarios: [] },
       { ...RAFAEL, horarios: ["09", "11", "15"].map((h) => `${data}T${h}:00:00-03:00`) },
@@ -100,7 +101,7 @@ const meus = (sessao = "cliente") => ({
 export const AGENDAR = [
   C("C01", "/", V, { paginaInteira: false }),
   C("C02", `/agendar?${um}&${dia}`, V, { preparar: horario("10:00") }),
-  C("C03", `/agendar?${um}&${dia}`, V, { preparar: async (p) => { await clicarTexto(/Adicionar outro serviço/)(p); await p.getByRole("checkbox", { name: /Barba/ }).check(); } }),
+  C("C03", `/agendar?${um}&${dia}`, V, { rolar: process.env.ROLAR_C03, preparar: async (p) => { await clicarTexto(/Adicionar outro serviço/)(p); await p.getByRole("checkbox", { name: /Barba/ }).check(); } }),
   C("C04", `/agendar?${um}&data=2026-12-19`, ligarCom("visitante", sabado), { rolar: ".equipe-do-dia" }),
   C("C05", `/agendar/dados?${um}&barbeiroId=${DONO.id}&inicio=2026-12-15T10:00:00-03:00`, V, { preparar: dados }),
   C("C06", `/agendar/pagamento/${R}`, pagar(reserva(), 4500)),

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { API_URL } from "./apoio";
+import { API_URL, primeiroServicoDaLista } from "./apoio";
 
 // Fatia 25C-1 (D-25C-4, D-25C-8): /agendar como nas telas C02 (390 px) e D01 (1440 px) do design final de 07/12/2026.
 const CELULAR = { width: 390, height: 844 };
@@ -121,7 +121,7 @@ test("A40: a 390 px, passos, cartão do serviço com Trocar, 4 dias livres e hor
   await page.goto("/agendar");
   // sem serviço escolhido, a lista; escolhido, o cartão toma o lugar dela
   await page.locator("label.opcao").first().waitFor({ timeout: 90_000 });
-  await page.getByRole("radio").first().click();
+  await primeiroServicoDaLista(page).click();
 
   const passos = page.getByRole("navigation", { name: "Etapas do agendamento" }).getByRole("listitem");
   await expect(passos).toHaveText([/1 · Horário/, /2 · Pagamento/, /3 · Confirmação/]);
@@ -161,11 +161,12 @@ test("A42: a 1440 px, fila de 8 dias, lista de serviços com + Ver todos os serv
   await expect(dias).toHaveCount(8);
   await expect(dias.first()).toBeChecked();
 
-  const lista = page.getByRole("radiogroup", { name: "Serviços" });
-  await expect(lista.getByRole("radio")).toHaveCount(3);
-  await expect(lista.getByRole("radio", { checked: true })).toHaveCount(1);
+  // D01: cartões com caixa de marcar (multisseleção até 3)
+  const lista = page.getByRole("group", { name: "Serviços" });
+  await expect(lista.getByRole("checkbox")).toHaveCount(3);
+  await expect(lista.getByRole("checkbox", { checked: true })).toHaveCount(1);
   await page.getByRole("button", { name: "+ Ver todos os serviços" }).click();
-  expect(await lista.getByRole("radio").count()).toBeGreaterThan(3);
+  expect(await lista.getByRole("checkbox").count()).toBeGreaterThan(3);
 
   const link = page.getByRole("link", { name: /^Pergunte ao \S+ no WhatsApp/ });
   await expect(link).toBeVisible();

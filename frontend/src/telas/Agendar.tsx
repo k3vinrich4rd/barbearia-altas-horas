@@ -472,6 +472,16 @@ export function Agendar() {
     });
     setTrocando(false);
   }
+  /** D01 (computador): cartões com caixa de marcar. Até 3; quem "não soma com outro serviço" fica sozinho; sempre sobra um. */
+  function alternarNaLista(id: string) {
+    const noCatalogo = (x: string) => servicos.dados?.find((s) => s.id === x);
+    setIdsEscolhidos((atual) => {
+      if (atual.includes(id)) return atual.length > 1 ? atual.filter((x) => x !== id) : atual;
+      if (noCatalogo(id)?.somaComOutro === false) return [id];
+      const base = atual.filter((x) => noCatalogo(x)?.somaComOutro !== false);
+      return base.length < MAXIMO_DE_SERVICOS ? [...base, id] : atual;
+    });
+  }
   function alternarAdicional(id: string) {
     setIdsEscolhidos((atual) =>
       atual.includes(id) ? atual.filter((x) => x !== id) : atual.length < MAXIMO_DE_SERVICOS ? [...atual, id] : atual,
@@ -569,9 +579,12 @@ export function Agendar() {
   const servicosDaLista =
     computador && !modoWhatsapp && !todosOsServicos && lista.length > SERVICOS_NO_COMPUTADOR
       ? (() => {
-          const primeiros = lista.slice(0, SERVICOS_NO_COMPUTADOR);
-          const marcado = lista.find((s) => s.id === servicoId);
-          return marcado && !primeiros.includes(marcado) ? [...primeiros.slice(0, -1), marcado] : primeiros;
+          // D01: todos os marcados ficam à vista (no lugar dos últimos da lista) e a ordem continua a do catálogo
+          const marcados = lista.filter((s) => idsEscolhidos.includes(s.id));
+          const outros = lista.filter((s) => !idsEscolhidos.includes(s.id));
+          const vagas = Math.max(SERVICOS_NO_COMPUTADOR, marcados.length);
+          const visiveis = new Set([...marcados, ...outros.slice(0, vagas - marcados.length)]);
+          return lista.filter((s) => visiveis.has(s));
         })()
       : lista;
   const faltaVerTodos = computador && !modoWhatsapp && !todosOsServicos && lista.length > SERVICOS_NO_COMPUTADOR;
@@ -694,27 +707,68 @@ export function Agendar() {
                   </div>
                 ) : (
                   <>
-                    <div role="radiogroup" aria-labelledby="passo-servico" className="lista opcoes">
-                      {servicosDaLista.map((s) => (
-                        <label key={s.id} className="opcao">
-                          <input
-                            type="radio"
-                            name="servico"
-                            value={s.id}
-                            checked={servicoId === s.id}
-                            onChange={() => escolherServico(s.id)}
-                            // o rádio já marcado não dispara onChange: clicar nele fecha a lista (quem quis manter o serviço)
-                            onClick={() => servicoId === s.id && escolherServico(s.id)}
-                          />
-                          <span>
-                            <strong>{s.nome}</strong>
-                            <br />
-                            <span className="hora">{s.duracaoMin} min</span> ·{" "}
-                            <span className="preco">{formatarPreco(s)}</span>
-                          </span>
-                        </label>
-                      ))}
-                    </div>
+                    {computador && !modoWhatsapp ? (
+                      <div role="group" aria-labelledby="passo-servico" className="lista opcoes opcoes-multi">
+                        {servicosDaLista.map((s) => {
+                          const marcado = idsEscolhidos.includes(s.id);
+                          const principal = s.id === servicoId;
+                          const naoSoma = s.somaComOutro === false;
+                          // 3 marcados: os demais ficam travados, menos os que "não somam" (marcar um deles troca a seleção inteira)
+                          const bloqueado = !marcado && !naoSoma && idsEscolhidos.length >= MAXIMO_DE_SERVICOS;
+                          const adicional = Boolean(servicoId) && !principal && !naoSoma;
+                          const detalhe = adicional ? `+${duracaoEmTexto(s.duracaoMin)}` : duracaoEmTexto(s.duracaoMin);
+                          return (
+                            <label key={s.id} className="opcao" data-desabilitado={bloqueado}>
+                              <input
+                                type="checkbox"
+                                name="servico"
+                                value={s.id}
+                                checked={marcado}
+                                disabled={bloqueado}
+                                aria-describedby={naoSoma ? `motivo-nao-soma-${s.id}` : undefined}
+                                onChange={() => alternarNaLista(s.id)}
+                              />
+                              <span>
+                                <strong>{s.nome}</strong>
+                                <br />
+                                <span className="hora">{detalhe}</span> · <span className="preco">{precoSemCentavos(formatarPreco(s))}</span>
+                                {adicional && <span className="nota"> · adicional</span>}
+                                {naoSoma && (
+                                  <>
+                                    <br />
+                                    <span id={`motivo-nao-soma-${s.id}`} className="nota">
+                                      Não soma com outro serviço
+                                    </span>
+                                  </>
+                                )}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div role="radiogroup" aria-labelledby="passo-servico" className="lista opcoes">
+                        {servicosDaLista.map((s) => (
+                          <label key={s.id} className="opcao">
+                            <input
+                              type="radio"
+                              name="servico"
+                              value={s.id}
+                              checked={servicoId === s.id}
+                              onChange={() => escolherServico(s.id)}
+                              // o rádio já marcado não dispara onChange: clicar nele fecha a lista (quem quis manter o serviço)
+                              onClick={() => servicoId === s.id && escolherServico(s.id)}
+                            />
+                            <span>
+                              <strong>{s.nome}</strong>
+                              <br />
+                              <span className="hora">{s.duracaoMin} min</span> ·{" "}
+                              <span className="preco">{formatarPreco(s)}</span>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
                     {trocando && servico && (
                       <button type="button" className="link-botao" onClick={manterServico}>
                         Manter {servico.nome}
@@ -730,7 +784,7 @@ export function Agendar() {
               }
             </EstadoDaConsulta>
           </div>
-          {!modoWhatsapp && servico && (
+          {!modoWhatsapp && !computador && servico && (
             <div className="servicos-somar">
               {adicionais.length > 0 && (
                 <ul className="servicos-adicionais" aria-label="Serviços adicionais">
@@ -779,7 +833,8 @@ export function Agendar() {
                     {primeiroNomeDoEduardo ?? "Eduardo"}.
                   </p>
                   <div className="lista opcoes">
-                    {catalogo.map((s) => {
+                    {/* C03: os escolhidos vêm primeiro, na ordem da escolha; os outros seguem na ordem do catálogo */}
+                    {[...escolhidos, ...catalogo.filter((s) => !idsEscolhidos.includes(s.id))].map((s) => {
                       const principal = s.id === servicoId;
                       const marcado = idsEscolhidos.includes(s.id);
                       const naoSoma = s.somaComOutro === false && !principal;
