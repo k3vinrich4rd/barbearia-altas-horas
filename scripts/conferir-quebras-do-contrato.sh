@@ -27,7 +27,8 @@ if [ -n "$faltando" ]; then
 fi
 BASE="$(mktemp)"
 trap 'rm -f "$BASE"' EXIT
-git show "$BASE_REF:docs/contrato/openapi.yaml" > "$BASE"
+# BASE_ARQUIVO (só no autoteste): um contrato-base fixo no lugar do da main, para o teste não depender do estado da main.
+if [ -n "${BASE_ARQUIVO:-}" ]; then cp "$BASE_ARQUIVO" "$BASE"; else git show "$BASE_REF:docs/contrato/openapi.yaml" > "$BASE"; fi
 if cmp -s "$BASE" "$CONTRATO"; then
   echo "Aviso: o contrato é igual ao de $BASE_REF (nada a comparar nesta mudança)."
 fi
