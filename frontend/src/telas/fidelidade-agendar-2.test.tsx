@@ -1,14 +1,15 @@
-// Fatia 25, passada de fidelidade do agendamento, parte 2 (critérios A274 a A277): C03, D01, D04 e C04 como no PDF.
+// Fatia 25, passada de fidelidade do agendamento, parte 2 (critérios A274 a A278): C03, D01, D04 e C04 como no PDF.
 // Hoje nos testes é terça 15/12/2026, como nos prints do PDF.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { BARBEIRO, CINCO_SERVICOS } from "@/testes/dados";
+import { BARBEIRO, CINCO_SERVICOS, SEIS_SERVICOS } from "@/testes/dados";
 import { BFF, http, HttpResponse, ligarServidor, servidor } from "@/testes/msw";
 import { definirBusca, zerarNavegacao } from "@/testes/navegacao";
 import { api as apiDoPagamento, montar } from "@/testes/pagamento";
 import { fixarRelogio, renderizar } from "@/testes/render";
+import { ordenarComoOCardapio } from "@/api/ordem-do-cardapio";
 import { Agendar } from "./Agendar";
 
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
@@ -193,5 +194,19 @@ describe("Fatia 25, C04 no celular", () => {
     // a conferência com o PDF usa a mesma resposta (dia cheio do Eduardo com o próximo horário dele)
     const fonte = readFileSync(resolve(__dirname, "../../scripts/fidelidade/telas-agendar.mjs"), "utf8");
     expect(fonte).toContain('proximoHorarioDoDono: "2026-12-22T08:00:00-03:00"');
+  });
+});
+
+describe("Fatia 25, ordem do cardápio", () => {
+  test("A278: os 6 oficiais seguem o cardápio pelo ID fixo, os criados no painel vêm depois em ordem alfabética, sem mudar a entrada", () => {
+    const [corte, degrade, moderno, barba, acabamento, descoloracao] = SEIS_SERVICOS;
+    const novo = (id: string, nome: string) => ({ ...corte, id, nome });
+    const alfabetica = [descoloracao, acabamento, barba, corte, degrade, moderno]; // como a API devolve (ORDER BY nome)
+    const renomeado = { ...barba, nome: "Zé da barba" }; // o nome muda no painel; o ID manda
+    const entrada = [novo("x-2", "Óleo"), ...alfabetica.map((s) => (s === barba ? renomeado : s)), novo("x-1", "ácido")];
+    const copia = [...entrada];
+    const saida = ordenarComoOCardapio(entrada);
+    expect(saida.map((s) => s.id)).toEqual([corte, barba, degrade, acabamento, moderno, descoloracao, ].map((s) => s.id).concat(["x-1", "x-2"]));
+    expect(entrada).toEqual(copia);
   });
 });

@@ -266,6 +266,7 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 | A275 | D01: serviços com caixa de marcar | A 60 rem ou mais os serviços são cartões com caixa de marcar (`role="group"`), três por linha, até 3 marcados; "Não soma com outro serviço" fica sozinho (marcar troca a seleção); o último marcado não sai; não há "Adicionar outro serviço". No celular continua a seleção única. | `fidelidade-agendar-2.test.tsx` |
 | A276 | D04: Copiar código Pix | No computador o botão fica na coluna do QR, embaixo do código; no celular continua no cartão lateral (barra fixa). Só um botão por vez na árvore. | `fidelidade-agendar-2.test.tsx` |
 | A277 | C04: próximo horário | No dia cheio do Eduardo o próximo horário dele fica dentro do cartão, o botão "Agendar com o Eduardo na terça" logo abaixo e a equipe depois; a conferência com o PDF usa essa resposta. | `fidelidade-agendar-2.test.tsx` |
+| A278 | A04 e D01: ordem do cardápio | Os 6 serviços oficiais aparecem na ordem do cardápio (Corte clássico, Barba, Degradê, Acabamento, Moderno, Descoloração), achados pelo ID fixo do seed e não pelo nome; os criados pelo painel vêm depois, em ordem alfabética sem acento nem maiúscula. A API ordena por nome (`ORDER BY lower(nome)`), por isso a lista chegava alfabética. | `fidelidade-agendar-2.test.tsx` |
 
 ### 25G-1 · Código curto da reserva (C09, D06) · backend · 18/12/2026
 
