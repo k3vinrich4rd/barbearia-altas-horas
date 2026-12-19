@@ -5,7 +5,7 @@
 openapi: 3.1.0
 info:
   title: Barbearia Altas Horas API
-  version: 1.18.0
+  version: 1.19.0
   summary: Agendamento online da Barbearia Altas Horas (beta de portfólio)
   description: |
     API da agenda online da Barbearia Altas Horas (Jardim Bonança, Osasco, desde 1997).
@@ -139,7 +139,7 @@ paths:
         semana) ou `FECHADO` (folga ou férias cobrem o expediente inteiro do dia). O tipo (`FOLGA` ou `FERIAS`) e o `motivo`
         da folga **nunca** saem aqui: só no `/admin`. Folga que cobre só parte do dia não aparece: o dia continua `aberto` e
         só os horários somem.
-        Desde a 1.15.0 (D235) aceita de 1 a 3 serviços em `servicoIds`: a duração e o preço são a soma, e só aparece o início em
+        Desde a 1.15.0 (D235) aceita de 1 a 4 serviços em `servicoIds`: a duração e o preço são a soma, e só aparece o início em
         que as horas seguidas cabem e estão livres. Lista com serviço que não soma com outro (`somaComOutro = false`):
         `422 SERVICO_NAO_SOMA`. A equipe só aparece quando o dia do dono está completo: veja `equipeLiberada`; nesse caso
         `proximoHorarioDoDono` diz o próximo início livre do dono (telas C04 e D02). Esta regra é só do site: os horários
@@ -147,7 +147,7 @@ paths:
       security: []
       parameters:
         - { name: servicoId, in: query, required: false, deprecated: true, description: 'um serviço só; deprecated desde a 1.15.0, use `servicoIds`', schema: { type: string, format: uuid } }
-        - { name: servicoIds, in: query, required: false, style: form, explode: false, description: 'de 1 a 3 serviços diferentes, separados por vírgula (1.15.0, D235). Informe **exatamente um** entre `servicoId` e `servicoIds`: os dois juntos, nenhum, mais de 3 ou repetido é `400 VALIDACAO_INVALIDA`', schema: { type: array, minItems: 1, maxItems: 3, uniqueItems: true, items: { type: string, format: uuid } }, example: ['6f1c2a8e-0000-4000-8000-000000000001', '6f1c2a8e-0000-4000-8000-000000000004'] }
+        - { name: servicoIds, in: query, required: false, style: form, explode: false, description: 'de 1 a 4 serviços diferentes, separados por vírgula (1.15.0, D235). Informe **exatamente um** entre `servicoId` e `servicoIds`: os dois juntos, nenhum, mais de 4 ou repetido é `400 VALIDACAO_INVALIDA`', schema: { type: array, minItems: 1, maxItems: 4, uniqueItems: true, items: { type: string, format: uuid } }, example: ['6f1c2a8e-0000-4000-8000-000000000001', '6f1c2a8e-0000-4000-8000-000000000004'] }
         - { name: data, in: query, required: true, schema: { type: string, format: date }, example: '2026-12-01' }
         - { name: barbeiroId, in: query, required: false, schema: { type: string, format: uuid } }
       responses:
@@ -654,7 +654,7 @@ paths:
       operationId: agendarComoCliente
       summary: Reserva como cliente logado (nasce AGUARDANDO_PAGAMENTO, trava o horário por 3 min)
       description: |
-        Desde a 1.15.0 (D235): de 1 a 3 serviços em `servicoIds` (ou um só em `servicoId`, deprecated; **exatamente um** dos
+        Desde a 1.15.0 (D235): de 1 a 4 serviços em `servicoIds` (ou um só em `servicoId`, deprecated; **exatamente um** dos
         dois). O horário trava o bloco inteiro: a soma das durações, em horas seguidas. Qualquer hora do bloco ocupada:
         `409 HORARIO_INDISPONIVEL`. Bloco que não cabe na jornada, atravessa o almoço ou cai numa folga (inclusive folga só de parte do dia, do dono ou da equipe): `422 FORA_DO_EXPEDIENTE`. Serviço que não
         soma com outro: `422 SERVICO_NAO_SOMA`. Barbeiro da equipe em dia em que o dono ainda tem horário livre para a duração:
@@ -721,7 +721,7 @@ paths:
       operationId: agendarComoGuest
       summary: Reserva sem conta (nasce AGUARDANDO_PAGAMENTO, trava o horário por 3 min)
       description: |
-        Mesmas regras de `POST /agendamentos` para os serviços (1.15.0, D235): `servicoIds` de 1 a 3, ou `servicoId`
+        Mesmas regras de `POST /agendamentos` para os serviços (1.15.0, D235): `servicoIds` de 1 a 4, ou `servicoId`
         (deprecated), exatamente um dos dois, e a mesma ordem de erros.
       security: []
       requestBody:
@@ -1016,7 +1016,7 @@ paths:
 
         Desde a 1.15.0 (D235, decisão 5; telas E13 e F07) é daqui que o painel tira os horários livres para a reserva manual,
         inclusive os do profissional da equipe, que só vê a própria coluna: a regra "equipe só com a agenda do dono
-        completa" é do site e não vale aqui. Para um bloco de 2 ou 3 serviços, o painel procura horas `LIVRE` seguidas; o
+        completa" é do site e não vale aqui. Para um bloco de 2 a 4 serviços, o painel procura horas `LIVRE` seguidas; o
         `POST /admin/agendamentos` confere de novo e responde `409 HORARIO_INDISPONIVEL` se o bloco não couber.
       parameters:
         - { name: data, in: query, required: true, schema: { type: string, format: date, example: '2026-12-01' } }
@@ -1047,7 +1047,7 @@ paths:
         `PATCH /admin/agendamentos/{id}/status`; só o ADMIN cancela (sem cobrança, nada vai para devolução). Não guarda
         WhatsApp, e-mail nem CPF do cliente; `nomeCliente` e `observacao` são anonimizados 90 dias depois do fim da
         reserva. Pagamento por fora (dinheiro, Pix direto) não gera registro financeiro. Não conta no alcance.
-        Desde a 1.15.0 (D235; telas E13 e F07) aceita de 1 a 3 serviços em `servicoIds` (ou `servicoId`, deprecated; exatamente
+        Desde a 1.15.0 (D235; telas E13 e F07) aceita de 1 a 4 serviços em `servicoIds` (ou `servicoId`, deprecated; exatamente
         um dos dois), com a mesma soma de duração e `422 SERVICO_NAO_SOMA`. **A regra da equipe não vale aqui**: o barbeiro da
         equipe marca os próprios clientes mesmo com o dono livre (só o fluxo público espera o dia do dono completar).
       requestBody:
@@ -1777,7 +1777,7 @@ components:
               value: {"detail": "O CEP deve ter 8 dígitos.", "instance": "/cep/123", "status": 400, "title": "CEP inválido", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#cep_invalido", "code": "CEP_INVALIDO", "traceId": "3b7cc30a9d50453c8b719ea2d390c308", "errors": []}
             servicosDemais:
               summary: "1.15.0: mais de 3 serviços, lista vazia ou serviço repetido em servicoIds (POST /agendamentos, /agendamentos/guest ou /admin/agendamentos)"
-              value: {"detail": "Um ou mais campos estão inválidos.", "instance": "/agendamentos", "status": 400, "title": "Dados inválidos", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#validacao_invalida", "code": "VALIDACAO_INVALIDA", "traceId": "5c2e8a7d1f4b43a09e6d2b8c7a10f3e4", "errors": [{"field": "servicoIds", "message": "escolha de 1 a 3 serviços diferentes"}]}
+              value: {"detail": "Um ou mais campos estão inválidos.", "instance": "/agendamentos", "status": 400, "title": "Dados inválidos", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#validacao_invalida", "code": "VALIDACAO_INVALIDA", "traceId": "5c2e8a7d1f4b43a09e6d2b8c7a10f3e4", "errors": [{"field": "servicoIds", "message": "escolha de 1 a 4 serviços diferentes"}]}
             servicoIdEServicoIds:
               summary: "1.15.0: servicoId e servicoIds juntos, ou nenhum dos dois (GET /disponibilidade e as três reservas)"
               value: {"detail": "Um ou mais campos estão inválidos.", "instance": "/disponibilidade", "status": 400, "title": "Dados inválidos", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#validacao_invalida", "code": "VALIDACAO_INVALIDA", "traceId": "9d4b1c6e3a7f48b2b05e1c9a8d2f6e37", "errors": [{"field": "servicoIds", "message": "informe servicoIds ou servicoId, não os dois"}]}
@@ -1881,8 +1881,9 @@ components:
                 errors: []
     Erro422:
       description: |
-        Regra de negócio: o pedido está bem formado, mas a regra não deixa. 1.15.0 (D235): `SERVICO_NAO_SOMA` = a lista tem 2 ou 3
-        serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). `EQUIPE_SO_COM_AGENDA_CHEIA`
+        Regra de negócio: o pedido está bem formado, mas a regra não deixa. 1.15.0 (D235): `SERVICO_NAO_SOMA` = a lista tem 2 a 4
+        serviços e pelo menos um tem `somaComOutro = false` (lista de 1 serviço nunca dá este erro). 1.19.0 (D245): `SERVICOS_INCOMPATIVEIS` = a lista tem dois ou mais
+        serviços do mesmo grupo exclusivo (`CORTE` ou `BARBA`: um corte e um serviço de barba principal por horário; o resto soma). `EQUIPE_SO_COM_AGENDA_CHEIA`
         só sai nas duas reservas públicas, que usam o `Erro422Equipe` (nunca aqui, no `GET /disponibilidade` nem na reserva manual).
       content:
         application/problem+json:
@@ -1904,8 +1905,11 @@ components:
               summary: "Cobrança sem aceitar a política de pagamento"
               value: {"detail": "Aceite a política de pagamento para continuar.", "instance": "/pagamentos/cobrancas", "status": 422, "title": "Aceite da política obrigatório", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#aceite_politica_obrigatorio", "code": "ACEITE_POLITICA_OBRIGATORIO", "traceId": "0131a184037443a48f1f0ddf801f565b", "errors": []}
             servicoNaoSoma:
-              summary: "1.15.0: lista com 2 ou 3 serviços em que um tem somaComOutro = false (o Moderno / visagismo), em POST /agendamentos, /agendamentos/guest, /admin/agendamentos ou GET /disponibilidade"
+              summary: "1.15.0: lista com 2 a 4 serviços em que um tem somaComOutro = false (serviço marcado para ficar sozinho), em POST /agendamentos, /agendamentos/guest, /admin/agendamentos ou GET /disponibilidade"
               value: {"detail": "Este serviço não soma com outro. Escolha só ele, ou tire-o da lista.", "instance": "/agendamentos", "status": 422, "title": "Serviço não soma com outro", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#servico_nao_soma", "code": "SERVICO_NAO_SOMA", "traceId": "6b1f0d9e2c8a47d3a5e4f7b2c9d01a58", "errors": []}
+            servicosIncompativeis:
+              summary: "1.19.0 (D245): lista com dois cortes ou duas barbas principais (grupoExclusivo), em POST /agendamentos, /agendamentos/guest, /admin/agendamentos ou GET /disponibilidade"
+              value: {"detail": "Escolha só um corte por horário. Os outros serviços somam com ele.", "instance": "/agendamentos", "status": 422, "title": "Serviços incompatíveis", "type": "https://github.com/k3vinrich4rd/barbearia-altas-horas/blob/main/docs/contrato/contrato-api.md#servicos_incompativeis", "code": "SERVICOS_INCOMPATIVEIS", "traceId": "6b1f0d9e2c8a47d3a5e4f7b2c9d01a58", "errors": []}
     Erro422Equipe:
       description: |
         Regra de negócio das duas reservas **públicas** (`POST /agendamentos` e `POST /agendamentos/guest`): o mesmo `Problema` do
@@ -1985,7 +1989,7 @@ components:
         `FORA_DO_HORIZONTE` ficou deprecated na 1.11.0 (D197) e **voltou na 1.13.0** (D222): a reserva (cliente, visitante e manual)
         em data depois de hoje + `horizonteDias` é `422 FORA_DO_HORIZONTE`, com a data-limite no `detail` ("Dá para marcar até
         DD/MM/AAAA."). `ANTECEDENCIA_INSUFICIENTE` continua só para "o horário já passou".
-        1.15.0 (D235): `SERVICO_NAO_SOMA` (422, serviço que não soma com outro numa lista de 2 ou 3) e
+        1.15.0 (D235): `SERVICO_NAO_SOMA` (422, serviço que não soma com outro numa lista de 2 a 4) e
         `EQUIPE_SO_COM_AGENDA_CHEIA` (422, reserva com a equipe enquanto o dono ainda tem horário livre no dia).
       enum: [VALIDACAO_INVALIDA, JSON_MALFORMADO, CAMPO_DESCONHECIDO, CEP_INVALIDO, CPF_INVALIDO,
              IDEMPOTENCY_KEY_AUSENTE, NAO_AUTENTICADO, CREDENCIAIS_INVALIDAS, REFRESH_INVALIDO,
@@ -1995,7 +1999,7 @@ components:
              FORA_DO_HORIZONTE, ACEITE_POLITICA_OBRIGATORIO, TRANSICAO_INVALIDA, MOTIVO_OBRIGATORIO,
              PRORROGACAO_FORA_DA_JANELA, PRORROGACAO_ESGOTADA, RESERVA_EXPIRADA, COBRANCA_EM_ANDAMENTO, SERVICO_INATIVO, IDEMPOTENCIA_CONFLITO, JORNADA_SOBREPOSTA,
              FOLGA_COM_RESERVAS, USUARIO_JA_VINCULADO, LIMITE_EXCEDIDO, GATEWAY_INDISPONIVEL, CEP_INDISPONIVEL,
-             BANCO_INDISPONIVEL, EXCLUSAO_BLOQUEADA_POR_RESERVA, CONVITE_INVALIDO, SERVICO_NAO_SOMA, EQUIPE_SO_COM_AGENDA_CHEIA, ERRO_INTERNO]
+             BANCO_INDISPONIVEL, EXCLUSAO_BLOQUEADA_POR_RESERVA, CONVITE_INVALIDO, SERVICO_NAO_SOMA, SERVICOS_INCOMPATIVEIS, EQUIPE_SO_COM_AGENDA_CHEIA, ERRO_INTERNO]
     StatusReserva:
       type: string
       enum: [AGUARDANDO_PAGAMENTO, CONFIRMADO, CONCLUIDO, NAO_COMPARECEU, CANCELADO, EXPIRADO]
@@ -2014,7 +2018,21 @@ components:
         duracaoMin: { type: integer }
         precoCentavos: { type: integer, format: int64 }
         precoFormatado: { type: string, example: 'R$ 55,00', description: 'espaço normal depois de R$; milhar com ponto' }
-        somaComOutro: { type: boolean, default: true, description: '1.15.0 (D235; telas E06 e E07): `false` = o serviço só entra sozinho (hoje, o Moderno / visagismo); numa lista de 2 ou 3 serviços ele dá `422 SERVICO_NAO_SOMA`. Sempre enviado desde a 1.15.0; ausente = `true`' }
+        somaComOutro: { type: boolean, default: true, description: '1.15.0 (D235; telas E06 e E07): `false` = o serviço só entra sozinho; numa lista de 2 a 4 serviços ele dá `422 SERVICO_NAO_SOMA`. Desde a 1.19.0 (D245) o Moderno / visagismo soma. Sempre enviado desde a 1.15.0; ausente = `true`' }
+        categorias: { type: array, minItems: 1, maxItems: 3, uniqueItems: true, items: { $ref: '#/components/schemas/CategoriaServico' }, description: '1.19.0 (D245): as abas do site em que o serviço aparece, na ordem (a primeira é a principal). Um serviço pode estar em mais de uma (Acabamento / sobrancelha: Cabelo e Barba); no `Todos` aparece uma vez só. Na leitura vem sempre; no `POST` ausente vale `[CABELO]`; no `PUT` ausente mantém o valor de hoje' }
+        grupoExclusivo: { $ref: '#/components/schemas/GrupoExclusivo' }
+    CategoriaServico:
+      type: string
+      enum: [CABELO, BARBA, TRATAMENTOS]
+      description: '1.19.0 (D245): uma aba do site para navegar (Todos · Cabelo · Barba · Tratamentos). Só organiza a tela, não muda nenhuma regra'
+    GrupoExclusivo:
+      type: string
+      enum: [CORTE, BARBA]
+      description: '1.19.0 (D245): a regra de sentido. No máximo UM serviço de cada grupo por reserva (um corte; um serviço de barba principal): dois do mesmo grupo dão `422 SERVICOS_INCOMPATIVEIS`. Ausente/nulo = soma livremente com tudo.'
+    GrupoExclusivoPedido:
+      type: string
+      enum: [CORTE, BARBA, NENHUM]
+      description: '1.19.0 (D245): o `grupoExclusivo` no `POST`/`PUT` de serviço. `NENHUM` tira o serviço do grupo (a leitura devolve o campo ausente). Ausente no `PUT` mantém o valor de hoje'
     ServicoAdmin:
       allOf:
         - $ref: '#/components/schemas/Servico'
@@ -2044,6 +2062,8 @@ components:
         descricao: { type: string, maxLength: 300 }
         duracaoMin: { type: integer, minimum: 60, maximum: 120, multipleOf: 60, description: '1.15.0 (D235, decisão 3; telas E07 e F03: "Sempre em horas cheias: 1 hora, 2 horas"): 60 ou 120 minutos. Fora disso, `400 VALIDACAO_INVALIDA` em `duracaoMin`. Era de 5 a 480 até a 1.14.3; serviço já gravado fora dessa regra continua valendo nas reservas antigas e precisa ser ajustado na migração', example: 60 }
         precoCentavos: { type: integer, format: int64, minimum: 1, description: 'pelo menos 1 centavo: a reserva exige preço maior que zero' }
+        categorias: { type: array, minItems: 1, maxItems: 3, uniqueItems: true, items: { $ref: '#/components/schemas/CategoriaServico' }, description: '1.19.0 (D245): as abas do site em que o serviço aparece, na ordem (a primeira é a principal). Um serviço pode estar em mais de uma (Acabamento / sobrancelha: Cabelo e Barba); no `Todos` aparece uma vez só. Na leitura vem sempre; no `POST` ausente vale `[CABELO]`; no `PUT` ausente mantém o valor de hoje' }
+        grupoExclusivo: { $ref: '#/components/schemas/GrupoExclusivoPedido' }
         somaComOutro: { type: boolean, description: '1.15.0 (D235; tela E07, "Pode somar com outro serviço"). Opcional: no `POST` ausente vale `true`; no `PUT` ausente **mantém** o valor de hoje (não volta para `true`, para não mudar o serviço sem querer). Vale só para as reservas novas' }
     ServicoUpdateRequest:
       allOf:
@@ -2215,7 +2235,7 @@ components:
     Disponibilidade:
       type: object
       description: |
-        Desde a 1.15.0 (D235) vale para 1 a 3 serviços: `duracaoMin` e `precoCentavos` são a **soma**, e os horários oferecidos
+        Desde a 1.15.0 (D235) vale para 1 a 4 serviços: `duracaoMin` e `precoCentavos` são a **soma**, e os horários oferecidos
         são só os inícios em que o bloco inteiro (a soma das horas seguidas) cabe e está livre.
       required: [data, fuso, servicoId, servicoIds, servicos, duracaoMin, precoCentavos, equipeLiberada, proximoHorarioDoDono, barbeiros]
       properties:
@@ -2434,10 +2454,10 @@ components:
         servicoIds:
           type: array
           minItems: 1
-          maxItems: 3
+          maxItems: 4
           uniqueItems: true
           items: { type: string, format: uuid }
-          description: 'de 1 a 3 serviços diferentes (tela C03: "Some até 3 serviços"); a reserva dura a soma das durações e custa a soma dos preços. Mais de um só se todos têm `somaComOutro = true` (`422 SERVICO_NAO_SOMA`)'
+          description: 'de 1 a 4 serviços diferentes (tela C03: "Some até 4 serviços"; no máximo um corte e uma barba principal, `422 SERVICOS_INCOMPATIVEIS`); a reserva dura a soma das durações e custa a soma dos preços. Mais de um só se todos têm `somaComOutro = true` (`422 SERVICO_NAO_SOMA`)'
           example: ['6f1c2a8e-0000-4000-8000-000000000001', '6f1c2a8e-0000-4000-8000-000000000004']
         barbeiroId: { type: string, format: uuid }
         inicio: { type: string, format: date-time, example: '2026-12-01T10:00:00-03:00' }
@@ -2489,7 +2509,7 @@ components:
         servicos:
           type: array
           minItems: 1
-          maxItems: 3
+          maxItems: 4
           items: { $ref: '#/components/schemas/ServicoDaReserva' }
           description: '1.15.0 (D235): os serviços da reserva, na ordem pedida, como estavam na hora de reservar. A soma dos `precoCentavos` é o `precoCentavos` da reserva e a soma das `duracaoMin` é a `duracaoMin` dela. Sempre enviado desde a 1.15.0'
         barbeiro: { $ref: '#/components/schemas/BarbeiroResumo' }
@@ -2636,10 +2656,10 @@ components:
         servicoIds:
           type: array
           minItems: 1
-          maxItems: 3
+          maxItems: 4
           uniqueItems: true
           items: { type: string, format: uuid }
-          description: 'de 1 a 3 serviços diferentes (tela C03: "Some até 3 serviços"); a reserva dura a soma das durações e custa a soma dos preços. Mais de um só se todos têm `somaComOutro = true` (`422 SERVICO_NAO_SOMA`)'
+          description: 'de 1 a 4 serviços diferentes (tela C03: "Some até 4 serviços"; no máximo um corte e uma barba principal, `422 SERVICOS_INCOMPATIVEIS`); a reserva dura a soma das durações e custa a soma dos preços. Mais de um só se todos têm `somaComOutro = true` (`422 SERVICO_NAO_SOMA`)'
           example: ['6f1c2a8e-0000-4000-8000-000000000001', '6f1c2a8e-0000-4000-8000-000000000004']
         barbeiroId: { type: string, format: uuid }
         inicio: { type: string, format: date-time }

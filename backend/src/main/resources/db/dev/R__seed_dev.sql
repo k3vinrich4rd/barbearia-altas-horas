@@ -33,6 +33,6 @@ SELECT ('a1000000-0000-4000-8000-0000000000' || lpad((dia * 10 + turno)::text, 2
        'b0000000-0000-4000-8000-000000000001',
        dia,
        CASE turno WHEN 1 THEN time '07:00' ELSE time '13:00' END,
-       CASE turno WHEN 1 THEN time '12:00' ELSE time '20:00' END
+       CASE turno WHEN 1 THEN time '12:00' ELSE time '22:00' END
 FROM generate_series(2, 6) AS dia, generate_series(1, 2) AS turno
 ON CONFLICT (id) DO NOTHING;

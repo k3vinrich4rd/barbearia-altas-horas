@@ -54,7 +54,7 @@ class CatalogoIT {
         assertThat(ids).contains(a.toString(), b.toString()).doesNotContain(inativo.toString());
         assertThat(ids.indexOf(a.toString())).isLessThan(ids.indexOf(b.toString()));
         Map<String, Object> servicoA = servicos.get(ids.indexOf(a.toString()));
-        assertThat(servicoA).containsOnlyKeys("id", "nome", "duracaoMin", "precoCentavos", "precoFormatado", "somaComOutro")
+        assertThat(servicoA).containsOnlyKeys("id", "nome", "duracaoMin", "precoCentavos", "precoFormatado", "somaComOutro", "categorias", "grupoExclusivo")
                 .containsEntry("duracaoMin", 60)
                 .containsEntry("precoCentavos", 123456)
                 .containsEntry("precoFormatado", "R$ 1.234,56");

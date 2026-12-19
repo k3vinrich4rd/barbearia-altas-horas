@@ -38,7 +38,7 @@ class VariosServicosPainelIT extends PainelBase {
     }
 
     @Test
-    @DisplayName("A30: POST /admin/agendamentos com servicoId e servicoIds juntos, sem nenhum, 4 serviços ou repetido → 400 VALIDACAO_INVALIDA em servicoIds; o 404 do barbeiro alheio continua antes dos erros de serviço (com um serviço que existe e está inativo)")
+    @DisplayName("A30: POST /admin/agendamentos com servicoId e servicoIds juntos, sem nenhum, 5 serviços ou repetido → 400 VALIDACAO_INVALIDA em servicoIds; o 404 do barbeiro alheio continua antes dos erros de serviço (com um serviço que existe e está inativo)")
     void formaDoPedidoNaReservaManual() throws Exception {
         Massa m = massa();
         UUID barba = DadosDeTeste.servico(jdbc, "Barba", 30, 3000, true);
@@ -47,7 +47,7 @@ class VariosServicosPainelIT extends PainelBase {
                 "",
                 "\"servicoIds\": [],",
                 "\"servicoIds\": [\"" + m.servico() + "\", \"" + barba + "\", \"" + UUID.randomUUID() + "\", \""
-                        + UUID.randomUUID() + "\"],",
+                        + UUID.randomUUID() + "\", \"" + UUID.randomUUID() + "\"],",
                 "\"servicoIds\": [\"" + barba + "\", \"" + barba + "\"],")) {
             criar(m.admin(), corpo(servicos, m.barbeiroA(), as(15, 0)))
                     .andExpect(status().isBadRequest())

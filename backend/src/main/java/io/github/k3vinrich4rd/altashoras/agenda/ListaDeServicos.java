@@ -10,13 +10,13 @@ import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeNegocio;
 
 /**
  * Os serviços pedidos numa reserva ou numa consulta de disponibilidade (1.15.0, D235, ADR 0016): exatamente um entre
- * {@code servicoId} (deprecated) e {@code servicoIds} (1 a 3, sem repetir). Os dois juntos, nenhum, lista vazia, mais de
- * 3 ou repetido é {@code 400 VALIDACAO_INVALIDA} com {@code errors[].field = servicoIds} (contrato 4.15). É a primeira
+ * {@code servicoId} (deprecated) e {@code servicoIds} (1 a 4, sem repetir). Os dois juntos, nenhum, lista vazia, mais de
+ * 4 ou repetido é {@code 400 VALIDACAO_INVALIDA} com {@code errors[].field = servicoIds} (contrato 4.15). É a primeira
  * checagem da ordem do contrato: vem antes de qualquer leitura do banco.
  */
 public final class ListaDeServicos {
 
-    public static final int MAXIMO = 3;
+    public static final int MAXIMO = 4;
     private static final String CAMPO = "servicoIds";
 
     private ListaDeServicos() {

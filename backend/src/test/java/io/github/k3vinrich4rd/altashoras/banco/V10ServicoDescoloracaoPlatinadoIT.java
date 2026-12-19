@@ -59,7 +59,7 @@ class V10ServicoDescoloracaoPlatinadoIT {
     void servicoNoCatalogoPublico() throws Exception {
         mvc.perform(get("/servicos"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$.length()").value(22))
                 .andExpect(jsonPath("$[?(@.nome=='" + NOME + "')].duracaoMin").value(60))
                 .andExpect(jsonPath("$[?(@.nome=='" + NOME + "')].precoCentavos").value(8000))
                 .andExpect(jsonPath("$[?(@.nome=='" + NOME + "')].precoFormatado").value("R$ 80,00"))
@@ -73,7 +73,7 @@ class V10ServicoDescoloracaoPlatinadoIT {
         rodarV10DeNovo();
         rodarV10DeNovo();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM servico WHERE id = ?", Integer.class, ID)).isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM servico", Integer.class)).isEqualTo(6);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM servico", Integer.class)).isEqualTo(22);
     }
 
     @Test

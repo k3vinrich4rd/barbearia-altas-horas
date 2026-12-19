@@ -63,17 +63,17 @@ class V8CatalogoInicialIT {
     }
 
     @Test
-    @DisplayName("A1: depois da V8, GET /servicos devolve os 5 serviços da tabela oficial (mais o da V10, Fatia 12), todos com 60 min, com nome e valor")
+    @DisplayName("A1: depois da V8, GET /servicos devolve os 5 serviços da tabela oficial (mais o da V10 e os 16 da V22; preços de barba e acabamento já na V22), todos com 60 min, com nome e valor")
     void servicosPublicos() throws Exception {
         mvc.perform(get("/servicos"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$.length()").value(22))
                 .andExpect(jsonPath("$[?(@.duracaoMin != 60)]").isEmpty())
                 .andExpect(jsonPath("$[?(@.nome=='Corte clássico / social')].precoCentavos").value(4500))
                 .andExpect(jsonPath("$[?(@.nome=='Degradê / fade / navalhado')].precoCentavos").value(5500))
                 .andExpect(jsonPath("$[?(@.nome=='Moderno / visagismo')].precoCentavos").value(6000))
-                .andExpect(jsonPath("$[?(@.nome=='Barba completa / desenhada')].precoCentavos").value(3000))
-                .andExpect(jsonPath("$[?(@.nome=='Acabamento / sobrancelha')].precoCentavos").value(2000))
+                .andExpect(jsonPath("$[?(@.nome=='Barba completa / desenhada')].precoCentavos").value(4000))
+                .andExpect(jsonPath("$[?(@.nome=='Acabamento / sobrancelha')].precoCentavos").value(4000))
                 .andExpect(jsonPath("$[?(@.nome=='Degradê / fade / navalhado')].precoFormatado").value("R$ 55,00"));
     }
 
@@ -89,7 +89,7 @@ class V8CatalogoInicialIT {
     }
 
     @Test
-    @DisplayName("A3: a jornada padrão (terça a sábado, 7h às 20h, almoço das 12h às 13h) dá 12 horários numa terça livre (hora cheia, V17) e nenhum na segunda")
+    @DisplayName("A3: a jornada padrão (terça a sábado, 7h às 22h, almoço das 12h às 13h) dá 14 horários numa terça livre (hora cheia, V17) e nenhum na segunda")
     void jornadaPadrao() throws Exception {
         LocalDate terca = LocalDate.now(clock).with(TemporalAdjusters.next(DayOfWeek.TUESDAY));
         mvc.perform(get("/disponibilidade")
@@ -97,7 +97,7 @@ class V8CatalogoInicialIT {
                         .param("data", terca.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.barbeiros[0].nomeExibicao").value("Eduardo Candido"))
-                .andExpect(jsonPath("$.barbeiros[0].horarios.length()").value(12));
+                .andExpect(jsonPath("$.barbeiros[0].horarios.length()").value(14));
         mvc.perform(get("/disponibilidade")
                         .param("servicoId", "6f1c2a8e-0000-4000-8000-000000000002")
                         .param("data", terca.plusDays(6).toString()))
@@ -113,7 +113,7 @@ class V8CatalogoInicialIT {
     void idempotente() {
         rodarV8DeNovo();
         rodarV8DeNovo();
-        assertThat(contar("servico")).isEqualTo(6); // 5 da V8 + 1 da V10
+        assertThat(contar("servico")).isEqualTo(22); // 5 da V8 + 1 da V10 + 16 da V22
         assertThat(contar("barbeiro")).isEqualTo(1);
         assertThat(contar("jornada")).isEqualTo(10);
     }
@@ -134,7 +134,7 @@ class V8CatalogoInicialIT {
         assertThat(jdbc.queryForObject("SELECT ativo FROM servico WHERE nome = 'Barba completa / desenhada'",
                 Boolean.class)).isFalse();
         assertThat(jdbc.queryForList("SELECT nome_exibicao FROM barbeiro", String.class)).containsExactly("Eduardo");
-        assertThat(contar("servico")).isEqualTo(6); // 5 da V8 + 1 da V10
+        assertThat(contar("servico")).isEqualTo(22); // 5 da V8 + 1 da V10 + 16 da V22
         assertThat(contar("jornada")).isEqualTo(8);
     }
 

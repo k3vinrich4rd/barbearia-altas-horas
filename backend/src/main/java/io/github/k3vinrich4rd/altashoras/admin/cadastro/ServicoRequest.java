@@ -1,11 +1,15 @@
 package io.github.k3vinrich4rd.altashoras.admin.cadastro;
 
+import java.util.List;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import org.jspecify.annotations.Nullable;
 
+import io.github.k3vinrich4rd.altashoras.agenda.CategoriaServico;
+import io.github.k3vinrich4rd.altashoras.agenda.GrupoExclusivo;
 import io.github.k3vinrich4rd.altashoras.comum.validacao.ValorPermitido;
 
 /**
@@ -19,7 +23,9 @@ record ServicoRequest(
         @Size(max = 300, message = "deve ter no máximo 300 caracteres") @Nullable String descricao,
         @NotNull(message = "obrigatório") @ValorPermitido(value = {60, 120}, message = DURACAO) Integer duracaoMin,
         @NotNull(message = "obrigatório") @Min(value = 1, message = "deve ser de pelo menos 1 centavo") Long precoCentavos,
-        @Nullable Boolean somaComOutro) {
+        @Nullable Boolean somaComOutro,
+        @Size(min = 1, max = 3, message = "informe de 1 a 3 categorias") @Nullable List<CategoriaServico> categorias,
+        @Nullable GrupoExclusivo grupoExclusivo) {
 
     /** Horas cheias, de 1 h a 2 h (multipleOf 60, de 60 a 120): só dois valores. */
     static final String DURACAO = "deve ser 60 ou 120 minutos (horas cheias)";

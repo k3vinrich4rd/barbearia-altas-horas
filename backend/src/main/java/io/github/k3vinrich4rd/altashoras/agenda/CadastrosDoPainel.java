@@ -37,6 +37,7 @@ import io.github.k3vinrich4rd.altashoras.agenda.PainelDaAgenda.PedidoDeFolga;
 import io.github.k3vinrich4rd.altashoras.agenda.PainelDaAgenda.ServicoCadastrado;
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.Barbeiro;
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.BarbeiroRepository;
+import io.github.k3vinrich4rd.altashoras.agenda.GrupoExclusivo;
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.Servico;
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.ServicoRepository;
 import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.ConfiguracaoAgenda;
@@ -87,7 +88,7 @@ class CadastrosDoPainel {
             throw new ExcecaoDeNegocio(CodigoErro.NOME_JA_EXISTE);
         }
         Servico servico = Servico.novo(novo.nome(), novo.descricao(), novo.duracaoMin(), novo.precoCentavos(),
-                novo.somaComOutro(), clock.instant());
+                novo.somaComOutro(), novo.categorias(), novo.grupoExclusivo(), clock.instant());
         em.persist(servico);
         descarregar(CodigoErro.NOME_JA_EXISTE);
         return servicoDe(servico);
@@ -112,16 +113,23 @@ class CadastrosDoPainel {
                 mudou("precoCentavos", servico.getPrecoCentavos(), alteracao.precoCentavos()),
                 mudou("ativo", servico.isAtivo(), alteracao.ativo()),
                 alteracao.somaComOutro() == null ? null
-                        : mudou("somaComOutro", servico.isSomaComOutro(), alteracao.somaComOutro()));
+                        : mudou("somaComOutro", servico.isSomaComOutro(), alteracao.somaComOutro()),
+                alteracao.categorias() == null ? null : mudou("categorias", servico.getCategorias(), alteracao.categorias()),
+                alteracao.grupoExclusivo() == null ? null
+                        : mudou("grupoExclusivo", servico.getGrupoExclusivo(), semNenhum(alteracao.grupoExclusivo())));
         servico.alterar(alteracao.nome(), alteracao.descricao(), alteracao.duracaoMin(), alteracao.precoCentavos(),
-                alteracao.ativo(), alteracao.somaComOutro(), clock.instant());
+                alteracao.ativo(), alteracao.somaComOutro(), alteracao.categorias(), alteracao.grupoExclusivo(), clock.instant());
         descarregar(CodigoErro.NOME_JA_EXISTE);
         return new Alterado<>(servicoDe(servico), campos);
     }
 
+    private static GrupoExclusivo semNenhum(GrupoExclusivo grupo) {
+        return grupo == GrupoExclusivo.NENHUM ? null : grupo;
+    }
+
     private static ServicoCadastrado servicoDe(Servico s) {
         return new ServicoCadastrado(s.getId(), s.getNome(), s.getDescricao(), s.getDuracaoMin(), s.getPrecoCentavos(),
-                s.isAtivo(), s.getVersion(), s.isSomaComOutro());
+                s.isAtivo(), s.getVersion(), s.isSomaComOutro(), s.getCategorias(), s.getGrupoExclusivo());
     }
 
     // ---- barbeiros e jornada ----------------------------------------------------------------------------------------

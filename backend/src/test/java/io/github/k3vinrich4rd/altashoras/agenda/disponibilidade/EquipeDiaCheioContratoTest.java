@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
-/** A equipe por dia (D244) não mudou o contrato: os campos já existem desde a 1.15.0 e a versão está em 1.18.0. */
+/** A equipe por dia (D244) não mudou o contrato: os campos já existem desde a 1.15.0 e a versão está em 1.19.0. */
 class EquipeDiaCheioContratoTest {
 
     private static final Path OPENAPI = Path.of("..", "docs", "contrato", "openapi.yaml").toAbsolutePath().normalize();
@@ -32,13 +32,13 @@ class EquipeDiaCheioContratoTest {
     }
 
     @Test
-    @DisplayName("A264: o contrato continua 1.18.0, a regra segue por dia e a grade do painel continua fora dela, sem código de erro novo")
+    @DisplayName("A264: o contrato continua 1.19.0, a regra segue por dia e a grade do painel continua fora dela, sem código de erro novo")
     void contratoNaoMuda() throws IOException {
         Map<String, Object> raiz;
         try (Reader r = Files.newBufferedReader(OPENAPI, StandardCharsets.UTF_8)) {
             raiz = new Yaml().load(r);
         }
-        assertThat(mapa(raiz, "info")).containsEntry("version", "1.18.0");
+        assertThat(mapa(raiz, "info")).containsEntry("version", "1.19.0");
 
         Map<String, Object> paths = mapa(raiz, "paths");
         assertThat(mapa(paths, "/disponibilidade")).containsKey("get");

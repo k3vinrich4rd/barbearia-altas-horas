@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
-/** O 4º atendimento (D239) não criou campo: ele já existe desde a 1.15.0. A versão subiu para 1.18.0 na 25G-6. */
+/** O 4º atendimento (D239) não criou campo: ele já existe desde a 1.15.0. A versão subiu para 1.19.0 na 25G-6. */
 class QuartoAtendimentoContratoTest {
 
     private static final Path OPENAPI = Path.of("..", "docs", "contrato", "openapi.yaml").toAbsolutePath().normalize();
@@ -27,13 +27,13 @@ class QuartoAtendimentoContratoTest {
     }
 
     @Test
-    @DisplayName("A227: cliente.atendimentos segue inteiro a partir de 1 ou nulo, exemplo 4, sem campo de gratuidade; a versão está em 1.18.0 desde a 25G-6")
+    @DisplayName("A227: cliente.atendimentos segue inteiro a partir de 1 ou nulo, exemplo 4, sem campo de gratuidade; a versão está em 1.19.0 desde a 25G-6")
     void contratoNaoMuda() throws IOException {
         Map<String, Object> raiz;
         try (Reader r = Files.newBufferedReader(OPENAPI, StandardCharsets.UTF_8)) {
             raiz = new Yaml().load(r);
         }
-        assertThat(mapa(raiz, "info")).containsEntry("version", "1.18.0");
+        assertThat(mapa(raiz, "info")).containsEntry("version", "1.19.0");
 
         Map<String, Object> schemas = mapa(mapa(raiz, "components"), "schemas");
         Map<String, Object> cliente = null;
