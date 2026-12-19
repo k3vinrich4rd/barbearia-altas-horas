@@ -22,3 +22,33 @@
     max-width: calc(100% - var(--space-2));
   }
 }
+
+/* LCP da home: as seções abaixo do herói só são desenhadas (e as fotos delas só são pedidas) quando chegam perto da tela.
+   `auto` na altura guarda o tamanho real depois da primeira vez, então o CLS não muda. */
+#conteudo section:not(#inicio) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vh;
+}
+
+/* Foto do herói e logo do cabeçalho só são pedidos depois do primeiro quadro (ImagemApos): até lá a imagem some e uma caixa do
+   mesmo tamanho segura o lugar. Sem JavaScript, a imagem aparece como sempre. */
+html img.imagem-adiada {
+  display: none;
+}
+
+.foto-heroi:has(> img.imagem-adiada) {
+  aspect-ratio: 3 / 2;
+}
+
+.marca:has(> img.imagem-adiada)::before {
+  content: "";
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
+}
+
+@media (scripting: none) {
+  html img.imagem-adiada {
+    display: block;
+  }
+}

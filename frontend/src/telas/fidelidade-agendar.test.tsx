@@ -1,10 +1,11 @@
 // Fatia 25, passada de fidelidade do agendamento e do site (critérios A265 em diante): telas C01 a C11, D01 a D08, A05 a A08 e B02 a B08.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { BarraDoApp } from "@/componentes/BarraDoApp";
 import { ehRotaDoFluxo } from "@/componentes/FimDoPainel";
+import { ImagemApos } from "@/componentes/ImagemApos";
 import { SeuAgendamento } from "@/componentes/SeuAgendamento";
 
 const RAIZ = resolve(__dirname, "../..");
@@ -86,5 +87,22 @@ describe("Fatia 25, fidelidade do site (A05 a A08 e B02 a B08)", () => {
     expect(css).toMatch(/\.grade-salao img \{[^}]*border: var\(--traco-1\) solid var\(--borda-forte\);[^}]*border-radius: 0;/);
     expect(css).toMatch(/\.grade-salao figcaption \{[^}]*background: color-mix\(in srgb, var\(--fundo\) 72%, transparent\)/);
     expect(lerFonte("src/app/layout.tsx")).toContain("fidelidade-site.css");
+  });
+});
+
+describe("Fatia 25, LCP da home", () => {
+  test("A273: foto do herói e logo ficam no HTML mas só são pedidos depois do load; sessão, serviços e número só saem depois do primeiro quadro", async () => {
+    render(<ImagemApos src="/assets/logo-altas-horas.png" alt="Logo de teste" width={48} height={48} pausaMs={10} />);
+    const imagem = screen.getByAltText("Logo de teste");
+    expect(imagem).toHaveClass("imagem-adiada");
+    await waitFor(() => expect(imagem).not.toHaveClass("imagem-adiada"));
+    const css = lerCss("fidelidade-site.css");
+    expect(css).toMatch(/html img\.imagem-adiada \{\s*display: none;/);
+    expect(css).toMatch(/\.foto-heroi:has\(> img\.imagem-adiada\) \{\s*aspect-ratio: 3 \/ 2;/);
+    expect(lerFonte("src/componentes/SecoesDoDesignFinal.tsx")).toContain("<ImagemApos");
+    expect(lerFonte("src/componentes/Menu.tsx")).toContain("<ImagemApos");
+    expect(lerFonte("src/componentes/ListaDeServicos.tsx")).toContain("useConsulta(buscarServicos, [], depoisDoLoad)");
+    expect(lerFonte("src/componentes/ContatoDoEduardo.tsx")).toContain("doPai === null && depoisDoLoad");
+    expect(lerFonte("src/app/layout.tsx")).toContain("<SessaoProvider adiarNaHome>");
   });
 });

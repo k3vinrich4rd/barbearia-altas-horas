@@ -261,6 +261,7 @@ Os critérios de cada fatia entram nesta spec antes do código da fatia. A 25C u
 | A270 | Ordem no celular | Serviço, dia e horários vêm na ordem do PDF, antes de "Outro dia" e dos avisos (`order`, sem mexer no DOM). | `fidelidade-agendar.test.tsx` |
 | A271 | Computador (D01 a D08) | A 960 px ou mais o cartão lateral é reto e sem fundo, o contador do Pix usa a fonte do corpo e o sobretítulo fica só para o leitor de tela. | `fidelidade-agendar.test.tsx` |
 | A272 | Site (A05 a A08, B02 a B08) | As fotos do salão são retas, com moldura fina, e a legenda é translúcida sobre a foto. | `fidelidade-agendar.test.tsx` |
+| A273 | LCP da home | O que a home não precisa para o primeiro quadro só é pedido depois do evento `load`: a foto do herói e o logo (`ImagemApos`: no HTML com alt, mas `display: none` e uma caixa do mesmo tamanho no lugar), a lista de serviços, o número do WhatsApp e a sessão (só na home). O título é o LCP e o Lighthouse do CI fica abaixo de 2700 ms. | `fidelidade-agendar.test.tsx` |
 
 ### 25G-1 · Código curto da reserva (C09, D06) · backend · 18/12/2026
 

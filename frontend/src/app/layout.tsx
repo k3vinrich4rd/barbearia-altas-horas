@@ -85,7 +85,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         {/* Fatia 25A (D234): faixa tracejada no topo e no fim de toda página, como no design final */}
         <div className="faixa-tracejada" aria-hidden="true" />
-        <SessaoProvider>
+        <SessaoProvider adiarNaHome>
           <PainelDeAcessibilidade />
           <SoForaDoPainel>
             <Menu />

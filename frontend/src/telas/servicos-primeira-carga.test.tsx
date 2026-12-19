@@ -47,7 +47,8 @@ describe("O que fazemos na primeira carga (Fatia 20)", () => {
     const bloco = screen.getByRole("region", { name: "Tabela de preços" });
     await waitFor(() => expect(within(bloco).getAllByRole("listitem").length).toBe(6));
     expect(screen.getByText(SEIS_SERVICOS[0].nome)).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Confirmando os preços…");
+    // o pedido de confirmação sai depois do primeiro quadro (LCP da home): o estado chega logo depois da lista
+    expect(await screen.findByRole("status")).toHaveTextContent("Confirmando os preços…");
     await waitFor(() => expect(screen.queryByText("Confirmando os preços…")).toBeNull());
   });
 });
