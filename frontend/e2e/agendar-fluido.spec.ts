@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { emailUnico, enviarPagamento, preencherVisitante } from "./apoio";
+import { emailUnico, enviarPagamento, preencherVisitante, primeiroServicoDaLista } from "./apoio";
 
 // Fluxo de agendar em poucos toques (Fatia 12C). A reserva até a confirmação, com Pix e consulta, continua provada no
 // A57 de e2e-visitante.spec.ts e nos de cliente e cartão: aqui o que a 12C mudou.
@@ -17,7 +17,7 @@ test("A23: no celular, da home ao formulário de dados são no máximo 4 toques 
   toques++;
   await expect(page).toHaveURL(/\/agendar$/);
 
-  await page.getByRole("radio").first().click();
+  await primeiroServicoDaLista(page).click();
   toques++;
 
   // o próximo dia livre e, com um só barbeiro, o barbeiro já vêm escolhidos: nada a tocar além do horário
@@ -44,7 +44,7 @@ test("A22: da home ao pagamento, as formas de reservar e o prazo vindo do expira
   await expect(page.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/entrar");
   await page.getByRole("button", { name: "Fechar menu" }).click();
 
-  await page.getByRole("radio").first().click();
+  await primeiroServicoDaLista(page).click();
   const chip = page.locator(".chip-horario:not(.chip-indisponivel)").first();
   await chip.click();
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
@@ -80,7 +80,7 @@ test("WA-3 e WA-7: pedir o horário pelo WhatsApp não cria reserva, mostra a no
 
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/agendar");
-  await page.getByRole("radio").first().click();
+  await primeiroServicoDaLista(page).click();
   await page.locator(".chip-horario:not(.chip-indisponivel)").first().click();
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
   await expect(page).toHaveURL(/\/agendar\/dados\?/);

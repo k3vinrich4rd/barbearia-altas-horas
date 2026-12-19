@@ -89,7 +89,7 @@ test("A8: o cartão da Descoloração / platinado leva a /agendar com esse servi
   await expect(cartao).toContainText("R$ 80");
   await cartao.getByRole("link").click(); // Fatia 16 (A9): a própria linha leva ao agendamento
   await expect(page).toHaveURL(new RegExp(`/agendar\\?servicoId=${platinado!.id}$`));
-  await expect(page.getByRole("radio", { name: /Descoloração \/ platinado/ })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /Descoloração \/ platinado/ })).toBeChecked();
 });
 
 test("A26: no celular a home não baixa as 15 fotos novas de uma vez e o peso inicial de imagens fica em até 600 KB", async ({

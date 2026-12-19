@@ -1,0 +1,56 @@
+/* Fidelidade ao PDF (A05 a A08 e B02 a B08): o salão com fotos retas, moldura fina e legenda translúcida. */
+.grade-salao img {
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: 0;
+}
+
+.grade-salao figcaption {
+  inset-inline: var(--traco-1);
+  bottom: var(--traco-1);
+  max-width: none;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--fundo) 72%, transparent);
+  color: var(--texto-suave);
+  font-size: var(--tipo-nota-tamanho);
+  letter-spacing: var(--tipo-rotulo-espacamento);
+}
+
+@media (min-width: 60rem) {
+  .grade-salao figcaption {
+    inset-inline-end: auto;
+    max-width: calc(100% - var(--space-2));
+  }
+}
+
+/* LCP da home: só as duas últimas seções (Onde estamos e a chamada final) são desenhadas quando chegam perto da tela.
+   Seção acima de uma âncora não pode usar isto: a altura provisória (100vh) muda a posição do alvo quando ela é desenhada
+   (o /servicos e o menu caíam fora do lugar). O painel e o fluxo de agendar também ficam de fora. */
+#conteudo:not([data-painel], [data-fluxo]) #onde-estamos,
+#conteudo:not([data-painel], [data-fluxo]) #sua-vez {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vh;
+}
+
+/* Foto do herói e logo do cabeçalho só são pedidos depois do primeiro quadro (ImagemApos): até lá a imagem some e uma caixa do
+   mesmo tamanho segura o lugar. Sem JavaScript, a imagem aparece como sempre. */
+html img.imagem-adiada {
+  display: none;
+}
+
+.foto-heroi:has(> img.imagem-adiada) {
+  aspect-ratio: 3 / 2;
+}
+
+.marca:has(> img.imagem-adiada)::before {
+  content: "";
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
+}
+
+@media (scripting: none) {
+  html img.imagem-adiada {
+    display: block;
+  }
+}

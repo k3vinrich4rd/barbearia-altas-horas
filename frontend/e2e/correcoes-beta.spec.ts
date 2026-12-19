@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { cadastrarCliente, emailUnico, horarioLivre, type Horario } from "./apoio";
+import { cadastrarCliente, emailUnico, horarioLivre, type Horario, primeiroServicoDaLista } from "./apoio";
 
 /** Fatia 20: correções de UX e front do beta. E2E a 360 e 1280 px. */
 const CELULAR = { width: 360, height: 800 };
@@ -192,7 +192,7 @@ test("A10: em /agendar a 360 e 1280, o dia 5 de um mês futuro aparece em pt-BR 
     await page.setViewportSize(tamanho);
     await page.goto("/agendar");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("radio").first().click();
+    await primeiroServicoDaLista(page).click();
     const campo = page.getByLabel("Outro dia");
     await expect(campo).toHaveAttribute("lang", "pt-BR");
     await campo.fill(dia.iso);
@@ -329,7 +329,7 @@ test("A15: home, cadastro, entrar, agendar e dados (com sessão) a 360 e 1280 se
 async function escolherPrimeiroHorarioNoModoWhatsapp(page: Page) {
   await page.goto("/agendar?via=whatsapp");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("radio").first().click();
+  await primeiroServicoDaLista(page).click();
   const chip = page.locator(".chip-horario:not(.chip-indisponivel)").first();
   await expect(chip).toBeVisible();
   await chip.click();

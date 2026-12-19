@@ -48,7 +48,7 @@ test('A9: tocar uma linha de "O que fazemos" abre /agendar?servicoId=<id> com o 
   expect((await linha.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await linha.click();
   await expect(page).toHaveURL(new RegExp(`/agendar\\?servicoId=${corte.id}$`));
-  await expect(page.getByRole("radio", { name: new RegExp(corte.nome.replace(/[/()]/g, "\\$&")) })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: new RegExp(corte.nome.replace(/[/()]/g, "\\$&")) })).toBeChecked();
 });
 
 test("A27: /servicos vai para /#servicos, direto ou por um link de dentro do site", async ({ page }) => {

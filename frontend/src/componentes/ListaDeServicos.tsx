@@ -6,6 +6,7 @@ import { api, chamar } from "@/api/cliente";
 import type { components } from "@/api/schema";
 import { formatarPreco } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
+import { useAposCarregar } from "./useAposCarregar";
 import { ORDEM_DA_TABELA, TEXTO_DA_ESPERA } from "@/conteudo/historia";
 import { EstadoDaConsulta } from "./EstadoDaConsulta";
 import { IconeDeServico, normalizar } from "./IconeDeServico";
@@ -99,7 +100,9 @@ function FaixaDeEspera() {
  * (a correção por migração é da 25G).
  */
 export function ServicosDaHome() {
-  const consulta = useConsulta(buscarServicos, []);
+  // Abaixo da dobra: o pedido sai depois do primeiro quadro (a faixa de espera já segura o lugar da tabela).
+  const depoisDoLoad = useAposCarregar();
+  const consulta = useConsulta(buscarServicos, [], depoisDoLoad);
   const [guardados, setGuardados] = useState<Servico[] | undefined>();
   useEffect(() => {
     setGuardados(lerServicosGuardados());

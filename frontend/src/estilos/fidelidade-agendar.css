@@ -1,0 +1,1428 @@
+/* Fidelidade do agendamento ao PDF (spec da Fatia 25, critérios A265 em diante; telas C01 a C11 no celular e D01 a D08 no
+ * computador). Só tokens; as medidas novas têm nome (--medida-*). Importado por último no layout: acerta o que os CSS anteriores
+ * deixaram diferente das imagens de design/telas-versao-final. A barra de acessibilidade (A−, A+, tema, contraste, animação) fica
+ * em cima, como em todo o site (exceção autorizada). Tudo aqui vale só dentro de `main[data-fluxo]`. */
+:root {
+  --medida-barra-app: 4rem;
+  --medida-respiro-app: 1.375rem;
+  --medida-titulo-app: 1.375rem;
+  --medida-rotulo-app: 0.75rem;
+  --medida-passo-app: 0.8125rem;
+  --medida-chip-dia-app: 5.8125rem;
+  --medida-chip-hora-app: 3.375rem;
+  --medida-botao-app: 3.25rem;
+  --medida-preco-app: 1.375rem;
+  --medida-nome-app: 1.0625rem;
+  --medida-cartao-app: 1.125rem;
+  --medida-chip-hora-equipe: 3.125rem;
+  --medida-caixa-app: 1.625rem;
+  --medida-contador-app: 2.75rem;
+  --medida-qr-app: 11.5rem;
+  --medida-nota-pix-app: 7.25rem;
+  --medida-icone-esgotado: 4.125rem;
+  --medida-titulo-esgotado: 1.75rem;
+  --medida-titulo-confirmacao: 1.875rem;
+  --medida-codigo-app: 1.5rem;
+  --medida-qr-reserva-app: 12.5rem;
+  --medida-icone-relogio-app: 1.5rem;
+  --medida-botao-pequeno-app: 3.5rem;
+  --medida-icone-relogio-app: 1.5rem;
+}
+
+/* ---- A barra do app (celular): título serifado à esquerda, contexto à direita ---- */
+.barra-app {
+  display: none;
+}
+
+@media (max-width: 59.99rem) {
+  main[data-fluxo] {
+    display: flow-root; /* a margem do primeiro filho não sobe para o <main>: o topo não anda quando o conteúdo chega (CLS) */
+    padding: 0; /* a reserva da barra fixa já está no padding do rodapé (Fatia 20): não repetir aqui */
+  }
+
+  main[data-fluxo] .agendar-principal {
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--medida-respiro-app);
+  }
+
+  .barra-app {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--medida-barra-app);
+    margin-inline: calc(-1 * var(--medida-respiro-app));
+    padding: var(--space-4) var(--medida-respiro-app) var(--space-3);
+    border-block-end: var(--traco-1) solid var(--borda);
+    align-items: center;
+  }
+
+  .barra-app::before {
+    content: attr(data-titulo);
+    font-family: var(--font-display);
+    font-size: var(--medida-titulo-app);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .barra-app::after {
+    content: attr(data-contexto);
+    color: var(--texto-suave);
+    font-size: var(--tipo-legenda-tamanho);
+  }
+
+  /* o h1 e o texto de abertura seguem para o leitor de tela; na tela vale a barra do app */
+  main[data-fluxo] .agendar-principal > h1:not(.titulo-confirmacao),
+  main[data-fluxo] .agendar-principal > .sobretitulo,
+  main[data-fluxo] .agendar-principal > h1 + p:not(.caixa-consulta),
+  main[data-fluxo] .proximo-livre {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---- Etapas: três traços (cheio até a etapa atual) e o rótulo embaixo ---- */
+  main[data-fluxo] .indicador-de-passos {
+    margin: var(--space-6) 0 var(--space-4);
+  }
+
+  main[data-fluxo] .indicador-de-passos ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  main[data-fluxo] .indicador-de-passos li {
+    display: block;
+    padding-block-start: var(--space-3);
+    border-block-start: var(--traco-2) solid var(--borda);
+    color: var(--texto-apagado);
+    font-size: var(--medida-passo-app);
+    white-space: nowrap;
+  }
+
+  main[data-fluxo] .indicador-de-passos li:nth-child(2) {
+    text-align: center;
+  }
+
+  main[data-fluxo] .indicador-de-passos li:last-child {
+    text-align: end;
+  }
+
+  main[data-fluxo] .indicador-de-passos li[aria-current="step"],
+  main[data-fluxo] .indicador-de-passos li:has(> [aria-hidden="true"]) {
+    border-block-start-color: var(--texto);
+  }
+
+  main[data-fluxo] .indicador-de-passos li[aria-current="step"] {
+    color: var(--texto);
+    font-weight: var(--tipo-rotulo-peso);
+  }
+
+  main[data-fluxo] .indicador-de-passos li > [aria-hidden="true"] {
+    display: none;
+  }
+
+  main[data-fluxo] .indicador-passo-atual {
+    text-decoration: none;
+  }
+
+  /* ---- Rótulos de seção (SERVIÇO, PRÓXIMO DIA LIVRE, HORÁRIOS DE TERÇA, 15) ---- */
+  main[data-fluxo] .rotulo-secao {
+    display: block;
+    margin: var(--space-6) 0 var(--space-3);
+    font-size: var(--medida-rotulo-app);
+    font-weight: var(--tipo-corpo-peso);
+    letter-spacing: var(--tipo-rotulo-espacamento);
+    color: var(--texto-suave);
+  }
+
+  main[data-fluxo] .rotulo-secao::after {
+    content: none;
+  }
+
+  /* ---- Cartão do serviço escolhido (C02) ---- */
+  main[data-fluxo] .cartao-servico {
+    min-height: 0;
+    padding: var(--space-4) var(--space-6);
+    border-color: var(--borda);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  main[data-fluxo] .cartao-servico-nome {
+    font-size: var(--tipo-subtitulo-tamanho);
+    font-weight: var(--tipo-corpo-peso);
+  }
+
+  main[data-fluxo] .cartao-servico-detalhe {
+    font-size: var(--tipo-legenda-tamanho);
+  }
+
+  main[data-fluxo] .botao-tracejado {
+    display: flex;
+    width: 100%;
+    min-height: var(--medida-botao-app);
+    margin-top: var(--space-4);
+    padding: 0 var(--space-6);
+    border-color: var(--borda-forte);
+    border-radius: 0;
+    font-size: var(--tipo-subtitulo-tamanho);
+  }
+
+  main[data-fluxo] .servicos-somar {
+    justify-items: stretch;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  main[data-fluxo] .cartao-servico-nome {
+    font-size: var(--medida-nome-app);
+  }
+
+  main[data-fluxo] .cartao-servico {
+    padding: var(--medida-cartao-app) var(--space-6) var(--medida-cartao-app) var(--medida-cartao-app);
+  }
+
+  main[data-fluxo] .botao-tracejado {
+    font-size: var(--medida-nome-app);
+  }
+
+  /* ---- A ordem do PDF: serviço, dia, horários; "Outro dia" e "Ver mais dias" ficam por último ---- */
+  main[data-fluxo] .agendar-corpo {
+    display: flex;
+    flex-direction: column;
+  }
+
+  main[data-fluxo] section[aria-labelledby="passo-dia"] {
+    display: contents;
+  }
+
+  main[data-fluxo] section[aria-labelledby="passo-dia"] > * {
+    order: 1;
+  }
+
+  main[data-fluxo] section[aria-labelledby="passo-horario"] {
+    order: 2;
+  }
+
+  main[data-fluxo] section[aria-labelledby="passo-dia"] > .fila-rodape,
+  main[data-fluxo] section[aria-labelledby="passo-dia"] > .campo {
+    order: 3;
+  }
+
+  main[data-fluxo] .agendar-corpo > .nota {
+    order: 4;
+  }
+
+  /* a linha do WhatsApp do C02 fica depois dos horários; dentro do painel "Adicionar serviço" ela aparece como no C03 */
+  main[data-fluxo] .linha-whatsapp {
+    order: 3;
+    margin-block-start: var(--space-6);
+  }
+
+  main[data-fluxo] section[aria-labelledby="passo-servico"] {
+    display: contents;
+  }
+
+  main[data-fluxo] section[aria-labelledby="passo-servico"] > .linha-whatsapp {
+    order: 3;
+  }
+
+  /* ---- Dias (4 cartões) e horários (3 por linha) ---- */
+  main[data-fluxo] .fila-fila,
+  main[data-fluxo] .fila-dias {
+    gap: var(--space-2);
+    min-height: var(--medida-chip-dia-app);
+  }
+
+  main[data-fluxo] .dia-chip {
+    min-height: var(--medida-chip-dia-app);
+    border-color: var(--borda);
+    border-radius: 0;
+    font-size: var(--tipo-legenda-tamanho);
+    color: var(--texto-suave);
+    gap: var(--space-1);
+  }
+
+  main[data-fluxo] .dia-chip-numero {
+    color: var(--texto);
+    font-size: var(--medida-titulo-app);
+  }
+
+  main[data-fluxo] .dia-chip:has(input:checked),
+  main[data-fluxo] .dia-chip:has(input:checked) .dia-chip-numero {
+    color: var(--acao-texto);
+  }
+
+  main[data-fluxo] .grade-horarios [role="radiogroup"],
+  main[data-fluxo] .grade-horarios [role="group"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  main[data-fluxo] .grade-horarios [role="radiogroup"] {
+    display: block;
+  }
+
+  main[data-fluxo] .periodo-horarios,
+  main[data-fluxo] .horarios-chips {
+    display: contents;
+  }
+
+  main[data-fluxo] .grade-horarios .periodo-horarios h4,
+  main[data-fluxo] .grade-horarios [role="radiogroup"] > .etiqueta,
+  main[data-fluxo] .grade-horarios .faixa-fechado,
+  main[data-fluxo] .grupo-dono > h3,
+  main[data-fluxo] .grupo-dono > .nota {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  main[data-fluxo] .chip-horario {
+    min-height: var(--medida-chip-hora-app);
+    min-width: 0;
+    padding: 0;
+    border: var(--traco-1) solid var(--borda);
+    border-radius: 0;
+    background: transparent;
+    color: var(--texto);
+    font-size: var(--medida-nome-app);
+    font-weight: var(--tipo-corpo-peso);
+    justify-content: center;
+  }
+
+  main[data-fluxo] .chip-horario:has(input:checked) {
+    border: var(--traco-3) solid var(--texto);
+    background: transparent;
+    color: var(--texto);
+  }
+
+  main[data-fluxo] .chip-horario.chip-indisponivel {
+    color: var(--texto-apagado);
+    text-decoration: line-through;
+    border-color: var(--borda);
+  }
+
+  /* ---- Equipe no dia do Eduardo cheio (C04) ---- */
+  main[data-fluxo] .equipe-do-dia {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  main[data-fluxo] .equipe-do-dia .etiqueta {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--texto-suave);
+    font-size: var(--medida-rotulo-app);
+    letter-spacing: var(--tipo-rotulo-espacamento);
+    text-transform: uppercase;
+  }
+
+  main[data-fluxo] .caixa-equipe {
+    padding: var(--space-4) var(--medida-cartao-app);
+    border: var(--traco-2) solid var(--texto);
+    border-radius: 0;
+  }
+
+  main[data-fluxo] .caixa-equipe p {
+    margin: 0;
+    color: var(--texto-suave);
+  }
+
+  main[data-fluxo] .caixa-equipe p:first-child {
+    margin-block-end: var(--space-1);
+    color: var(--texto);
+    font-size: var(--medida-nome-app);
+    line-height: 1.4;
+  }
+
+  main[data-fluxo] .equipe-do-dia .botao {
+    min-height: var(--medida-botao-app);
+    border-radius: 0;
+    font-size: var(--medida-nome-app);
+  }
+
+  main[data-fluxo] .equipe-do-dia > .rotulo-secao {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: var(--space-2) 0 0;
+    text-align: center;
+    justify-content: center;
+  }
+
+  main[data-fluxo] .equipe-do-dia > .rotulo-secao::before,
+  main[data-fluxo] .equipe-do-dia > .rotulo-secao::after {
+    content: "";
+    flex: 1;
+    border-block-start: var(--traco-1) solid var(--borda);
+  }
+
+  main[data-fluxo] .grupo-equipe {
+    margin-block-start: var(--space-4);
+    padding: var(--medida-cartao-app);
+    border: var(--traco-1) solid var(--borda);
+  }
+
+  main[data-fluxo] .grupo-equipe > h3 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--medida-nome-app);
+    font-weight: var(--tipo-rotulo-peso);
+  }
+
+  main[data-fluxo] .grupo-equipe > .nota {
+    grid-column: 1 / -1;
+    margin: 0 0 var(--space-2);
+    color: var(--texto-suave);
+    font-size: var(--medida-nome-app);
+  }
+
+  main[data-fluxo] .grupo-equipe > h3 {
+    grid-column: 1 / -1;
+  }
+
+  main[data-fluxo] .grupo-equipe .chip-horario {
+    min-height: var(--medida-chip-hora-equipe);
+  }
+
+  /* ---- Barra fixa de baixo ---- */
+  main[data-fluxo] ~ .resumo-fixo,
+  .resumo-fixo.seu-agendamento {
+    padding: var(--space-3) var(--medida-respiro-app);
+    border-block-start: var(--traco-1) solid var(--borda);
+    background: var(--superficie);
+    gap: var(--space-2);
+  }
+
+  .resumo-fixo.seu-agendamento {
+    max-height: none;
+  }
+
+  .seu-agendamento .botao {
+    min-height: var(--medida-botao-app);
+    border-radius: 0;
+    font-size: var(--medida-nome-app);
+  }
+
+  .seu-agendamento-linha {
+    color: var(--texto-suave);
+    font-size: var(--tipo-legenda-tamanho);
+    align-items: center;
+  }
+
+  .seu-agendamento-preco {
+    color: var(--texto);
+    font-size: var(--medida-titulo-app);
+  }
+
+  .seu-agendamento[data-barra="acao"] .seu-agendamento-linha {
+    display: none;
+  }
+
+  .seu-agendamento[data-barra="total"] .seu-agendamento-texto {
+    display: none;
+  }
+
+  .seu-agendamento[data-barra="total"] .seu-agendamento-linha::before {
+    content: "Total";
+  }
+
+  .seu-agendamento[data-barra="total"] .seu-agendamento-linha {
+    justify-content: space-between;
+  }
+}
+
+:root {
+  --medida-cartao-servico: 5.25rem;
+}
+
+@media (max-width: 59.99rem) {
+  main[data-fluxo] .grade-horarios .periodo-horarios,
+  main[data-fluxo] .grade-horarios .horarios-chips {
+    display: contents;
+  }
+
+  main[data-fluxo] .chip-horario:has(input:checked) {
+    border-width: var(--traco-2);
+    outline: var(--traco-2) solid var(--texto);
+    outline-offset: calc(-1 * var(--traco-3));
+  }
+
+  .resumo-fixo.seu-agendamento {
+    padding-block: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  main[data-fluxo] .cartao-servico {
+    gap: var(--space-1) var(--space-3);
+  }
+}
+
+/* ---- C03: "Adicionar serviço" ocupa a tela (celular), com o próprio cabeçalho e o rodapé "Total · Ver horários" ---- */
+@media (max-width: 59.99rem) {
+  main[data-fluxo] .painel-somar {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    overflow-y: auto;
+    padding: 0 var(--medida-respiro-app);
+    border: 0;
+    border-radius: 0;
+    background: var(--fundo);
+  }
+
+  main[data-fluxo] .painel-somar legend {
+    float: left;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    width: calc(100% + 2 * var(--medida-respiro-app));
+    min-height: var(--medida-barra-app);
+    margin-inline: calc(-1 * var(--medida-respiro-app));
+    padding: var(--space-4) var(--medida-respiro-app) var(--space-3);
+    border-block-end: var(--traco-1) solid var(--borda);
+    font-family: var(--font-display);
+    font-size: var(--medida-titulo-app);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  main[data-fluxo] .painel-somar legend::after {
+    content: attr(data-contexto);
+    color: var(--texto-suave);
+    font-family: var(--font-sans);
+    font-size: var(--tipo-legenda-tamanho);
+    font-weight: var(--tipo-corpo-peso);
+  }
+
+  main[data-fluxo] .painel-somar > legend + * {
+    clear: both;
+  }
+
+  main[data-fluxo] .painel-somar > .nota {
+    margin: var(--space-6) 0 var(--space-4);
+    color: var(--texto-suave);
+    font-size: var(--medida-nome-app);
+    line-height: 1.5;
+  }
+
+  main[data-fluxo] .painel-somar .opcoes {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  main[data-fluxo] .painel-somar .opcao {
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--medida-cartao-app);
+    border: var(--traco-1) solid var(--borda);
+    border-radius: 0;
+    background: transparent;
+    color: var(--texto);
+  }
+
+  main[data-fluxo] .painel-somar .opcao:has(input:checked) {
+    border: var(--traco-2) solid var(--texto);
+    padding: calc(var(--medida-cartao-app) - var(--traco-1));
+    background: transparent;
+    color: var(--texto);
+  }
+
+  main[data-fluxo] .painel-somar .opcao input {
+    appearance: none;
+    order: 2;
+    display: grid;
+    place-content: center;
+    width: var(--medida-caixa-app);
+    height: var(--medida-caixa-app);
+    margin: 0;
+    border: var(--traco-1) solid var(--borda-forte);
+    border-radius: var(--radius-xs);
+    background: transparent;
+  }
+
+  main[data-fluxo] .painel-somar .opcao input:checked {
+    border-color: var(--texto);
+    background: var(--texto);
+  }
+
+  main[data-fluxo] .painel-somar .opcao input:checked::after {
+    content: "✓";
+    color: var(--fundo);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  main[data-fluxo] .painel-somar .opcao > span {
+    flex: 1;
+  }
+
+  main[data-fluxo] .painel-somar .opcao strong {
+    font-size: var(--medida-nome-app);
+    font-weight: var(--tipo-corpo-peso);
+  }
+
+  main[data-fluxo] .opcao .hora,
+  main[data-fluxo] .opcao .preco,
+  main[data-fluxo] .servico-adicional .preco {
+    color: var(--texto-suave);
+    font-family: var(--font-sans);
+    font-size: var(--tipo-legenda-tamanho);
+    font-weight: var(--tipo-corpo-peso);
+  }
+
+  main[data-fluxo] .quanto-tempo {
+    margin-block-start: var(--space-4);
+    padding: var(--medida-cartao-app);
+    border: var(--traco-2) solid var(--texto);
+    border-radius: 0;
+  }
+
+  main[data-fluxo] .quanto-tempo h3 {
+    margin: 0 0 var(--space-3);
+    color: var(--texto);
+    font-size: var(--medida-nome-app);
+    font-weight: var(--tipo-corpo-peso);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  main[data-fluxo] .quanto-tempo ol {
+    gap: var(--space-2);
+  }
+
+  main[data-fluxo] .quanto-tempo li {
+    font-size: var(--medida-nome-app);
+  }
+
+  /* nome longo quebra na esquerda; "2 h · R$ 75" nunca parte no meio */
+  main[data-fluxo] .quanto-tempo li > span:first-child {
+    min-width: 0;
+  }
+
+  main[data-fluxo] .quanto-tempo li > span:last-child {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  main[data-fluxo] .painel-somar .linha-whatsapp {
+    margin-block: var(--space-6) var(--space-6);
+    padding-block-start: var(--space-4);
+    font-size: var(--medida-nome-app);
+  }
+
+  main[data-fluxo] .painel-somar-rodape {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    gap: var(--space-4);
+    margin-inline: calc(-1 * var(--medida-respiro-app));
+    padding: var(--medida-respiro-app);
+    border-block-start: var(--traco-1) solid var(--borda);
+    background: var(--superficie);
+  }
+
+  main[data-fluxo] .painel-somar-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: var(--tipo-legenda-tamanho);
+  }
+
+  main[data-fluxo] .painel-somar-total strong {
+    color: var(--texto);
+    font-family: var(--font-display);
+    font-size: var(--medida-titulo-app);
+  }
+
+  main[data-fluxo] .painel-somar-rodape .botao {
+    min-height: var(--medida-botao-app);
+    border-radius: 0;
+    font-size: var(--medida-nome-app);
+  }
+}
+
+@media (max-width: 59.99rem) {
+  main[data-fluxo] .painel-somar legend {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  main[data-fluxo] .painel-somar > .nota {
+    margin: 0;
+    padding-block: var(--space-6) var(--space-4);
+  }
+
+  main[data-fluxo] .painel-somar-rodape {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
+}
+
+/* ---- C05: dados e forma de pagamento ---- */
+@media (max-width: 59.99rem) {
+  main[data-fluxo] .agendar-principal > h1.titulo-em-rotulo {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    margin: var(--space-6) 0 var(--space-3);
+    font-family: var(--font-sans);
+    font-size: var(--medida-rotulo-app);
+    font-weight: var(--tipo-corpo-peso);
+    letter-spacing: var(--tipo-rotulo-espacamento);
+    line-height: var(--tipo-rotulo-altura);
+    text-transform: uppercase;
+    color: var(--texto-suave);
+    white-space: normal;
+  }
+
+  /* "Alterar horário" e "Já tem conta? Entrar" continuam na tela, mas no pé da página (o PDF não os mostra) */
+  main[data-fluxo] .agendar-principal > .nota {
+    order: 8;
+    margin: var(--space-4) 0 0;
+  }
+
+  main[data-fluxo] .agendar-principal > .dados-form {
+    order: 1;
+    margin: 0;
+  }
+
+  main[data-fluxo] .dados-campos {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  main[data-fluxo] .dados-form .campo {
+    gap: var(--space-1);
+    padding: var(--medida-cartao-app);
+    border: var(--traco-1) solid var(--borda);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  main[data-fluxo] .dados-form .campo:focus-within {
+    border-color: var(--borda-forte);
+    outline: var(--traco-2) solid var(--foco);
+    outline-offset: var(--traco-1);
+  }
+
+  main[data-fluxo] .dados-form .campo label {
+    color: var(--texto-suave);
+    font-size: var(--medida-rotulo-app);
+    font-weight: var(--tipo-corpo-peso);
+    letter-spacing: var(--tipo-rotulo-espacamento);
+    text-transform: uppercase;
+  }
+
+  main[data-fluxo] .dados-form .campo input:not([type="checkbox"]):not([type="radio"]) {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: 0;
+    font-size: var(--medida-nome-app);
+  }
+
+  /* o CPF fica em bolinhas quando o campo não está em uso (como no PDF); ao digitar, aparece o que foi digitado */
+  main[data-fluxo] .dados-form .campo:has(#cpf) input:not(:focus) {
+    -webkit-text-security: disc;
+  }
+
+  main[data-fluxo] .dados-form .campo .campo-ajuda {
+    display: none;
+    font-size: var(--tipo-nota-tamanho);
+  }
+
+  main[data-fluxo] .dados-form .campo:focus-within .campo-ajuda {
+    display: block;
+  }
+
+  main[data-fluxo] .dados-form .caixa {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--texto-suave);
+    font-size: var(--tipo-legenda-tamanho);
+  }
+
+  main[data-fluxo] .dados-form .caixa input[type="checkbox"] {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-content: center;
+    width: var(--medida-caixa-app);
+    height: var(--medida-caixa-app);
+    margin: 0;
+    border: var(--traco-1) solid var(--borda-forte);
+    border-radius: var(--radius-xs);
+    background: transparent;
+  }
+
+  main[data-fluxo] .dados-form .caixa input[type="checkbox"]:checked {
+    border-color: var(--texto);
+    background: var(--texto);
+  }
+
+  main[data-fluxo] .dados-form .caixa input[type="checkbox"]:checked::after {
+    content: "✓";
+    color: var(--fundo);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  main[data-fluxo] .dados-form .caixa label a {
+    color: var(--texto-suave);
+    text-decoration: none;
+  }
+
+  main[data-fluxo] .dados-politica {
+    order: 9;
+  }
+
+  main[data-fluxo] .metodos {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  main[data-fluxo] .metodos .rotulo-secao {
+    margin-block: var(--space-2) var(--space-3);
+    padding: 0;
+  }
+
+  main[data-fluxo] .metodos-opcoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  main[data-fluxo] .metodos-opcoes .chip-horario {
+    min-height: var(--medida-botao-app);
+  }
+
+  main[data-fluxo] .dados-prazo {
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: var(--tipo-legenda-tamanho);
+    line-height: 1.5;
+  }
+
+  main[data-fluxo] .dados-prazo strong {
+    color: var(--texto);
+  }
+
+  main[data-fluxo] .dados-ajuda:empty {
+    display: none;
+  }
+}
+
+/* ---- C06 a C08: Pix ---- */
+@media (max-width: 59.99rem) {
+  main[data-fluxo] .agendar-principal > .indicador-de-passos:has(+ h1:not(.titulo-em-rotulo)):has(~ .pix-tela) {
+    display: none;
+  }
+
+  main[data-fluxo] .pix-tela {
+    margin-block-start: 0;
+    justify-items: center;
+    gap: var(--space-4);
+  }
+
+  main[data-fluxo] .pix-tempo,
+  main[data-fluxo] .pix-tempo .cronometro {
+    width: 100%;
+  }
+
+  main[data-fluxo] .cronometro .rotulo-secao {
+    margin-block: var(--space-6) var(--space-2);
+  }
+
+  main[data-fluxo] .cronometro .tipo-contador {
+    font-size: var(--medida-contador-app);
+    font-weight: var(--tipo-rotulo-peso);
+    line-height: 1.1;
+  }
+
+  main[data-fluxo] .cronometro-barra {
+    height: var(--traco-3);
+    border-radius: 0;
+  }
+
+  main[data-fluxo] .cronometro-barra-cheia {
+    border-radius: 0;
+  }
+
+  main[data-fluxo] .caixa-ultimo-minuto {
+    padding: var(--medida-cartao-app);
+    border: var(--traco-2) solid var(--texto);
+    border-radius: 0;
+  }
+
+  main[data-fluxo] .caixa-ultimo-minuto h3 {
+    font-size: var(--medida-nome-app);
+  }
+
+  main[data-fluxo] .caixa-ultimo-minuto p {
+    color: var(--texto-suave);
+  }
+
+  main[data-fluxo] .caixa-ultimo-minuto .botao {
+    justify-content: center;
+    min-height: var(--medida-botao-app);
+    border-radius: 0;
+    font-size: var(--medida-nome-app);
+  }
+
+  main[data-fluxo] .pix-qr {
+    min-height: 0;
+    display: grid;
+    justify-items: center;
+  }
+
+  main[data-fluxo] .pix-qr .qr {
+    width: var(--medida-qr-app);
+    height: var(--medida-qr-app);
+  }
+
+  main[data-fluxo] .pix-detalhes {
+    width: 100%;
+    justify-items: center;
+    text-align: center;
+  }
+
+  main[data-fluxo] .pix-recebedor {
+    display: grid;
+  }
+
+  main[data-fluxo] .pix-separador {
+    display: none;
+  }
+
+  main[data-fluxo] .pix-detalhes .campo {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  main[data-fluxo] .pix-detalhes .campo label {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  main[data-fluxo] .pix-detalhes .campo input {
+    padding: var(--space-4) var(--medida-cartao-app);
+    border: var(--traco-1) solid var(--borda);
+    border-radius: 0;
+    background: transparent;
+    color: var(--texto-suave);
+    font-family: var(--font-mono);
+    font-size: var(--tipo-legenda-tamanho);
+    text-overflow: ellipsis;
+  }
+
+  /* a frase do Pix fica na barra de baixo, embaixo do botão (C06) */
+  main[data-fluxo] .pix-detalhes > .nota {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 6;
+    margin: 0;
+    padding: 0 var(--medida-respiro-app) var(--space-4);
+    color: var(--texto-suave);
+    font-size: var(--tipo-legenda-tamanho);
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .seu-agendamento[data-barra="pix"] {
+    padding-block-end: var(--medida-nota-pix-app);
+  }
+
+  /* ---- C08: o tempo acabou, por cima do Pix esmaecido ---- */
+  main[data-fluxo] .pix-esgotado {
+    position: fixed;
+    inset: 0;
+    z-index: 31;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    margin: 0;
+    padding: var(--medida-respiro-app);
+    border: 0;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--fundo) 92%, transparent);
+    text-align: center;
+  }
+
+  main[data-fluxo] .pix-esgotado > svg,
+  main[data-fluxo] .pix-esgotado > span:first-child {
+    display: grid;
+    place-items: center;
+    width: var(--medida-icone-esgotado);
+    height: var(--medida-icone-esgotado);
+    border: var(--traco-1) solid var(--texto);
+    border-radius: 50%;
+  }
+
+  main[data-fluxo] .pix-esgotado h2 {
+    font-family: var(--font-display);
+    font-size: var(--medida-titulo-esgotado);
+    line-height: 1.2;
+  }
+
+  main[data-fluxo] .pix-esgotado p {
+    color: var(--texto-suave);
+    font-size: var(--medida-nome-app);
+    line-height: 1.5;
+  }
+
+  main[data-fluxo] .pix-esgotado .acoes {
+    display: grid;
+    width: 100%;
+    gap: var(--space-2);
+  }
+
+  main[data-fluxo] .pix-esgotado .botao {
+    justify-content: center;
+    min-height: var(--medida-botao-app);
+    border-radius: 0;
+    font-size: var(--medida-nome-app);
+  }
+}
+
+/* ---- C09: confirmação ---- */
+@media (max-width: 59.99rem) {
+  main[data-fluxo] .confirmacao-topo {
+    margin-block-start: var(--space-6);
+    gap: var(--space-4);
+  }
+
+  main[data-fluxo] .confirmacao-visto {
+    width: var(--medida-icone-esgotado);
+    height: var(--medida-icone-esgotado);
+    border-width: var(--traco-1);
+  }
+
+  main[data-fluxo] .titulo-confirmacao {
+    font-size: var(--medida-titulo-confirmacao);
+    font-weight: 700;
+  }
+
+  main[data-fluxo] .titulo-confirmacao:focus,
+  main[data-fluxo] .titulo-confirmacao:focus-visible {
+    outline: 0;
+    text-decoration: underline;
+    text-decoration-thickness: var(--traco-2);
+    text-underline-offset: var(--space-1);
+  }
+
+  main[data-fluxo] .confirmacao-linha {
+    font-size: var(--medida-nome-app);
+  }
+
+  main[data-fluxo] .codigo-reserva {
+    margin-block-start: var(--space-3);
+    padding: var(--space-4);
+    border-radius: 0;
+  }
+
+  main[data-fluxo] .codigo-reserva .copiar {
+    display: grid;
+  }
+
+  main[data-fluxo] .codigo-reserva .copiar label,
+  main[data-fluxo] .codigo-reserva .copiar .botao {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  main[data-fluxo] .codigo-reserva .copiar input.copiar-texto {
+    padding: var(--space-2) 0;
+    border: 0;
+    font-size: var(--medida-codigo-app);
+    letter-spacing: var(--tipo-rotulo-espacamento);
+    text-align: center;
+  }
+
+  main[data-fluxo] .confirmacao-guarde {
+    margin-block: var(--space-4);
+    font-size: var(--medida-nome-app);
+  }
+
+  main[data-fluxo] .confirmacao-acoes {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  main[data-fluxo] .confirmacao-acoes .botao {
+    min-height: var(--medida-botao-app);
+    border-radius: 0;
+    font-size: var(--medida-nome-app);
+    border-color: var(--borda);
+  }
+}
+
+@media (max-width: 59.99rem) {
+  main[data-fluxo] .agendar-principal > .reserva-whatsapp {
+    order: 8;
+    margin-block-start: var(--space-6);
+  }
+
+  .seu-agendamento[data-barra="pix"] .seu-agendamento-linha {
+    display: none;
+  }
+
+  /* CLS: o QR reserva o lugar da caixa do último minuto (que o substitui nessa hora, como no C07) */
+  main[data-fluxo] .cronometro-reserva {
+    min-height: 0;
+  }
+
+  main[data-fluxo] .pix-qr {
+    min-height: var(--medida-qr-reserva-app);
+    align-content: start;
+  }
+
+  main[data-fluxo] .pix-tela:has(.caixa-ultimo-minuto) .pix-qr {
+    visibility: hidden;
+    height: 0;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  main[data-fluxo] .dados-form .campo {
+    padding-block: var(--space-4);
+  }
+
+  main[data-fluxo] .pix-esgotado > svg {
+    box-sizing: content-box;
+    width: var(--medida-icone-relogio-app);
+    height: var(--medida-icone-relogio-app);
+    padding: var(--medida-respiro-app);
+  }
+
+  main[data-fluxo] .confirmacao-visto svg {
+    width: var(--medida-icone-relogio-app);
+    height: var(--medida-icone-relogio-app);
+  }
+
+  main[data-fluxo] .confirmacao-acoes .botao {
+    width: 100%;
+  }
+}
+
+/* ---- C10 (WhatsApp) e C11 (Meus agendamentos) ---- */
+@media (max-width: 59.99rem) {
+  main[data-fluxo] .agendar-principal > .whatsapp-intro {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  main[data-fluxo] .agendar-principal > .whatsapp-abrir {
+    order: 8;
+  }
+
+  main[data-fluxo] .caixa-consulta {
+    margin: var(--space-6) 0 0;
+    padding: var(--medida-cartao-app);
+    border: var(--traco-1) solid var(--borda);
+    border-radius: 0;
+    background: transparent;
+    color: var(--texto-suave);
+    font-size: var(--medida-nome-app);
+    line-height: 1.5;
+  }
+
+  main[data-fluxo] .mensagem-pronta {
+    margin-block-start: var(--space-6);
+    padding: var(--medida-cartao-app);
+    border: var(--traco-1) solid var(--borda);
+    border-radius: 0;
+    background: var(--superficie);
+  }
+
+  main[data-fluxo] .mensagem-pronta .rotulo-secao {
+    margin: 0 0 var(--space-1);
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: var(--medida-nome-app);
+  }
+
+  main[data-fluxo] .mensagem-pronta-texto {
+    margin: 0;
+    font-size: var(--medida-nome-app);
+    font-weight: var(--tipo-rotulo-peso);
+    line-height: 1.5;
+  }
+
+  main[data-fluxo] .agendar-corpo .campo {
+    padding: var(--medida-cartao-app);
+    border: var(--traco-1) solid var(--borda);
+    border-radius: 0;
+  }
+
+  /* Meus agendamentos: cartões retos, etiqueta em contorno ao lado da data, botões lado a lado */
+  main[data-fluxo] .item-reserva {
+    padding: var(--medida-cartao-app);
+    border: var(--traco-1) solid var(--borda);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  main[data-fluxo] .reserva-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  main[data-fluxo] .reserva-cabecalho .etiqueta {
+    flex: none;
+    padding: var(--space-1) var(--space-3);
+    border: var(--traco-1) solid var(--texto);
+    border-radius: 0;
+    background: transparent;
+    color: var(--texto);
+    font-size: var(--medida-rotulo-app);
+    font-weight: var(--tipo-corpo-peso);
+  }
+
+  main[data-fluxo] .reserva-cabecalho .etiqueta svg {
+    display: none;
+  }
+
+  main[data-fluxo] .item-reserva .acoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-block-start: var(--space-4);
+  }
+
+  main[data-fluxo] .item-reserva .acoes .botao {
+    min-height: var(--medida-botao-pequeno-app);
+    border-radius: 0;
+    font-size: var(--tipo-legenda-tamanho);
+    white-space: normal;
+  }
+}
+
+/* o foco que o site leva ao título ao abrir a rota fica discreto (sublinhado), como no painel */
+main[data-fluxo] h1:focus,
+main[data-fluxo] h1:focus-visible {
+  outline: 0;
+  text-decoration: underline;
+  text-decoration-thickness: var(--traco-2);
+  text-underline-offset: var(--space-1);
+}
+
+@media (max-width: 59.99rem) {
+  /* no fluxo o rodapé da própria tela é o botão; a barra "Agendar horário" do site não entra junto */
+  body:has(main[data-fluxo]) .barra-agendar {
+    display: none;
+  }
+
+  /* o histórico só tem o atalho "Agendar de novo" da barra de baixo (como no PDF) */
+  main[data-fluxo] .item-reserva:not([data-destaque]) .acoes {
+    display: none;
+  }
+
+  main[data-fluxo] .item-reserva[data-destaque] {
+    border: var(--traco-2) solid var(--texto);
+  }
+
+  main[data-fluxo] .item-reserva:not([data-destaque]) .reserva-cabecalho .etiqueta {
+    border-color: var(--borda-forte);
+    color: var(--texto-suave);
+  }
+}
+
+/* ---- Computador (D01 a D08): faixa larga, abas, cartão reto e título sem o sobretítulo ---- */
+@media (min-width: 60rem) {
+  main[data-fluxo] .agendar-principal > .sobretitulo,
+  main[data-fluxo] .agendar-principal > .proximo-livre {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  main[data-fluxo] .seu-agendamento {
+    border-radius: 0;
+    border-color: var(--borda-forte);
+    background: transparent;
+  }
+
+  main[data-fluxo] .seu-agendamento .botao {
+    border-radius: 0;
+  }
+
+  main[data-fluxo] .cronometro-barra,
+  main[data-fluxo] .cronometro-barra-cheia {
+    border-radius: 0;
+    height: var(--traco-3);
+  }
+
+  main[data-fluxo] .cronometro .tipo-contador {
+    font-family: var(--font-sans);
+    font-size: var(--medida-contador-app);
+    font-weight: var(--tipo-rotulo-peso);
+  }
+
+  main[data-fluxo] .pix-detalhes .campo input {
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: var(--tipo-legenda-tamanho);
+    text-overflow: ellipsis;
+  }
+
+  main[data-fluxo] .item-reserva,
+  main[data-fluxo] .caixa-consulta,
+  main[data-fluxo] .mensagem-pronta,
+  main[data-fluxo] .dados-form .campo {
+    border-radius: 0;
+  }
+}
+
+@media (min-width: 60rem) {
+  /* o PDF do Pix (D04) abre direto no QR e no tempo, sem título grande; o título continua para leitor de tela */
+  main[data-fluxo] .agendar-principal:has(.pix-tela) > h1 {
+    position: absolute;
+    width: var(--traco-1);
+    height: var(--traco-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  main[data-fluxo] .pix-tela {
+    align-items: start;
+  }
+}
+
+/* ---- D01: no computador os serviços são cartões com caixa de marcar (até 3), três por linha ---- */
+@media (min-width: 60rem) {
+  main[data-fluxo] .opcoes-multi {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao {
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--medida-cartao-app);
+    border: var(--traco-1) solid var(--borda);
+    border-radius: 0;
+    background: transparent;
+    color: var(--texto);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao:has(input:checked) {
+    border: var(--traco-2) solid var(--texto);
+    padding: calc(var(--medida-cartao-app) - var(--traco-1));
+    background: transparent;
+    color: var(--texto);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao[data-desabilitado="true"]:not(:has(input:checked)) {
+    border-style: dashed;
+    color: var(--texto-suave);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao input {
+    appearance: none;
+    order: 2;
+    display: grid;
+    place-content: center;
+    flex: none;
+    width: var(--medida-caixa-app);
+    height: var(--medida-caixa-app);
+    margin: 0;
+    border: var(--traco-1) solid var(--borda-forte);
+    border-radius: var(--radius-xs);
+    background: transparent;
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao input:checked {
+    border-color: var(--texto);
+    background: var(--texto);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao input:checked::after {
+    content: "✓";
+    color: var(--fundo);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao:focus-within {
+    outline: var(--traco-2) solid var(--foco);
+    outline-offset: var(--traco-2);
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao > span {
+    flex: 1;
+  }
+
+  main[data-fluxo] .opcoes-multi .opcao strong {
+    font-size: var(--medida-nome-app);
+    font-weight: var(--tipo-corpo-peso);
+  }
+
+  main[data-fluxo] .opcoes-multi .hora,
+  main[data-fluxo] .opcoes-multi .preco,
+  main[data-fluxo] .opcoes-multi .nota {
+    color: var(--texto-suave);
+    font-family: var(--font-sans);
+    font-size: var(--tipo-legenda-tamanho);
+    font-weight: var(--tipo-corpo-peso);
+  }
+}
+
+/* ---- D04: "Copiar código Pix" na coluna do QR, embaixo do código, reto e do tamanho do texto ---- */
+@media (min-width: 60rem) {
+  main[data-fluxo] .pix-detalhes > .botao {
+    justify-self: start;
+    width: auto;
+    border-radius: 0;
+  }
+}

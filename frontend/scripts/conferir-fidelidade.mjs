@@ -32,16 +32,32 @@ for (const tela of TELAS) {
     locale: "pt-BR",
     bypassCSP: true, // o `next start` tem CSP sem style inline; o script só injeta um estilo para esconder a barra de acessibilidade
     timezoneId: "America/Sao_Paulo",
-    deviceScaleFactor: tela.grupo === "E" ? 565 / 390 : tela.largura < 600 ? 694 / 390 : 1,
+    deviceScaleFactor: tela.grupo === "E" || tela.grupo === "C" ? 565 / 390 : tela.largura < 600 ? 694 / 390 : 1,
   });
   const pagina = await contexto.newPage();
   await pagina.clock.install({ time: new Date("2026-12-15T08:00:00-03:00") });
   await tela.api(pagina);
   await pagina.goto(`${BASE}${tela.url}`, { waitUntil: "networkidle" });
+  // a fonte tem display "optional": na 1ª visita (cache frio) o navegador fica com a reserva; recarregar usa a fonte já baixada
+  await pagina.reload({ waitUntil: "networkidle" });
   await pagina.clock.resume();
   if (tela.preparar) await tela.preparar(pagina);
   // o painel do PDF não tem a barra de acessibilidade (ela fica no produto) nem o indicador do next dev
+  // agendamento (C e D): a tela em repouso, sem o foco que o site leva ao título ao abrir a rota
+  if (tela.grupo === "C" || tela.grupo === "D") await pagina.evaluate(() => document.activeElement?.blur());
   await pagina.evaluate(() => window.scrollTo(0, 0));
+  if (tela.rolar) await pagina.evaluate((alvo) => document.querySelector(alvo)?.scrollIntoView({ block: "start" }), tela.rolar);
+  if (!tela.grupo) {
+    // imagens com loading=lazy: rola a página inteira para carregá-las antes da captura
+    await pagina.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 500) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      window.scrollTo(0, 0);
+    });
+    await pagina.waitForLoadState("networkidle");
+  }
   if (tela.grupo) await pagina.addStyleTag({ content: ".painel-a11y, nextjs-portal { display: none !important }" });
   await pagina.waitForTimeout(600);
   const arquivoTela = join(SAIDA, `${tela.id}-tela.png`);
@@ -63,9 +79,9 @@ for (const tela of TELAS) {
   const celular = tela.largura < 600;
   const comp = await navegador.newPage({ viewport: { width: 1600, height: 1000 } });
   const tela64 = readFileSync(arquivoTela).toString("base64");
-  const painelE = tela.grupo === "E";
-  const painelF = tela.grupo === "F";
-  const caixaPdf = painelE ? { x: 530, y: 262, w: 565, h: 1230 } : painelF ? { x: 99, y: 252, w: 1402, h: 840 } : null;
+  const painelE = tela.grupo === "E" || tela.grupo === "C";
+  const painelF = tela.grupo === "F" || tela.grupo === "D";
+  const caixaPdf = tela.grupo === "C" ? { x: 530, y: 270, w: 565, h: 1200 } : painelE ? { x: 530, y: 262, w: 565, h: 1230 } : painelF ? { x: 99, y: 252, w: 1402, h: 840 } : null;
   const lado = caixaPdf
     ? `<div style="overflow:hidden;width:${caixaPdf.w}px;height:${caixaPdf.h}px"><img id="a" src="${dataUrl(pdf)}" style="display:block;max-width:none;margin-left:-${caixaPdf.x}px;margin-top:-${caixaPdf.y}px"></div>`
     : `<div style="overflow:hidden;${celular ? "width:694px" : "width:1458px"}"><img id="a" src="${dataUrl(pdf)}" style="display:block;margin-left:${celular ? -453 : -71}px;margin-top:-118px"></div>`;

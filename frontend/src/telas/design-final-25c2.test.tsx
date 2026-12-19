@@ -481,7 +481,7 @@ describe("Fatia 25C-2: tela do Pix (C06 e D04)", () => {
     expect(screen.getByText("Seu horário fica guardado por")).toBeInTheDocument();
     expect(screen.getByRole("timer", { name: "Tempo para pagar" })).toHaveTextContent("03:00");
     expect(await screen.findByRole("img", { name: /QR Code do Pix/ })).toBeInTheDocument();
-    const recebedor = screen.getByText(/Recebedor/);
+    const recebedor = screen.getByText(/Recebedor/).closest(".pix-recebedor") as HTMLElement;
     expect(recebedor).toHaveTextContent("Recebedor Barbearia Altas Horas · Valor R$ 55,00");
     expect(screen.getByLabelText("Pix copia e cola")).toHaveValue("SIMULADO-0001-ABCDEF");
     expect(screen.getByRole("button", { name: "Copiar código Pix" })).toBeInTheDocument();

@@ -55,10 +55,13 @@ export async function horarioLivre(
   throw new Error("a API não tem nenhum horário livre nos próximos 28 dias");
 }
 
+/** A caixa do primeiro serviço da lista em /agendar: rádio no celular, caixa de marcar no computador (D01). */
+export const primeiroServicoDaLista = (page: Page) => page.locator('input[name="servico"]').first();
+
 /** Escolhe serviço, dia e horário na tela /agendar. */
 export async function escolherHorario(page: Page, h: Horario) {
   await page.goto("/agendar");
-  await page.getByRole("radio").first().click();
+  await primeiroServicoDaLista(page).click();
   await page.locator("#data").fill(h.dia);
   await page.getByRole("radio", { name: h.hora, exact: true }).first().click();
   await page.getByRole("button", { name: "Continuar", exact: true }).click(); // o chip escolhe; o resumo fixo continua (Fatia 12C)

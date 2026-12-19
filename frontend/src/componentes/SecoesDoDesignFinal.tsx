@@ -1,6 +1,7 @@
 // Fatia 25B (D237): as seções novas da home do design final (telas A01 a A08 e B01 a B08). Servidor, sem estado:
 // os textos são os da transcrição e as imagens são as já aprovadas em docs/assets.
 import Image from "next/image";
+import { ImagemApos } from "./ImagemApos";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -86,7 +87,7 @@ export function Heroi() {
       {/* No celular o LCP é o título, não a foto: sem preload (nem priority nem eager) para os 146 KB não disputarem a
           banda com o título no 4G lento (Fatia 21, A1). */}
       <figure className="foto-heroi">
-        <Image
+        <ImagemApos
           src={FOTO_DA_FACHADA.src}
           alt={FOTO_DA_FACHADA.alt}
           width={FOTO_DA_FACHADA.largura}
