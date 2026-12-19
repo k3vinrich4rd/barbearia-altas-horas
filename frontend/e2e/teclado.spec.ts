@@ -143,7 +143,7 @@ async function caixaDoFocoEscondidaPeloResumo(page: Page) {
 }
 
 async function tabDoServicoAteContinuar(page: Page) {
-  const primeiro = primeiroServicoDaLista(page);
+  const primeiro = page.getByRole("radio").first(); // com o serviço já escolhido, o primeiro rádio é o do dia
   await primeiro.focus();
   const continuar = page.getByRole("button", { name: "Continuar", exact: true });
   const handle = await continuar.elementHandle();

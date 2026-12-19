@@ -23,17 +23,11 @@
   }
 }
 
-/* LCP da home: as seções abaixo do herói só são desenhadas (e as fotos delas só são pedidas) quando chegam perto da tela.
-   `auto` na altura guarda o tamanho real depois da primeira vez, então o CLS não muda. */
-/* só as seções da home (o painel e o fluxo de agendar não, senão o 100vh vira CLS) */
-#conteudo:not([data-painel], [data-fluxo]) #numeros,
-#conteudo:not([data-painel], [data-fluxo]) #o-salao,
-#conteudo:not([data-painel], [data-fluxo]) #pagamento,
-#conteudo:not([data-painel], [data-fluxo]) #sua-vez,
-#conteudo:not([data-painel], [data-fluxo]) #como-marcar,
-#conteudo:not([data-painel], [data-fluxo]) #alcance,
+/* LCP da home: só as duas últimas seções (Onde estamos e a chamada final) são desenhadas quando chegam perto da tela.
+   Seção acima de uma âncora não pode usar isto: a altura provisória (100vh) muda a posição do alvo quando ela é desenhada
+   (o /servicos e o menu caíam fora do lugar). O painel e o fluxo de agendar também ficam de fora. */
 #conteudo:not([data-painel], [data-fluxo]) #onde-estamos,
-#conteudo:not([data-painel], [data-fluxo]) #quem-somos {
+#conteudo:not([data-painel], [data-fluxo]) #sua-vez {
   content-visibility: auto;
   contain-intrinsic-size: auto 100vh;
 }
