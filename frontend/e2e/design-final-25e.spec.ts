@@ -133,12 +133,12 @@ async function aplicarTema(page: Page, t: (typeof TEMAS)[number]) {
   }, t);
 }
 
-test("A60: '+ Adicionar outro serviço' abre o painel, as caixas se marcam pelo teclado e o limite é 3 serviços", async ({
+test("A60: '+ Adicionar outro serviço' abre o painel, as caixas se marcam pelo teclado e o limite é 3 serviços (celular; no computador a lista já tem as caixas, D01)", async ({
   page,
   request,
 }) => {
   const [corte] = await servicosQueSomam(request);
-  await page.setViewportSize(DESKTOP);
+  await page.setViewportSize(CELULAR);
   await page.goto(`/agendar?servicoId=${corte.id}`);
   const abrir = page.getByRole("button", { name: "+ Adicionar outro serviço" });
   await abrir.waitFor({ timeout: 90_000 });
@@ -212,8 +212,13 @@ for (const tamanho of TAMANHOS)
     await page.setViewportSize(tamanho);
     await agendarComDois(page, [a.id, b.id]);
     await page.locator(".chip-horario:not(.chip-indisponivel)").first().click();
-    await page.getByRole("button", { name: "+ Adicionar outro serviço" }).click();
-    await expect(page.getByRole("group", { name: "Adicionar serviço" })).toBeVisible();
+    // celular: painel "Adicionar serviço"; computador: a lista de serviços já são cartões com caixa (D01)
+    if (tamanho.width < 960) {
+      await page.getByRole("button", { name: "+ Adicionar outro serviço" }).click();
+      await expect(page.getByRole("group", { name: "Adicionar serviço" })).toBeVisible();
+    } else {
+      await expect(page.getByRole("group", { name: "Serviços" }).getByRole("checkbox", { checked: true })).toHaveCount(2);
+    }
     for (const t of TEMAS) {
       await aplicarTema(page, t);
       const r = await new AxeBuilder({ page }).withTags(["wcag22aa"]).analyze();
