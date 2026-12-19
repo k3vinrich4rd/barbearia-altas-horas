@@ -26,6 +26,7 @@ import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao, LinkBotao } from "@/componentes/Botao";
 import { Campo } from "@/componentes/Campo";
 import { CampoCpf } from "@/componentes/CampoCpf";
+import { BarraDoApp } from "@/componentes/BarraDoApp";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { buscarServicos } from "@/componentes/ListaDeServicos";
@@ -303,8 +304,9 @@ export function ReservaDados() {
     <div className="agendar-grade">
       <div className="agendar-principal" data-pronto={revelado}>
         <AvisoDeEspera revelado={revelado} />
+        <BarraDoApp titulo="Agendar" contexto={entrou ? undefined : "Sem cadastro"} />
         <IndicadorDePassos passoAtual={2} />
-        <h1>Seus dados</h1>
+        <h1 className="titulo-em-rotulo">Seus dados</h1>
         <p className="nota">
           Usados só para o seu agendamento. <Link href={voltarParaEscolha({ inicio })}>Alterar horário</Link>
         </p>
@@ -477,6 +479,7 @@ export function ReservaDados() {
 
       <SeuAgendamento
         pronto={revelado}
+        barra="total"
         servicos={servico?.nome}
         duracaoMin={servico?.duracaoMin}
         com={barbeiro?.nomeExibicao}

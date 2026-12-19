@@ -2,6 +2,8 @@
 // Estado da sessão para o menu e as telas: vem de /api/sessao (o BFF lê o cookie; o token não chega aqui).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lerSessao, sair, type EstadoDaSessao } from "@/api/bff";
+import { usePathname } from "next/navigation";
+import { useAposCarregar } from "./useAposCarregar";
 
 interface ContextoDaSessao extends EstadoDaSessao {
   carregando: boolean;
@@ -16,7 +18,16 @@ const Contexto = createContext<ContextoDaSessao>({
   encerrar: async () => {},
 });
 
-export function SessaoProvider({ children, inicial }: { children: ReactNode; inicial?: EstadoDaSessao }) {
+export function SessaoProvider({
+  children,
+  inicial,
+  adiarNaHome = false,
+}: {
+  children: ReactNode;
+  inicial?: EstadoDaSessao;
+  /** O layout liga: na home a pergunta ao BFF espera o primeiro quadro (LCP). Sem isto (telas e testes) ela sai na hora. */
+  adiarNaHome?: boolean;
+}) {
   const [estado, setEstado] = useState<EstadoDaSessao>(inicial ?? { autenticado: false });
   const [carregando, setCarregando] = useState(!inicial);
   // Se a tela desmontar no meio de /api/sessao (Vitest com cobertura, navegação), o setState não pode rodar
@@ -51,9 +62,14 @@ export function SessaoProvider({ children, inicial }: { children: ReactNode; ini
     }
   }, []);
 
+  // Na home (a página do LCP) a pergunta ao BFF sai depois do primeiro quadro: o menu já nasce como visitante e a home não
+  // depende da sessão para aparecer. Em qualquer outra rota ela sai na hora, como sempre.
+  const caminho = usePathname();
+  const naHome = adiarNaHome && caminho === "/";
+  const depoisDoLoad = useAposCarregar();
   useEffect(() => {
-    if (!inicial) void atualizar();
-  }, [inicial, atualizar]);
+    if (!inicial && (!naHome || depoisDoLoad)) void atualizar();
+  }, [inicial, atualizar, naHome, depoisDoLoad]);
 
   // Volta pelo bfcache (Fatia 16, A29): a página reaparece com o estado de antes (talvez de antes do logout).
   // Pergunta de novo ao BFF, sem cache; até a resposta, o que já estava na tela fica, e um erro vira "sem sessão".

@@ -36,8 +36,12 @@ espera 0 "estado real (D226) passa" -- sh "$s"
 # --flatten-allof (D235): uma quebra dentro de um schema com allOf, como o duracaoMin do PUT /admin/servicos/{id}
 # (ServicoUpdateRequest = allOf[ServicoRequest, ...]), tem que ser vista como erro. Sem as 3 linhas do PUT nas aceitas,
 # o gate falha; com elas, passa. Sem o --flatten-allof, essa quebra sai só como aviso e o gate passaria.
+# A base é fixa (o contrato de hoje com o duracaoMin da 1.14.3, de 5 a 480 min), não a main: depois que a main recebe a 1.15.0 os dois
+# contratos ficam iguais e o teste deixaria de ver a quebra.
+sed 's/minimum: 60, maximum: 120, multipleOf: 60/minimum: 5, maximum: 480/' "$raiz/docs/contrato/openapi.yaml" > "$t/base-antiga.yaml"
+grep -q 'minimum: 5, maximum: 480' "$t/base-antiga.yaml" || { echo "FALHA a base antiga não foi gerada (o duracaoMin mudou de formato?)"; falhou=1; }
 grep -v '^PUT /admin/servicos/{id} the `duracaoMin`' "$raiz/docs/contrato/oasdiff-quebras-aceitas.txt" > "$t/sem-put.txt"
-espera 1 "quebra de duracaoMin no PUT (allOf) sem exceção falha" -- env ACEITAS="$t/sem-put.txt" sh "$s"
+espera 1 "quebra de duracaoMin no PUT (allOf) sem exceção falha" -- env BASE_ARQUIVO="$t/base-antiga.yaml" ACEITAS="$t/sem-put.txt" sh "$s"
 grep -q 'PUT /admin/servicos/{id}' "$t/saida" || { echo "FALHA a saída não mostra a quebra do PUT"; falhou=1; }
-espera 0 "quebra de duracaoMin no PUT (allOf) com exceção passa" -- sh "$s"
+espera 0 "quebra de duracaoMin no PUT (allOf) com exceção passa" -- env BASE_ARQUIVO="$t/base-antiga.yaml" sh "$s"
 exit "$falhou"

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { cadastrarCliente, enviarPagamento, entrarComoAdmin, horarioLivre, reservaDeVisitanteNaApi } from "./apoio";
+import { cadastrarCliente, enviarPagamento, entrarComoAdmin, horarioLivre, reservaDeVisitanteNaApi, primeiroServicoDaLista } from "./apoio";
 
 // A54: axe com WCAG 2.1 A e AA nas telas da 7A, nos dois temas e também em 375 x 812.
 // Zero violações serious e critical. As demais (moderate e minor) entram no relatório; exceção aceita só com motivo, aqui.
@@ -70,7 +70,7 @@ test("A54: zero violações serious ou critical nas telas da 7A, nos dois temas 
   // agendar com serviço e dia escolhidos (lista de horários na tela)
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/agendar");
-  await page.getByRole("radio").first().click();
+  await primeiroServicoDaLista(page).click();
   const livre = await horarioLivre(request, { ignorar: [horario.inicio] });
   await page.locator("#data").fill(livre.dia);
   await expect(page.getByRole("radio", { name: livre.hora, exact: true }).first()).toBeVisible();

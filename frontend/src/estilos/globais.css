@@ -1160,7 +1160,7 @@ section[aria-labelledby="passo-dia"] {
   position: relative;
 }
 
-html:has(:is(.agendar-principal, .agendar-fallback)[data-pronto="false"]) :is(.rodape, .rodape-enxuto) {
+html:has(:is(.agendar-principal, .agendar-fallback)[data-pronto="false"]) :is(.rodape, .rodape-enxuto, main ~ .faixa-tracejada) {
   visibility: hidden;
 }
 

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { CPF_DE_TESTE, cadastrarCliente, emailUnico, horarioLivre } from "./apoio";
+import { CPF_DE_TESTE, cadastrarCliente, emailUnico, horarioLivre, primeiroServicoDaLista } from "./apoio";
 
 // A55: o fluxo do visitante só com o teclado (Tab, Shift+Tab, Enter, Espaço, setas, Esc).
 
@@ -54,11 +54,10 @@ test("A55: o fluxo do visitante se faz só com o teclado, com foco visível, lin
   await expect(page).toHaveURL(/\/agendar$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 
-  // serviço com as setas (grupo de rádio), dia digitado e horário com Enter
-  await tabAte(page, page.getByRole("radio").first());
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowUp");
-  await expect(page.getByRole("radio").first()).toBeChecked();
+  // serviço com a barra de espaço (caixa de marcar do D01), dia digitado e horário com Enter
+  await tabAte(page, primeiroServicoDaLista(page));
+  await page.keyboard.press("Space");
+  await expect(primeiroServicoDaLista(page)).toBeChecked();
   await tabAte(page, page.locator("#data"));
   await page.locator("#data").fill(horario.dia); // data nativa: entrada de texto pelo teclado
   // horários são um grupo de rádio (um só Tab): entra no grupo e as setas andam até a hora, que fica marcada
@@ -144,7 +143,7 @@ async function caixaDoFocoEscondidaPeloResumo(page: Page) {
 }
 
 async function tabDoServicoAteContinuar(page: Page) {
-  const primeiro = page.getByRole("radio").first();
+  const primeiro = page.getByRole("radio").first(); // com o serviço já escolhido, o primeiro rádio é o do dia
   await primeiro.focus();
   const continuar = page.getByRole("button", { name: "Continuar", exact: true });
   const handle = await continuar.elementHandle();
@@ -166,7 +165,7 @@ test.describe("resumo fixo não cobre o foco", () => {
   }) => {
     const horario = await horarioLivre(request);
     await page.goto("/agendar");
-    await page.getByRole("radio").first().click();
+    await primeiroServicoDaLista(page).click();
     await page.locator("#data").fill(horario.dia);
     await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
 
@@ -190,7 +189,7 @@ test.describe("resumo fixo não cobre o foco", () => {
   }) => {
     const horario = await horarioLivre(request);
     await page.goto("/agendar");
-    await page.getByRole("radio").first().click();
+    await primeiroServicoDaLista(page).click();
     await page.locator("#data").fill(horario.dia);
     await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
@@ -228,7 +227,7 @@ test.describe("resumo fixo não cobre o foco", () => {
     await axeNaRota(360, 800);
     await axeNaRota(1280, 800);
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.getByRole("radio").first().click();
+    await primeiroServicoDaLista(page).click();
     await page.locator("#data").fill(horario.dia);
     await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
@@ -275,7 +274,7 @@ test.describe("resumo fixo não cobre o foco", () => {
     const noInicio = await medir();
     expect(noInicio.scroll, `no início: ${JSON.stringify(noInicio)}`).toBeLessThanOrEqual(noInicio.cliente);
 
-    await page.getByRole("radio").first().click();
+    await primeiroServicoDaLista(page).click();
     await page.locator("#data").fill(horario.dia);
     await expect(page.locator(".fila-dias .dia-chip").first()).toBeVisible();
     await page.getByRole("radio", { name: horario.hora, exact: true }).first().click();

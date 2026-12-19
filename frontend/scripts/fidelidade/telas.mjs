@@ -1,5 +1,6 @@
 // Lista das telas conferidas com o PDF. Cada item: id (A01...), largura, url, api(pagina), recorte opcional.
 import { ligar } from "./api-falsa.mjs";
+import { AGENDAR } from "./telas-agendar.mjs";
 import { rotasDoPainel } from "./painel-falso.mjs";
 
 /** Caixa (coordenadas da página) que vai do topo de `de` ao fim de `ate`; sem `de`, do topo da página. */
@@ -80,4 +81,4 @@ export const PAINEL = [
   },
   F("F07", "/painel/agenda", daBianca),
 ];
-TELAS.push(...PAINEL);
+TELAS.push(...PAINEL, ...AGENDAR);

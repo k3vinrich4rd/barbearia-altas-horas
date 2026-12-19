@@ -21,6 +21,7 @@ import { CampoCpf } from "@/componentes/CampoCpf";
 import { Cronometro, descreverTempo } from "@/componentes/Cronometro";
 import { EstadoDaConsulta } from "@/componentes/EstadoDaConsulta";
 import { Icone } from "@/componentes/Icone";
+import { BarraDoApp } from "@/componentes/BarraDoApp";
 import { IndicadorDePassos } from "@/componentes/IndicadorDePassos";
 import { linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
 import { QrPix } from "@/componentes/QrPix";
@@ -28,6 +29,7 @@ import { useContatoPublico } from "@/componentes/Rodape";
 import { AvisoDeEspera, useRevelado } from "@/componentes/EsperaDoAgendar";
 import { SeuAgendamento, servicosDaReserva, totalSemCentavos } from "@/componentes/SeuAgendamento";
 import { useSessao } from "@/componentes/Sessao";
+import { useComputador } from "@/componentes/useComputador";
 import { TEXTOS } from "@/conteudo/textos";
 
 type Reserva = components["schemas"]["Agendamento"];
@@ -276,6 +278,7 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
     }
   }
 
+  const computador = useComputador(); // D04: onde fica o "Copiar código Pix" (mais abaixo)
   const revelado = useRevelado(!sessao.carregando && !inicial.carregando && lida && !politica.carregando);
   const mostrarSimular = process.env.NEXT_PUBLIC_PAGAMENTO_SIMULADO === "true" && simuladoDisponivel;
 
@@ -294,6 +297,9 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
       : "Pague para garantir seu horário";
   const valor = cobranca ? formatarCentavos(cobranca.valorCentavos) : undefined;
 
+  // D04: no computador o botão "Copiar código Pix" fica na coluna do QR, junto do código; no celular ele é a barra fixa (cartão lateral).
+  // Só um dos dois existe por vez (um único botão na árvore).
+  const copiarNaColuna = computador && !ehCartao && Boolean(cobranca?.pix?.copiaECola) && !expirada;
   const acaoDoCartao =
     cobranca && !expirada ? (
       ehCartao ? (
@@ -315,6 +321,10 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
     <div className="agendar-grade">
       <div className="agendar-principal" data-pronto={revelado}>
         <AvisoDeEspera revelado={revelado} />
+        <BarraDoApp
+          titulo={cobranca ? (ehCartao ? "Pagar com cartão" : "Pagar com Pix") : "Pagamento"}
+          contexto={cobranca && reserva ? tituloDoHorario(reserva.inicio) : undefined}
+        />
         <IndicadorDePassos passoAtual={2} />
         <h1>{titulo}</h1>
 
@@ -357,7 +367,13 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
               </div>
               <div className="pix-detalhes">
                 <p className="pix-recebedor">
-                  Recebedor <strong>Barbearia Altas Horas</strong> · Valor <strong>{valor}</strong>
+                  <span className="pix-linha">
+                    Recebedor <strong>Barbearia Altas Horas</strong>
+                  </span>
+                  <span className="pix-separador"> · </span>
+                  <span className="pix-linha">
+                    Valor <strong>{valor}</strong>
+                  </span>
                 </p>
                 <div className="campo">
                   <label htmlFor="pix">Pix copia e cola</label>
@@ -377,6 +393,11 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
                         : ""}
                   </span>
                 </div>
+                {copiarNaColuna && (
+                  <Botao variante="principal" onClick={() => void copiar()}>
+                    Copiar código Pix
+                  </Botao>
+                )}
                 <p className="nota">
                   Abra o app do banco, escolha Pix copia e cola e cole o código. Confirmamos sozinhos assim que o Pix
                   cair.
@@ -514,12 +535,13 @@ export function Pagamento({ reservaId }: { reservaId: string }) {
 
       <SeuAgendamento
         pronto={revelado}
+        barra={cobranca?.pix?.copiaECola ? "pix" : "acao"}
         servicos={nomes}
         duracaoMin={duracaoMin}
         com={reserva?.barbeiro?.nomeExibicao}
         inicio={reserva?.inicio}
         total={reserva ? totalSemCentavos(reserva) : undefined}
-        acao={acaoDoCartao}
+        acao={copiarNaColuna ? undefined : acaoDoCartao}
         nota={cobranca ? "Confirmamos sozinhos assim que o pagamento cair." : undefined}
       />
     </div>

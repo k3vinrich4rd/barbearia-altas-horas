@@ -2,7 +2,7 @@
 // Cabeçalho do site (Fatia 25B, D237; telas A01 e B01): marca, menu com as âncoras da home, "Entrar" e "Agendar". Com sessão,
 // os links da conta ocupam o lugar do "Entrar". No celular o PDF mostra a marca e "Entrar"; o botão "Menu" (diferença listada)
 // guarda as seções e a conta. No computador tudo fica visível, numa linha. Esc fecha e devolve o foco ao botão; trocar de rota fecha.
-import Image from "next/image";
+import { ImagemApos } from "./ImagemApos";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -56,7 +56,7 @@ export function Menu() {
     <header className="cabecalho">
       <div className="cabecalho-interno">
         <Link href="/" className="marca">
-          <Image src={IMAGENS.logo.src} alt="" width={48} height={48} />
+          <ImagemApos src={IMAGENS.logo.src} alt="" width={48} height={48} />
           <span className="marca-texto">
             <span className="marca-nome">Altas Horas</span> <span className="marca-sub">Barbearia · Osasco</span>
           </span>

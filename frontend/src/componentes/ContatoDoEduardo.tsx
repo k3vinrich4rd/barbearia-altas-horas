@@ -6,6 +6,7 @@ import { TEXTOS } from "@/conteudo/textos";
 import { linkDoWhatsapp } from "./ContatoWhatsapp";
 import { Icone } from "./Icone";
 import { useContatoPublico } from "./Rodape";
+import { useAposCarregar } from "./useAposCarregar";
 
 type Contato = { numero?: string; primeiroNome?: string };
 const Contexto = createContext<Contato | null>(null);
@@ -13,7 +14,9 @@ const Contexto = createContext<Contato | null>(null);
 /** Uma consulta só para a home inteira; fora dela (um componente sozinho), cada um que precisa abre a sua. */
 export function ContatoDoEduardo({ children }: { children: ReactNode }) {
   const doPai = useContext(Contexto);
-  const proprio = useContatoPublico(doPai === null);
+  // O número só é pedido depois do primeiro quadro (o herói já reserva a altura do botão, sem CLS).
+  const depoisDoLoad = useAposCarregar();
+  const proprio = useContatoPublico(doPai === null && depoisDoLoad);
   return <Contexto.Provider value={doPai ?? proprio}>{children}</Contexto.Provider>;
 }
 

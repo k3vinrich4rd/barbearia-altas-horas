@@ -11,10 +11,14 @@ export function SoForaDoPainel({ children }: { children: ReactNode }) {
   return ehRotaDoPainel(usePathname()) ? null : <>{children}</>;
 }
 
+/** Fidelidade (C e D): o agendamento, a confirmação e Meus agendamentos têm o chrome do app no celular (barra própria, sem o cabeçalho do site). */
+export const ehRotaDoFluxo = (caminho: string) => /^\/(agendar|reserva|meus-agendamentos)(\/|$)/.test(caminho);
+
 /** O <main> do site; nas rotas /painel ele já nasce sem a medida de leitura e sem respiro (o painel ocupa a janela), para a tela não mudar de largura quando o painel monta (CLS). */
 export function Principal({ children }: { children: ReactNode }) {
+  const caminho = usePathname();
   return (
-    <main id="conteudo" data-painel={ehRotaDoPainel(usePathname()) || undefined}>
+    <main id="conteudo" data-painel={ehRotaDoPainel(caminho) || undefined} data-fluxo={ehRotaDoFluxo(caminho) || undefined}>
       {children}
     </main>
   );

@@ -9,6 +9,8 @@ import "@/estilos/design-final-painel.css";
 import "@/estilos/design-final-painel-2.css";
 import "@/estilos/fidelidade.css";
 import "@/estilos/fidelidade-painel.css";
+import "@/estilos/fidelidade-agendar.css";
+import "@/estilos/fidelidade-site.css";
 import { BarraAgendar } from "@/componentes/BarraAgendar";
 import { Principal, SoForaDoPainel } from "@/componentes/FimDoPainel";
 import { FocoNoTitulo } from "@/componentes/FocoNoTitulo";
@@ -83,7 +85,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         {/* Fatia 25A (D234): faixa tracejada no topo e no fim de toda página, como no design final */}
         <div className="faixa-tracejada" aria-hidden="true" />
-        <SessaoProvider>
+        <SessaoProvider adiarNaHome>
           <PainelDeAcessibilidade />
           <SoForaDoPainel>
             <Menu />

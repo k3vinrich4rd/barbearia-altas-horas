@@ -19,7 +19,7 @@ describe("home", () => {
 
     // Fatia 25B: a "Tabela de preços", na ordem do PDF (clássico, barba, degradê, acabamento, moderno), com o preço sem centavos
     const servicos = await screen.findByRole("heading", { name: "Tabela de preços" });
-    const lista = within(servicos.closest("section")!).getAllByRole("listitem");
+    const lista = await within(servicos.closest("section")!).findAllByRole("listitem");
     expect(lista).toHaveLength(5);
     expect(lista[2]).toHaveTextContent("Corte Degradê / Fade / Navalhado");
     // todos com 60 min: a duração aparece em cada linha e o apoio fala dos 60 minutos (Fatia 16, A10)
