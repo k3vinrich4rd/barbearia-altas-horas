@@ -32,6 +32,18 @@ public class TransicoesDeCobranca {
         return atualizar(id, "PAGA_APOS_EXPIRACAO", agora, "'PENDENTE', 'CANCELADA', 'PAGA'");
     }
 
+    /**
+     * O status que a cobrança terá depois do cancelamento pela barbearia: a regra de {@link #aoCancelarReserva}, sem tocar
+     * no banco. O painel usa para responder o PATCH já com o estado final, porque o listener roda depois do commit.
+     */
+    public static String statusAposCancelar(String status) {
+        return switch (status) {
+            case "PAGA" -> "DEVOLUCAO_PENDENTE";
+            case "PENDENTE" -> "CANCELADA";
+            default -> status;
+        };
+    }
+
     /** Reserva cancelada pela barbearia: paga vira devolução pendente; pendente vira cancelada (E10). */
     public void aoCancelarReserva(UUID reservaId, Instant agora) {
         OffsetDateTime quando = OffsetDateTime.ofInstant(agora, ZoneOffset.UTC);

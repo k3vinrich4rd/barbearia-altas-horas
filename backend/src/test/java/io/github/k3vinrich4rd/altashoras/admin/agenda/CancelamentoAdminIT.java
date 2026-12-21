@@ -152,4 +152,21 @@ class CancelamentoAdminIT extends PainelBase {
                 .andExpect(jsonPath("$.itens[?(@.id == '" + m.r1() + "')].motivoCancelamento").value("Barbeiro doente"));
         get("/agendamentos/" + m.r1(), outro).andExpect(status().isNotFound());
     }
+
+    @Test
+    @DisplayName("A296: o PATCH que cancela a reserva paga já responde cobrancaStatus DEVOLUCAO_PENDENTE (e pagamento.status igual); a pendente responde CANCELADA; o banco chega ao mesmo estado")
+    void respostaDoCancelamentoJaTrazOEstadoFinalDaCobranca() throws Exception {
+        Massa m = massa();
+        cobranca(m.r2(), "PENDENTE", as(9, 25));
+
+        patchStatus(m.r1(), m.admin(), corpoDeCancelamento("Barbeiro doente", versaoDa(m.r1()))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELADO"))
+                .andExpect(jsonPath("$.cobrancaStatus").value("DEVOLUCAO_PENDENTE"))
+                .andExpect(jsonPath("$.pagamento.status").value("DEVOLUCAO_PENDENTE"));
+        patchStatus(m.r2(), m.admin(), corpoDeCancelamento("Falta de energia", versaoDa(m.r2()))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.cobrancaStatus").value("CANCELADA"));
+
+        esperar(() -> "DEVOLUCAO_PENDENTE".equals(statusDaCobrancaDaReserva(m.r1()))
+                && "CANCELADA".equals(statusDaCobrancaDaReserva(m.r2())));
+    }
 }

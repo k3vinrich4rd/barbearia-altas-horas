@@ -20,6 +20,7 @@ import io.github.k3vinrich4rd.altashoras.comum.erro.CodigoErro;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeLimite;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeNegocio;
 import io.github.k3vinrich4rd.altashoras.comum.valor.Email;
+import io.github.k3vinrich4rd.altashoras.comum.valor.Telefone;
 import io.github.k3vinrich4rd.altashoras.conta.ConviteAceito;
 import io.github.k3vinrich4rd.altashoras.conta.ConviteRevogadoPorTentativas;
 import io.github.k3vinrich4rd.altashoras.conta.convite.ConvitesDeConta.Pendente;
@@ -84,7 +85,7 @@ public class AceitarConvite {
         String hash = CodigoDeConvite.hash(pedido.codigo());
         Resultado resultado;
         try {
-            resultado = transacao.execute(status -> tentar(hash, email, pedido.senha(), contaLogada, ip));
+            resultado = transacao.execute(status -> tentar(hash, email, pedido, contaLogada, ip));
         } catch (DataIntegrityViolationException corrida) {
             // Dois pedidos criando o mesmo e-mail ao mesmo tempo: o índice único decide, e quem perdeu recebe o 422 igual.
             throw new ExcecaoDeNegocio(CodigoErro.CONVITE_INVALIDO);
@@ -94,7 +95,8 @@ public class AceitarConvite {
         }
     }
 
-    private Resultado tentar(String hash, String email, @Nullable String senha, @Nullable UUID contaLogada, String ip) {
+    private Resultado tentar(String hash, String email, ConviteAceiteRequest pedido, @Nullable UUID contaLogada, String ip) {
+        String senha = pedido.senha();
         Instant agora = clock.instant();
         Optional<Pendente> achado = convites.travarValido(hash, agora);
         if (achado.isEmpty()) {
@@ -126,7 +128,7 @@ public class AceitarConvite {
                 // Antes de consumir: o convite continua valendo e o mesmo código aceita uma senha boa (A15).
                 throw ExcecaoDeNegocio.campoInvalido("senha", "obrigatório");
             }
-            Usuario nova = new Usuario(convite.nome(), email, null, codificador.encode(senha),
+            Usuario nova = new Usuario(pedido.nomeExibicao() != null ? pedido.nomeExibicao() : convite.nome(), email, null, codificador.encode(senha),
                     Set.of(Usuario.BARBEIRO), false);
             usuarios.saveAndFlush(nova);
             usuarioId = nova.getId();
@@ -134,7 +136,8 @@ public class AceitarConvite {
         if (!convites.consumir(convite.id(), agora)) {
             return Resultado.RECUSADO;
         }
-        eventos.publishEvent(new ConviteAceito(convite.barbeiroId(), usuarioId, ip));
+        eventos.publishEvent(new ConviteAceito(convite.barbeiroId(), usuarioId, ip, pedido.nomeExibicao(),
+                pedido.whatsapp() == null ? null : Telefone.de(pedido.whatsapp()).digitos()));
         return Resultado.ACEITO;
     }
 
