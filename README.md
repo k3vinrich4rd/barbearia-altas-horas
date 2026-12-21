@@ -15,7 +15,7 @@
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-0A0A0A?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-0A0A0A?style=flat-square&logo=postgresql&logoColor=white)](docs/adr/0003-anti-double-booking-no-banco.md)
 [![Next.js](https://img.shields.io/badge/Next.js-16-0A0A0A?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![Testes](https://img.shields.io/badge/testes-1.641_✔-0A0A0A?style=flat-square)](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-)
+[![Testes](https://img.shields.io/badge/testes-1.643_✔-0A0A0A?style=flat-square)](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-)
 [![Contrato](https://img.shields.io/badge/OpenAPI-3.1-0A0A0A?style=flat-square&logo=openapiinitiative&logoColor=white)](docs/contrato/openapi.yaml)
 
 <h1>Seu horário com o Eduardo, garantido.</h1>
@@ -60,7 +60,7 @@ Com o dia dividido entre os clientes e os alunos, a agenda sempre ficou no cader
 No fim, o Eduardo começa a manhã com um painel limpo e o dia já organizado, cada atendimento confirmado. Sobra tempo para o que importa: a cadeira e os alunos.
 
 > [!NOTE]
-> **Onde o projeto está:** o site e a API estão no ar em **beta** desde 18/11/2026, com [pagamento simulado](https://barbearia-altas-horas.vercel.app). A API mostra horários livres de verdade, impede conflito de horário, tem conta, painel, privacidade (LGPD) e as fatias 1 a 18 (exceto a 9, que fica para depois do beta), com horários em hora cheia, limite de datas e o WhatsApp com horários livres. São **1.641 testes** automatizados, 0 falhas: **799** no backend em PostgreSQL real, **561** Vitest e **281** E2E com Playwright no front (CI da release #246, `main` `ea2f1d7`, 21/12/2026). O banco de produção está no Neon (PostgreSQL 18) desde 21/12/2026.
+> **Onde o projeto está:** o site e a API estão no ar em **beta** desde 18/11/2026, com [pagamento simulado](https://barbearia-altas-horas.vercel.app). A API mostra horários livres de verdade, impede conflito de horário, tem conta, painel, privacidade (LGPD) e as fatias 1 a 18 (exceto a 9, que fica para depois do beta), com horários em hora cheia, limite de datas e o WhatsApp com horários livres. São **1.643 testes** automatizados, 0 falhas: **801** no backend em PostgreSQL real, **561** Vitest e **281** E2E com Playwright no front (CI de 21/12/2026: 1.641 na `main` `ea2f1d7`, release #246; 1.643 na `develop` `df587e0`, com o PR #247). O banco de produção está no Neon (PostgreSQL 18) desde 21/12/2026.
 
 <br clear="right"/>
 
@@ -407,9 +407,9 @@ A agenda da barbearia do meu pai, o **Eduardo Candido**, saiu do caderno e do Wh
 
 | 🌐 No ar | 💳 Pagamento | ⏱ Prazo | 🧪 Testes do backend |
 |:-:|:-:|:-:|:-:|
-| [beta na Vercel](https://barbearia-altas-horas.vercel.app) | 100% antecipado, Pix ou cartão (**simulado no beta**) | 3 min para pagar | **1.641** (799 + 561 + 281), 0 falhas |
+| [beta na Vercel](https://barbearia-altas-horas.vercel.app) | 100% antecipado, Pix ou cartão (**simulado no beta**) | 3 min para pagar | **1.643** (801 + 561 + 281), 0 falhas |
 
-<sub>Os 799 testes do backend, os 561 do Vitest (142 arquivos) e os 281 E2E vêm da CI da release #246 em 21/12/2026 (`main`, commit `ea2f1d7`), somando 1.641. A rodada local anterior, com cobertura de 95%, está no [guia de testes](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) (24/11/2026). Nenhum número desta página é estimativa.</sub>
+<sub>Os 801 testes do backend, os 561 do Vitest (142 arquivos) e os 281 E2E vêm da CI da `develop` em 21/12/2026 (commit `df587e0`), somando 1.643; a `main` (release #246, `ea2f1d7`) tem 799 + 561 + 281 = 1.641. A rodada local anterior, com cobertura de 95%, está no [guia de testes](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) (24/11/2026). Nenhum número desta página é estimativa.</sub>
 
 </details>
 
@@ -724,7 +724,7 @@ O primeiro acesso do Eduardo nasce de variáveis de ambiente na hora em que a AP
 
 | Número | Fonte |
 |---|---|
-| **799** testes no backend, 0 falhas; cobertura **95%** na rodada local de 24/11 | CI da release #246 em 21/12/2026 (`main`, commit `ea2f1d7`); cobertura no [guia de testes, seção 5e](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) |
+| **801** testes no backend, 0 falhas; cobertura **95%** na rodada local de 24/11 | CI da `develop` em 21/12/2026 (commit `df587e0`; a `main` tem 799); cobertura no [guia de testes, seção 5e](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) |
 | **561** testes Vitest (142 arquivos) e **281** E2E (Playwright) no front; `tsc`, `lint` e `build` limpos | Frontend CI da release #246 em 21/12/2026 (commit `ea2f1d7`) |
 | `conferir-spec.sh 14 --exigir`: **62 de 62** | a mesma rodada: todo critério `A#` da Fatia 14 tem um teste com esse número |
 | **17** specs SDD, **701** linhas de critério `A#`, **13** ADRs, **3** skills, **7** agentes de IA, **558** testes de backend com `@DisplayName("A…")` e **105** arquivos de teste do front | contados neste repositório em 26/11/2026, na `develop` (`e91e85d`) |
@@ -744,11 +744,11 @@ Projeto individual: o Kevin (backend Java) usa IA como par de programação, e o
 
 | 📐 Fatias com spec | ✅ Critérios `A#` nas specs | 🧪 Testes do backend | 🧭 ADRs | 🧑‍💻 Agentes | 🛠 Skills |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| **17** em [`docs/sdd`](docs/sdd/README.md) | **701** linhas `A#` | **799** (CI da `main`, 21/12) | **13** em [`docs/adr`](docs/adr) | **7** em [`.claude/agents`](.claude/agents) | **3** em [`.claude/skills`](.claude/skills) |
+| **17** em [`docs/sdd`](docs/sdd/README.md) | **701** linhas `A#` | **801** (CI da `develop`, 21/12) | **13** em [`docs/adr`](docs/adr) | **7** em [`.claude/agents`](.claude/agents) | **3** em [`.claude/skills`](.claude/skills) |
 
 </div>
 
-<sub>Specs, critérios, ADRs, agentes e skills foram contados no repositório em 26/11/2026, na `develop`. Os 799 testes do backend e os 561 + 281 do front vêm da CI da release #246 de 21/12/2026.</sub>
+<sub>Specs, critérios, ADRs, agentes e skills foram contados no repositório em 26/11/2026, na `develop`. Os 801 testes do backend (799 na `main`) e os 561 + 281 do front vêm da CI de 21/12/2026.</sub>
 
 ### O fluxo de uma fatia, da spec ao deploy
 
@@ -870,7 +870,7 @@ cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 O health fica em `http://localhost:8080/actuator/health`. Para o primeiro admin, suba com `ADMIN_EMAIL` e `ADMIN_SENHA` (a senha inicial precisa ser trocada antes de o painel abrir).
 
 ```bash
-cd backend && ./mvnw verify      # 799 testes com PostgreSQL real via Testcontainers (CI da main, 21/12/2026)
+cd backend && ./mvnw verify      # 801 testes com PostgreSQL real via Testcontainers (CI da develop, 21/12/2026)
 ```
 
 O contrato da API ([`docs/contrato/openapi.yaml`](docs/contrato/openapi.yaml)) descreve cada rota, com os erros em pt-BR no formato RFC 9457:
