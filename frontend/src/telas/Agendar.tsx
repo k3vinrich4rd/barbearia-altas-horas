@@ -170,11 +170,17 @@ function useSemana(servicoId: string, barbeiroId: string, dias: string[], aoLerL
   return { porDia: Object.keys(porDia).length > 0 ? porDia : undefined, completo, falhou, tentarDeNovo };
 }
 
-/** Entre o primeiro e o último horário livre, o que falta na grade (almoço, ocupado) vira chip indisponível. */
-function comIndisponiveis(horarios: string[]): { inicio: string; livre: boolean }[] {
+const mdc = (a: number, b: number): number => (b === 0 ? a : mdc(b, a % b));
+
+/**
+ * Entre o primeiro e o último horário livre, o que falta na grade (almoço, ocupado) vira chip indisponível.
+ * O passo da grade é o maior intervalo que cai em todos os livres (o MDC das distâncias): com o mínimo, um dia com só 07:00,
+ * 09:00, 18:00 e 20:00 livres teria passo de 2 h e os chips das 18:00 e 20:00 ficariam fora da grade (A295).
+ */
+export function comIndisponiveis(horarios: string[]): { inicio: string; livre: boolean }[] {
   const tempos = horarios.map((h) => new Date(h).getTime());
   const passos = tempos.slice(1).map((t, i) => t - tempos[i]);
-  const passo = passos.length > 0 ? Math.min(...passos) : 0;
+  const passo = passos.length > 0 ? passos.reduce((a, b) => mdc(a, b)) : 0;
   const livres = new Set(horarios);
   if (passo <= 0) return horarios.map((inicio) => ({ inicio, livre: true }));
   const saida: { inicio: string; livre: boolean }[] = [];

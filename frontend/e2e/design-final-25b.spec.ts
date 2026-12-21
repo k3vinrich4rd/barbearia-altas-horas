@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { API_URL } from "./apoio";
 
 // Fatia 25B (D237): a home como nas telas A01 a A08 e B01 a B08, a 390 e 1440 px (as larguras do PDF).
 const CELULAR = { width: 390, height: 844 };
@@ -18,6 +19,12 @@ async function aplicarTema(page: Page, t: (typeof TEMAS)[number]) {
     if (contraste) html.dataset.contraste = contraste;
     else delete html.dataset.contraste;
   }, t);
+}
+
+/** Quantos serviços ativos a API devolve (22 no catálogo da Fatia 27): a tabela da home tem uma linha para cada um. */
+async function quantosServicos(request: APIRequestContext): Promise<number> {
+  const lista = await (await request.get(`${API_URL}/servicos`)).json();
+  return lista.length;
 }
 
 async function homePronta(page: Page) {
@@ -132,11 +139,14 @@ for (const tamanho of TAMANHOS)
 for (const tamanho of TAMANHOS)
   test(`A16: a tabela de preços tem duas colunas a 1440 e uma a 390, com preço e link Agendar visíveis (${tamanho.width}px)`, async ({
     page,
+    request,
   }) => {
+    const total = await quantosServicos(request);
     await page.setViewportSize(tamanho);
     await homePronta(page);
     const r = await page.evaluate(() => {
       const itens = Array.from(document.querySelectorAll<HTMLElement>("#servicos .tabela-precos > li"));
+      // com os serviços em grupos (Cabelo, Barba, Tratamentos) cada grupo tem a sua lista; as colunas contam por lista
       const esquerdas = new Set(itens.map((i) => Math.round(i.getBoundingClientRect().left)));
       const sem = itens.filter((i) => {
         const p = i.querySelector(".preco")!.getBoundingClientRect();
@@ -145,7 +155,7 @@ for (const tamanho of TAMANHOS)
       });
       return { n: itens.length, colunas: esquerdas.size, sem: sem.length };
     });
-    expect(r.n).toBe(6);
+    expect(r.n).toBe(total);
     expect(r.colunas).toBe(tamanho.width >= 1000 ? 2 : 1);
     expect(r.sem).toBe(0);
   });
@@ -155,7 +165,9 @@ for (const tamanho of TAMANHOS)
 for (const tamanho of TAMANHOS)
   test(`A16: o link Agendar de cada serviço ${tamanho.width >= 1000 ? "aparece" : "cobre a linha sem mostrar a palavra"} (${tamanho.width}px)`, async ({
     page,
+    request,
   }) => {
+    const total = await quantosServicos(request);
     await page.setViewportSize(tamanho);
     await homePronta(page);
     const r = await page.evaluate(() => {
@@ -173,7 +185,7 @@ for (const tamanho of TAMANHOS)
         };
       });
     });
-    expect(r).toHaveLength(6);
+    expect(r).toHaveLength(total);
     for (const x of r) {
       expect(x.nome).toMatch(/^Agendar /);
       if (tamanho.width >= 1000) expect(x.textoVisivel).toBe(true);
@@ -227,6 +239,22 @@ for (const tamanho of TAMANHOS)
     const depois = await page.locator("#o-salao").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     expect(Math.abs(depois - antes), "a seção seguinte não pode se mexer quando a lista chega").toBeLessThanOrEqual(1);
     expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
+  });
+
+// Fatia 27, A294: com 22 serviços a tabela de preços é bem mais alta que a de 6; o espaço reservado cobre a lista inteira em
+// qualquer largura (a faixa de espera não é trocada por uma lista maior, que empurraria o resto da home) sem deixar um vazio grande.
+for (const largura of [320, 360, 390, 640, 1000, 1440])
+  test(`A294: a altura reservada da tabela de preços cobre os 22 serviços sem sobra grande (${largura}px)`, async ({ page }) => {
+    await page.setViewportSize({ width: largura, height: 900 });
+    await homePronta(page);
+    const r = await page.locator("#servicos .tabela-reserva").evaluate((reserva) => {
+      const minima = parseFloat(getComputedStyle(reserva).minHeight);
+      const grupos = reserva.querySelector<HTMLElement>(".tabela-precos-grupos")!;
+      return { minima, lista: grupos.getBoundingClientRect().height, caixa: reserva.getBoundingClientRect().height };
+    });
+    expect(r.lista, "a lista cabe no espaço reservado").toBeLessThanOrEqual(r.minima);
+    expect(r.caixa, "a caixa não passa da reserva").toBeLessThanOrEqual(r.minima + 1);
+    expect(r.minima - r.lista, "a sobra reservada fica abaixo de 200 px").toBeLessThan(200);
   });
 
 // A01 e B01: a foto do herói é horizontal (3:2, recortada da mesma imagem) e não pula quando carrega.
@@ -348,7 +376,9 @@ for (const tamanho of TAMANHOS)
 for (const tamanho of TAMANHOS)
   test(`A24: os ícones dos serviços ficam em círculos iguais, com o desenho dentro (${tamanho.width}px)`, async ({
     page,
+    request,
   }) => {
+    const total = await quantosServicos(request);
     await page.setViewportSize(tamanho);
     await homePronta(page);
     const r = await page.evaluate(() =>
@@ -369,7 +399,7 @@ for (const tamanho of TAMANHOS)
         };
       }),
     );
-    expect(r).toHaveLength(6);
+    expect(r).toHaveLength(total);
     for (const c of r) {
       expect(c.quadrado).toBe(true);
       expect(c.borda).toBe("solid");

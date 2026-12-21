@@ -15,7 +15,8 @@
   --medida-pagina-painel: 100svh;
   --medida-filtros-celular: 6.5rem;
   --medida-filtros: 2.75rem;
-  --medida-secao-cadastro: 32rem;
+  --medida-secao-cadastro: 60rem; /* Fatia 27 (A294): seções de barbeiros e regras; a tabela de serviços tem medida própria, abaixo */
+  --medida-tabela-servicos: 137rem; /* Fatia 27 (A294): a tabela com os 22 serviços no celular; o que vem abaixo não anda */
   --medida-calendario: 28rem;
 }
 
@@ -452,6 +453,24 @@ button.grade-cartao[data-aberta] {
 .cadastro-secao {
   min-height: var(--medida-secao-cadastro);
   align-content: start;
+}
+
+/* A tabela de serviços (a seção filha direta da lista) com os 22 serviços mede 137 rem no celular, 133 rem de 48 rem a 60 rem e
+   102 rem em tela larga: a reserva acompanha e o que vem abaixo não desce depois. */
+.painel-colunas-lista > .cadastro-secao {
+  min-height: var(--medida-tabela-servicos);
+}
+
+@media (min-width: 48rem) {
+  .painel-colunas-lista > .cadastro-secao {
+    --medida-tabela-servicos: 133rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .painel-colunas-lista > .cadastro-secao {
+    --medida-tabela-servicos: 102rem;
+  }
 }
 
 /* O calendário do mês chega depois da leitura: as seis semanas já têm lugar. */

@@ -454,6 +454,8 @@ As telas A01 e B01 escrevem "● Próximo horário livre: **terça, 15/12, às 1
 | A291 | Expediente até as 22h | A noite vai de 18:00 a 21:00; Onde estamos e os dados estruturados dizem "7h às 22h", com "último horário às 21h". | `combos-27.test.tsx` |
 | A292 | Painel, cadastro de serviço | Novo serviço e Editar têm as categorias (sempre uma marcada) e a Regra de sentido; o POST leva `categorias` e `grupoExclusivo`. | `painel-combos-27.test.tsx` |
 | A293 | Painel, Agendar cliente | Agendar cliente aceita até 4 serviços e segue a regra de sentido (o outro corte fica desligado, com a nota). | `painel-combos-27.test.tsx` |
+| A294 | A04 e B04, altura reservada | A tabela de preços da home reserva a altura da lista completa (22 serviços, em 3 grupos) em cada largura, com sobra menor que 200 px; a seção seguinte não se mexe quando a lista chega; em Cadastros do painel os 22 serviços não geram CLS. | `design-final-25b.spec.ts` |
+| A295 | D01, chips de horário | A grade de horários não perde nenhum horário livre quando o dia tem buracos: o passo é o MDC das distâncias entre os livres (07:00, 09:00, 18:00 e 20:00 livres mostram os quatro chips). | `agendar-grade-horarios.test.ts` |
 
 ## 5. O que a 25A reaproveita da Fatia 23
 - O bloco `@media (forced-colors: active)` com `CanvasText` (agora só para ícones, divisor e fachada) e o teste que compara a cor computada com `CanvasText` e `Canvas`.
