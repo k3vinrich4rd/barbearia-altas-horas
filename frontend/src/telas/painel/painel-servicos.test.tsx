@@ -73,6 +73,7 @@ describe("serviços do painel", () => {
     await user.click(screen.getByRole("button", { name: "Novo serviço" }));
     await user.type(screen.getByLabelText("Nome"), "Hidratação");
     await user.click(screen.getByRole("checkbox", { name: "Cabelo" })); // A298: nenhuma categoria vem marcada
+    await user.selectOptions(screen.getByLabelText("Regra de sentido"), "NENHUM"); // A301: sem regra padrão
     // a duração é sempre em horas cheias (D-25D-7): só "1 hora" e "2 horas"
     expect(
       within(screen.getByLabelText("Duração"))
@@ -97,7 +98,7 @@ describe("serviços do painel", () => {
       nome: "Corte Degradê / Fade / Navalhado",
       duracaoMin: 120,
       precoCentavos: 5590,
-      somaComOutro: true,
+      somaComOutro: false,
       categorias: ["CABELO"],
       grupoExclusivo: "NENHUM",
     });
@@ -111,7 +112,7 @@ describe("serviços do painel", () => {
         nome: "Hidratação",
         duracaoMin: 120,
         precoCentavos: 5590,
-        somaComOutro: true,
+        somaComOutro: false,
         categorias: ["CABELO"],
         grupoExclusivo: "NENHUM",
       }),

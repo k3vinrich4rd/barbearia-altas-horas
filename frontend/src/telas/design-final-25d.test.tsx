@@ -461,7 +461,7 @@ describe("25D-1: serviços e preços (E06, E07, F03)", () => {
     expect(ativo).toBeChecked();
     expect(ativo).toBeDisabled(); // o serviço novo já nasce ativo (o POST não tem essa chave)
     const soma = screen.getByRole("switch", { name: /Pode somar com outro serviço/ });
-    expect(soma).toBeChecked();
+    expect(soma).not.toBeChecked(); // A300: nasce desligada
     expect(screen.getByText("Sempre em horas cheias: 1 hora, 2 horas.")).toBeInTheDocument();
     await user.type(nome, "Pigmentação de barba");
     await user.click(screen.getByRole("checkbox", { name: "Cabelo" })); // A298: nenhuma categoria vem marcada
@@ -469,14 +469,15 @@ describe("25D-1: serviços e preços (E06, E07, F03)", () => {
     await user.selectOptions(screen.getByLabelText("Duração"), "2 horas");
     soma.focus();
     await user.keyboard(" "); // a chave liga e desliga por teclado
-    expect(soma).not.toBeChecked();
+    expect(soma).toBeChecked();
+    await user.selectOptions(screen.getByLabelText("Regra de sentido"), "NENHUM"); // A301: sem padrão
     await user.click(screen.getByRole("button", { name: "Salvar serviço" }));
     await waitFor(() =>
       expect(posts[0]).toEqual({
         nome: "Pigmentação de barba",
         duracaoMin: 120,
         precoCentavos: 3500,
-        somaComOutro: false,
+        somaComOutro: true,
         categorias: ["CABELO"],
         grupoExclusivo: "NENHUM",
       }),

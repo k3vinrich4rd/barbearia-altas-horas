@@ -202,10 +202,14 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await page.getByLabel("Duração").selectOption("60");
   await page.getByRole("checkbox", { name: "Cabelo" }).check(); // A298: nenhuma categoria vem marcada
   const soma = page.getByRole("switch", { name: /Pode somar com outro serviço/ });
-  await expect(soma).toBeChecked();
+  await expect(soma).not.toBeChecked(); // A300: nasce desligada
   await soma.focus();
   await page.keyboard.press("Space");
+  await expect(soma).toBeChecked();
+  await page.keyboard.press("Space");
   await expect(soma).not.toBeChecked();
+  await expect(page.getByLabel("Regra de sentido")).toHaveValue(""); // A301: sem regra padrão
+  await page.getByLabel("Regra de sentido").selectOption("NENHUM");
   await page.getByRole("button", { name: "Salvar serviço" }).click();
   const linha = page.getByRole("row").filter({ hasText: nome });
   await expect(linha).toBeVisible();
