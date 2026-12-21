@@ -194,6 +194,8 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   // serviço novo que não soma com outro
   const nome = `Serviço E2E 25D ${Date.now()}`;
   await page.goto("/painel/cadastros");
+  // a tabela vem da API depois da hidratação: clicar antes disso o React desfaz (o checkbox volta desmarcado)
+  await expect(page.getByRole("table", { name: /Serviços/ })).toBeVisible();
   // no computador o painel "Novo serviço" já está aberto ao lado da tabela; no celular abre pelo botão
   const novo = page.getByRole("button", { name: "Novo serviço" });
   if (await novo.isVisible()) await novo.click();
