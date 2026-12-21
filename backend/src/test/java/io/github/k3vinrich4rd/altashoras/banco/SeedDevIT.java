@@ -42,11 +42,11 @@ class SeedDevIT {
     Clock clock;
 
     @Test
-    @DisplayName("A28: no perfil dev, a API mostra os 6 serviços reais e 12 horários do Corte Degradê (60 min) numa terça (hora cheia, D222)")
+    @DisplayName("A28: no perfil dev, a API mostra os 22 serviços e 14 horários do Corte Degradê (60 min) numa terça (hora cheia, D222)")
     void catalogoEDisponibilidadePelaApi() throws Exception {
         mvc.perform(get("/servicos"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$.length()").value(22))
                 .andExpect(jsonPath("$[?(@.nome=='Degradê / fade / navalhado')].precoFormatado").value("R$ 55,00"));
         mvc.perform(get("/barbeiros"))
                 .andExpect(jsonPath("$[0].nomeExibicao").value("Eduardo Candido"));
@@ -58,7 +58,7 @@ class SeedDevIT {
                         .param("data", terca.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.barbeiros[0].nomeExibicao").value("Eduardo Candido"))
-                .andExpect(jsonPath("$.barbeiros[0].horarios.length()").value(12));
+                .andExpect(jsonPath("$.barbeiros[0].horarios.length()").value(14));
     }
 
     @Test
@@ -69,15 +69,16 @@ class SeedDevIT {
     }
 
     @Test
-    @DisplayName("A9: 6 serviços com os preços reais em centavos; todos duram 60 min (2 slots)")
+    @DisplayName("A9: 22 serviços (6 oficiais + 16 da V22) com os preços em centavos em centavos; todos duram 60 min (2 slots)")
     void catalogo() {
         List<Map<String, Object>> servicos = jdbc.queryForList(
                 "SELECT nome, duracao_min, preco_centavos FROM servico ORDER BY preco_centavos");
         assertThat(servicos).extracting(s -> s.get("preco_centavos"))
-                .containsExactly(2000L, 3000L, 4500L, 5500L, 6000L, 8000L);
+                .containsExactly(2000L, 3000L, 3000L, 3500L, 4000L, 4000L, 4000L, 4000L, 4000L, 4500L, 4500L, 4500L,
+                        5000L, 5000L, 5500L, 6000L, 6000L, 6000L, 6000L, 8000L, 9000L, 10000L);
         assertThat(servicos).extracting(s -> s.get("duracao_min")).containsOnly(60);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM servico WHERE duracao_min = 60", Integer.class))
-                .isEqualTo(6);
+                .isEqualTo(22);
     }
 
     @Test
@@ -85,7 +86,8 @@ class SeedDevIT {
     void seedCorrigeDuracaoDeBancoAntigo() throws Exception {
         jdbc.update("UPDATE servico SET duracao_min = 30, nome = 'Nome alterado pelo admin' "
                 + "WHERE id = '6f1c2a8e-0000-4000-8000-000000000001'");
-        jdbc.update("UPDATE servico SET duracao_min = 30 WHERE id <> '6f1c2a8e-0000-4000-8000-000000000001'");
+        jdbc.update("UPDATE servico SET duracao_min = 30 WHERE id BETWEEN '6f1c2a8e-0000-4000-8000-000000000002' "
+                + "AND '6f1c2a8e-0000-4000-8000-000000000006'");
 
         String sql;
         try (var in = getClass().getResourceAsStream("/db/dev/R__seed_dev.sql")) {
@@ -94,7 +96,7 @@ class SeedDevIT {
         jdbc.execute(sql);
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM servico WHERE duracao_min = 60", Integer.class))
-                .isEqualTo(6);
+                .isEqualTo(22);
         assertThat(jdbc.queryForObject(
                 "SELECT nome FROM servico WHERE id = '6f1c2a8e-0000-4000-8000-000000000001'", String.class))
                 .isEqualTo("Nome alterado pelo admin");
@@ -103,15 +105,15 @@ class SeedDevIT {
     }
 
     @Test
-    @DisplayName("A9: terça a sábado, 07h-12h e 13h-20h (almoço livre); domingo e segunda fechados")
+    @DisplayName("A9: terça a sábado, 07h-12h e 13h-22h (almoço livre); domingo e segunda fechados")
     void jornadaComAlmoco() {
         List<String> jornada = jdbc.queryForList("""
                 SELECT dia_semana || ' ' || to_char(hora_inicio, 'HH24:MI') || '-' || to_char(hora_fim, 'HH24:MI')
                 FROM jornada ORDER BY dia_semana, hora_inicio
                 """, String.class);
         assertThat(jornada).hasSize(10)
-                .startsWith("2 07:00-12:00", "2 13:00-20:00")
-                .endsWith("6 07:00-12:00", "6 13:00-20:00")
+                .startsWith("2 07:00-12:00", "2 13:00-22:00")
+                .endsWith("6 07:00-12:00", "6 13:00-22:00")
                 .noneMatch(j -> j.startsWith("1 ") || j.startsWith("7 "));
     }
 }

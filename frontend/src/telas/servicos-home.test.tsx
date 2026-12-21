@@ -37,8 +37,8 @@ describe('"Serviços" na home (Fatia 16, F5; tabela de preços da Fatia 25B)', (
         `/agendar?servicoId=${s.id}`,
       );
     }
-    // a ordem é a do PDF (clássico, barba, degradê, acabamento, moderno, descoloração)
-    expect(linhas[1]).toHaveTextContent("Barba Completa / Desenhada");
+    // a ordem é a do cardápio por categoria (D245): cabelo (clássico, degradê, moderno, acabamento), barba, tratamentos
+    expect(linhas[4]).toHaveTextContent("Barba Completa / Desenhada");
     expect(linhas[5]).toHaveTextContent("Descoloração / Platinado (química)");
     expect(linhas[5]).toHaveTextContent("R$ 80");
     // a lista completa é esta: sem "Agendar este serviço" e sem "Ver todos"

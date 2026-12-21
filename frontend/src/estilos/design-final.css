@@ -8,10 +8,14 @@
   --medida-miniatura: 4.5rem;
   --medida-foto-salao: 16rem;
   /* Altura reservada da tabela de preços (espera e lista chegando): sempre um pouco acima da lista real, para ela não empurrar a página. */
-  --medida-tabela-reserva: 19rem;
-  --medida-tabela-reserva-media: 28rem;
-  --medida-tabela-reserva-estreita: 35rem;
-  --medida-tabela-reserva-minima: 41rem;
+  /* Fatia 27 (A294): a tabela de preços da home reserva a altura do catálogo completo (22 serviços em 3 grupos), medida por
+     largura de tela. Reservar a mais não gera CLS (a seção seguinte não se mexe quando a lista chega); reservar a menos, sim.
+     Cada medida tem cerca de 24 px de folga para a troca da fonte de reserva pela fonte final (uma linha a mais ou a menos). */
+  --medida-tabela-reserva: 77rem;
+  --medida-tabela-reserva-media: 115rem;
+  --medida-tabela-reserva-celular: 118rem;
+  --medida-tabela-reserva-estreita: 126rem;
+  --medida-tabela-reserva-minima: 138rem;
   --medida-quadro-fachada: 22rem;
   --medida-retrato: 26rem;
 }
@@ -352,7 +356,13 @@ main:has(> .heroi) {
   }
 }
 
-@media (min-width: 40rem) {
+@media (min-width: 24rem) {
+  .tabela-reserva {
+    min-height: var(--medida-tabela-reserva-celular);
+  }
+}
+
+@media (min-width: 30rem) {
   .tabela-reserva {
     min-height: var(--medida-tabela-reserva-media);
   }

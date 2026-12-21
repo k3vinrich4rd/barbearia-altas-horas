@@ -11,6 +11,7 @@ import { diaNoFuso } from "@/api/formato";
 import { instanteNoFuso, mascararWhatsapp, soNumeros, whatsappComFormatoValido } from "@/api/formato-painel";
 import { useConsulta, useEnvio, type Consulta } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
+import { motivoDoGrupo } from "@/api/regras-de-servico";
 import { AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { CabecalhoDaTela } from "@/componentes/CabecalhoDaTela";
@@ -22,8 +23,8 @@ import { buscarServicos } from "@/componentes/ListaDeServicos";
 import { SeletorDeDiaEHora } from "./SeletorDeDiaEHora";
 import { diaEHora, diaEHoraComMes, nomeNoResumo, duracaoDoCartao, faixaEHoras, primeiroNome } from "./formatos-25d";
 
-/** Até 3 serviços numa reserva, de 1 hora cada (D-25D-10). */
-const MAXIMO_DE_SERVICOS = 3;
+/** Até 4 serviços numa reserva, de 1 hora cada (D-25D-10, D245); no máximo um corte. */
+const MAXIMO_DE_SERVICOS = 4;
 
 type Campos = "servicoId" | "barbeiroId" | "data" | "hora" | "nomeCliente" | "observacao" | "whatsappCliente";
 
@@ -45,6 +46,7 @@ function erroDoCampo(erro: ErroApi): { campo: Campos; texto: string } | null {
       return { campo: "hora", texto: "Este horário já passou. Escolha um horário a partir de agora." };
     case "SERVICO_INATIVO":
     case "SERVICO_NAO_SOMA":
+    case "SERVICOS_INCOMPATIVEIS":
       return { campo: "servicoId", texto: mensagemDoErro(erro) };
     default:
       return null;
@@ -198,20 +200,29 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
               onChange={(e) => setNomeCliente(e.target.value)}
               erro={texto("nomeCliente")}
             />
-            <fieldset className="reserva-servicos" data-recolhido={principal && !somando ? "" : undefined} aria-describedby={erroDoServico ? "m-servicos-erro" : undefined}>
+            <fieldset
+              className="reserva-servicos"
+              data-recolhido={principal && !somando ? "" : undefined}
+              aria-describedby={erroDoServico ? "m-servicos-erro" : undefined}
+            >
               <legend className="reserva-rotulo">Serviços</legend>
               {principal && (
                 <p className="reserva-servicos-resumo so-computador" data-resumo>
                   <span className="reserva-rotulo-micro">Serviços</span>
-                  {escolhidos.map((s) => nomeNoResumo(s.nome)).join(" + ")} · {duracaoTotal / 60} {duracaoTotal === 60 ? "hora" : "horas"}
+                  {escolhidos.map((s) => nomeNoResumo(s.nome)).join(" + ")} · {duracaoTotal / 60}{" "}
+                  {duracaoTotal === 60 ? "hora" : "horas"}
                 </p>
               )}
               {visiveis.map((s) => {
                 const ligado = marcados.includes(s.id);
+                const motivoGrupo = ligado || !principal ? null : motivoDoGrupo(s, escolhidos);
                 const bloqueado =
                   !ligado &&
                   !!principal &&
-                  (marcados.length >= MAXIMO_DE_SERVICOS || !principalSoma || s.somaComOutro === false);
+                  (marcados.length >= MAXIMO_DE_SERVICOS ||
+                    !principalSoma ||
+                    s.somaComOutro === false ||
+                    Boolean(motivoDoGrupo(s, escolhidos)));
                 return (
                   <label key={s.id} className="servico-cartao" data-marcado={ligado ? "sim" : "nao"}>
                     <span className="servico-cartao-texto">
@@ -219,11 +230,17 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
                       <span className="servico-cartao-duracao">
                         {duracaoDoCartao(s.duracaoMin, !!principal && s.id !== principal.id)}
                       </span>
+                      {motivoGrupo && (
+                        <span id={`m-motivo-grupo-${s.id}`} className="nota">
+                          {motivoGrupo}
+                        </span>
+                      )}
                     </span>
                     <input
                       type="checkbox"
                       checked={ligado}
                       disabled={bloqueado}
+                      aria-describedby={motivoGrupo ? `m-motivo-grupo-${s.id}` : undefined}
                       onChange={(e) => alternar(s.id, e.target.checked)}
                     />
                   </label>
@@ -267,13 +284,7 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
               </Botao>
             </div>
             <div id="m-horario-campos" className="reserva-horario-campos" hidden={!trocando}>
-              <SeletorDeDiaEHora
-                data={data}
-                hora={hora}
-                hoje={hoje}
-                aoEscolherDia={setData}
-                aoEscolherHora={setHora}
-              />
+              <SeletorDeDiaEHora data={data} hora={hora} hoje={hoje} aoEscolherDia={setData} aoEscolherHora={setHora} />
               <details className="reserva-outro-dia" open={!!texto("data") || !!texto("hora")}>
                 <summary>Outro dia ou horário</summary>
                 <Campo
@@ -326,19 +337,18 @@ export function PainelReservaManual({ lateral = false }: { lateral?: boolean } =
             />
             <details className="reserva-whatsapp" open={!!whatsapp || !!texto("whatsappCliente")}>
               <summary>WhatsApp do cliente (opcional)</summary>
-            <Campo
-              id="m-whatsapp"
-              rotulo="WhatsApp (opcional)"
-              inputMode="tel"
-              autoComplete="off"
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(mascararWhatsapp(e.target.value))}
-              erro={texto("whatsappCliente")}
-              ajuda="Só para você falar com o cliente. Sai da agenda junto com o nome."
-            />
-
+              <Campo
+                id="m-whatsapp"
+                rotulo="WhatsApp (opcional)"
+                inputMode="tel"
+                autoComplete="off"
+                value={whatsapp}
+                onChange={(e) => setWhatsapp(mascararWhatsapp(e.target.value))}
+                erro={texto("whatsappCliente")}
+                ajuda="Só para você falar com o cliente. Sai da agenda junto com o nome."
+              />
             </details>
-            {!admin && <p className="tela-apoio">Até 3 serviços, 1 hora cada. Só aparecem os seus horários livres.</p>}
+            {!admin && <p className="tela-apoio">Até 4 serviços, 1 hora cada. Só aparecem os seus horários livres.</p>}
 
             <div className="reserva-rodape-fixo">
               <p className="reserva-rodape so-celular" role="status">

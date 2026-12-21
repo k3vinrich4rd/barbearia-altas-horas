@@ -1,10 +1,10 @@
 // Fatia 25E (D-25E-6) e 25C-2: a lista de serviços da reserva vai na URL (`servicoIds=a,b`; `servicoId` é o primeiro). A tela de
-// escolha e a de dados leem por aqui; a de dados manda `servicoIds` no corpo da reserva quando são dois ou três.
+// escolha e a de dados leem por aqui; a de dados manda `servicoIds` no corpo da reserva quando são dois a quatro.
 
-/** Contrato 1.15.0: de 1 a 3 serviços diferentes. */
-export const MAXIMO_DE_SERVICOS = 3;
+/** Contrato 1.19.0 (D245): de 1 a 4 serviços diferentes (4 horas seguidas), com no máximo um corte e uma barba principal. */
+export const MAXIMO_DE_SERVICOS = 4;
 
-/** "a,b" (o valor de `servicoIds`) vira ["a", "b"]: sem vazios, sem repetidos, no máximo 3. Lista com menos de 2 serviços não conta. */
+/** "a,b" (o valor de `servicoIds`) vira ["a", "b"]: sem vazios, sem repetidos, no máximo 4. Lista com menos de 2 serviços não conta. */
 export function listaDeIds(bruto: string): string[] {
   const ids = [
     ...new Set(

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { primeiroServicoDaLista } from "./apoio";
 
-// C8 (Fatia 15, E16 a E19) com a API real: o seed tem a jornada de terça a sábado, das 7h às 20h com o vão das 12h às 13h.
+// C8 (Fatia 15, E16 a E19) com a API real: o seed tem a jornada de terça a sábado, das 7h às 22h (último horário às 21h) com o vão das 12h às 13h.
 // Fatia 25C-1: a fila "Próximo dia livre" só traz dias com horário; domingo e segunda (fechados) nunca aparecem nela.
 test("AF-10, AF-11 e AF-13: domingo e segunda ficam fora da fila de dias, a faixa 'Fechado · 12h às 13h' no dia aberto e 0 violações do axe", async ({
   page,
@@ -19,7 +19,7 @@ test("AF-10, AF-11 e AF-13: domingo e segunda ficam fora da fila de dias, a faix
   // o dia aberto mostra o vão do almoço como "Fechado", sem a palavra almoço, e o expediente
   const horarios = page.locator('section[aria-labelledby="passo-horario"]');
   await expect(horarios.getByText("Fechado · 12h às 13h")).toBeVisible();
-  await expect(horarios.getByText(/^Atende das 7h às 20h$/)).toBeVisible();
+  await expect(horarios.getByText(/^Atende das 7h às 22h$/)).toBeVisible();
   await expect(horarios.getByText(/almoço/i)).toHaveCount(0);
 
   for (const tamanho of [

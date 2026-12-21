@@ -33,18 +33,18 @@ const codigos = (o: Obj, status: string): string[] => {
 };
 
 describe("contrato 1.15.0 · critérios da spec da Fatia 25", () => {
-  test("A30: servicoIds de 1 a 3 serviços, sem repetir, nas reservas e na disponibilidade, com exatamente um entre servicoId e servicoIds", () => {
+  test("A30: servicoIds de 1 a 4 serviços, sem repetir, nas reservas e na disponibilidade, com exatamente um entre servicoId e servicoIds", () => {
     for (const nome of ["AgendamentoRequest", "ReservaManualRequest"]) {
       const p = props(nome).servicoIds;
       expect(p.minItems, nome).toBe(1);
-      expect(p.maxItems, nome).toBe(3);
+      expect(p.maxItems, nome).toBe(4);
       expect(p.uniqueItems, nome).toBe(true);
       expect(S[nome].oneOf, nome).toEqual([{ required: ["servicoId"] }, { required: ["servicoIds"] }]);
       expect(props(nome).servicoId.deprecated, nome).toBe(true);
     }
     const q = op("/disponibilidade", "get").parameters.find((x: Obj) => x.name === "servicoIds");
     expect(q.schema.minItems).toBe(1);
-    expect(q.schema.maxItems).toBe(3);
+    expect(q.schema.maxItems).toBe(4);
     expect(q.schema.uniqueItems).toBe(true);
   });
 

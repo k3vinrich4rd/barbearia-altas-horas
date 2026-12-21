@@ -9,6 +9,7 @@ import { ErroApi } from "@/api/erro";
 import { centavosDoTexto, textoDeCentavos } from "@/api/formato-painel";
 import { useConsulta, useEnvio } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
+import { CATEGORIAS, rotuloDaCategoria, type Categoria } from "@/api/regras-de-servico";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { duracaoEmTexto, reais } from "./formatos-25d";
@@ -31,6 +32,8 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
   const [preco, setPreco] = useState("");
   const [ativo, setAtivo] = useState(true);
   const [soma, setSoma] = useState(true);
+  const [categorias, setCategorias] = useState<Categoria[]>(["CABELO"]);
+  const [grupo, setGrupo] = useState<"CORTE" | "BARBA" | "NENHUM">("NENHUM");
   const [erros, setErros] = useState<Partial<Record<Campos, string>>>({});
   const envio = useEnvio();
 
@@ -46,12 +49,16 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
       setPreco("");
       setAtivo(true);
       setSoma(true);
+      setCategorias(["CABELO"]);
+      setGrupo("NENHUM");
     } else {
       setNome(servico.nome);
       setDuracao(String(servico.duracaoMin));
       setPreco(textoDeCentavos(servico.precoCentavos));
       setAtivo(servico.ativo);
       setSoma(servico.somaComOutro !== false);
+      setCategorias(servico.categorias && servico.categorias.length > 0 ? servico.categorias : ["CABELO"]);
+      setGrupo(servico.grupoExclusivo ?? "NENHUM");
     }
   }
 
@@ -77,6 +84,8 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
       duracaoMin: minutos,
       precoCentavos: centavos,
       somaComOutro: soma,
+      categorias,
+      grupoExclusivo: grupo,
       ...(editando !== "novo" && editando.descricao ? { descricao: editando.descricao } : {}),
     };
     const salvo = await envio.executar(async () => {
@@ -141,9 +150,18 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
                   </thead>
                   <tbody>
                     {servicos.map((s) => (
-                      <tr key={s.id} data-ativo={s.ativo} data-aberta={editando !== "novo" && editando.id === s.id ? "" : undefined}>
+                      <tr
+                        key={s.id}
+                        data-ativo={s.ativo}
+                        data-aberta={editando !== "novo" && editando.id === s.id ? "" : undefined}
+                      >
                         <th scope="row">
-                          <button type="button" className="agenda-abrir" aria-label={`Editar ${s.nome}`} onClick={() => abrir(s)}>
+                          <button
+                            type="button"
+                            className="agenda-abrir"
+                            aria-label={`Editar ${s.nome}`}
+                            onClick={() => abrir(s)}
+                          >
                             {s.nome}
                           </button>
                         </th>
@@ -220,6 +238,33 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
             Ativo <small>aparece para o cliente agendar</small>
           </label>
         </div>
+        <fieldset className="cadastro-categorias">
+          <legend>Categorias (abas do site)</legend>
+          {CATEGORIAS.map((c) => (
+            <label key={c} className="cadastro-categoria">
+              <input
+                type="checkbox"
+                checked={categorias.includes(c)}
+                // sempre sobra uma: o serviço precisa aparecer em pelo menos uma aba
+                disabled={categorias.includes(c) && categorias.length === 1}
+                onChange={(e) =>
+                  setCategorias((atual) => (e.target.checked ? [...atual, c] : atual.filter((x) => x !== c)))
+                }
+              />{" "}
+              {rotuloDaCategoria(c)}
+            </label>
+          ))}
+        </fieldset>
+        <Selecao
+          id="s-grupo"
+          rotulo="Regra de sentido"
+          value={grupo}
+          onChange={(e) => setGrupo(e.target.value as "CORTE" | "BARBA" | "NENHUM")}
+        >
+          <option value="NENHUM">Soma com tudo</option>
+          <option value="CORTE">É um corte (só um corte por horário)</option>
+          <option value="BARBA">É barba principal (só uma por horário)</option>
+        </Selecao>
         <div className="chave">
           <input id="s-soma" type="checkbox" role="switch" checked={soma} onChange={(e) => setSoma(e.target.checked)} />
           <label htmlFor="s-soma">

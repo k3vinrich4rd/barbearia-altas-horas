@@ -87,7 +87,10 @@ class ArquiteturaTest {
                 .should().dependOnClassesThat(com.tngtech.archunit.base.DescribedPredicate.describe(
                         "classes da agenda que não são o PainelDaAgenda",
                         classe -> classe.getPackageName().equals("io.github.k3vinrich4rd.altashoras.agenda")
-                                && !classe.getName().startsWith("io.github.k3vinrich4rd.altashoras.agenda.PainelDaAgenda")))
+                                && !classe.getName().startsWith("io.github.k3vinrich4rd.altashoras.agenda.PainelDaAgenda")
+                                // D245: os dois enums do contrato do serviço (sem lógica) viajam no cadastro
+                                && !classe.getSimpleName().equals("CategoriaServico")
+                                && !classe.getSimpleName().equals("GrupoExclusivo")))
                 .because("PainelDaAgenda é a única porta do painel para os cadastros da agenda")
                 .check(CLASSES);
         noClasses().that().resideInAPackage("..admin.cadastro..")

@@ -17,15 +17,15 @@ describe("home", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Seu horário com o Eduardo");
     expect(screen.getAllByText(/no Jardim Bonança, em Osasco/).length).toBeGreaterThan(0);
 
-    // Fatia 25B: a "Tabela de preços", na ordem do PDF (clássico, barba, degradê, acabamento, moderno), com o preço sem centavos
+    // Fatia 25B: a "Tabela de preços", na ordem do PDF (D245: cabelo, barba, tratamentos), com o preço sem centavos
     const servicos = await screen.findByRole("heading", { name: "Tabela de preços" });
     const lista = await within(servicos.closest("section")!).findAllByRole("listitem");
     expect(lista).toHaveLength(5);
-    expect(lista[2]).toHaveTextContent("Corte Degradê / Fade / Navalhado");
+    expect(lista[1]).toHaveTextContent("Corte Degradê / Fade / Navalhado");
     // todos com 60 min: a duração aparece em cada linha e o apoio fala dos 60 minutos (Fatia 16, A10)
     expect(within(servicos.closest("section")!).getByText(/Todos os atendimentos têm 60 minutos/)).toBeInTheDocument();
-    expect(lista[2]).toHaveTextContent("60 min");
-    expect(lista[2]).toHaveTextContent("R$ 55");
+    expect(lista[1]).toHaveTextContent("60 min");
+    expect(lista[1]).toHaveTextContent("R$ 55");
 
     // o alcance por região saiu da home (o PDF não o tem); a ação principal do herói leva ao agendamento
     expect(screen.queryByRole("heading", { name: "De onde vêm nossos clientes" })).toBeNull();

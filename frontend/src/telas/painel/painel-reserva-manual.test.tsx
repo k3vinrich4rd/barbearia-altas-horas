@@ -124,10 +124,10 @@ describe("reserva manual", () => {
     resposta = () =>
       erro(422, "FORA_DO_EXPEDIENTE", {
         detail:
-          "Este horário não está na grade: os inícios são de 30 em 30 minutos a partir do começo de cada turno. Jornada do barbeiro neste dia: 07:00 às 12:00 e 13:00 às 20:00.",
+          "Este horário não está na grade: os inícios são de 30 em 30 minutos a partir do começo de cada turno. Jornada do barbeiro neste dia: 07:00 às 12:00 e 13:00 às 22:00.",
       });
     await user.click(screen.getByRole("button", { name: "Fechar horário" }));
-    expect(await screen.findByText(/de 30 em 30 minutos.*07:00 às 12:00 e 13:00 às 20:00/)).toBeInTheDocument();
+    expect(await screen.findByText(/de 30 em 30 minutos.*07:00 às 12:00 e 13:00 às 22:00/)).toBeInTheDocument();
 
     resposta = () => erro(422, "SERVICO_INATIVO");
     await user.click(screen.getByRole("button", { name: "Fechar horário" }));

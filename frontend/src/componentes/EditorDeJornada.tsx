@@ -163,7 +163,7 @@ export function EditorDeJornada({
       )}
       <p className="campo-ajuda">
         {total} de {MAXIMO_DE_INTERVALOS} intervalos. Para o almoço, deixe um intervalo vazio entre dois de trabalho
-        (por exemplo 07:00 às 12:00 e 13:00 às 20:00).
+        (por exemplo 07:00 às 12:00 e 13:00 às 22:00).
       </p>
       <div className="acoes">
         <Botao variante="principal" disabled={desabilitado} onClick={salvar}>

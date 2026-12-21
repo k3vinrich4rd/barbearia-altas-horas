@@ -50,12 +50,10 @@ async function agendarPronto(page: Page) {
 
 /** Espera por condição (fontes carregadas e dois quadros pintados), não por tempo fixo, antes de ler o CLS ou tirar o print. */
 const assentar = (page: Page) =>
-  page.evaluate(
-    async () => {
-      await document.fonts.ready;
-      await new Promise<void>((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok())));
-    },
-  );
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise<void>((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok())));
+  });
 
 type Fonte = { no: string; antes: number[]; depois: number[] };
 type Deslocamento = { valor: number; em: number; fontes: Fonte[] };
@@ -69,7 +67,9 @@ const medirCls = async (page: Page, opcoes: { semOZoomInicial?: boolean } = {}) 
     const nome = (n: Node | null) => {
       const e = n instanceof Element ? n : n?.parentElement;
       const titulo = e?.querySelector("h1, h2")?.textContent?.trim().slice(0, 24);
-      return e ? `${e.tagName.toLowerCase()}${titulo ? `[${titulo}]` : ""}${e.id ? `#${e.id}` : ""}${e.getAttribute("class") ? `.${e.getAttribute("class")!.trim().split(/\s+/).join(".")}` : ""}` : "(sem nó)";
+      return e
+        ? `${e.tagName.toLowerCase()}${titulo ? `[${titulo}]` : ""}${e.id ? `#${e.id}` : ""}${e.getAttribute("class") ? `.${e.getAttribute("class")!.trim().split(/\s+/).join(".")}` : ""}`
+        : "(sem nó)";
     };
     // O painel de acessibilidade aplica o zoom guardado ao montar (useEffect). Esse salto inicial é da preferência, não da
     // tela: com `semOZoomInicial` ele é descartado (ver o relatório da revisão: aplicar o zoom antes da pintura é outro item).
@@ -161,7 +161,7 @@ test("A42: a 1440 px, fila de 8 dias, lista de serviços com + Ver todos os serv
   await expect(dias).toHaveCount(8);
   await expect(dias.first()).toBeChecked();
 
-  // D01: cartões com caixa de marcar (multisseleção até 3)
+  // D01: cartões com caixa de marcar (multisseleção até 4)
   const lista = page.getByRole("group", { name: "Serviços" });
   await expect(lista.getByRole("checkbox")).toHaveCount(3);
   await expect(lista.getByRole("checkbox", { checked: true })).toHaveCount(1);

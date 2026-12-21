@@ -60,6 +60,39 @@ class ServicoAdminIT extends CadastrosBase {
     }
 
     @Test
+    @DisplayName("A285: POST e PUT /admin/servicos aceitam categorias (1 a 3) e grupoExclusivo (NENHUM tira do grupo); ausentes = [CABELO] e sem grupo no POST e mantêm o valor no PUT; categoria desconhecida ou lista vazia → 400")
+    void categoriasEGrupoDoServico() throws Exception {
+        Conta admin = admin();
+        String corpo = postJson("/admin/servicos", admin,
+                """
+                { "nome": "Barba e bigode", "duracaoMin": 60, "precoCentavos": 5000, "categorias": ["BARBA", "CABELO"], "grupoExclusivo": "BARBA" }
+                """).andExpect(status().isCreated()).andExpect(jsonPath("$.categorias[0]").value("BARBA"))
+                .andExpect(jsonPath("$.categorias[1]").value("CABELO"))
+                .andExpect(jsonPath("$.grupoExclusivo").value("BARBA")).andReturn().getResponse().getContentAsString();
+        String id = JsonPath.read(corpo, "$.id");
+        postJson("/admin/servicos", admin, NOVO.formatted("Sem categoria informada", 60, 1000))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.categorias[0]").value("CABELO"))
+                .andExpect(jsonPath("$.categorias.length()").value(1))
+                .andExpect(jsonPath("$.grupoExclusivo").doesNotExist());
+        String alterado = put("/admin/servicos/" + id, admin, corpoDeAlteracao("Barba e bigode", 60, 5000, true, 0))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.categorias.length()").value(2))
+                .andExpect(jsonPath("$.grupoExclusivo").value("BARBA")).andReturn().getResponse().getContentAsString();
+        int versao = JsonPath.read(alterado, "$.version");
+        put("/admin/servicos/" + id, admin, """
+                { "nome": "Barba e bigode", "duracaoMin": 60, "precoCentavos": 5000, "ativo": true, "version": %d,
+                  "categorias": ["TRATAMENTOS"], "grupoExclusivo": "NENHUM" }
+                """.formatted(versao)).andExpect(status().isOk()).andExpect(jsonPath("$.categorias[0]").value("TRATAMENTOS"))
+                .andExpect(jsonPath("$.categorias.length()").value(1))
+                .andExpect(jsonPath("$.grupoExclusivo").doesNotExist());
+        postJson("/admin/servicos", admin, """
+                { "nome": "Categoria inválida", "duracaoMin": 60, "precoCentavos": 1000, "categorias": ["ROSTO"] }
+                """).andExpect(status().isBadRequest());
+        postJson("/admin/servicos", admin, """
+                { "nome": "Sem categoria nenhuma", "duracaoMin": 60, "precoCentavos": 1000, "categorias": [] }
+                """).andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("A42: POST /admin/servicos cria (201, Location, ativo, version 0, precoFormatado) e o serviço aparece em GET /servicos")
     void cria() throws Exception {
         String corpo = postJson("/admin/servicos", admin(), NOVO.formatted("Hidratação", 60, 3500))

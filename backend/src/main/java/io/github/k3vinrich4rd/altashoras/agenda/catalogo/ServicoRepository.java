@@ -8,14 +8,14 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface ServicoRepository extends JpaRepository<Servico, UUID> {
 
-    /** Projeção JPQL direto no DTO: o banco devolve só as 5 colunas e nenhuma entidade é gerenciada (E15). */
-    @Query("""
-            SELECT new io.github.k3vinrich4rd.altashoras.agenda.catalogo.ServicoResumo(s.id, s.nome, s.duracaoMin, s.precoCentavos, s.somaComOutro)
-            FROM Servico s
-            WHERE s.ativo = true
-            ORDER BY lower(s.nome)
-            """)
-    List<ServicoResumo> listarAtivos();
+    /** Os ativos por nome. As categorias são uma coluna de lista (V22), que a projeção JPQL direta não monta bem: lê a entidade. */
+    @Query("SELECT s FROM Servico s WHERE s.ativo = true ORDER BY lower(s.nome)")
+    List<Servico> listarEntidadesAtivas();
+
+    /** O que o contrato mostra (E15): só os campos públicos, sem "ativo" nem "version". */
+    default List<ServicoResumo> listarAtivos() {
+        return listarEntidadesAtivas().stream().map(ServicoResumo::de).toList();
+    }
 
     /** Todos, inclusive inativos, para o painel. Uma consulta só. */
     @Query("SELECT s FROM Servico s ORDER BY lower(s.nome)")

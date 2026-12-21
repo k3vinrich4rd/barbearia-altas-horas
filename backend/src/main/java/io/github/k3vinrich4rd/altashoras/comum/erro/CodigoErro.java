@@ -54,6 +54,8 @@ public enum CodigoErro {
     RESERVA_EXPIRADA(422, "Reserva expirada", "O prazo de pagamento desta reserva acabou."),
     /** Contrato 1.15.0 (D235): lista de 2 ou 3 serviços com um que tem {@code somaComOutro = false}. Ainda não é lançado pelo código (vem na implementação). */
     SERVICO_NAO_SOMA(422, "Serviço não soma com outro", "Este serviço não soma com outro. Escolha só ele, ou tire-o da lista."),
+    /** Contrato 1.19.0 (D245): lista com 2 ou mais serviços do mesmo grupo exclusivo (um corte; um serviço de barba principal). */
+    SERVICOS_INCOMPATIVEIS(422, "Serviços incompatíveis", "Escolha só um corte e só um serviço de barba principal por horário. Os outros serviços somam."),
     /** Contrato 1.15.0 (D235): reserva pública com barbeiro da equipe enquanto o dono tem horário livre no dia. Ainda não é lançado pelo código (vem na implementação). */
     EQUIPE_SO_COM_AGENDA_CHEIA(422, "Equipe ainda não liberada", "A equipe atende quando a agenda do dono estiver completa neste dia."),
     SERVICO_INATIVO(422, "Serviço indisponível", "Este serviço não está disponível."),

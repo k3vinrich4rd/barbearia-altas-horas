@@ -1319,7 +1319,7 @@ O que a Fatia 15 mudou na tela pública (contrato 1.12.1, ADR 0015). As férias 
 | MT-4d | Pagamento | a rede cai no meio do pedido | o front repete uma vez sozinho com a **mesma** `X-Idempotency-Key`; um toque novo manda outra (UUID) | MT-4d e A27 (o cabeçalho chega no BFF) |
 | AF-10 | /agendar | abrir a agenda | domingo e segunda dizem **Fechado** na tira, com contorno tracejado, e não se escolhem; o motivo (folga, férias) nunca aparece | `agendar-expediente.test.tsx` e `e2e/agenda-expediente.spec.ts` |
 | E18 | /agendar | um dia aberto em que uma folga de parte do dia tirou todos os horários | o dia diz "sem horário" (não "Fechado"); escolhido, "Esse dia já está cheio. Veja o próximo dia com horário." | `agendar-expediente.test.tsx` |
-| AF-11 | /agendar | ver os horários de um dia aberto | "Atende das 7h às 20h" e a faixa **Fechado · 12h às 13h** entre Manhã e Tarde, sem a palavra almoço e sem chip "12:00 indisponível" | `agendar-expediente.test.tsx` e `e2e/agenda-expediente.spec.ts` |
+| AF-11 | /agendar | ver os horários de um dia aberto | "Atende das 7h às 22h" e a faixa **Fechado · 12h às 13h** entre Manhã e Tarde, sem a palavra almoço e sem chip "12:00 indisponível" | `agendar-expediente.test.tsx` e `e2e/agenda-expediente.spec.ts` |
 | AF-12 | /agendar | API antiga, sem `expediente` | a tira fica como antes ("sem horário") | `agendar-expediente.test.tsx` |
 | AF-13 | /agendar | axe em 360×800 e 1280×800 | 0 violações | `e2e/agenda-expediente.spec.ts` |
 | AF-15 | /agendar | folga das 14h às 16h numa terça | o dia não fecha; os horários dentro da folga aparecem "indisponível", sem motivo | `agendar-expediente.test.tsx` |
@@ -1591,9 +1591,9 @@ A V21 (`V21__nomes_dos_servicos.sql`), partindo da V20 num PostgreSQL 18, deixou
 |---|---|---|---|
 | …0001 | Corte clássico / social | R$ 45,00 | sim |
 | …0002 | Degradê / fade / navalhado | R$ 55,00 | sim |
-| …0003 | Moderno / visagismo | R$ 60,00 | não |
-| …0004 | Barba completa / desenhada | R$ 30,00 | sim |
-| …0005 | Acabamento / sobrancelha | R$ 20,00 | sim |
+| …0003 | Moderno / visagismo | R$ 60,00 | sim (desde a V22, D245) |
+| …0004 | Barba completa / desenhada | R$ 40,00 (era R$ 30,00 até a V22) | sim |
+| …0005 | Acabamento / sobrancelha | R$ 40,00 (era R$ 20,00 até a V22) | sim |
 | …0006 | Descoloração / platinado | R$ 80,00 | sim |
 
 Os seis continuam com 60 min. O nome congelado da reserva de teste ficou `Corte Clássico / Social`. Rodar o script de novo não mudou `version` nem `atualizado_em`. Nome que o admin já tinha trocado, nome de destino já ocupado por outro serviço e serviço de outro id ficaram como estavam; o moderno e o platinado, que ainda estavam no texto antigo e com o destino livre, foram renomeados.
@@ -1640,3 +1640,32 @@ Com o convite da Bianca ainda válido, a resposta foi:
 `./mvnw verify` em 18/12/2026: **Tests run: 791, Failures: 0, Errors: 0, Skipped: 0**. JaCoCo: 28.772 de 29.978 instruções (96%) e 1.655 de 1.996 ramos (83%). `redocly lint`: válido, 0 avisos (7 já ignorados). `oasdiff` 1.41.0 contra a `main`: "No breaking changes to report, but the specs are different." (a `main` está em 1.14.3; esta pilha continua em 1.18.0; o `openapi.yaml` não mudou neste PR). `sh scripts/conferir-spec.sh 25 --exigir --exceto 1-214`: A215 a A264 com teste (50 critérios, 0 sem teste).
 
 Com a terça 01/12/2026 cheia (a última hora só `AGUARDANDO_PAGAMENTO` no prazo), `GET /disponibilidade` devolveu `equipeLiberada` verdadeiro, o dono sem horários, a equipe com 12 horários e `proximoHorarioDoDono` `2026-12-02T07:00:00-03:00`. Cliente e visitante reservaram com a equipe nesse dia (`201`). Na quarta, com o dono livre, `equipeLiberada` veio falso, só o dono apareceu e a reserva com a equipe foi `422 EQUIPE_SO_COM_AGENDA_CHEIA`, sem gravar. Folga só da manhã não abriu o dia. `CANCELADO`, `EXPIRADO`, `CONCLUIDO`, `NAO_COMPARECEU` e pagamento vencido não encheram o dia. Às 18:30 o 19:00 do dono ainda fechava a equipe; às 19:00 o dia de hoje abriu e a quarta continuou fechada. `GET /disponibilidade/proximo`, com o dia de hoje cheio para o dono e a equipe livre mais cedo, devolveu `2026-11-18T07:00:00-03:00` do dono (`Cache-Control: no-store`). A reserva manual passou com o dono livre (`201`) e a grade do dia mostrou 10:00 `LIVRE` na coluna da equipe. Com a chave `app.agenda.equipe-so-com-agenda-cheia=false`, a equipe apareceu mesmo com o dono livre.
+
+## 5p. Serviços combináveis e 22 serviços (Fatia 27, D245)
+
+**O que mudou.** O catálogo passa de 6 para **22 serviços** (V22), cada um com `categorias` (abas: Cabelo, Barba, Tratamentos) e `grupoExclusivo` (CORTE ou BARBA: só um de cada por horário). O limite sobe de 3 para **4 serviços**. O Moderno / visagismo passa a somar. O expediente vai até **22h** (último horário **21:00**, porque o serviço dura 60 min).
+
+**Passo a passo no terminal** (API local, `ADMIN` já logado; troque `$ID_...` pelos ids da lista):
+
+```bash
+# 1. O catálogo: 22 serviços, com categorias e grupoExclusivo
+curl -s http://localhost:8080/servicos | jq 'length, .[0]'
+# esperado: 22 e um serviço com "categorias": ["CABELO"] e "grupoExclusivo": "CORTE"
+
+# 2. Dois cortes na mesma reserva: não pode
+curl -i -X POST http://localhost:8080/agendamentos/guest -H 'Content-Type: application/json' \
+  -d '{"servicoIds":["6f1c2a8e-0000-4000-8000-000000000001","6f1c2a8e-0000-4000-8000-000000000002"], ...}'
+# esperado: 422 SERVICOS_INCOMPATIVEIS, "Escolha só um corte por horário. Os outros serviços somam com ele."
+
+# 3. Combo de 4 (Descoloração 06 + Corte clássico 01 + Barba completa 04 + Acabamento 05): 240 min e R$ 205,00
+curl -s "http://localhost:8080/disponibilidade?data=2026-12-22&servicoIds=6f1c2a8e-0000-4000-8000-000000000006,6f1c2a8e-0000-4000-8000-000000000001,6f1c2a8e-0000-4000-8000-000000000004,6f1c2a8e-0000-4000-8000-000000000005" | jq '.duracaoMin, .precoCentavos'
+# esperado: 240 e 20500
+
+# 4. Cinco serviços: 400 VALIDACAO_INVALIDA em servicoIds
+# 5. Último horário de uma terça livre: 21:00
+curl -s "http://localhost:8080/disponibilidade?data=2026-12-22&servicoId=6f1c2a8e-0000-4000-8000-000000000001" | jq '.barbeiros[0].horarios[-1]'
+```
+
+**No site** (roteiro completo em [`testes-manuais-beta.md`](testes-manuais-beta.md)): abas Todos · Cabelo · Barba · Tratamentos; marcar um corte desliga os outros cortes com a nota "Só um corte por horário"; "Continuar" desabilitado é branco com borda preta tracejada. **No painel:** Serviços > Novo serviço tem as categorias e a "Regra de sentido"; Agendar cliente segue as mesmas regras.
+
+

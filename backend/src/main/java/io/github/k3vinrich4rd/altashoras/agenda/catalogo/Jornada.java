@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 
 /**
  * Um intervalo de trabalho num dia da semana (ISO-8601: 1 = segunda ... 7 = domingo), em hora local da barbearia.
- * Dois intervalos no mesmo dia (07h-12h e 13h-20h) deixam o almoço livre sem regra especial.
+ * Dois intervalos no mesmo dia (07h-12h e 13h-22h) deixam o almoço livre sem regra especial.
  */
 @Entity
 @Table(name = "jornada")

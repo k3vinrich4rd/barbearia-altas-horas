@@ -52,6 +52,8 @@ export const MENSAGENS: Record<string, string> = {
   SERVICO_INATIVO: "Este serviço não está disponível agora. Escolha outro.",
   // Contrato 1.15.0 (D235), textos da 25E (D-25E-8).
   SERVICO_NAO_SOMA: "Esse serviço não soma com outro. Tire-o da lista ou escolha só ele.",
+  SERVICOS_INCOMPATIVEIS:
+    "Escolha só um corte e só um serviço de barba principal por horário. Os outros serviços somam.",
   EQUIPE_SO_COM_AGENDA_CHEIA:
     "O barbeiro principal ainda tem horário neste dia. Escolha um dos horários dele ou outro dia.",
   IDEMPOTENCIA_CONFLITO: "Não foi possível repetir este pagamento. Comece de novo.",

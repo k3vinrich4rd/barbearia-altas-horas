@@ -94,7 +94,7 @@ describe("barbeiros, jornada e folgas", () => {
     const enviada = puts[1] as { diaSemana: number; horaInicio: string; horaFim: string }[];
     expect(enviada).toHaveLength(10);
     expect(enviada[0]).toEqual({ diaSemana: 2, horaInicio: "07:00", horaFim: "12:00" });
-    expect(enviada.at(-1)).toEqual({ diaSemana: 6, horaInicio: "13:00", horaFim: "20:00" });
+    expect(enviada.at(-1)).toEqual({ diaSemana: 6, horaInicio: "13:00", horaFim: "22:00" });
     expect(await screen.findByText("Jornada salva.")).toBeInTheDocument();
   });
 

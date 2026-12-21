@@ -217,7 +217,7 @@ export const ROTULO_DO_HEROI = "Barbearia em Osasco · desde 1997";
 
 /** Os três fatos do herói: o texto fixo do PDF. Nenhum depende da API. */
 export const FATOS_DO_HEROI: readonly { destaque: string; detalhe: string }[] = [
-  { destaque: "Ter a sáb", detalhe: "7h às 20h" },
+  { destaque: "Ter a sáb", detalhe: "7h às 22h · último horário às 21h" },
   { destaque: "60 min", detalhe: "por atendimento" },
   { destaque: "Pix ou cartão", detalhe: "confirmação na hora" },
 ];
@@ -241,15 +241,6 @@ export const PASSOS_PARA_MARCAR: readonly { palavra: string; resto: string }[] =
   { palavra: "Pronto", resto: "receba a confirmação" },
 ];
 
-/** A ordem da tabela de preços (A04 e B04), lida linha a linha: duas colunas no computador, uma no celular. */
-export const ORDEM_DA_TABELA: readonly RegExp[] = [
-  /classic/,
-  /barba/,
-  /degrade|fade|navalh/,
-  /acabamento|sobrancelha/,
-  /moderno|visagismo/,
-  /descolor|platin/,
-];
 export const TEXTO_DA_ESPERA = "Abrindo a agenda do Eduardo… os horários aparecem em instantes.";
 
 export const TEXTO_DO_SALAO = "Cadeiras reformadas, um cliente por vez e o mesmo logo de 1997 na porta.";

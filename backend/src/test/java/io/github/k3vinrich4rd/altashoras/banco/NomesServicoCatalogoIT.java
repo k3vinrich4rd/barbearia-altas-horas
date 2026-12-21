@@ -25,17 +25,17 @@ class NomesServicoCatalogoIT {
     MockMvc mvc;
 
     @Test
-    @DisplayName("A237: GET /servicos devolve os seis nomes das telas, com o id, 60 min e o preço de sempre, e sem os nomes antigos")
+    @DisplayName("A237: GET /servicos devolve os nomes das telas (os 6 oficiais entre os 22 da V22), com o id, 60 min e o preço de sempre, e sem os nomes antigos")
     void catalogoPublico() throws Exception {
         mvc.perform(get("/servicos"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$.length()").value(22))
                 .andExpect(jsonPath("$[?(@.duracaoMin != 60)]").isEmpty())
                 .andExpect(linha("6f1c2a8e-0000-4000-8000-000000000001", "Corte clássico / social", 4500, true))
                 .andExpect(linha("6f1c2a8e-0000-4000-8000-000000000002", "Degradê / fade / navalhado", 5500, true))
-                .andExpect(linha("6f1c2a8e-0000-4000-8000-000000000003", "Moderno / visagismo", 6000, false))
-                .andExpect(linha("6f1c2a8e-0000-4000-8000-000000000004", "Barba completa / desenhada", 3000, true))
-                .andExpect(linha("6f1c2a8e-0000-4000-8000-000000000005", "Acabamento / sobrancelha", 2000, true))
+                .andExpect(linha("6f1c2a8e-0000-4000-8000-000000000003", "Moderno / visagismo", 6000, true))
+                .andExpect(linha("6f1c2a8e-0000-4000-8000-000000000004", "Barba completa / desenhada", 4000, true))
+                .andExpect(linha("6f1c2a8e-0000-4000-8000-000000000005", "Acabamento / sobrancelha", 4000, true))
                 .andExpect(linha("6f1c2a8e-0000-4000-8000-000000000006", "Descoloração / platinado", 8000, true))
                 .andExpect(jsonPath("$[?(@.nome=='Degradê / fade / navalhado')].precoFormatado").value("R$ 55,00"))
                 .andExpect(jsonPath("$[?(@.nome=='Corte Clássico / Social')]").isEmpty())

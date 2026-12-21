@@ -6,10 +6,12 @@ import { api, chamar } from "@/api/cliente";
 import type { components } from "@/api/schema";
 import { formatarPreco } from "@/api/formato";
 import { useConsulta } from "@/api/hooks";
+import { ordenarComoOCardapio } from "@/api/ordem-do-cardapio";
+import { categoriasDe, categoriaPrincipal, CATEGORIAS, rotuloDaCategoria } from "@/api/regras-de-servico";
 import { useAposCarregar } from "./useAposCarregar";
-import { ORDEM_DA_TABELA, TEXTO_DA_ESPERA } from "@/conteudo/historia";
+import { TEXTO_DA_ESPERA } from "@/conteudo/historia";
 import { EstadoDaConsulta } from "./EstadoDaConsulta";
-import { IconeDeServico, normalizar } from "./IconeDeServico";
+import { IconeDeServico } from "./IconeDeServico";
 import { CabecalhoDeSecao } from "./SecoesDoDesignFinal";
 
 export type Servico = components["schemas"]["Servico"];
@@ -49,23 +51,36 @@ export function precoSemCentavos(texto: string): string {
   return texto.replace(/,00$/, "");
 }
 
-/** A ordem do PDF (A04 e B04), lida linha a linha. Serviço que não casa com nenhuma regra (um novo) vai para o fim, na ordem da API. */
+/** A ordem do cardápio (A04 e B04, D245): por categoria, e dentro dela a ordem do cardápio; os criados no painel vêm depois. */
 export function ordenarParaTabela(servicos: Servico[]): Servico[] {
-  const posicao = (s: Servico) => {
-    const i = ORDEM_DA_TABELA.findIndex((r) => r.test(normalizar(s.nome)));
-    return i === -1 ? ORDEM_DA_TABELA.length : i;
-  };
-  return servicos
-    .map((s, i) => ({ s, i }))
-    .sort((a, b) => posicao(a.s) - posicao(b.s) || a.i - b.i)
-    .map(({ s }) => s);
+  return ordenarComoOCardapio(servicos);
 }
 
 function ListaDosServicos({ servicos }: { servicos: Servico[] }) {
   if (servicos.length === 0) return <p>Sem serviços no momento.</p>;
+  const ordenados = ordenarParaTabela(servicos);
+  return (
+    <div className="tabela-precos-grupos">
+      {CATEGORIAS.map((categoria) => {
+        const doGrupo = ordenados.filter((s) => categoriaPrincipal(s) === categoria);
+        if (doGrupo.length === 0) return null;
+        return (
+          <div key={categoria} role="group" aria-labelledby={`tabela-${categoria}`} className="grupo-da-tabela">
+            <h3 id={`tabela-${categoria}`} className="grupo-da-tabela-titulo">
+              {rotuloDaCategoria(categoria)}
+            </h3>
+            <ItensDoGrupo servicos={doGrupo} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ItensDoGrupo({ servicos }: { servicos: Servico[] }) {
   return (
     <ul className="lista-servicos tabela-precos">
-      {ordenarParaTabela(servicos).map((s) => (
+      {servicos.map((s) => (
         <li key={s.id}>
           <span className="icone-circulo" aria-hidden="true">
             <IconeDeServico nome={s.nome} />
@@ -73,6 +88,15 @@ function ListaDosServicos({ servicos }: { servicos: Servico[] }) {
           <span className="linha-servico-corpo">
             <span className="linha-servico-nome">{s.nome}</span>
             <span className="hora">{s.duracaoMin} min</span>
+            {categoriasDe(s).length > 1 && (
+              <span className="nota">
+                também em{" "}
+                {categoriasDe(s)
+                  .slice(1)
+                  .map((c) => rotuloDaCategoria(c))
+                  .join(" e ")}
+              </span>
+            )}
           </span>
           <span className="preco">{precoSemCentavos(formatarPreco(s))}</span>
           <Link href={`/agendar?servicoId=${s.id}`} className="agendar-servico" aria-label={`Agendar ${s.nome}`}>
