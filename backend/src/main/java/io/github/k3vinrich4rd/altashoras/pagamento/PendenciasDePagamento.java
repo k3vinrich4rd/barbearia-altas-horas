@@ -158,6 +158,17 @@ public class PendenciasDePagamento {
     public record Situacao(String status, PagamentosDasReservas.Pagamento pagamento) {
     }
 
+    /**
+     * A mesma {@link Situacao} como ficará depois do cancelamento da reserva pela barbearia (PAGA vira DEVOLUCAO_PENDENTE,
+     * PENDENTE vira CANCELADA). O listener do pagamento só grava isso depois do commit (ADR 0002); a resposta do painel já
+     * mostra o estado final, sem o painel conhecer a regra do pagamento.
+     */
+    public Situacao aposCancelamento(Situacao atual) {
+        PagamentosDasReservas.Pagamento p = atual.pagamento();
+        return new Situacao(TransicoesDeCobranca.statusAposCancelar(atual.status()),
+                new PagamentosDasReservas.Pagamento(p.metodo(), TransicoesDeCobranca.statusAposCancelar(p.status()), p.pagoEm()));
+    }
+
     /** Em lote (E6): UMA consulta para as duas leituras, qualquer que seja o número de reservas. Sem cobrança: fora do mapa. */
     @Transactional(readOnly = true)
     public Map<UUID, Situacao> situacaoPorReserva(Collection<UUID> reservaIds) {

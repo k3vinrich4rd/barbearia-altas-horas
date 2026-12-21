@@ -47,8 +47,14 @@ class VinculoDoConvite {
         if (!ativo || temOutraContaAtiva) {
             throw recusado();
         }
-        jdbc.sql("UPDATE barbeiro SET usuario_id = :usuario, version = version + 1, atualizado_em = :agora WHERE id = :id")
-                .param("usuario", evento.usuarioId()).param("agora", OffsetDateTime.ofInstant(clock.instant(), ZoneOffset.UTC))
+        // Nome e WhatsApp do aceite (E11, D235): ausente mantém o que o dono cadastrou.
+        jdbc.sql("""
+                UPDATE barbeiro SET usuario_id = :usuario, nome_exibicao = COALESCE(CAST(:nome AS varchar), nome_exibicao),
+                    whatsapp = COALESCE(CAST(:whatsapp AS varchar), whatsapp), version = version + 1, atualizado_em = :agora
+                WHERE id = :id
+                """)
+                .param("usuario", evento.usuarioId()).param("nome", evento.nomeExibicao())
+                .param("whatsapp", evento.whatsapp()).param("agora", OffsetDateTime.ofInstant(clock.instant(), ZoneOffset.UTC))
                 .param("id", evento.barbeiroId()).update();
     }
 
