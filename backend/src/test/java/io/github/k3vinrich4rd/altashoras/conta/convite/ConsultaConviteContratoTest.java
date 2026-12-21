@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
-/** A leitura do convite entra no contrato 1.18.0 (D243): rota nova, sem código de erro novo. */
+/** A leitura do convite entra no contrato 1.19.0 (D245): rota nova, sem código de erro novo. */
 class ConsultaConviteContratoTest {
 
     private static final Path OPENAPI = Path.of("..", "docs", "contrato", "openapi.yaml").toAbsolutePath().normalize();
@@ -27,13 +27,13 @@ class ConsultaConviteContratoTest {
     }
 
     @Test
-    @DisplayName("A248: o contrato é 1.18.0 e GET /auth/convite é público, com codigo na query e só o nome na resposta")
+    @DisplayName("A248: o contrato é 1.19.0 e GET /auth/convite é público, com codigo na query e só o nome na resposta")
     void contratoDaLeituraDoConvite() throws IOException {
         Map<String, Object> raiz;
         try (Reader r = Files.newBufferedReader(OPENAPI, StandardCharsets.UTF_8)) {
             raiz = new Yaml().load(r);
         }
-        assertThat(mapa(raiz, "info")).containsEntry("version", "1.18.0");
+        assertThat(mapa(raiz, "info")).containsEntry("version", "1.19.0");
 
         Map<String, Object> caminho = mapa(mapa(raiz, "paths"), "/auth/convite");
         Map<String, Object> get = mapa(caminho, "get");

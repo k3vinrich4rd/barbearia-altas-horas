@@ -22,6 +22,7 @@ import { useConsulta } from "@/api/hooks";
 import { mensagemDoErro } from "@/api/mensagens";
 import { listaDeIds, MAXIMO_DE_SERVICOS } from "@/api/lista-de-servicos";
 import { ordenarComoOCardapio } from "@/api/ordem-do-cardapio";
+import { ABAS_DE_SERVICO, estaNaAba, motivoDoGrupo, type AbaDeServico } from "@/api/regras-de-servico";
 import { Aviso, AvisoDeErro } from "@/componentes/Aviso";
 import { Botao } from "@/componentes/Botao";
 import { AbrirWhatsapp, linkDoWhatsapp } from "@/componentes/ContatoWhatsapp";
@@ -50,7 +51,7 @@ const SERVICOS_NO_COMPUTADOR = 3;
 const DIAS_DA_BUSCA = 30;
 /**
  * Fatia 25E (D-25E-5): `servicos` é a lista da tela, "a,b" na ordem escolhida. Um serviço só pede `servicoId` (como antes);
- * dois ou três pedem `servicoIds` separados por vírgula.
+ * dois a quatro pedem `servicoIds` separados por vírgula.
  */
 const buscarDisponibilidade = (servicos: string, data: string, barbeiroId: string) => {
   const ids = servicos.split(",").filter(Boolean);
@@ -169,11 +170,17 @@ function useSemana(servicoId: string, barbeiroId: string, dias: string[], aoLerL
   return { porDia: Object.keys(porDia).length > 0 ? porDia : undefined, completo, falhou, tentarDeNovo };
 }
 
-/** Entre o primeiro e o último horário livre, o que falta na grade (almoço, ocupado) vira chip indisponível. */
-function comIndisponiveis(horarios: string[]): { inicio: string; livre: boolean }[] {
+const mdc = (a: number, b: number): number => (b === 0 ? a : mdc(b, a % b));
+
+/**
+ * Entre o primeiro e o último horário livre, o que falta na grade (almoço, ocupado) vira chip indisponível.
+ * O passo da grade é o maior intervalo que cai em todos os livres (o MDC das distâncias): com o mínimo, um dia com só 07:00,
+ * 09:00, 18:00 e 20:00 livres teria passo de 2 h e os chips das 18:00 e 20:00 ficariam fora da grade (A295).
+ */
+export function comIndisponiveis(horarios: string[]): { inicio: string; livre: boolean }[] {
   const tempos = horarios.map((h) => new Date(h).getTime());
   const passos = tempos.slice(1).map((t, i) => t - tempos[i]);
-  const passo = passos.length > 0 ? Math.min(...passos) : 0;
+  const passo = passos.length > 0 ? passos.reduce((a, b) => mdc(a, b)) : 0;
   const livres = new Set(horarios);
   if (passo <= 0) return horarios.map((inicio) => ({ inicio, livre: true }));
   const saida: { inicio: string; livre: boolean }[] = [];
@@ -242,7 +249,7 @@ export function erroDoNomeNoPedido(nome: string): string | undefined {
 export function Agendar() {
   const roteador = useRouter();
   const busca = useSearchParams();
-  /** D-25E-3: os serviços da reserva, o principal primeiro. A URL traz `servicoIds` (dois ou três) ou só `servicoId`. */
+  /** D-25E-3: os serviços da reserva, o principal primeiro. A URL traz `servicoIds` (dois a quatro) ou só `servicoId`. */
   const [idsEscolhidos, setIdsEscolhidos] = useState<string[]>(() => {
     const lista = listaDeIds(busca.get("servicoIds") ?? "");
     const um = busca.get("servicoId");
@@ -269,6 +276,8 @@ export function Agendar() {
   /** "Trocar" reabre a lista de serviços (no celular); "+ Ver todos os serviços" abre os demais (no computador). */
   const [trocando, setTrocando] = useState(false);
   const [todosOsServicos, setTodosOsServicos] = useState(false);
+  /** D245: a aba de categoria da lista de serviços (Todos · Cabelo · Barba · Rosto · Tratamentos). */
+  const [aba, setAba] = useState<AbaDeServico>("TODOS");
   /** Quantas janelas de 14 dias a fila já leu ("Ver mais dias" lê mais uma). */
   const [janelas, setJanelas] = useState(1);
   const listaDeServicos = useRef<HTMLDivElement>(null);
@@ -445,8 +454,7 @@ export function Agendar() {
 
   // Serviço: no celular, com um serviço escolhido a lista dá lugar ao cartão (nome, "60 min", preço) com "Trocar".
   // No computador (D01 e D07) a lista fica, com o escolhido marcado. O modo WhatsApp também (C10: cartão com "Trocar").
-  const modoCartao =
-    !computador && Boolean(servicoId) && !trocando && (!servicos.dados || Boolean(servico));
+  const modoCartao = !computador && Boolean(servicoId) && !trocando && (!servicos.dados || Boolean(servico));
   const modoDaReserva = modoCartao ? "cartao" : "lista";
   useEffect(() => {
     if (trocando) listaDeServicos.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
@@ -468,18 +476,27 @@ export function Agendar() {
     const noCatalogo = (x: string) => servicos.dados?.find((s) => s.id === x);
     setIdsEscolhidos((atual) => {
       if (noCatalogo(id)?.somaComOutro === false) return [id];
-      const mantidos = atual.slice(1).filter((x) => x !== id && noCatalogo(x)?.somaComOutro !== false);
+      // um de cada grupo exclusivo por horário (D245): trocar por um corte tira o outro corte que estava junto
+      const grupo = noCatalogo(id)?.grupoExclusivo;
+      const mantidos = atual
+        .slice(1)
+        .filter(
+          (x) =>
+            x !== id && noCatalogo(x)?.somaComOutro !== false && !(grupo && noCatalogo(x)?.grupoExclusivo === grupo),
+        );
       return [id, ...mantidos].slice(0, MAXIMO_DE_SERVICOS);
     });
     setTrocando(false);
   }
-  /** D01 (computador): cartões com caixa de marcar. Até 3; quem "não soma com outro serviço" fica sozinho; sempre sobra um. */
+  /** D01 (computador): cartões com caixa de marcar. Até 4, só um corte; quem "não soma com outro serviço" fica sozinho; sempre sobra um. */
   function alternarNaLista(id: string) {
     const noCatalogo = (x: string) => servicos.dados?.find((s) => s.id === x);
     setIdsEscolhidos((atual) => {
       if (atual.includes(id)) return atual.length > 1 ? atual.filter((x) => x !== id) : atual;
       if (noCatalogo(id)?.somaComOutro === false) return [id];
       const base = atual.filter((x) => noCatalogo(x)?.somaComOutro !== false);
+      const grupo = noCatalogo(id)?.grupoExclusivo;
+      if (grupo && base.some((x) => noCatalogo(x)?.grupoExclusivo === grupo)) return atual;
       return base.length < MAXIMO_DE_SERVICOS ? [...base, id] : atual;
     });
   }
@@ -488,6 +505,12 @@ export function Agendar() {
       atual.includes(id) ? atual.filter((x) => x !== id) : atual.length < MAXIMO_DE_SERVICOS ? [...atual, id] : atual,
     );
   }
+  /** D245: já há um serviço do mesmo grupo exclusivo marcado? Então este fica desligado, com o motivo ("Só um corte por horário"). */
+  const motivoDeGrupoDe = (s: Servico) =>
+    motivoDoGrupo(
+      s,
+      idsEscolhidos.flatMap((x) => servicos.dados?.find((o) => o.id === x) ?? []),
+    );
   function tirarAdicional(id: string) {
     focarNoSomar.current = true;
     setIdsEscolhidos((atual) => atual.filter((x) => x !== id));
@@ -576,9 +599,12 @@ export function Agendar() {
   const hrefDoEduardo = linkDoEduardo?.whatsapp ? linkDoWhatsapp(linkDoEduardo.whatsapp) : undefined;
   const primeiroNomeDoEduardo = linkDoEduardo?.nomeExibicao.split(" ")[0];
 
-  const lista = ordenarComoOCardapio(servicos.dados ?? []);
+  const doCardapio = ordenarComoOCardapio(servicos.dados ?? []);
+  // aba escolhida: só a categoria dela; os serviços já marcados ficam sempre à vista, em qualquer aba
+  const lista =
+    aba === "TODOS" ? doCardapio : doCardapio.filter((s) => estaNaAba(s, aba) || idsEscolhidos.includes(s.id));
   const servicosDaLista =
-    computador && !modoWhatsapp && !todosOsServicos && lista.length > SERVICOS_NO_COMPUTADOR
+    computador && !modoWhatsapp && !todosOsServicos && aba === "TODOS" && lista.length > SERVICOS_NO_COMPUTADOR
       ? (() => {
           // D01: todos os marcados ficam à vista (no lugar dos últimos da lista) e a ordem continua a do catálogo
           const marcados = lista.filter((s) => idsEscolhidos.includes(s.id));
@@ -588,7 +614,26 @@ export function Agendar() {
           return lista.filter((s) => visiveis.has(s));
         })()
       : lista;
-  const faltaVerTodos = computador && !modoWhatsapp && !todosOsServicos && lista.length > SERVICOS_NO_COMPUTADOR;
+  const faltaVerTodos =
+    computador && !modoWhatsapp && !todosOsServicos && aba === "TODOS" && lista.length > SERVICOS_NO_COMPUTADOR;
+  /** Teclado das abas (padrão WAI-ARIA): setas, Home e End movem a aba e o foco. */
+  function teclaNaAba(e: React.KeyboardEvent<HTMLDivElement>) {
+    const i = ABAS_DE_SERVICO.findIndex((a) => a.id === aba);
+    const proximo =
+      e.key === "ArrowRight"
+        ? (i + 1) % ABAS_DE_SERVICO.length
+        : e.key === "ArrowLeft"
+          ? (i - 1 + ABAS_DE_SERVICO.length) % ABAS_DE_SERVICO.length
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? ABAS_DE_SERVICO.length - 1
+              : -1;
+    if (proximo < 0) return;
+    e.preventDefault();
+    setAba(ABAS_DE_SERVICO[proximo].id);
+    document.getElementById(`aba-servico-${ABAS_DE_SERVICO[proximo].id}`)?.focus();
+  }
 
   // CLS: o corpo da página (serviços, barbeiros, dias, horários e notas) só é mostrado quando o que o define já chegou: serviços,
   // barbeiros, a primeira janela de dias e os horários do dia escolhido sozinho. Antes disso ele ocupa o lugar, invisível
@@ -630,7 +675,15 @@ export function Agendar() {
     <>
       <BarraDoApp
         titulo={modoWhatsapp ? "Horários livres" : "Agendar"}
-        contexto={modoWhatsapp ? (nomeNoTitulo ? `do ${nomeNoTitulo}` : undefined) : sessao.autenticado ? undefined : "Sem cadastro"}
+        contexto={
+          modoWhatsapp
+            ? nomeNoTitulo
+              ? `do ${nomeNoTitulo}`
+              : undefined
+            : sessao.autenticado
+              ? undefined
+              : "Sem cadastro"
+        }
       />
       {!modoWhatsapp && <IndicadorDePassos passoAtual={1} />}
       {/* Fatia 25A (D234): sem a tesoura e sem os desenhos nos cartões de serviço, como no design final (D01) */}
@@ -708,68 +761,113 @@ export function Agendar() {
                   </div>
                 ) : (
                   <>
-                    {computador && !modoWhatsapp ? (
-                      <div role="group" aria-labelledby="passo-servico" className="lista opcoes opcoes-multi">
-                        {servicosDaLista.map((s) => {
-                          const marcado = idsEscolhidos.includes(s.id);
-                          const principal = s.id === servicoId;
-                          const naoSoma = s.somaComOutro === false;
-                          // 3 marcados: os demais ficam travados, menos os que "não somam" (marcar um deles troca a seleção inteira)
-                          const bloqueado = !marcado && !naoSoma && idsEscolhidos.length >= MAXIMO_DE_SERVICOS;
-                          const adicional = Boolean(servicoId) && !principal && !naoSoma;
-                          const detalhe = adicional ? `+${duracaoEmTexto(s.duracaoMin)}` : duracaoEmTexto(s.duracaoMin);
-                          return (
-                            <label key={s.id} className="opcao" data-desabilitado={bloqueado}>
+                    <div
+                      role="tablist"
+                      aria-label="Categorias de serviço"
+                      className="abas-de-servico"
+                      onKeyDown={teclaNaAba}
+                    >
+                      {ABAS_DE_SERVICO.map((a) => (
+                        <button
+                          key={a.id}
+                          type="button"
+                          role="tab"
+                          id={`aba-servico-${a.id}`}
+                          aria-selected={aba === a.id}
+                          aria-controls="lista-de-servicos"
+                          tabIndex={aba === a.id ? 0 : -1}
+                          className="aba-de-servico"
+                          onClick={() => setAba(a.id)}
+                        >
+                          {a.rotulo}
+                        </button>
+                      ))}
+                    </div>
+                    <div role="tabpanel" id="lista-de-servicos" aria-labelledby={`aba-servico-${aba}`}>
+                      {computador && !modoWhatsapp ? (
+                        <div role="group" aria-labelledby="passo-servico" className="lista opcoes opcoes-multi">
+                          {servicosDaLista.map((s) => {
+                            const marcado = idsEscolhidos.includes(s.id);
+                            const principal = s.id === servicoId;
+                            const naoSoma = s.somaComOutro === false;
+                            // 3 marcados: os demais ficam travados, menos os que "não somam" (marcar um deles troca a seleção inteira)
+                            const motivoGrupo = motivoDeGrupoDe(s);
+                            const bloqueado =
+                              !marcado &&
+                              !naoSoma &&
+                              (idsEscolhidos.length >= MAXIMO_DE_SERVICOS || Boolean(motivoGrupo));
+                            const adicional = Boolean(servicoId) && !principal && !naoSoma;
+                            const detalhe = adicional
+                              ? `+${duracaoEmTexto(s.duracaoMin)}`
+                              : duracaoEmTexto(s.duracaoMin);
+                            return (
+                              <label key={s.id} className="opcao" data-desabilitado={bloqueado}>
+                                <input
+                                  type="checkbox"
+                                  name="servico"
+                                  value={s.id}
+                                  checked={marcado}
+                                  disabled={bloqueado}
+                                  aria-describedby={
+                                    naoSoma
+                                      ? `motivo-nao-soma-${s.id}`
+                                      : motivoGrupo
+                                        ? `motivo-grupo-${s.id}`
+                                        : undefined
+                                  }
+                                  onChange={() => alternarNaLista(s.id)}
+                                />
+                                <span>
+                                  <strong>{s.nome}</strong>
+                                  <br />
+                                  <span className="hora">{detalhe}</span> ·{" "}
+                                  <span className="preco">{precoSemCentavos(formatarPreco(s))}</span>
+                                  {adicional && <span className="nota"> · adicional</span>}
+                                  {naoSoma && (
+                                    <>
+                                      <br />
+                                      <span id={`motivo-nao-soma-${s.id}`} className="nota">
+                                        Não soma com outro serviço
+                                      </span>
+                                    </>
+                                  )}
+                                  {motivoGrupo && (
+                                    <>
+                                      <br />
+                                      <span id={`motivo-grupo-${s.id}`} className="nota">
+                                        {motivoGrupo}
+                                      </span>
+                                    </>
+                                  )}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div role="radiogroup" aria-labelledby="passo-servico" className="lista opcoes">
+                          {servicosDaLista.map((s) => (
+                            <label key={s.id} className="opcao">
                               <input
-                                type="checkbox"
+                                type="radio"
                                 name="servico"
                                 value={s.id}
-                                checked={marcado}
-                                disabled={bloqueado}
-                                aria-describedby={naoSoma ? `motivo-nao-soma-${s.id}` : undefined}
-                                onChange={() => alternarNaLista(s.id)}
+                                checked={servicoId === s.id}
+                                onChange={() => escolherServico(s.id)}
+                                // o rádio já marcado não dispara onChange: clicar nele fecha a lista (quem quis manter o serviço)
+                                onClick={() => servicoId === s.id && escolherServico(s.id)}
                               />
                               <span>
                                 <strong>{s.nome}</strong>
                                 <br />
-                                <span className="hora">{detalhe}</span> · <span className="preco">{precoSemCentavos(formatarPreco(s))}</span>
-                                {adicional && <span className="nota"> · adicional</span>}
-                                {naoSoma && (
-                                  <>
-                                    <br />
-                                    <span id={`motivo-nao-soma-${s.id}`} className="nota">
-                                      Não soma com outro serviço
-                                    </span>
-                                  </>
-                                )}
+                                <span className="hora">{s.duracaoMin} min</span> ·{" "}
+                                <span className="preco">{formatarPreco(s)}</span>
                               </span>
                             </label>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <div role="radiogroup" aria-labelledby="passo-servico" className="lista opcoes">
-                        {servicosDaLista.map((s) => (
-                          <label key={s.id} className="opcao">
-                            <input
-                              type="radio"
-                              name="servico"
-                              value={s.id}
-                              checked={servicoId === s.id}
-                              onChange={() => escolherServico(s.id)}
-                              // o rádio já marcado não dispara onChange: clicar nele fecha a lista (quem quis manter o serviço)
-                              onClick={() => servicoId === s.id && escolherServico(s.id)}
-                            />
-                            <span>
-                              <strong>{s.nome}</strong>
-                              <br />
-                              <span className="hora">{s.duracaoMin} min</span> ·{" "}
-                              <span className="preco">{formatarPreco(s)}</span>
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    )}
+                          ))}
+                        </div>
+                      )}
+                    </div>
                     {trocando && servico && (
                       <button type="button" className="link-botao" onClick={manterServico}>
                         Manter {servico.nome}
@@ -839,21 +937,28 @@ export function Agendar() {
                       const principal = s.id === servicoId;
                       const marcado = idsEscolhidos.includes(s.id);
                       const naoSoma = s.somaComOutro === false && !principal;
+                      const motivoGrupo = principal ? undefined : motivoDeGrupoDe(s);
                       const cheio = !marcado && idsEscolhidos.length >= MAXIMO_DE_SERVICOS;
                       const duracao = principal ? "escolhido" : `+${duracaoEmTexto(s.duracaoMin)}`;
                       const preco = precoSemCentavos(formatarPreco(s));
                       return (
-                        <label key={s.id} className="opcao" data-desabilitado={principal || naoSoma || cheio}>
+                        <label
+                          key={s.id}
+                          className="opcao"
+                          data-desabilitado={principal || naoSoma || cheio || Boolean(motivoGrupo)}
+                        >
                           <input
                             type="checkbox"
                             checked={marcado}
-                            disabled={principal || naoSoma || cheio}
+                            disabled={principal || naoSoma || cheio || Boolean(motivoGrupo)}
                             aria-label={
                               principal
                                 ? `${s.nome}, serviço principal, já escolhido`
                                 : `${s.nome}, ${duracao}, ${preco}`
                             }
-                            aria-describedby={naoSoma ? `motivo-nao-soma-${s.id}` : undefined}
+                            aria-describedby={
+                              naoSoma ? `motivo-nao-soma-${s.id}` : motivoGrupo ? `motivo-grupo-${s.id}` : undefined
+                            }
                             onChange={() => alternarAdicional(s.id)}
                           />
                           <span>
@@ -865,6 +970,14 @@ export function Agendar() {
                                 <br />
                                 <span id={`motivo-nao-soma-${s.id}`} className="nota">
                                   Não soma com outro serviço
+                                </span>
+                              </>
+                            )}
+                            {motivoGrupo && (
+                              <>
+                                <br />
+                                <span id={`motivo-grupo-${s.id}`} className="nota">
+                                  {motivoGrupo}
                                 </span>
                               </>
                             )}
@@ -1272,7 +1385,12 @@ export function Agendar() {
       <div className="agendar-grade">
         <div className="agendar-principal">{conteudo}</div>
         {/* A43: UM só elemento, o cartão lateral (60rem em diante) e o rodapé fixo (abaixo disso), pelo CSS. */}
-        <aside aria-labelledby="t-seu-agendamento" className="resumo-fixo seu-agendamento" data-pronto={revelado} data-barra="linha">
+        <aside
+          aria-labelledby="t-seu-agendamento"
+          className="resumo-fixo seu-agendamento"
+          data-pronto={revelado}
+          data-barra="linha"
+        >
           <h2 id="t-seu-agendamento" className="seu-agendamento-titulo">
             Seu agendamento
           </h2>

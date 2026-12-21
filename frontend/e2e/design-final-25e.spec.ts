@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
 import { API_URL, emailUnico, enviarPagamento, preencherVisitante } from "./apoio";
 
-// Fatia 25E (D-25E-1 a D-25E-9): somar até 3 serviços em /agendar (C02, C03, D01). Roda contra a API real (contrato 1.15.0).
+// Fatia 25E (D-25E-1 a D-25E-9): somar até 4 serviços em /agendar (um corte e uma barba principal por horário, D245) (C02, C03, D01). Roda contra a API real (contrato 1.15.0).
 const CELULAR = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 const TAMANHOS = [CELULAR, DESKTOP];
@@ -18,6 +18,7 @@ interface ServicoDaApi {
   duracaoMin: number;
   precoCentavos: number;
   somaComOutro?: boolean;
+  grupoExclusivo?: "CORTE" | "BARBA" | null;
 }
 
 /** O mesmo recorte do cartão: o trecho do nome antes da barra, sem o "(…)" do fim. */
@@ -34,11 +35,17 @@ async function catalogo(request: APIRequestContext): Promise<ServicoDaApi[]> {
   return (await request.get(`${API_URL}/servicos`)).json();
 }
 
-/** Os três primeiros serviços que somam (corte, barba e mais um), na ordem da API. */
+/** Três serviços que somam de verdade (D245): um corte, uma barba principal e um sem grupo, pois dois cortes não somam. */
 async function servicosQueSomam(request: APIRequestContext) {
   const lista = (await catalogo(request)).filter((s) => s.somaComOutro !== false && s.duracaoMin === 60);
-  expect(lista.length, "a API precisa ter 3 serviços de 1 hora que somam").toBeGreaterThanOrEqual(3);
-  return lista.slice(0, 3);
+  const corte = lista.find((s) => s.grupoExclusivo === "CORTE");
+  const barba = lista.find((s) => s.grupoExclusivo === "BARBA");
+  const livre = lista.find((s) => !s.grupoExclusivo);
+  expect(
+    corte && barba && livre,
+    "a API precisa ter um corte, uma barba principal e um serviço sem grupo",
+  ).toBeTruthy();
+  return [corte!, barba!, livre!];
 }
 
 const somarDias = (n: number) => {
@@ -133,7 +140,7 @@ async function aplicarTema(page: Page, t: (typeof TEMAS)[number]) {
   }, t);
 }
 
-test("A60: '+ Adicionar outro serviço' abre o painel, as caixas se marcam pelo teclado e o limite é 3 serviços (celular; no computador a lista já tem as caixas, D01)", async ({
+test("A60: '+ Adicionar outro serviço' abre o painel, as caixas se marcam pelo teclado e o limite é 4 serviços (celular; no computador a lista já tem as caixas, D01)", async ({
   page,
   request,
 }) => {
@@ -152,7 +159,7 @@ test("A60: '+ Adicionar outro serviço' abre o painel, as caixas se marcam pelo 
   await expect(painel.getByRole("checkbox", { checked: true })).toHaveCount(1);
   await expect(painel.getByRole("checkbox", { checked: true })).toBeDisabled();
 
-  // pelo teclado: foco e Espaço marcam; com 3 no total as demais ficam desabilitadas
+  // pelo teclado: foco e Espaço marcam; com 4 no total as demais ficam desabilitadas
   const livres = painel.getByRole("checkbox", { checked: false, disabled: false });
   await expect(livres.first()).toBeEnabled();
   await livres.first().focus();
@@ -161,9 +168,12 @@ test("A60: '+ Adicionar outro serviço' abre o painel, as caixas se marcam pelo 
   await livres.first().focus();
   await page.keyboard.press("Space");
   await expect(painel.getByRole("checkbox", { checked: true })).toHaveCount(3);
+  await livres.first().focus();
+  await page.keyboard.press("Space");
+  await expect(painel.getByRole("checkbox", { checked: true })).toHaveCount(4);
   for (const restante of await painel.getByRole("checkbox", { checked: false }).all())
     await expect(restante).toBeDisabled();
-  await expect(painel).toContainText("Some até 3 serviços");
+  await expect(painel).toContainText("Some até 4 serviços");
   await expect(painel.getByRole("heading", { name: "Quanto tempo ocupa" })).toBeVisible();
   await expect(painel.locator(".painel-somar-total")).toContainText("Total");
 });
@@ -217,7 +227,9 @@ for (const tamanho of TAMANHOS)
       await page.getByRole("button", { name: "+ Adicionar outro serviço" }).click();
       await expect(page.getByRole("group", { name: "Adicionar serviço" })).toBeVisible();
     } else {
-      await expect(page.getByRole("group", { name: "Serviços" }).getByRole("checkbox", { checked: true })).toHaveCount(2);
+      await expect(page.getByRole("group", { name: "Serviços" }).getByRole("checkbox", { checked: true })).toHaveCount(
+        2,
+      );
     }
     for (const t of TEMAS) {
       await aplicarTema(page, t);

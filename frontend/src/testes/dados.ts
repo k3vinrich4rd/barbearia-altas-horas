@@ -14,6 +14,11 @@ export const servico = (n: number, extra: Record<string, unknown> = {}) => ({
   duracaoMin: 60,
   precoCentavos: [4500, 5500, 6000, 3000, 2000, 8000][n - 1],
   precoFormatado: ["R$ 45,00", "R$ 55,00", "R$ 60,00", "R$ 30,00", "R$ 20,00", "R$ 80,00"][n - 1],
+  // V22 (D245): as abas do site e a regra de sentido do catálogo real
+  categorias: [["CABELO"], ["CABELO"], ["CABELO"], ["BARBA"], ["CABELO", "BARBA"], ["TRATAMENTOS"]][n - 1],
+  ...([["CORTE"], ["CORTE"], ["CORTE"], ["BARBA"]][n - 1]
+    ? { grupoExclusivo: [["CORTE"], ["CORTE"], ["CORTE"], ["BARBA"]][n - 1][0] }
+    : {}),
   ...extra,
 });
 

@@ -8,7 +8,7 @@ export const MAPA_DE_ICONES: readonly (readonly [RegExp, NomeDeIcone])[] = [
   [/barba/, "barba"],
   [/classico|social/, "pente"],
   [/degrade|fade|navalh/, "navalha"],
-  [/descolor|platin|quimica/, "frasco"],
+  [/descolor|platin|quimica|pigment|hidrat|selagem|relax|luzes|reflexo/, "frasco"],
 ];
 
 export const ICONE_PADRAO: NomeDeIcone = "tesoura";

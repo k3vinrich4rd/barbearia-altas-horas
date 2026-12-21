@@ -15,9 +15,9 @@ import { Agendar } from "./Agendar";
 vi.mock("next/navigation", async () => (await import("@/testes/navegacao")).modulo);
 ligarServidor();
 
-const [CORTE, DEGRADE, MODERNO, BARBA, ACABAMENTO] = CINCO_SERVICOS;
-/** O catálogo real: o Moderno / visagismo não soma com outro. */
-const CATALOGO = CINCO_SERVICOS.map((s) => ({ ...s, somaComOutro: s.id !== MODERNO.id }));
+const [CORTE, DEGRADE, , BARBA, ACABAMENTO] = CINCO_SERVICOS;
+/** O catálogo real (V22, D245): todos somam; a regra de sentido é o grupo exclusivo (um corte, uma barba principal). */
+const CATALOGO = CINCO_SERVICOS.map((s) => ({ ...s, somaComOutro: true }));
 const DONO = { id: BARBEIRO.id, nomeExibicao: "Eduardo Candido" };
 const SABADO = "2026-12-19";
 
@@ -55,9 +55,21 @@ function usarApi(equipe = false) {
         precoCentavos: 0,
         ...(equipe ? { equipeLiberada: true, proximoHorarioDoDono: "2026-12-22T08:00:00-03:00" } : {}),
         barbeiros: [
-          { barbeiroId: DONO.id, nomeExibicao: DONO.nomeExibicao, dono: true, horarios: cheio ? [] : horarios(data, ["08", "10"]) },
+          {
+            barbeiroId: DONO.id,
+            nomeExibicao: DONO.nomeExibicao,
+            dono: true,
+            horarios: cheio ? [] : horarios(data, ["08", "10"]),
+          },
           ...(cheio
-            ? [{ barbeiroId: "b0000000-0000-4000-8000-000000000002", nomeExibicao: "Rafael Teste", dono: false, horarios: horarios(data, ["09", "11"]) }]
+            ? [
+                {
+                  barbeiroId: "b0000000-0000-4000-8000-000000000002",
+                  nomeExibicao: "Rafael Teste",
+                  dono: false,
+                  horarios: horarios(data, ["09", "11"]),
+                },
+              ]
             : []),
         ],
       });
@@ -94,9 +106,13 @@ describe("Fatia 25, C03 no celular", () => {
     expect(nomes[1]).toContain(BARBA.nome);
     expect(within(painel).getAllByRole("checkbox")).toHaveLength(5);
     expect(within(painel).getAllByRole("checkbox", { checked: true })).toHaveLength(2);
-    expect(nomes.slice(2)).toEqual(expect.arrayContaining([expect.stringContaining(DEGRADE.nome), expect.stringContaining(ACABAMENTO.nome)]));
+    expect(nomes.slice(2)).toEqual(
+      expect.arrayContaining([expect.stringContaining(DEGRADE.nome), expect.stringContaining(ACABAMENTO.nome)]),
+    );
     // "Quanto tempo ocupa": 1 h · R$ 45, depois 2 h · R$ 75 (a combinação atual, marcada)
-    const bloco = within(painel).getByRole("heading", { name: "Quanto tempo ocupa" }).closest(".quanto-tempo") as HTMLElement;
+    const bloco = within(painel)
+      .getByRole("heading", { name: "Quanto tempo ocupa" })
+      .closest(".quanto-tempo") as HTMLElement;
     const linhas = within(bloco).getAllByRole("listitem");
     expect(linhas).toHaveLength(2);
     expect(texto(linhas[0])).toMatch(/^Só .* 1 h · R\$ 45$/);
@@ -112,7 +128,7 @@ describe("Fatia 25, C03 no celular", () => {
 });
 
 describe("Fatia 25, D01 no computador", () => {
-  test("A275: os serviços são cartões com caixa de marcar, até 3, e quem 'não soma com outro serviço' fica sozinho", async () => {
+  test("A275: os serviços são cartões com caixa de marcar, até 4, um corte por horário", async () => {
     larguraDaTela(true);
     definirBusca(`servicoId=${CORTE.id}`);
     const { user } = renderizar(<Agendar />);
@@ -120,29 +136,33 @@ describe("Fatia 25, D01 no computador", () => {
     expect(screen.queryByRole("button", { name: "+ Adicionar outro serviço" })).toBeNull();
     expect(within(lista).getAllByRole("checkbox")).toHaveLength(3); // Corte, Degradê e Moderno; "Ver todos" abre o resto
     await user.click(screen.getByRole("button", { name: "+ Ver todos os serviços" }));
-    const marcadas = () => within(lista).getAllByRole("checkbox", { checked: true }).map((c) => (c as HTMLInputElement).value);
+    const marcadas = () =>
+      within(lista)
+        .getAllByRole("checkbox", { checked: true })
+        .map((c) => (c as HTMLInputElement).value);
     expect(marcadas()).toEqual([CORTE.id]);
 
-    // marca a Barba e o Degradê: três serviços; o Acabamento (o quarto) fica travado
+    // marca a Barba e o Acabamento: três serviços; o Degradê e o Moderno são outros cortes e ficam desligados, com a nota
     await user.click(within(lista).getByRole("checkbox", { name: new RegExp(BARBA.nome.replace(/[()/]/g, "\\$&")) }));
-    await user.click(within(lista).getByRole("checkbox", { name: new RegExp(DEGRADE.nome.replace(/[()/]/g, "\\$&")) }));
-    expect(marcadas().sort()).toEqual([CORTE.id, DEGRADE.id, BARBA.id].sort());
-    expect(within(lista).getByRole("checkbox", { name: new RegExp(ACABAMENTO.nome.replace(/[()/]/g, "\\$&")) })).toBeDisabled();
+    await user.click(
+      within(lista).getByRole("checkbox", { name: new RegExp(ACABAMENTO.nome.replace(/[()/]/g, "\\$&")) }),
+    );
+    expect(marcadas().sort()).toEqual([CORTE.id, ACABAMENTO.id, BARBA.id].sort());
+    const degrade = within(lista).getByRole("checkbox", { name: new RegExp(DEGRADE.nome.replace(/[()/]/g, "\\$&")) });
+    expect(degrade).toBeDisabled();
+    expect(texto(degrade.closest("label"))).toContain("Só um corte por horário");
     // o resumo soma os três
     const cartao = screen.getByRole("complementary", { name: "Seu agendamento" });
     await waitFor(() => expect(within(cartao).getByText("3 horas")).toBeInTheDocument());
 
     // desmarcar tira só aquele; o último marcado não sai (sempre sobra um serviço)
-    await user.click(within(lista).getByRole("checkbox", { name: new RegExp(DEGRADE.nome.replace(/[()/]/g, "\\$&")) }));
+    await user.click(
+      within(lista).getByRole("checkbox", { name: new RegExp(ACABAMENTO.nome.replace(/[()/]/g, "\\$&")) }),
+    );
     expect(marcadas().sort()).toEqual([CORTE.id, BARBA.id].sort());
-
-    // o Moderno não soma com outro: marcar troca tudo por ele (e a nota diz isso no cartão)
-    const moderno = within(lista).getByRole("checkbox", { name: new RegExp(MODERNO.nome.replace(/[()/]/g, "\\$&")) });
-    expect(texto(moderno.closest("label"))).toContain("Não soma com outro serviço");
-    await user.click(moderno);
-    expect(marcadas()).toEqual([MODERNO.id]);
-    await user.click(moderno);
-    expect(marcadas()).toEqual([MODERNO.id]);
+    await user.click(within(lista).getByRole("checkbox", { name: new RegExp(BARBA.nome.replace(/[()/]/g, "\\$&")) }));
+    await user.click(within(lista).getByRole("checkbox", { name: new RegExp(CORTE.nome.replace(/[()/]/g, "\\$&")) }));
+    expect(marcadas()).toEqual([CORTE.id]);
     const css = readFileSync(resolve(__dirname, "../estilos/fidelidade-agendar.css"), "utf8");
     expect(css).toMatch(/\.opcoes-multi \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/s);
   });
@@ -166,7 +186,11 @@ describe("Fatia 25, D04 no computador", () => {
     expect(screen.getAllByRole("button", { name: "Copiar código Pix" })).toHaveLength(1);
     const detalhes = document.querySelector(".pix-detalhes") as HTMLElement;
     expect(detalhes.contains(botao)).toBe(true);
-    expect(within(screen.getByRole("complementary", { name: "Seu agendamento" })).queryByRole("button", { name: "Copiar código Pix" })).toBeNull();
+    expect(
+      within(screen.getByRole("complementary", { name: "Seu agendamento" })).queryByRole("button", {
+        name: "Copiar código Pix",
+      }),
+    ).toBeNull();
     const codigo = screen.getByLabelText("Pix copia e cola");
     expect(codigo.compareDocumentPosition(botao) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     unmount();
@@ -185,8 +209,12 @@ describe("Fatia 25, C04 no celular", () => {
     definirBusca(`servicoId=${CORTE.id}&data=${SABADO}`);
     usarApi(true);
     renderizar(<Agendar />);
-    const caixa = (await screen.findByText("Os horários do Eduardo neste dia já estão completos")).closest(".caixa-equipe") as HTMLElement;
-    expect(within(caixa).getByText("O próximo horário disponível com ele é terça, 22/12, às 08:00")).toBeInTheDocument();
+    const caixa = (await screen.findByText("Os horários do Eduardo neste dia já estão completos")).closest(
+      ".caixa-equipe",
+    ) as HTMLElement;
+    expect(
+      within(caixa).getByText("O próximo horário disponível com ele é terça, 22/12, às 08:00"),
+    ).toBeInTheDocument();
     const botao = screen.getByRole("button", { name: "Agendar com o Eduardo na terça, 22" });
     const equipe = screen.getByText("Ou no sábado, com a equipe");
     expect(caixa.compareDocumentPosition(botao) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -198,15 +226,21 @@ describe("Fatia 25, C04 no celular", () => {
 });
 
 describe("Fatia 25, ordem do cardápio", () => {
-  test("A278: os 6 oficiais seguem o cardápio pelo ID fixo, os criados no painel vêm depois em ordem alfabética, sem mudar a entrada", () => {
+  test("A278: os oficiais seguem o cardápio (D245: por categoria) pelo ID fixo, os criados no painel vêm depois em ordem alfabética, sem mudar a entrada", () => {
     const [corte, degrade, moderno, barba, acabamento, descoloracao] = SEIS_SERVICOS;
     const novo = (id: string, nome: string) => ({ ...corte, id, nome });
     const alfabetica = [descoloracao, acabamento, barba, corte, degrade, moderno]; // como a API devolve (ORDER BY nome)
     const renomeado = { ...barba, nome: "Zé da barba" }; // o nome muda no painel; o ID manda
-    const entrada = [novo("x-2", "Óleo"), ...alfabetica.map((s) => (s === barba ? renomeado : s)), novo("x-1", "ácido")];
+    const entrada = [
+      novo("x-2", "Óleo"),
+      ...alfabetica.map((s) => (s === barba ? renomeado : s)),
+      novo("x-1", "ácido"),
+    ];
     const copia = [...entrada];
     const saida = ordenarComoOCardapio(entrada);
-    expect(saida.map((s) => s.id)).toEqual([corte, barba, degrade, acabamento, moderno, descoloracao, ].map((s) => s.id).concat(["x-1", "x-2"]));
+    expect(saida.map((s) => s.id)).toEqual(
+      [corte, degrade, moderno, acabamento, barba, descoloracao].map((s) => s.id).concat(["x-1", "x-2"]),
+    );
     expect(entrada).toEqual(copia);
   });
 });

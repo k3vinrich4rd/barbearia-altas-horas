@@ -129,15 +129,34 @@ Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi
 
 <table>
 <tr><th align="left">Serviço</th><th>Tempo</th><th align="right">Valor</th></tr>
+<tr><th align="left" colspan="3">Cabelo</th></tr>
 <tr><td>✂️ Corte clássico / social</td><td align="center">60 min</td><td align="right"><kbd>R$ 45,00</kbd></td></tr>
 <tr><td>✂️ Degradê / fade / navalhado</td><td align="center">60 min</td><td align="right"><kbd>R$ 55,00</kbd></td></tr>
 <tr><td>✂️ Moderno / visagismo</td><td align="center">60 min</td><td align="right"><kbd>R$ 60,00</kbd></td></tr>
-<tr><td>🪒 Barba completa / desenhada</td><td align="center">60 min</td><td align="right"><kbd>R$ 30,00</kbd></td></tr>
-<tr><td>🪒 Acabamento / sobrancelha</td><td align="center">60 min</td><td align="right"><kbd>R$ 20,00</kbd></td></tr>
-<tr><td>✂️ Descoloração / platinado</td><td align="center">60 min</td><td align="right"><kbd>R$ 80,00</kbd></td></tr>
+<tr><td>✂️ Corte na tesoura</td><td align="center">60 min</td><td align="right"><kbd>R$ 60,00</kbd></td></tr>
+<tr><td>✂️ Corte na máquina</td><td align="center">60 min</td><td align="right"><kbd>R$ 40,00</kbd></td></tr>
+<tr><td>✂️ Cabeça raspada na navalha</td><td align="center">60 min</td><td align="right"><kbd>R$ 45,00</kbd></td></tr>
+<tr><td>✂️ Corte infantil (até 12 anos)</td><td align="center">60 min</td><td align="right"><kbd>R$ 40,00</kbd></td></tr>
+<tr><td>✂️ Desenho / risco no cabelo</td><td align="center">60 min</td><td align="right"><kbd>R$ 20,00</kbd></td></tr>
+<tr><td>✂️ Penteado / finalização</td><td align="center">60 min</td><td align="right"><kbd>R$ 35,00</kbd></td></tr>
+<tr><td>✂️ Penteado para evento (noivo, formatura)</td><td align="center">60 min</td><td align="right"><kbd>R$ 60,00</kbd></td></tr>
+<tr><td>✂️ Lavagem e massagem capilar</td><td align="center">60 min</td><td align="right"><kbd>R$ 30,00</kbd></td></tr>
+<tr><td>🪒 Acabamento / sobrancelha (também em Barba)</td><td align="center">60 min</td><td align="right"><kbd>R$ 40,00</kbd></td></tr>
+<tr><th align="left" colspan="3">Barba</th></tr>
+<tr><td>🪒 Barba completa / desenhada</td><td align="center">60 min</td><td align="right"><kbd>R$ 40,00</kbd></td></tr>
+<tr><td>🪒 Barboterapia (toalha quente)</td><td align="center">60 min</td><td align="right"><kbd>R$ 60,00</kbd></td></tr>
+<tr><td>🪒 Contorno de barba</td><td align="center">60 min</td><td align="right"><kbd>R$ 30,00</kbd></td></tr>
+<tr><td>🪒 Pigmentação de barba</td><td align="center">60 min</td><td align="right"><kbd>R$ 50,00</kbd></td></tr>
+<tr><td>🪒 Hidratação de barba</td><td align="center">60 min</td><td align="right"><kbd>R$ 40,00</kbd></td></tr>
+<tr><th align="left" colspan="3">Tratamentos</th></tr>
+<tr><td>💈 Hidratação capilar</td><td align="center">60 min</td><td align="right"><kbd>R$ 45,00</kbd></td></tr>
+<tr><td>💈 Pigmentação de cabelo</td><td align="center">60 min</td><td align="right"><kbd>R$ 50,00</kbd></td></tr>
+<tr><td>💈 Luzes / reflexo</td><td align="center">60 min</td><td align="right"><kbd>R$ 100,00</kbd></td></tr>
+<tr><td>💈 Descoloração / platinado</td><td align="center">60 min</td><td align="right"><kbd>R$ 80,00</kbd></td></tr>
+<tr><td>💈 Selagem / relaxamento</td><td align="center">60 min</td><td align="right"><kbd>R$ 90,00</kbd></td></tr>
 </table>
 
-<sub>Sem combos. Preços, horários e regras são dados que o Eduardo muda no painel, sem mexer no código. Os cinco primeiros entram na migração V8 (20/11/2026); a descoloração/platinado entra na V10; os nomes das telas finais entram na V21 (18/12/2026).</sub>
+<sub>Os serviços somam (até 4 por horário), com uma regra: **só um corte e só um serviço de barba principal por horário** (ex.: Descoloração + Corte clássico + Barba completa + Acabamento = 4 h e R$ 205,00). Preços, horários e regras são dados que o Eduardo muda no painel, sem mexer no código. Os cinco primeiros entram na migração V8 (20/11/2026); a descoloração/platinado entra na V10; os nomes das telas finais entram na V21 (18/12/2026); os 22 serviços, as categorias e o expediente até as 22h entram na V22 (19/12/2026).</sub>
 
 <img src="docs/assets/agenda-semana.svg" width="100%" alt="Página da agenda: terça a sábado, das 7h às 20h, com a faixa do almoço das 12h às 13h e exemplos de horários confirmados e aguardando pagamento; todos em hora cheia (7h às 11h e 13h às 19h), com serviços de 60 minutos"/>
 
@@ -148,13 +167,13 @@ Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi
 
 <br/>
 
-`GET /disponibilidade` do **Corte Degradê** (60 min, como todos os serviços): **12 horários**, só em hora cheia (desde a Fatia 18, D222).
+`GET /disponibilidade` do **Corte Degradê** (60 min, como todos os serviços): **14 horários**, só em hora cheia (desde a Fatia 18, D222).
 
-| Manhã | | | | | Tarde | | | | | | |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| 07:00 | 08:00 | 09:00 | 10:00 | 11:00 | 13:00 | 14:00 | 15:00 | 16:00 | 17:00 | 18:00 | 19:00 |
+| Manhã | | | | | Tarde | | | | | | | | |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 07:00 | 08:00 | 09:00 | 10:00 | 11:00 | 13:00 | 14:00 | 15:00 | 16:00 | 17:00 | 18:00 | 19:00 | 20:00 | 21:00 |
 
-Com todos os serviços em 60 min, a grade é de hora em hora: quem marca às 9h libera a cadeira às 10h, então não há :30. Somam-se 12 horários para qualquer serviço do catálogo. A agenda também tem um **limite de datas**: dá para marcar até 365 dias à frente (o Eduardo ajusta de 7 a 730 dias no painel), e o calendário não deixa escolher depois disso. Horário reservado, mesmo ainda aguardando pagamento, sai da lista; se o prazo de 3 min vence, ele volta sozinho.
+Com todos os serviços em 60 min, a grade é de hora em hora: quem marca às 9h libera a cadeira às 10h, então não há :30. Somam-se 14 horários (o último começa às 21:00, porque o expediente vai até 22h) para qualquer serviço do catálogo. A agenda também tem um **limite de datas**: dá para marcar até 365 dias à frente (o Eduardo ajusta de 7 a 730 dias no painel), e o calendário não deixa escolher depois disso. Horário reservado, mesmo ainda aguardando pagamento, sai da lista; se o prazo de 3 min vence, ele volta sozinho.
 
 ```bash
 curl "http://localhost:8080/disponibilidade?servicoId=6f1c2a8e-0000-4000-8000-000000000002&data=2026-12-01"
@@ -305,7 +324,7 @@ Quando quiser: para hoje mesmo, desde que o horário ainda não tenha passado, o
 
 📍 **R. São Judas Tadeu, 313 · Jd. Bonança · Osasco/SP** · [Abrir no mapa](https://www.google.com/maps/search/?api=1&query=R.%20S%C3%A3o%20Judas%20Tadeu%2C%20313%2C%20Jardim%20Bon%C3%A7a%2C%20Osasco%20-%20SP)
 
-🕖 **Horário de funcionamento:** terça a sábado, das 7h às 20h · almoço das 12h às 13h · domingo e segunda: fechado
+🕖 **Horário de funcionamento:** terça a sábado, das 7h às 22h (último horário às 21h) · almoço das 12h às 13h · domingo e segunda: fechado
 
 📸 [@altashorascabeleireiros](https://www.instagram.com/altashorascabeleireiros/) · [@eduardo_candido_barber](https://www.instagram.com/eduardo_candido_barber/)
 

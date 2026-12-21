@@ -126,7 +126,7 @@ describe("Fatia 25E: somar serviços (C02, C03, D01)", () => {
     expect([60, 120, 65].map((m) => duracaoEmTexto(m, true))).toEqual(["1 h", "2 h", "1 h 05"]);
   });
 
-  test("A60: '+ Adicionar outro serviço' abre o painel com uma caixa por serviço; o principal vem marcado e travado; até 3 no total", async () => {
+  test("A60: '+ Adicionar outro serviço' abre o painel com uma caixa por serviço; o principal vem marcado e travado; até 4 no total (um corte por horário)", async () => {
     const { user } = renderizar(<Agendar />);
     const painel = await abrirPainel(user);
     expect(within(painel).getAllByRole("checkbox")).toHaveLength(5);
@@ -145,12 +145,12 @@ describe("Fatia 25E: somar serviços (C02, C03, D01)", () => {
     await user.keyboard(" ");
     expect(caixa(painel, ACABAMENTO)).toBeChecked();
 
-    // com 3 serviços as demais caixas ficam desabilitadas e o painel diz o limite
+    // o Degradê é outro corte: fica desligado, com o motivo (D245); o painel diz o limite de 4
     expect(caixa(painel, DEGRADE)).toBeDisabled();
-    expect(texto(painel)).toContain("Some até 3 serviços");
+    expect(texto(painel)).toContain("Some até 4 serviços");
     await user.keyboard(" ");
     expect(caixa(painel, ACABAMENTO)).not.toBeChecked();
-    expect(caixa(painel, DEGRADE)).toBeEnabled();
+    expect(caixa(painel, DEGRADE)).toBeDisabled();
   });
 
   test("A61: serviço que não soma fica desabilitado com o motivo; principal que não soma desabilita o botão; nenhum pedido leva o que não soma", async () => {

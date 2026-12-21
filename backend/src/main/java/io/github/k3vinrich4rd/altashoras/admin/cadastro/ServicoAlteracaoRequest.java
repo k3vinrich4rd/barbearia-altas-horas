@@ -1,11 +1,15 @@
 package io.github.k3vinrich4rd.altashoras.admin.cadastro;
 
+import java.util.List;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import org.jspecify.annotations.Nullable;
 
+import io.github.k3vinrich4rd.altashoras.agenda.CategoriaServico;
+import io.github.k3vinrich4rd.altashoras.agenda.GrupoExclusivo;
 import io.github.k3vinrich4rd.altashoras.comum.validacao.ValorPermitido;
 
 /**
@@ -20,7 +24,9 @@ record ServicoAlteracaoRequest(
         @NotNull(message = "obrigatório") @Min(value = 1, message = "deve ser de pelo menos 1 centavo") Long precoCentavos,
         @NotNull(message = "obrigatório") Boolean ativo,
         @NotNull(message = "obrigatório") Long version,
-        @Nullable Boolean somaComOutro) {
+        @Nullable Boolean somaComOutro,
+        @Size(min = 1, max = 3, message = "informe de 1 a 3 categorias") @Nullable List<CategoriaServico> categorias,
+        @Nullable GrupoExclusivo grupoExclusivo) {
 
     ServicoAlteracaoRequest {
         nome = nome == null ? null : nome.strip();

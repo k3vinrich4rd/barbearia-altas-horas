@@ -381,8 +381,11 @@ h3 em {
   color: var(--acao-texto);
 }
 
+/* Fatia 27 (D245, A290): todo botão desabilitado do site e do painel usa o mesmo padrão: borda tracejada, texto na cor cheia
+   do tema (contraste acima de 4,5:1, sem opacidade) e cursor not-allowed. */
 .botao-mini:disabled {
   border-style: dashed;
+  color: var(--texto);
   cursor: not-allowed;
 }
 
@@ -494,10 +497,9 @@ h3 em {
 .botao:disabled,
 .botao[aria-disabled="true"] {
   border-style: dashed;
-  color: var(--texto-suave);
+  color: var(--texto);
   cursor: not-allowed;
   transform: none;
-  pointer-events: none;
 }
 
 .link-whatsapp {
@@ -1160,7 +1162,8 @@ section[aria-labelledby="passo-dia"] {
   position: relative;
 }
 
-html:has(:is(.agendar-principal, .agendar-fallback)[data-pronto="false"]) :is(.rodape, .rodape-enxuto, main ~ .faixa-tracejada) {
+html:has(:is(.agendar-principal, .agendar-fallback)[data-pronto="false"])
+  :is(.rodape, .rodape-enxuto, main ~ .faixa-tracejada) {
   visibility: hidden;
 }
 
@@ -1343,9 +1346,11 @@ html:has(:is(.agendar-principal, .agendar-fallback)[data-pronto="false"]) :is(.r
   margin-top: 0;
 }
 
+.botao-tracejado:disabled,
 .servicos-somar .botao-tracejado:disabled {
   cursor: not-allowed;
-  color: var(--texto-suave);
+  color: var(--texto);
+  border-style: dashed;
 }
 
 .servicos-somar .nota {

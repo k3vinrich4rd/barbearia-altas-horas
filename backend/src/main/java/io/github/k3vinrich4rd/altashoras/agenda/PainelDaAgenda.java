@@ -27,6 +27,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import io.github.k3vinrich4rd.altashoras.agenda.CategoriaServico;
+import io.github.k3vinrich4rd.altashoras.agenda.GrupoExclusivo;
 import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.ConfiguracaoAgenda;
 import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.ConfiguracaoAgendaRepository;
 import io.github.k3vinrich4rd.altashoras.agenda.reserva.Reserva;
@@ -114,18 +116,30 @@ public class PainelDaAgenda {
     public record Alterado<T>(T item, List<String> campos) {
     }
 
-    /** {@code somaComOutro} (1.15.0, D235): no POST ausente vale {@code true}. */
+    /** {@code somaComOutro} (1.15.0, D235): no POST ausente vale {@code true}. {@code categorias} e {@code grupoExclusivo} (1.19.0, D245): ausentes = [CABELO] e sem grupo. */
     public record NovoServico(String nome, @Nullable String descricao, int duracaoMin, long precoCentavos,
-            boolean somaComOutro) {
+            boolean somaComOutro, @Nullable List<CategoriaServico> categorias, @Nullable GrupoExclusivo grupoExclusivo) {
+
+        public NovoServico(String nome, @Nullable String descricao, int duracaoMin, long precoCentavos,
+                boolean somaComOutro) {
+            this(nome, descricao, duracaoMin, precoCentavos, somaComOutro, null, null);
+        }
     }
 
-    /** {@code somaComOutro} nulo: o PUT sem o campo mantém o valor de hoje (D235). */
+    /** {@code somaComOutro}, {@code categorias} e {@code grupoExclusivo} nulos: o PUT sem o campo mantém o valor de hoje (D235, D245). */
     public record AlteracaoDeServico(String nome, @Nullable String descricao, int duracaoMin, long precoCentavos,
-            boolean ativo, long version, @Nullable Boolean somaComOutro) {
+            boolean ativo, long version, @Nullable Boolean somaComOutro, @Nullable List<CategoriaServico> categorias,
+            @Nullable GrupoExclusivo grupoExclusivo) {
+
+        public AlteracaoDeServico(String nome, @Nullable String descricao, int duracaoMin, long precoCentavos,
+                boolean ativo, long version, @Nullable Boolean somaComOutro) {
+            this(nome, descricao, duracaoMin, precoCentavos, ativo, version, somaComOutro, null, null);
+        }
     }
 
     public record ServicoCadastrado(UUID id, String nome, @Nullable String descricao, int duracaoMin,
-            long precoCentavos, boolean ativo, long version, boolean somaComOutro) {
+            long precoCentavos, boolean ativo, long version, boolean somaComOutro, List<CategoriaServico> categorias,
+            @Nullable GrupoExclusivo grupoExclusivo) {
     }
 
     /** Um intervalo de trabalho num dia da semana (1 = segunda ... 7 = domingo), em hora local da barbearia. */

@@ -54,3 +54,64 @@ html img.imagem-adiada {
     display: block;
   }
 }
+
+/*
+ * Fatia 27 (D245, A289): "Continuar" desabilitado (resumo "Seu agendamento" no computador e barra fixa no celular).
+ * Antes: fundo branco com texto cinza, quase invisível. Agora: fundo branco, borda preta TRACEJADA de 2px e texto preto
+ * (contraste acima de 4,5:1), igual nos temas escuro, claro e alto contraste (branco e preto dos tokens, de propósito:
+ * o estado precisa ler sobre o branco nos três). Sem hover e com cursor not-allowed; o habilitado não muda.
+ */
+.botao.botao-principal:disabled,
+.botao.botao-principal[aria-disabled="true"] {
+  background: var(--branco);
+  color: var(--preto);
+  border: var(--traco-2) dashed var(--preto);
+  cursor: not-allowed;
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.botao.botao-principal:disabled:hover,
+.botao.botao-principal[aria-disabled="true"]:hover {
+  background: var(--branco);
+  color: var(--preto);
+  transform: none;
+}
+
+/* Fatia 27 (D245, A286 e A287): abas de categoria na escolha do serviço e subtítulo de cada grupo na tabela de preços. */
+.abas-de-servico {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.aba-de-servico {
+  min-height: var(--alvo-toque);
+  padding: 0 var(--space-4);
+  border: var(--traco-1) solid var(--borda-forte);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.aba-de-servico[aria-selected="true"] {
+  background: var(--acao-fundo);
+  color: var(--acao-texto);
+  border-color: var(--acao-fundo);
+}
+
+.grupo-da-tabela + .grupo-da-tabela {
+  margin-top: var(--space-6);
+}
+
+.grupo-da-tabela-titulo {
+  margin: 0 0 var(--space-3);
+  font-family: var(--tipo-titulo-banner-familia);
+  font-size: var(--tipo-titulo-banner-tamanho);
+  font-weight: var(--tipo-titulo-secao-peso);
+  color: var(--texto-suave);
+}

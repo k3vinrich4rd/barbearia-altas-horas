@@ -52,6 +52,7 @@ Ordem fixa de toda entrega: **regra → spec → OK do Kevin → contrato → te
 | 18/12/2026 | **Fatia 25G-4** | nomes dos seis serviços do catálogo (V21, telas A04/E06/F03); preço, duração e id ficam; reserva antiga guarda o nome congelado; contrato segue 1.16.0; **776 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D241](planejamento/decisoes.md) |
 | 18/12/2026 | **Fatia 25G-5** | próximo horário livre do dono (`GET /disponibilidade/proximo`, telas A01/B01); sem migração; contrato 1.17.0; **781 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D242](planejamento/decisoes.md) |
 | 18/12/2026 | **Fatia 25G-6** | GET do convite devolve o nome sem consumir (`GET /auth/convite`, tela E11); sem migração; contrato 1.18.0; **786 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D243](planejamento/decisoes.md) |
+| 19/12/2026 | **Fatia 27** | serviços combináveis (D245): 22 serviços em 3 categorias, regra de um corte e uma barba principal por horário, até 4 serviços, "Continuar" legível e expediente até as 22h; migration V22; contrato 1.19.0 | [spec](sdd/fatia-25-design-final.md) |
 | 18/12/2026 | **Fatia 25F** | Equipe só com o dia do dono cheio, e cada dia por si (D244, A249 a A264); sem migração; contrato segue 1.18.0; **791 testes**, 0 falhas | [spec](sdd/fatia-25-design-final.md), [D244](planejamento/decisoes.md) |
 
 ## 4. O que existe no código hoje (Fatia 1), arquivo por arquivo

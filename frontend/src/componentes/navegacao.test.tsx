@@ -180,7 +180,7 @@ describe("rodapé e Onde estamos (Fatia 16, F6)", () => {
     expect(within(onde).getByText("Onde estamos")).toBeInTheDocument();
     expect(onde).toHaveTextContent("Rua São Judas Tadeu, 313");
     expect(onde).toHaveTextContent("Osasco · SP");
-    expect(onde).toHaveTextContent(/Terça a sábado 7h às 20h/);
+    expect(onde).toHaveTextContent(/Terça a sábado 7h às 22h · último horário às 21h/);
     const mapa = within(onde).getByRole("link", { name: /Abrir no mapa/ });
     expect(mapa).toHaveAttribute("target", "_blank");
     expect(mapa).toHaveAttribute("rel", "noopener noreferrer");

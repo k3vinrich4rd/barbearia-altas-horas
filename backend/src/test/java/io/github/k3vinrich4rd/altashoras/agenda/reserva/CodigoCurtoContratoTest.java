@@ -33,10 +33,10 @@ class CodigoCurtoContratoTest {
     }
 
     @Test
-    @DisplayName("A215: Agendamento.codigoCurto é obrigatório, no formato K7Q-29M, e o painel e o visitante herdam; a versão está em 1.18.0 desde a 25G-6")
+    @DisplayName("A215: Agendamento.codigoCurto é obrigatório, no formato K7Q-29M, e o painel e o visitante herdam; a versão está em 1.19.0 desde a 25G-6")
     void codigoCurtoNoContrato() throws IOException {
         Map<String, Object> raiz = contrato();
-        assertThat(mapa(raiz, "info")).containsEntry("version", "1.18.0");
+        assertThat(mapa(raiz, "info")).containsEntry("version", "1.19.0");
 
         Map<String, Object> schemas = mapa(mapa(raiz, "components"), "schemas");
         Map<String, Object> agendamento = mapa(schemas, "Agendamento");

@@ -44,8 +44,8 @@ import io.github.k3vinrich4rd.altashoras.pagamento.GatewayFalsoDeTeste.GatewayFa
 import io.github.k3vinrich4rd.altashoras.pagamento.PagamentosDeTeste;
 
 /**
- * Fatia 25E (contrato 1.15.0, D235, ADR 0016): até 3 serviços numa reserva. A30 (a forma do pedido: exatamente um entre
- * {@code servicoId} e {@code servicoIds}, de 1 a 3, sem repetir) e A31 (somas, "soma com outro", o bloco de horas
+ * Fatia 25E (contrato 1.15.0, D235, ADR 0016): até 4 serviços numa reserva. A30 (a forma do pedido: exatamente um entre
+ * {@code servicoId} e {@code servicoIds}, de 1 a 4, sem repetir) e A31 (somas, "soma com outro", o bloco de horas
  * seguidas na disponibilidade e na reserva, o conflito em qualquer hora do bloco e a cobrança com o valor somado). Na
  * grade de 1 em 1 hora da barbearia (V17), sem intervalo entre atendimentos. "Agora" é terça 17/11/2026 08h00; o dia de
  * teste é a terça 01/12/2026 (07h-12h e 13h-20h).
@@ -131,7 +131,7 @@ class VariosServicosIT {
     // ---- A30: a forma do pedido -------------------------------------------------------------------------------------
 
     @Test
-    @DisplayName("A30: POST /agendamentos com servicoId e servicoIds juntos, sem nenhum, lista vazia, 4 serviços ou serviço repetido → 400 VALIDACAO_INVALIDA em servicoIds, sem gravar reserva")
+    @DisplayName("A30: POST /agendamentos com servicoId e servicoIds juntos, sem nenhum, lista vazia, 5 serviços ou serviço repetido → 400 VALIDACAO_INVALIDA em servicoIds, sem gravar reserva")
     void formaDoPedidoNaReserva() throws Exception {
         long antes = jdbc.queryForObject("SELECT count(*) FROM reserva WHERE barbeiro_id = ?", Long.class, barbeiro);
         UUID outro = DadosDeTeste.servico(jdbc, "Pezinho", 60, 1500, true);
@@ -142,7 +142,8 @@ class VariosServicosIT {
                 { "barbeiroId": "%s", "inicio": "%s" }
                 """.formatted(barbeiro, as(10, 0))));
         erro400EmServicoIds(reservar(mvc, acesso, corpoComLista("[]", barbeiro, as(10, 0))));
-        erro400EmServicoIds(reservar(mvc, acesso, corpoComLista(lista(corte, barba, sobrancelha, outro), barbeiro,
+        UUID quinto = DadosDeTeste.servico(jdbc, "Hidratação", 60, 4500, true);
+        erro400EmServicoIds(reservar(mvc, acesso, corpoComLista(lista(corte, barba, sobrancelha, outro, quinto), barbeiro,
                 as(10, 0))));
         erro400EmServicoIds(reservar(mvc, acesso, corpoComLista(lista(corte, corte), barbeiro, as(10, 0))));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM reserva WHERE barbeiro_id = ?", Long.class, barbeiro))
@@ -150,7 +151,7 @@ class VariosServicosIT {
     }
 
     @Test
-    @DisplayName("A30: POST /agendamentos/guest e GET /disponibilidade seguem a mesma regra: os dois campos juntos, nenhum, 4 serviços ou repetido → 400 em servicoIds; servicoIds com 1 serviço → 201 e 200")
+    @DisplayName("A30: POST /agendamentos/guest e GET /disponibilidade seguem a mesma regra: os dois campos juntos, nenhum, 5 serviços ou repetido → 400 em servicoIds; servicoIds com 1 serviço → 201 e 200")
     void formaDoPedidoNoVisitanteENaDisponibilidade() throws Exception {
         String visitante = """
                 { %s "barbeiroId": "%s", "inicio": "%s",
@@ -166,7 +167,8 @@ class VariosServicosIT {
         erro400EmServicoIds(mvc.perform(get("/disponibilidade").param("data", Reservas.TERCA.toString())
                 .param("servicoId", corte.toString()).param("servicoIds", corte.toString())));
         erro400EmServicoIds(mvc.perform(get("/disponibilidade").param("data", Reservas.TERCA.toString())));
-        erro400EmServicoIds(disponibilidade(corte + "," + barba + "," + sobrancelha + "," + moderno));
+        UUID quinto = DadosDeTeste.servico(jdbc, "Hidratação", 60, 4500, true);
+        erro400EmServicoIds(disponibilidade(corte + "," + barba + "," + sobrancelha + "," + moderno + "," + quinto));
         erro400EmServicoIds(disponibilidade(corte + "," + corte));
         disponibilidade(corte.toString()).andExpect(status().isOk())
                 .andExpect(jsonPath("$.servicoIds[0]").value(corte.toString()));
