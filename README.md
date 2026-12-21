@@ -15,7 +15,7 @@
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-0A0A0A?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-0A0A0A?style=flat-square&logo=postgresql&logoColor=white)](docs/adr/0003-anti-double-booking-no-banco.md)
 [![Next.js](https://img.shields.io/badge/Next.js-16-0A0A0A?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![Testes](https://img.shields.io/badge/testes_backend-673_✔-0A0A0A?style=flat-square)](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-)
+[![Testes](https://img.shields.io/badge/testes-1.641_✔-0A0A0A?style=flat-square)](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-)
 [![Contrato](https://img.shields.io/badge/OpenAPI-3.1-0A0A0A?style=flat-square&logo=openapiinitiative&logoColor=white)](docs/contrato/openapi.yaml)
 
 <h1>Seu horário com o Eduardo, garantido.</h1>
@@ -60,7 +60,7 @@ Com o dia dividido entre os clientes e os alunos, a agenda sempre ficou no cader
 No fim, o Eduardo começa a manhã com um painel limpo e o dia já organizado, cada atendimento confirmado. Sobra tempo para o que importa: a cadeira e os alunos.
 
 > [!NOTE]
-> **Onde o projeto está:** o site e a API estão no ar em **beta** desde 18/11/2026, com [pagamento simulado](https://barbearia-altas-horas.vercel.app). A API mostra horários livres de verdade, impede conflito de horário, tem conta, painel, privacidade (LGPD) e as fatias 1 a 18 (exceto a 9, que fica para depois do beta), com horários em hora cheia, limite de datas e o WhatsApp com horários livres. São **673 testes** no backend em PostgreSQL real, 0 falhas (CI da `develop`, 01/12/2026), além de 319 testes Vitest e 77 E2E com Playwright no front (CI do PR da release #166, 01/12/2026).
+> **Onde o projeto está:** o site e a API estão no ar em **beta** desde 18/11/2026, com [pagamento simulado](https://barbearia-altas-horas.vercel.app). A API mostra horários livres de verdade, impede conflito de horário, tem conta, painel, privacidade (LGPD) e as fatias 1 a 18 (exceto a 9, que fica para depois do beta), com horários em hora cheia, limite de datas e o WhatsApp com horários livres. São **1.641 testes** automatizados, 0 falhas: **799** no backend em PostgreSQL real, **561** Vitest e **281** E2E com Playwright no front (CI da release #246, `main` `ea2f1d7`, 21/12/2026). O banco de produção está no Neon (PostgreSQL 18) desde 21/12/2026.
 
 <br clear="right"/>
 
@@ -407,9 +407,9 @@ A agenda da barbearia do meu pai, o **Eduardo Candido**, saiu do caderno e do Wh
 
 | 🌐 No ar | 💳 Pagamento | ⏱ Prazo | 🧪 Testes do backend |
 |:-:|:-:|:-:|:-:|
-| [beta na Vercel](https://barbearia-altas-horas.vercel.app) | 100% antecipado, Pix ou cartão (**simulado no beta**) | 3 min para pagar | **673**, 0 falhas |
+| [beta na Vercel](https://barbearia-altas-horas.vercel.app) | 100% antecipado, Pix ou cartão (**simulado no beta**) | 3 min para pagar | **1.641** (799 + 561 + 281), 0 falhas |
 
-<sub>Os 673 testes do backend vêm da CI da `develop` em 01/12/2026 (commit `efba21b`, Backend CI verde, com as Fatias 17 e 18). Os 319 do Vitest e os 77 E2E vêm do Frontend CI verde do PR da release #166 em 01/12/2026 (commit `efba21b`, com as Fatias 17 e 18). A rodada local anterior, com cobertura de 95%, está no [guia de testes](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) (24/11/2026). Nenhum número desta página é estimativa.</sub>
+<sub>Os 799 testes do backend, os 561 do Vitest (142 arquivos) e os 281 E2E vêm da CI da release #246 em 21/12/2026 (`main`, commit `ea2f1d7`), somando 1.641. A rodada local anterior, com cobertura de 95%, está no [guia de testes](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) (24/11/2026). Nenhum número desta página é estimativa.</sub>
 
 </details>
 
@@ -524,7 +524,7 @@ flowchart LR
         admin[admin]
         comum[comum · plataforma]
     end
-    api --> db[(PostgreSQL<br/>Aiven · SSL)]
+    api --> db[(PostgreSQL<br/>Neon · SSL)]
     cep -- "timeout curto + cache" --> viacep[ViaCEP]
     cep -. fallback .-> brasilapi[BrasilAPI]
     pagamento -- "Pix / checkout de cartão" --> gateway[Gateway · sandbox]
@@ -572,7 +572,7 @@ flowchart LR
 
 <sub>A seta quer dizer "pode chamar a API pública de". Qualquer outra dependência reprova o `ModulithTest` e o `ArquiteturaTest`. Detalhes em [`docs/arquitetura/`](docs/arquitetura/README.md).</sub>
 
-### Deploy: Vercel, Render e Aiven
+### Deploy: Vercel, Render e Neon
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#0A0A0A','primaryTextColor':'#FFFFFF','primaryBorderColor':'#C0C0C0','lineColor':'#8A8A8A','clusterBkg':'#141414','clusterBorder':'#8A8A8A','fontFamily':'Helvetica, Arial, sans-serif'}}}%%
@@ -584,7 +584,7 @@ flowchart LR
     subgraph R [Render · plano free · Docker]
         A[API Spring Boot]
     end
-    subgraph AV [Aiven · PostgreSQL free]
+    subgraph AV [Neon · PostgreSQL]
         D[(PostgreSQL 18<br/>SSL)]
     end
     F -- HTTPS --> A
@@ -713,7 +713,7 @@ O primeiro acesso do Eduardo nasce de variáveis de ambiente na hora em que a AP
 
 </details>
 
-**Em uma linha, para quem avalia código:** concorrência resolvida no banco, pagamento idempotente, máquina de estados explícita, erros em RFC 9457, LGPD desde a primeira linha e testes com PostgreSQL real, tudo especificado antes de ser escrito ([Spec-Driven Development](#-por-dentro-a-parte-técnica)). Stack: Java 25 · Spring Boot 4.2 · Spring Security · JPA · Flyway · PostgreSQL · Testcontainers · Next.js 16; no ar em beta na Vercel, no Render e na Aiven.
+**Em uma linha, para quem avalia código:** concorrência resolvida no banco, pagamento idempotente, máquina de estados explícita, erros em RFC 9457, LGPD desde a primeira linha e testes com PostgreSQL real, tudo especificado antes de ser escrito ([Spec-Driven Development](#-por-dentro-a-parte-técnica)). Stack: Java 25 · Spring Boot 4.2 · Spring Security · JPA · Flyway · PostgreSQL · Testcontainers · Next.js 16; no ar em beta na Vercel, no Render e no Neon.
 
 </details>
 
@@ -724,8 +724,8 @@ O primeiro acesso do Eduardo nasce de variáveis de ambiente na hora em que a AP
 
 | Número | Fonte |
 |---|---|
-| **673** testes no backend, 0 falhas; cobertura **95%** na rodada local de 24/11 | CI da `develop` em 01/12/2026 (commit `efba21b`, Backend CI verde, com as Fatias 17 e 18); cobertura no [guia de testes, seção 5e](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) |
-| **319** testes Vitest e **77** E2E (Playwright) no front; `tsc`, `lint` e `build` limpos | Frontend CI do PR da release #166 em 01/12/2026 (commit `efba21b`) |
+| **799** testes no backend, 0 falhas; cobertura **95%** na rodada local de 24/11 | CI da release #246 em 21/12/2026 (`main`, commit `ea2f1d7`); cobertura no [guia de testes, seção 5e](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) |
+| **561** testes Vitest (142 arquivos) e **281** E2E (Playwright) no front; `tsc`, `lint` e `build` limpos | Frontend CI da release #246 em 21/12/2026 (commit `ea2f1d7`) |
 | `conferir-spec.sh 14 --exigir`: **62 de 62** | a mesma rodada: todo critério `A#` da Fatia 14 tem um teste com esse número |
 | **17** specs SDD, **701** linhas de critério `A#`, **13** ADRs, **3** skills, **7** agentes de IA, **558** testes de backend com `@DisplayName("A…")` e **105** arquivos de teste do front | contados neste repositório em 26/11/2026, na `develop` (`e91e85d`) |
 
@@ -744,11 +744,11 @@ Projeto individual: o Kevin (backend Java) usa IA como par de programação, e o
 
 | 📐 Fatias com spec | ✅ Critérios `A#` nas specs | 🧪 Testes do backend | 🧭 ADRs | 🧑‍💻 Agentes | 🛠 Skills |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| **17** em [`docs/sdd`](docs/sdd/README.md) | **701** linhas `A#` | **673** (CI da `develop`, 01/12) | **13** em [`docs/adr`](docs/adr) | **7** em [`.claude/agents`](.claude/agents) | **3** em [`.claude/skills`](.claude/skills) |
+| **17** em [`docs/sdd`](docs/sdd/README.md) | **701** linhas `A#` | **799** (CI da `main`, 21/12) | **13** em [`docs/adr`](docs/adr) | **7** em [`.claude/agents`](.claude/agents) | **3** em [`.claude/skills`](.claude/skills) |
 
 </div>
 
-<sub>Specs, critérios, ADRs, agentes e skills foram contados no repositório em 26/11/2026, na `develop`. Os 673 testes do backend vêm da CI da `develop` de 01/12/2026; os 319 + 77 do front, do Frontend CI do PR da release #166 de 01/12/2026.</sub>
+<sub>Specs, critérios, ADRs, agentes e skills foram contados no repositório em 26/11/2026, na `develop`. Os 799 testes do backend e os 561 + 281 do front vêm da CI da release #246 de 21/12/2026.</sub>
 
 ### O fluxo de uma fatia, da spec ao deploy
 
@@ -774,7 +774,7 @@ flowchart LR
 3. **Implementação.** `/implementar-fatia` segue a ordem contrato, testes (um por critério), código, docs com saída real. Número só de execução real.
 4. **Revisão.** Um agente de revisão (só leitura) confere o diff contra a spec; depois o Copilot revisa a PR.
 5. **CI.** A PR só entra com testes, `conferir-spec.sh`, CodeQL e gitleaks verdes.
-6. **Deploy.** Merge na `develop`, release `develop → main` e publicação (front na Vercel, API no Render, banco na Aiven); o [guia de testes](docs/guia-testes.md) é rodado contra o ambiente publicado.
+6. **Deploy.** Merge na `develop`, release `develop → main` e publicação (front na Vercel, API no Render, banco no Neon); o [guia de testes](docs/guia-testes.md) é rodado contra o ambiente publicado.
 
 <details>
 <summary><b>SDD, RAG, skills e os papéis dos agentes</b></summary>
@@ -827,7 +827,7 @@ Há **7** agentes no repositório, cada um num arquivo de [`.claude/agents/`](.c
 | Agente de QA | sobe API e front e executa os critérios `A#` à mão, gravando a saída real no guia de testes | rodar e documentar |
 | Agente de segurança de aplicação | sessão, cookies, CORS, pagamento, webhook, dependências, OWASP | só leitura |
 | Agente de privacidade | dado pessoal, consentimento, retenção e alcance por região | só leitura e pesquisa |
-| Agente de operação e deploy | deploy e operação nos planos grátis: Render, Aiven, Vercel, ping e backup | só leitura |
+| Agente de operação e deploy | deploy e operação nos planos grátis: Render, Neon, Vercel, ping e backup | só leitura |
 
 ### 🤝 O revisor do Copilot
 
@@ -840,7 +840,7 @@ O GitHub Copilot lê as mesmas regras do `CLAUDE.md` por [`.github/copilot-instr
 | **Especificação** | escrita antes de qualquer código | critérios numerados; nada de código antes do OK |
 | **Backend** (Java 25 + Spring Boot 4.2) | IA como par de programação | um teste por critério, PostgreSQL real (Testcontainers), regras de arquitetura (Spring Modulith + ArchUnit), CodeQL e gitleaks |
 | **Frontend** (Next.js) | gerado com IA a partir do contrato OpenAPI e das specs de tela, com revisão humana | tipos gerados do contrato, testes das telas críticas, `conferir-spec.sh` das Fatias 7, 12 e 14 |
-| **Deploy** | Vercel + Render + Aiven, IA apoiando os passos | guia de testes rodado contra o ambiente publicado |
+| **Deploy** | Vercel + Render + Neon, IA apoiando os passos | guia de testes rodado contra o ambiente publicado |
 
 <sub>Números e saídas do README vêm de execução real, nunca de estimativa da IA. Mais: [como foi construído](docs/como-foi-construido.md) · [automação](docs/automacao.md) · [`CLAUDE.md`](CLAUDE.md).</sub>
 
@@ -870,7 +870,7 @@ cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 O health fica em `http://localhost:8080/actuator/health`. Para o primeiro admin, suba com `ADMIN_EMAIL` e `ADMIN_SENHA` (a senha inicial precisa ser trocada antes de o painel abrir).
 
 ```bash
-cd backend && ./mvnw verify      # 673 testes com PostgreSQL real via Testcontainers (CI da develop, 01/12/2026)
+cd backend && ./mvnw verify      # 799 testes com PostgreSQL real via Testcontainers (CI da main, 21/12/2026)
 ```
 
 O contrato da API ([`docs/contrato/openapi.yaml`](docs/contrato/openapi.yaml)) descreve cada rota, com os erros em pt-BR no formato RFC 9457:
@@ -937,7 +937,7 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | **5 · Painel admin** | ✅ | agenda, fechamento, catálogo, pagamentos e auditoria |
 | **6A–6D · CEP, privacidade, alcance e WhatsApp** | ✅ | ViaCEP com degradação, LGPD, alcance com k = 5, reserva manual |
 | **7 · Telas Next.js** | ✅ | [no ar em beta](https://barbearia-altas-horas.vercel.app): home, agendar, checkout, painel |
-| **8 e 8B · Deploy** | ✅ | API no Render, PostgreSQL na Aiven, front na Vercel, backup e subida mais rápida; o pagamento ainda é simulado |
+| **8 e 8B · Deploy** | ✅ | API no Render, PostgreSQL no Neon (na Aiven até 21/12/2026), front na Vercel, backup e subida mais rápida; o pagamento ainda é simulado |
 | **Catálogo inicial (V8)** | ✅ | 5 serviços, o barbeiro **Eduardo Candido** e a jornada no banco (a química entra na V10) |
 | **10 · Convite do barbeiro** | ✅ | convite de uso único e isolamento entre agendas ([spec](docs/sdd/fatia-10-convite-do-barbeiro.md)) |
 | **11 · Alcance por nível** | ✅ | consentimento, k = 5 e subida de bairro → cidade → região → UF ([spec](docs/sdd/fatia-11-alcance-por-nivel.md)) |
