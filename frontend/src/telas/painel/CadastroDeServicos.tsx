@@ -260,8 +260,10 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
                 type="checkbox"
                 checked={categorias.includes(c)}
                 onChange={(e) => {
+                  // lê o valor antes: o atualizador roda depois e o React já devolveu o checkbox ao estado controlado
+                  const marcou = e.target.checked;
                   setErroCategorias("");
-                  setCategorias((atual) => (e.target.checked ? [...atual, c] : atual.filter((x) => x !== c)));
+                  setCategorias((atual) => (marcou ? [...atual, c] : atual.filter((x) => x !== c)));
                 }}
               />{" "}
               {rotuloDaCategoria(c)}
