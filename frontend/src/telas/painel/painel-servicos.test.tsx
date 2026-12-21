@@ -72,6 +72,7 @@ describe("serviços do painel", () => {
     // criar: validação do navegador antes de chamar a API
     await user.click(screen.getByRole("button", { name: "Novo serviço" }));
     await user.type(screen.getByLabelText("Nome"), "Hidratação");
+    await user.click(screen.getByRole("checkbox", { name: "Cabelo" })); // A298: nenhuma categoria vem marcada
     // a duração é sempre em horas cheias (D-25D-7): só "1 hora" e "2 horas"
     expect(
       within(screen.getByLabelText("Duração"))

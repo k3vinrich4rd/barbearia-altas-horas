@@ -32,14 +32,16 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
   const [preco, setPreco] = useState("");
   const [ativo, setAtivo] = useState(true);
   const [soma, setSoma] = useState(true);
-  const [categorias, setCategorias] = useState<Categoria[]>(["CABELO"]);
+  const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [grupo, setGrupo] = useState<"CORTE" | "BARBA" | "NENHUM">("NENHUM");
+  const [erroCategorias, setErroCategorias] = useState("");
   const [erros, setErros] = useState<Partial<Record<Campos, string>>>({});
   const envio = useEnvio();
 
   function abrir(servico: ServicoAdmin | "novo", mostrar = true) {
     envio.limparErro();
     setErros({});
+    setErroCategorias("");
     setMensagem("");
     setEditando(servico);
     setAberto(mostrar);
@@ -49,7 +51,7 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
       setPreco("");
       setAtivo(true);
       setSoma(true);
-      setCategorias(["CABELO"]);
+      setCategorias([]);
       setGrupo("NENHUM");
     } else {
       setNome(servico.nome);
@@ -57,7 +59,7 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
       setPreco(textoDeCentavos(servico.precoCentavos));
       setAtivo(servico.ativo);
       setSoma(servico.somaComOutro !== false);
-      setCategorias(servico.categorias && servico.categorias.length > 0 ? servico.categorias : ["CABELO"]);
+      setCategorias(servico.categorias ?? []);
       setGrupo(servico.grupoExclusivo ?? "NENHUM");
     }
   }
@@ -78,7 +80,10 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
     if (nome.trim().length < 2 || nome.trim().length > 80) novos.nome = "O nome deve ter de 2 a 80 caracteres.";
     if (centavos === null) novos.preco = "Informe um preço maior que zero, como 55,90.";
     setErros(novos);
-    if (Object.keys(novos).length > 0 || centavos === null) return;
+    // sem categoria padrão (A298): o dono escolhe ao menos uma aba do site
+    const semCategoria = categorias.length === 0;
+    setErroCategorias(semCategoria ? "Escolha ao menos uma categoria (Cabelo, Barba ou Tratamentos)." : "");
+    if (Object.keys(novos).length > 0 || centavos === null || semCategoria) return;
     const corpo = {
       nome: nome.trim(),
       duracaoMin: minutos,
@@ -238,22 +243,30 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
             Ativo <small>aparece para o cliente agendar</small>
           </label>
         </div>
-        <fieldset className="cadastro-categorias">
+        <fieldset
+          className="cadastro-categorias"
+          aria-describedby={erroCategorias ? "s-categorias-erro" : undefined}
+          aria-invalid={erroCategorias ? true : undefined}
+        >
           <legend>Categorias (abas do site)</legend>
           {CATEGORIAS.map((c) => (
             <label key={c} className="cadastro-categoria">
               <input
                 type="checkbox"
                 checked={categorias.includes(c)}
-                // sempre sobra uma: o serviço precisa aparecer em pelo menos uma aba
-                disabled={categorias.includes(c) && categorias.length === 1}
-                onChange={(e) =>
-                  setCategorias((atual) => (e.target.checked ? [...atual, c] : atual.filter((x) => x !== c)))
-                }
+                onChange={(e) => {
+                  setErroCategorias("");
+                  setCategorias((atual) => (e.target.checked ? [...atual, c] : atual.filter((x) => x !== c)));
+                }}
               />{" "}
               {rotuloDaCategoria(c)}
             </label>
           ))}
+          {erroCategorias && (
+            <p id="s-categorias-erro" role="alert" className="campo-erro">
+              {erroCategorias}
+            </p>
+          )}
         </fieldset>
         <Selecao
           id="s-grupo"

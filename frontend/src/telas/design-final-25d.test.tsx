@@ -123,6 +123,20 @@ const links = () =>
     .map((l) => l.textContent);
 
 describe("25D-1: menu do painel (E02, F01)", () => {
+  test("A299: o ADMIN vê o item Equipe no menu (entre Cadastros e Férias e folgas), com ícone, apontando para /painel/equipe e marcado na página; o BARBEIRO não o vê", async () => {
+    definirCaminho("/painel/equipe");
+    barra();
+    const nav = screen.getByRole("navigation", { name: "Painel" });
+    const equipe = within(nav).getByRole("link", { name: "Equipe" });
+    expect(equipe).toHaveAttribute("href", "/painel/equipe");
+    expect(equipe).toHaveAttribute("aria-current", "page");
+    expect(equipe.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(within(nav).getByRole("link", { name: "Cadastros" })).not.toHaveAttribute("aria-current");
+    const nomes = links();
+    expect(nomes.indexOf("Equipe")).toBe(nomes.indexOf("Cadastros") + 1);
+    expect(nomes.indexOf("Férias e folgas")).toBe(nomes.indexOf("Equipe") + 1);
+  });
+
   test("A74: a barra lateral na ordem do PDF, com ícone decorativo, marca, usuário e papel; o BARBEIRO vê só os dele", async () => {
     definirCaminho("/painel/cadastros");
     barra();
@@ -131,6 +145,7 @@ describe("25D-1: menu do painel (E02, F01)", () => {
       "Reserva manual",
       "Pendências",
       "Cadastros",
+      "Equipe",
       "Férias e folgas",
       "Alcance",
       "Novidades",
@@ -139,7 +154,7 @@ describe("25D-1: menu do painel (E02, F01)", () => {
       "Voltar ao site",
     ]);
     const nav = screen.getByRole("navigation", { name: "Painel" });
-    expect(nav.querySelectorAll("li a svg[aria-hidden='true']")).toHaveLength(9);
+    expect(nav.querySelectorAll("li a svg[aria-hidden='true']")).toHaveLength(10);
     expect(within(nav).getByRole("link", { name: "Cadastros" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Agenda" })).not.toHaveAttribute("aria-current");
     expect(nav).toHaveTextContent("PAINEL");
@@ -449,6 +464,7 @@ describe("25D-1: serviços e preços (E06, E07, F03)", () => {
     expect(soma).toBeChecked();
     expect(screen.getByText("Sempre em horas cheias: 1 hora, 2 horas.")).toBeInTheDocument();
     await user.type(nome, "Pigmentação de barba");
+    await user.click(screen.getByRole("checkbox", { name: "Cabelo" })); // A298: nenhuma categoria vem marcada
     await user.type(screen.getByLabelText("Preço (R$)"), "35");
     await user.selectOptions(screen.getByLabelText("Duração"), "2 horas");
     soma.focus();

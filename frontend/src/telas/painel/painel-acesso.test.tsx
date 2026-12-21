@@ -84,6 +84,7 @@ describe("acesso ao painel", () => {
       "Reserva manual",
       "Pendências",
       "Cadastros",
+      "Equipe",
       "Férias e folgas",
       "Alcance",
       "Novidades",
