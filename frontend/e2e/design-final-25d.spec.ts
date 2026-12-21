@@ -200,7 +200,10 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await page.getByLabel("Nome").fill(nome);
   await page.getByLabel("Preço (R$)").fill("35");
   await page.getByLabel("Duração").selectOption("60");
-  await page.getByRole("checkbox", { name: "Cabelo" }).check(); // A298: nenhuma categoria vem marcada
+  const cabelo = page.getByRole("checkbox", { name: "Cabelo" });
+  await expect(cabelo).not.toBeChecked(); // A298: nenhuma categoria vem marcada
+  await cabelo.click();
+  await expect(cabelo).toBeChecked();
   const soma = page.getByRole("switch", { name: /Pode somar com outro serviço/ });
   await expect(soma).not.toBeChecked(); // A300: nasce desligada
   await soma.focus();
