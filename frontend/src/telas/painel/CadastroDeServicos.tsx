@@ -31,15 +31,19 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
   const [duracao, setDuracao] = useState("60");
   const [preco, setPreco] = useState("");
   const [ativo, setAtivo] = useState(true);
-  const [soma, setSoma] = useState(true);
-  const [categorias, setCategorias] = useState<Categoria[]>(["CABELO"]);
-  const [grupo, setGrupo] = useState<"CORTE" | "BARBA" | "NENHUM">("NENHUM");
+  const [soma, setSoma] = useState(false);
+  const [categorias, setCategorias] = useState<Categoria[]>([]);
+  const [grupo, setGrupo] = useState<"" | "CORTE" | "BARBA" | "NENHUM">("");
+  const [erroGrupo, setErroGrupo] = useState("");
+  const [erroCategorias, setErroCategorias] = useState("");
   const [erros, setErros] = useState<Partial<Record<Campos, string>>>({});
   const envio = useEnvio();
 
   function abrir(servico: ServicoAdmin | "novo", mostrar = true) {
     envio.limparErro();
     setErros({});
+    setErroCategorias("");
+    setErroGrupo("");
     setMensagem("");
     setEditando(servico);
     setAberto(mostrar);
@@ -48,16 +52,16 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
       setDuracao("60");
       setPreco("");
       setAtivo(true);
-      setSoma(true);
-      setCategorias(["CABELO"]);
-      setGrupo("NENHUM");
+      setSoma(false);
+      setCategorias([]);
+      setGrupo("");
     } else {
       setNome(servico.nome);
       setDuracao(String(servico.duracaoMin));
       setPreco(textoDeCentavos(servico.precoCentavos));
       setAtivo(servico.ativo);
       setSoma(servico.somaComOutro !== false);
-      setCategorias(servico.categorias && servico.categorias.length > 0 ? servico.categorias : ["CABELO"]);
+      setCategorias(servico.categorias ?? []);
       setGrupo(servico.grupoExclusivo ?? "NENHUM");
     }
   }
@@ -78,14 +82,20 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
     if (nome.trim().length < 2 || nome.trim().length > 80) novos.nome = "O nome deve ter de 2 a 80 caracteres.";
     if (centavos === null) novos.preco = "Informe um preço maior que zero, como 55,90.";
     setErros(novos);
-    if (Object.keys(novos).length > 0 || centavos === null) return;
+    // sem categoria padrão (A298): o dono escolhe ao menos uma aba do site
+    const semCategoria = categorias.length === 0;
+    setErroCategorias(semCategoria ? "Escolha ao menos uma categoria (Cabelo, Barba ou Tratamentos)." : "");
+    // sem regra de sentido padrão (A300): o dono escolhe uma das três
+    const semGrupo = grupo === "";
+    setErroGrupo(semGrupo ? "Escolha a regra de sentido do serviço." : "");
+    if (Object.keys(novos).length > 0 || centavos === null || semCategoria || semGrupo) return;
     const corpo = {
       nome: nome.trim(),
       duracaoMin: minutos,
       precoCentavos: centavos,
       somaComOutro: soma,
       categorias,
-      grupoExclusivo: grupo,
+      grupoExclusivo: grupo as "CORTE" | "BARBA" | "NENHUM",
       ...(editando !== "novo" && editando.descricao ? { descricao: editando.descricao } : {}),
     };
     const salvo = await envio.executar(async () => {
@@ -238,29 +248,44 @@ export function CadastroDeServicos({ extra }: { extra?: ReactNode } = {}) {
             Ativo <small>aparece para o cliente agendar</small>
           </label>
         </div>
-        <fieldset className="cadastro-categorias">
+        <fieldset
+          className="cadastro-categorias"
+          aria-describedby={erroCategorias ? "s-categorias-erro" : undefined}
+          aria-invalid={erroCategorias ? true : undefined}
+        >
           <legend>Categorias (abas do site)</legend>
           {CATEGORIAS.map((c) => (
             <label key={c} className="cadastro-categoria">
               <input
                 type="checkbox"
                 checked={categorias.includes(c)}
-                // sempre sobra uma: o serviço precisa aparecer em pelo menos uma aba
-                disabled={categorias.includes(c) && categorias.length === 1}
-                onChange={(e) =>
-                  setCategorias((atual) => (e.target.checked ? [...atual, c] : atual.filter((x) => x !== c)))
-                }
+                onChange={(e) => {
+                  // lê o valor antes: o atualizador roda depois e o React já devolveu o checkbox ao estado controlado
+                  const marcou = e.target.checked;
+                  setErroCategorias("");
+                  setCategorias((atual) => (marcou ? [...atual, c] : atual.filter((x) => x !== c)));
+                }}
               />{" "}
               {rotuloDaCategoria(c)}
             </label>
           ))}
+          {erroCategorias && (
+            <p id="s-categorias-erro" role="alert" className="campo-erro">
+              {erroCategorias}
+            </p>
+          )}
         </fieldset>
         <Selecao
           id="s-grupo"
           rotulo="Regra de sentido"
           value={grupo}
-          onChange={(e) => setGrupo(e.target.value as "CORTE" | "BARBA" | "NENHUM")}
+          erro={erroGrupo || undefined}
+          onChange={(e) => {
+            setErroGrupo("");
+            setGrupo(e.target.value as "" | "CORTE" | "BARBA" | "NENHUM");
+          }}
         >
+          <option value="">Escolha uma opção</option>
           <option value="NENHUM">Soma com tudo</option>
           <option value="CORTE">É um corte (só um corte por horário)</option>
           <option value="BARBA">É barba principal (só uma por horário)</option>

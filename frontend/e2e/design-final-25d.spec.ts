@@ -121,6 +121,7 @@ test("A74: a barra lateral lista o menu na ordem do PDF, com a marca, o nome e o
     "Reserva manual",
     "Pendências",
     "Cadastros",
+    "Equipe",
     "Férias e folgas",
     "Alcance",
     "Novidades",
@@ -147,7 +148,7 @@ test("A76: no celular a barra só aparece em /painel/menu, aberta pelo link Menu
   await expect(menu).toBeHidden();
 });
 
-test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confere o menu e cria um serviço que não soma com outro", async ({
+test("A86, A302: o admin vê a agenda do dia com os números, abre uma reserva, confere o menu e cria um serviço que não soma com outro", async ({
   page,
   request,
 }) => {
@@ -193,17 +194,29 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   // serviço novo que não soma com outro
   const nome = `Serviço E2E 25D ${Date.now()}`;
   await page.goto("/painel/cadastros");
+  // a tabela vem da API depois da hidratação
+  await expect(page.getByRole("table", { name: /Serviços/ })).toBeVisible();
   // no computador o painel "Novo serviço" já está aberto ao lado da tabela; no celular abre pelo botão
   const novo = page.getByRole("button", { name: "Novo serviço" });
   if (await novo.isVisible()) await novo.click();
   await page.getByLabel("Nome").fill(nome);
   await page.getByLabel("Preço (R$)").fill("35");
   await page.getByLabel("Duração").selectOption("60");
+  const cabelo = page.getByRole("checkbox", { name: "Cabelo" });
+  await expect(cabelo).not.toBeChecked(); // A298: nenhuma categoria vem marcada
+  // A302: clique de mouse logo depois de digitar o preço; a ajuda do campo não pode sumir e mexer o formulário
+  await page.getByLabel("Preço (R$)").focus();
+  await cabelo.click();
+  await expect(cabelo).toBeChecked();
   const soma = page.getByRole("switch", { name: /Pode somar com outro serviço/ });
-  await expect(soma).toBeChecked();
+  await expect(soma).not.toBeChecked(); // A300: nasce desligada
   await soma.focus();
   await page.keyboard.press("Space");
+  await expect(soma).toBeChecked();
+  await page.keyboard.press("Space");
   await expect(soma).not.toBeChecked();
+  await expect(page.getByLabel("Regra de sentido")).toHaveValue(""); // A301: sem regra padrão
+  await page.getByLabel("Regra de sentido").selectOption("NENHUM");
   await page.getByRole("button", { name: "Salvar serviço" }).click();
   const linha = page.getByRole("row").filter({ hasText: nome });
   await expect(linha).toBeVisible();

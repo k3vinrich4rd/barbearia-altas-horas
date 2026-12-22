@@ -56,6 +56,7 @@ export const servicoAdmin = (extra: Record<string, unknown> = {}) => ({
   descricao: null,
   ativo: true,
   version: 2,
+  categorias: ["CABELO"], // a API sempre devolve (contrato 1.19.0)
   ...extra,
 });
 

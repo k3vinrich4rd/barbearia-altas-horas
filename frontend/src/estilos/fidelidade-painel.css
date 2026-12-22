@@ -237,16 +237,11 @@ main:has(> .painel) {
   field-sizing: content;
 }
 
-/* Textos de ajuda longos: o PDF não os tem; ficam ligados ao campo por aria-describedby e aparecem sob demanda (foco no campo) */
+/* Textos de ajuda: sempre visíveis (A302). Só com foco no campo, eles sumiam no aperto do mouse, o formulário subia
+   e o clique seguinte caía fora do alvo (a categoria do serviço não marcava). */
 .painel-conteudo .campo .campo-ajuda,
 .painel-lateral .campo .campo-ajuda {
-  display: none;
   font-size: var(--tipo-nota-tamanho);
-}
-
-.painel-conteudo .campo:focus-within .campo-ajuda,
-.painel-lateral .campo:focus-within .campo-ajuda {
-  display: block;
 }
 
 /* ---- Agenda do dia: celular (E01) e computador (F01) ---- */

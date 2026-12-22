@@ -43,6 +43,10 @@ class MudarStatusDoAgendamento {
         auditor.registrar(ator, "AGENDAMENTO_" + alvo.name(), "agendamento", id,
                 Map.of("de", mudanca.de(), "para", mudanca.item().status()));
         PendenciasDePagamento.Situacao cobranca = pagamentos.situacaoPorReserva(List.of(id)).get(id);
+        if (cobranca != null && alvo == PainelDaAgenda.StatusAlvo.CANCELADO) {
+            // O pagamento ouve o cancelamento por evento, depois do commit: a resposta já traz o estado que ele vai gravar.
+            cobranca = pagamentos.aposCancelamento(cobranca);
+        }
         return AgendamentoAdmin.de(mudanca.item(), cobranca == null ? null : cobranca.status(),
                 cobranca == null ? null : cobranca.pagamento(), fuso);
     }
