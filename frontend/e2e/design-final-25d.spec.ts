@@ -148,7 +148,7 @@ test("A76: no celular a barra só aparece em /painel/menu, aberta pelo link Menu
   await expect(menu).toBeHidden();
 });
 
-test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confere o menu e cria um serviço que não soma com outro", async ({
+test("A86, A302: o admin vê a agenda do dia com os números, abre uma reserva, confere o menu e cria um serviço que não soma com outro", async ({
   page,
   request,
 }) => {
