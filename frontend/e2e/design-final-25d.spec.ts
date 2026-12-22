@@ -194,7 +194,7 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   // serviço novo que não soma com outro
   const nome = `Serviço E2E 25D ${Date.now()}`;
   await page.goto("/painel/cadastros");
-  // a tabela vem da API depois da hidratação: clicar antes disso o React desfaz (o checkbox volta desmarcado)
+  // a tabela vem da API depois da hidratação
   await expect(page.getByRole("table", { name: /Serviços/ })).toBeVisible();
   // no computador o painel "Novo serviço" já está aberto ao lado da tabela; no celular abre pelo botão
   const novo = page.getByRole("button", { name: "Novo serviço" });
@@ -204,6 +204,8 @@ test("A86: o admin vê a agenda do dia com os números, abre uma reserva, confer
   await page.getByLabel("Duração").selectOption("60");
   const cabelo = page.getByRole("checkbox", { name: "Cabelo" });
   await expect(cabelo).not.toBeChecked(); // A298: nenhuma categoria vem marcada
+  // A302: clique de mouse logo depois de digitar o preço; a ajuda do campo não pode sumir e mexer o formulário
+  await page.getByLabel("Preço (R$)").focus();
   await cabelo.click();
   await expect(cabelo).toBeChecked();
   const soma = page.getByRole("switch", { name: /Pode somar com outro serviço/ });
