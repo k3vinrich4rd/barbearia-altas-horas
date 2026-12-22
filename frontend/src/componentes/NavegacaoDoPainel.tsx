@@ -33,6 +33,7 @@ export const ITENS_DO_PAINEL: ItemDoPainel[] = [
   },
   { href: "/painel/pendencias", texto: "Pendências", papeis: ["ADMIN"], icone: "documento", descricao: "devoluções de pagamento" },
   { href: "/painel/cadastros", texto: "Cadastros", papeis: ["ADMIN"], icone: "tesoura", descricao: "serviços, horários" },
+  { href: "/painel/equipe", texto: "Equipe", papeis: ["ADMIN"], icone: "pessoas", descricao: "barbeiros e convites" },
   { href: "/painel/folgas", texto: "Férias e folgas", papeis: ["ADMIN"], icone: "sol" },
   { href: "/painel/alcance", texto: "Alcance", papeis: ["ADMIN", "BARBEIRO"], icone: "pino", descricao: "de onde vêm os clientes" },
   { href: "/painel/novidades", texto: "Novidades", papeis: ["ADMIN", "BARBEIRO"], icone: "estrela" },
@@ -90,11 +91,9 @@ export function NavegacaoDoPainel() {
         <ul>
           {itens.map((i) => {
             const texto = !admin && i.textoDoBarbeiro ? i.textoDoBarbeiro : i.texto;
-            // Equipe (acessos e convites) fica dentro de Cadastros, como no desenho (F06): o item continua marcado
             const atual =
               caminho === i.href ||
-              (i.href === "/painel" && caminho === "/painel/agenda") ||
-              (i.href === "/painel/cadastros" && caminho === "/painel/equipe");
+              (i.href === "/painel" && caminho === "/painel/agenda");
             return (
               <li key={i.href}>
                 <Link href={i.href} aria-current={atual ? "page" : undefined}>
