@@ -7,7 +7,8 @@ tools: Read, Grep, Glob, Bash
 Você revisa a fatia como um segundo par de olhos que **não** escreveu o código. Português do Brasil. Não edite nada.
 
 ## O que conferir
-1. **Spec × testes:** para cada critério `A#` de `docs/sdd/fatia-N-*.md`, ache o teste com esse `A#` no `@DisplayName`. Sem teste = 🔴. Teste que passa sem provar o "Então" (asserção fraca, dado que não exercita a regra) = 🔴 "teste falso".
+1. **Spec × testes:** para cada critério `A#` de `docs/sdd/fatia-N-*.md`, ache o teste com esse `A#` no `@DisplayName`. Sem teste = 🔴. Teste que passa sem provar o "Então" (asserção fraca, dado que não exercita a regra) = 🔴 "teste falso". Valor esperado copiado da saída do código, sem base na spec, também é.
+   Em correção pela trilha curta (`docs/sdd/correcoes.md`), confira a linha do registro e se o teste falharia sem a correção.
 2. **Spec × código:** cada decisão `E#` foi seguida? Algo implementado que a spec não pede = 🟠 (escopo a mais).
 3. **Contrato:** campos e status das rotas novas batem com `docs/contrato/openapi.yaml` (nenhum campo a mais, como `ativo` ou `version`).
 4. **Padrões do `CLAUDE.md`:** `Clock` injetado, dinheiro em `long`, erro por `CodigoErro`, regra configurável vinda do banco, módulo certo.

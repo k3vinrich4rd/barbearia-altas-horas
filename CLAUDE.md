@@ -5,6 +5,13 @@ Projeto **individual** do Kevin Richard: backend em Java/Spring feito pelo Kevin
 ## Regra de ouro: SDD
 Nenhuma linha de código de produção sem **spec aprovada** em `docs/sdd/fatia-N-*.md`. Ordem: spec → OK do Kevin → contrato → testes → código → docs com saída real → PR para a `develop`. Fluxo completo: `docs/sdd/README.md`.
 
+**Exceção, só para bug:** o código não faz o que uma spec, regra ou contrato aprovado já manda, e a correção não muda regra, contrato, migração nem visual. Aí vale a trilha curta de `docs/sdd/correcoes.md` (sintoma → causa → teste vermelho → correção → registro).
+
+## Perguntar ou supor
+- **Procure antes de perguntar:** o que o repositório responde (regra, decisão, contrato, código) não vira pergunta.
+- **Pergunte, uma dúvida por vez e com a sua recomendação**, quando a resposta muda regra de negócio, dado pessoal, custo, visual ou algo difícil de desfazer.
+- **O resto, decida e registre** na seção "Suposições" da spec, para o Kevin poder corrigir. Suposição escondida é defeito.
+
 ## Onde está cada coisa (consulte antes de supor)
 | Preciso de... | Arquivo |
 |---|---|
