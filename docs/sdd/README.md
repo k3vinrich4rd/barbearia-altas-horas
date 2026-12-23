@@ -42,6 +42,15 @@ flowchart LR
 5. **Código** até os testes passarem; **docs** só com saída de execução real.
 6. **PR** para a `develop` com o [checklist](checklist-pr.md). A `main` só recebe release.
 
+## Duas trilhas
+
+| | 📐 Completa | 🩹 Curta |
+|---|---|---|
+| **Quando** | funcionalidade, ou qualquer mudança de regra, contrato, migração ou visual | bug: o código não faz o que já foi aprovado |
+| **Começa por** | spec com OK do Kevin | sintoma, causa e o identificador que diz o certo |
+| **Teste** | um por critério `A#`, antes do código | um que reproduz o bug, vermelho antes da correção |
+| **Registro** | `fatia-N-*.md` | uma linha em [correcoes.md](correcoes.md) |
+
 ## Specs
 
 | Fatia | Spec | Status |

@@ -21,6 +21,12 @@ Mudança no contrato? Versão nova no histórico do [contrato](../contrato/contr
 | # | Pergunta | Decisão | Por quê |
 |---|---|---|---|
 
+### Suposições
+O que a spec assumiu sem perguntar. O OK do Kevin vale também para esta lista; se estiver vazia, escreva "nenhuma".
+
+| Suposição | Por que não virou pergunta | O que muda se estiver errada |
+|---|---|---|
+
 ## 4. Critérios de aceite
 | # | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
