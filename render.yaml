@@ -50,6 +50,8 @@ services:
         sync: false
 
       # --- front e privacidade ---
+      - key: BFF_SEGREDO            # Fatia 28: o mesmo valor da Vercel; cadastrar LÁ primeiro (docs/planejamento/ativar-deploy.md)
+        sync: false
       - key: CORS_ORIGENS           # URL do front (Vercel), sem barra no fim; vazio = nenhum navegador acessa a API
         sync: false
       - key: URL_CHECKOUT_SIMULADO  # tela de pagamento simulado do front (depois da Fatia 7)
