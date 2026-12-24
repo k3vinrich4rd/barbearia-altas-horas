@@ -674,7 +674,7 @@ Imagem OK: todos os critérios de A1 a A15 passaram.
 Backup e restauração OK (A20).
 ```
 
-**Depois do deploy real** (só o Kevin, depois do guia): `GET https://SEU-SERVICO.onrender.com/actuator/health` deve dar `UP`; para conferir o IP real no ar, faça 31 consultas seguidas a `/alcance` e veja o `429` (a 31ª). Se um cabeçalho `X-Forwarded-For` inventado por você escapar do limite, é o risco D-2 da spec.
+**Depois do deploy real** (só o Kevin, depois do guia): `GET https://SEU-SERVICO.onrender.com/actuator/health` deve dar `UP`; para conferir o IP real no ar, faça 31 consultas seguidas a `/alcance` e veja o `429` (a 31ª). Se um cabeçalho `X-Forwarded-For` inventado por você escapar do limite, é o risco D-2 da spec, fechado pela [Fatia 28](sdd/fatia-28-ip-confiavel.md) quando `BFF_SEGREDO` está cadastrado (critérios A1 a A7).
 
 ## 5c. Deploy robusto: cache AOT, health, queda do banco e ping (Fatia 8B) ✅
 
