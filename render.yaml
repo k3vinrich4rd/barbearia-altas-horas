@@ -1,6 +1,6 @@
 # =====================================================================================================================
 # Render Blueprint da API da Barbearia Altas Horas (Fatia 8, docs/sdd/fatia-8-deploy.md).
-# Só a API: o banco é o Aiven PostgreSQL free (D66), fora do Render, e o front vai para o Vercel depois da Fatia 7.
+# Só a API: o banco é o PostgreSQL free do Neon (desde 21/12/2026), fora do Render, e o front vai para o Vercel depois da Fatia 7.
 # NENHUM valor secreto fica aqui: toda variável com "sync: false" é preenchida pelo Kevin no painel do Render, na
 # primeira vez que o Blueprint é aplicado. O passo a passo está em docs/planejamento/ativar-deploy.md.
 # =====================================================================================================================
@@ -9,7 +9,7 @@ services:
     name: altas-horas-api
     runtime: docker
     plan: free                      # 512 MB de RAM, dorme após ~15 min sem tráfego (cold start de ~20 s)
-    region: oregon                  # o banco Aiven free ficou na DigitalOcean sfo (São Francisco); Oregon é a região do Render mais próxima
+    region: oregon                  # o banco no Neon também fica no Oregon (aws-us-west-2)
     branch: main                    # só a main é implantada; a develop nunca vai para o ar sozinha
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
@@ -25,7 +25,7 @@ services:
       - key: APP_PAGAMENTO_MODO     # D59: pagamento simulado em todo o beta
         value: simulado
 
-      # --- banco (Aiven): URL JDBC com ?sslmode=require, usuário e senha do serviço ---
+      # --- banco (Neon, conexão direta): URL JDBC com ?sslmode=require, usuário e senha do serviço ---
       - key: DB_URL
         sync: false
       - key: DB_USUARIO

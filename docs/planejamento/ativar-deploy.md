@@ -7,6 +7,8 @@
 | 🔗 **Spec e decisões** | [spec da Fatia 8](../sdd/fatia-8-deploy.md) · D66 e D115 a D120 em [decisoes.md](decisoes.md) · [banco-na-nuvem.md](banco-na-nuvem.md) |
 | 🔒 **Divisão de tarefas** | quem faz o quê, entre a equipe, está na documentação privada da equipe. Este guia é só o passo técnico e vale para qualquer pessoa |
 
+> **Desde 21/12/2026 o banco está no Neon**, não no Aiven ([como foi a troca](trocar-banco-para-neon.md)). O que este documento diz do Aiven fica como histórico.
+
 > **Regra de ouro:** nenhuma senha, URL de banco ou chave vai para o repositório, para o chat ou para um print. Cada valor existe só no painel do serviço que o usa.
 
 ## Antes de começar (5 min)
