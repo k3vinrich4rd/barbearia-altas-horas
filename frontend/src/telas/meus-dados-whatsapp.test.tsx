@@ -104,7 +104,7 @@ describe("meus dados: WhatsApp da conta (D226)", () => {
     expect(corpos).toEqual([{ whatsapp: "21987654321" }]);
     expect(screen.getByText("WhatsApp", { selector: "dt" }).nextElementSibling).toHaveTextContent("(21) 98765-4321");
     expect(screen.queryByRole("form", { name: "Alterar WhatsApp" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Alterar WhatsApp" })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Alterar WhatsApp" })).toHaveFocus());
     expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
   });
 
