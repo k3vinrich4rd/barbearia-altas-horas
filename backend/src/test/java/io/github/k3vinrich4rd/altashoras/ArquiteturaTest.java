@@ -2,12 +2,23 @@ package io.github.k3vinrich4rd.altashoras;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
@@ -182,6 +193,46 @@ class ArquiteturaTest {
                         }
                     }).toList();
             org.assertj.core.api.Assertions.assertThat(infratores).isEmpty();
+        }
+    }
+
+    /** O Modulith confere classes, mas não enxerga SQL. As tabelas vêm das migrações: uma tabela nova já nasce protegida. */
+    @Test
+    @DisplayName("Cada tabela tem um módulo dono: nenhum outro a usa em SQL nem em entidade (única exceção: a agenda lê usuario)")
+    void cadaTabelaTemUmModuloDono() throws IOException {
+        Set<String> tabelas = new TreeSet<>();
+        for (Path migracao : arquivos("src/main/resources/db/migration", ".sql")) {
+            Pattern.compile("(?i)create table (?:if not exists )?(\\w+)").matcher(Files.readString(migracao)).results()
+                    .forEach(m -> tabelas.add(m.group(1)));
+        }
+        assertThat(tabelas).contains("reserva", "usuario", "cobranca");
+
+        Pattern uso = Pattern.compile("(?i)\\b(from|join|into|update)\\s+(" + String.join("|", tabelas) + ")\\b"
+                + "|Table\\(name = \"(" + String.join("|", tabelas) + ")\"");
+        Path raiz = Path.of("src/main/java/io/github/k3vinrich4rd/altashoras");
+        Map<String, Set<String>> modulosPorTabela = new TreeMap<>();
+        Set<String> escritas = new TreeSet<>();
+        for (Path fonte : arquivos(raiz.toString(), ".java")) {
+            String modulo = raiz.relativize(fonte).getName(0).toString();
+            String codigo = Files.readString(fonte).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)^\\s*//.*$", "");
+            uso.matcher(codigo).results().forEach(m -> {
+                String tabela = m.group(2) != null ? m.group(2) : m.group(3);
+                modulosPorTabela.computeIfAbsent(tabela, t -> new TreeSet<>()).add(modulo);
+                if (m.group(1) != null && codigo.substring(0, m.end(1)).matches("(?is).*\\b(into|update|delete\\s+from)$")) {
+                    escritas.add(modulo + " escreve em " + tabela);
+                }
+            });
+        }
+
+        modulosPorTabela.values().removeIf(modulos -> modulos.size() == 1);
+        assertThat(modulosPorTabela).as("tabelas usadas por mais de um módulo: peça o dado ao módulo dono (ADR 0002)")
+                .isEqualTo(Map.of("usuario", Set.of("agenda", "conta")));
+        assertThat(escritas).contains("agenda escreve em reserva").doesNotContain("agenda escreve em usuario");
+    }
+
+    private static List<Path> arquivos(String pasta, String extensao) throws IOException {
+        try (Stream<Path> todos = Files.walk(Path.of(pasta))) {
+            return todos.filter(p -> p.toString().endsWith(extensao)).toList();
         }
     }
 
