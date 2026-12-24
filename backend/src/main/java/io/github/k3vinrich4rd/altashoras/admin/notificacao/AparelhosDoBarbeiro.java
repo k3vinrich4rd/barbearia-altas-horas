@@ -84,11 +84,10 @@ class AparelhosDoBarbeiro {
      */
     void enviarTeste(UUID usuarioId) {
         String chave = "notificacao-teste|" + usuarioId;
-        long bloqueado = limitador.segundosBloqueado(chave, parametros.testeMax(), parametros.testeJanela());
+        long bloqueado = limitador.tentar(chave, parametros.testeMax(), parametros.testeJanela());
         if (bloqueado > 0) {
             throw new ExcecaoDeLimite(bloqueado);
         }
-        limitador.registrar(chave, parametros.testeJanela());
         List<Aparelho> aparelhos = leitura.execute(s -> inscricoes.daConta(usuarioId));
         if (aparelhos == null || aparelhos.isEmpty()) {
             return;

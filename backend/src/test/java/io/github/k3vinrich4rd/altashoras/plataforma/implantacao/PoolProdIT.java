@@ -17,7 +17,7 @@ import com.zaxxer.hikari.HikariDataSource;
 import io.github.k3vinrich4rd.altashoras.PostgresTestcontainers;
 
 /**
- * A17 (Fatia 8B): o application-prod.yml carregado de verdade (com variáveis falsas) traz o pool pequeno do Aiven, os
+ * A17 (Fatia 8B): o application-prod.yml carregado de verdade (com variáveis falsas) traz o pool pequeno do banco grátis, os
  * timeouts do pool e do driver e o desligamento limpo. O banco real da conexão vem do Testcontainers; o pool
  * ({@code HikariDataSource}) é o configurado pelo perfil.
  */

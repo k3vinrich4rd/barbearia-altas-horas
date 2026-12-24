@@ -34,5 +34,8 @@ O registro guarda o **número do PR**, não o hash do commit: um commit não con
 
 | Data | PR | Sintoma | Causa | Teste que reproduz | Regra |
 |---|---|---|---|---|---|
+| 23/12/2026 | [#253](https://github.com/k3vinrich4rd/barbearia-altas-horas/pull/253) | visitante com pedidos simultâneos criava mais de 3 reservas por hora no mesmo IP | `ReservarHorario` conferia o limite antes e só contava depois de reservar; agora a vaga é tomada num passo só e devolvida se a reserva não sair (os outros limites ganharam o mesmo passo único) | `ReservaGuestIT.limitePorIpComPedidosSimultaneos` | R26 |
+| 23/12/2026 | [#253](https://github.com/k3vinrich4rd/barbearia-altas-horas/pull/253) | cada login segurava uma das 3 conexões de produção durante o cálculo do BCrypt | `Sessoes` abria a transação na classe inteira, e `entrar` conferia a senha dentro dela | `LoginSemSegurarBancoIT` | D12 |
+| 23/12/2026 | [#253](https://github.com/k3vinrich4rd/barbearia-altas-horas/pull/253) | a memória do limite de tentativas só crescia até a API reiniciar | `LimitadorEmMemoria` esvaziava a fila da chave, mas nunca tirava a chave do mapa | `LimitadorDeTentativasTest.limpaVencidas` | ADR 0011 |
 
 Correções anteriores a 23/12/2026 estão nas specs das fatias e em [decisoes.md](../planejamento/decisoes.md).
