@@ -50,6 +50,18 @@
 5. **Quando o Render publica (Fatia 8B):** o `render.yaml` usa `autoDeployTrigger: checksPass` na branch `main`: o Render só publica um commit da `main` **depois** que os checks do GitHub (Backend CI e Frontend CI, que rodam em todo push na `main`) passam. A `main` só recebe o PR de release `develop → main`, que exige CI verde. O **Manual Deploy** continua no painel (deploy de emergência, se o CI estiver fora do ar). Conferir em **Events** do serviço: um commit com check vermelho aparece como "checks failed" e **não** publica (A3).
 6. **Vercel (A4):** em **Settings → Git** do projeto, confirme **Production Branch = `main`**; `develop` e PRs geram só **Preview**. O gate de CI do front é o PR de release (D-1); o plano Hobby não tem "Deployment Checks" bloqueante.
 
+### Passo 2c · Segredo entre o site e a API (Fatia 28)
+
+Impede que alguém chame a API direto e invente um IP para fugir do limite de tentativas. **A ordem importa:** com o segredo só no Render, todos os clientes do site dividiriam um limite só.
+
+1. Gere um valor no seu computador: `openssl rand -hex 32`. Não o cole em chat, nota nem commit.
+2. **Vercel** (projeto do site) → **Settings → Environment Variables** → `BFF_SEGREDO`, ambiente **Production** → salve e faça **Redeploy**.
+3. Espere o site novo ficar no ar.
+4. **Render** (`altas-horas-api`) → **Environment** → `BFF_SEGREDO` com o **mesmo valor** → salve.
+5. Confira: a API sobe sem o aviso "BFF_SEGREDO não configurado" no log, e o login pelo site funciona.
+
+Para desfazer, apague a variável no Render primeiro.
+
 ### Passo 2b · Notificação ao barbeiro (chave VAPID, Fatia 13)
 
 O aviso no celular usa Web Push, que pede um **par de chaves** (curva elíptica P-256). O `generateValue` do Render **não serve**: ele gera texto aleatório. Faça **uma vez**, no seu computador:

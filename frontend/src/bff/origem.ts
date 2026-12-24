@@ -36,3 +36,13 @@ export function ipDoCliente(request: Request): string | undefined {
   const bruto = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip")?.trim();
   return bruto && IP.test(bruto) ? bruto : undefined;
 }
+
+/**
+ * O que o BFF diz à API sobre a origem do pedido: o IP do cliente (D156) e o segredo que prova que foi o site quem informou
+ * (Fatia 28). Montado do zero: nada que o navegador mande nesses cabeçalhos passa adiante.
+ */
+export function cabecalhosDeOrigem(request: Request): Record<string, string> {
+  const ip = ipDoCliente(request);
+  const segredo = process.env.BFF_SEGREDO?.trim();
+  return { ...(ip ? { "x-forwarded-for": ip } : {}), ...(segredo ? { "x-bff-segredo": segredo } : {}) };
+}
