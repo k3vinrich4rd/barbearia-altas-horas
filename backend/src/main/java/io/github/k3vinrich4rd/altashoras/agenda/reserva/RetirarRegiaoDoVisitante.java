@@ -44,11 +44,10 @@ class RetirarRegiaoDoVisitante {
     @Transactional
     void retirar(UUID reservaId, @Nullable String token, String ip) {
         String chave = "regiao-visitante|" + ip;
-        long bloqueado = limitador.segundosBloqueado(chave, limite, janela);
+        long bloqueado = limitador.tentar(chave, limite, janela);
         if (bloqueado > 0) {
             throw new ExcecaoDeLimite(bloqueado);
         }
-        limitador.registrar(chave, janela);
         // Compara sempre, mesmo sem visitante: o tempo de resposta não separa "id inexistente" de "token errado".
         String hashGuardado = visitantes.findById(reservaId).map(ReservaGuest::getTokenHash).orElse(HASH_INEXISTENTE);
         if (!TokenGuest.confere(token, hashGuardado) || HASH_INEXISTENTE.equals(hashGuardado)) {

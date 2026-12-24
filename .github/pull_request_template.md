@@ -5,7 +5,7 @@
 <!-- Comandos e o resultado REAL (Tests run / Failures / Skipped, cobertura). -->
 
 ## Checklist
-- [ ] Spec aprovada antes do código
+- [ ] Spec aprovada antes do código (ou, em bug, linha em `docs/sdd/correcoes.md` e teste que falhava)
 - [ ] Um teste por critério (`sh scripts/conferir-spec.sh N --exigir`)
 - [ ] Contrato atualizado e `redocly lint` com 0 erros
 - [ ] Testes de integração com PostgreSQL real, nenhum pulado

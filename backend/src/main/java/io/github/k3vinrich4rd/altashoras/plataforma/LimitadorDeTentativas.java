@@ -8,11 +8,14 @@ import java.time.Duration;
  */
 public interface LimitadorDeTentativas {
 
-    /** Segundos que faltam para a chave ser liberada; 0 quando ainda há tentativa disponível. */
-    long segundosBloqueado(String chave, int limite, Duration janela);
+    /**
+     * Confere e conta num passo só, para pedidos simultâneos não passarem do limite. Devolve 0 quando a tentativa foi
+     * contada; senão, os segundos que faltam para liberar (e nada é contado).
+     */
+    long tentar(String chave, int limite, Duration janela);
 
-    /** Conta uma tentativa agora. */
-    void registrar(String chave, Duration janela);
+    /** Desfaz a tentativa mais recente da chave (ex.: a reserva não saiu, então não gasta a cota). */
+    void devolver(String chave);
 
     /** Esquece as tentativas da chave (ex.: login certo). */
     void zerar(String chave);

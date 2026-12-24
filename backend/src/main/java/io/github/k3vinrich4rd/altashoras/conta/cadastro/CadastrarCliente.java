@@ -55,11 +55,10 @@ public class CadastrarCliente {
         boolean autorizou = RegiaoDoCliente.autorizou(pedido.autorizaRegiao(), pedido.cep());
 
         String chave = "cadastro|" + ip;
-        long bloqueado = limitador.segundosBloqueado(chave, limite, janela);
+        long bloqueado = limitador.tentar(chave, limite, janela);
         if (bloqueado > 0) {
             throw new ExcecaoDeLimite(bloqueado);
         }
-        limitador.registrar(chave, janela);
 
         String email = Email.de(pedido.email()).valor();
         if (usuarios.existsByEmail(email)) {

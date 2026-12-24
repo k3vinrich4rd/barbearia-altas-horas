@@ -41,11 +41,10 @@ class ConsultarConvite {
     /** {@code codigo} já está no formato de 43 caracteres. O nome que volta é a cópia da emissão, não o do cadastro de agora. */
     ConviteConsulta consultar(String codigo, String ip) {
         String chave = PREFIXO + ip;
-        long bloqueado = limitador.segundosBloqueado(chave, limite, janela);
+        long bloqueado = limitador.tentar(chave, limite, janela);
         if (bloqueado > 0) {
             throw new ExcecaoDeLimite(bloqueado);
         }
-        limitador.registrar(chave, janela);
         String nome = convites.nomeSeAindaVale(CodigoDeConvite.hash(codigo), clock.instant())
                 .orElseThrow(() -> new ExcecaoDeNegocio(CodigoErro.CONVITE_INVALIDO));
         return new ConviteConsulta(nome);
