@@ -45,11 +45,10 @@ class AtualizarWhatsappDoPerfil {
     @Transactional
     PerfilResposta atualizar(UUID usuarioId, AtualizarWhatsappRequest pedido) {
         String chave = "whatsapp-perfil|" + usuarioId;
-        long bloqueado = limitador.segundosBloqueado(chave, limite, janela);
+        long bloqueado = limitador.tentar(chave, limite, janela);
         if (bloqueado > 0) {
             throw new ExcecaoDeLimite(bloqueado);
         }
-        limitador.registrar(chave, janela);
 
         Usuario usuario = usuarios.findById(usuarioId).orElseThrow(() -> new ExcecaoDeNegocio(CodigoErro.NAO_AUTENTICADO));
         usuario.alterarWhatsapp(Telefone.de(pedido.whatsapp()).digitos());

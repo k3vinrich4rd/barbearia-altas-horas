@@ -1,6 +1,5 @@
 package io.github.k3vinrich4rd.altashoras.agenda;
 
-import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,6 +28,7 @@ import io.github.k3vinrich4rd.altashoras.agenda.reserva.Reserva;
 import io.github.k3vinrich4rd.altashoras.agenda.reserva.StatusReserva;
 import io.github.k3vinrich4rd.altashoras.agenda.reserva.TokenGuest;
 import io.github.k3vinrich4rd.altashoras.comum.erro.CodigoErro;
+import io.github.k3vinrich4rd.altashoras.comum.erro.EstadoSql;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeNegocio;
 
 /**
@@ -189,7 +189,7 @@ public class Reservas {
         } catch (ExcecaoDeNegocio regra) {
             throw regra;
         } catch (RuntimeException falha) {
-            if (EXCLUSAO_VIOLADA.equals(sqlState(falha))) {
+            if (EXCLUSAO_VIOLADA.equals(EstadoSql.de(falha))) {
                 return ResultadoConfirmacao.HORARIO_OCUPADO;
             }
             throw falha;
@@ -314,14 +314,5 @@ public class Reservas {
 
     private static ExcecaoDeNegocio naoEncontrada() {
         return new ExcecaoDeNegocio(CodigoErro.RECURSO_NAO_ENCONTRADO, "Reserva não encontrada.");
-    }
-
-    private static @Nullable String sqlState(Throwable erro) {
-        for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
-            if (causa instanceof SQLException sql && sql.getSQLState() != null) {
-                return sql.getSQLState();
-            }
-        }
-        return null;
     }
 }

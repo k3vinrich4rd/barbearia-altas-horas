@@ -1,6 +1,5 @@
 package io.github.k3vinrich4rd.altashoras.agenda.reserva;
 
-import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -21,6 +20,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import io.github.k3vinrich4rd.altashoras.agenda.PrazoDaReservaProrrogado;
 import io.github.k3vinrich4rd.altashoras.agenda.ProrrogacaoDoPagamento;
 import io.github.k3vinrich4rd.altashoras.comum.erro.CodigoErro;
+import io.github.k3vinrich4rd.altashoras.comum.erro.EstadoSql;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeNegocio;
 
 /**
@@ -100,7 +100,7 @@ class ProrrogarPagamento {
                 throw regra;
             } catch (RuntimeException falha) {
                 // Deadlock (SQLSTATE 40P01): o PostgreSQL já desfez a transação que perdeu. Repete uma vez, como o ReservarHorario.
-                if (DEADLOCK.equals(sqlState(falha))) {
+                if (DEADLOCK.equals(EstadoSql.de(falha))) {
                     if (tentativa == 1) {
                         continue;
                     }
@@ -174,14 +174,5 @@ class ProrrogarPagamento {
 
     private static ExcecaoDeNegocio naoEncontrada() {
         return new ExcecaoDeNegocio(CodigoErro.RECURSO_NAO_ENCONTRADO, "Agendamento não encontrado.");
-    }
-
-    private static @Nullable String sqlState(Throwable erro) {
-        for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
-            if (causa instanceof SQLException sql && sql.getSQLState() != null) {
-                return sql.getSQLState();
-            }
-        }
-        return null;
     }
 }

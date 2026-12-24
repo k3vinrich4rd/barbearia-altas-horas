@@ -1,6 +1,5 @@
 package io.github.k3vinrich4rd.altashoras.agenda.reserva;
 
-import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -42,6 +41,7 @@ import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.FonteDeBloqueios
 import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.RegraDaEquipe;
 import io.github.k3vinrich4rd.altashoras.cep.CepApi;
 import io.github.k3vinrich4rd.altashoras.comum.erro.CodigoErro;
+import io.github.k3vinrich4rd.altashoras.comum.erro.EstadoSql;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeLimite;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeNegocio;
 import io.github.k3vinrich4rd.altashoras.comum.valor.Cep;
@@ -137,8 +137,9 @@ public class ReservarHorario {
 
     /**
      * Visitante: até 3 reservas por hora por IP (R26, E9). Conta só reserva criada: um 409 ou 422 não gasta a cota,
-     * o que importa em rede móvel, onde muita gente divide o mesmo IP (CGNAT). Devolve o id e o token, que só
-     * aparece aqui.
+     * o que importa em rede móvel, onde muita gente divide o mesmo IP (CGNAT). A vaga da cota é tomada antes e devolvida
+     * se a reserva não sair: contar só no fim deixava pedidos simultâneos passarem do limite. Devolve o id e o token, que
+     * só aparece aqui.
      */
     ReservaDoVisitante comoVisitante(Pedidos.ReservaGuest pedido, String ip) {
         // O formato do CEP opcional é conferido antes de qualquer limite ou chamada externa (A64, E2).
@@ -151,22 +152,26 @@ public class ReservarHorario {
         }
         boolean autorizou = cep != null && Boolean.TRUE.equals(pedido.autorizaRegiao());
         String chave = "guest|" + ip;
-        long bloqueado = limitador.segundosBloqueado(chave, limiteGuest, janelaGuest);
+        long bloqueado = limitador.tentar(chave, limiteGuest, janelaGuest);
         if (bloqueado > 0) {
             throw new ExcecaoDeLimite(bloqueado);
         }
 
-        // Fora da transação da reserva (E30): nunca se segura conexão do banco esperando a rede, e o CEP nunca a impede (R31).
-        Optional<RegiaoDaReserva> regiao = autorizou ? resolverRegiao(cep, ip, pedido.versaoTextoRegiao()) : Optional.empty();
-        if (autorizou) {
-            LOG.info("Reserva de visitante: região resolvida: {}", regiao.isPresent() ? "sim" : "não");
+        try {
+            // Fora da transação da reserva (E30): nunca se segura conexão do banco esperando a rede, e o CEP nunca a impede (R31).
+            Optional<RegiaoDaReserva> regiao = autorizou ? resolverRegiao(cep, ip, pedido.versaoTextoRegiao()) : Optional.empty();
+            if (autorizou) {
+                LOG.info("Reserva de visitante: região resolvida: {}", regiao.isPresent() ? "sim" : "não");
+            }
+            String token = TokenGuest.novo();
+            Contato contato = new Contato(pedido.nome().strip(), Email.de(pedido.email()).valor(),
+                    Telefone.de(pedido.whatsapp()).digitos(), TokenGuest.hash(token));
+            UUID id = reservar(horario, null, contato, regiao.orElse(null), null, null).getId();
+            return new ReservaDoVisitante(id, token);
+        } catch (RuntimeException falha) {
+            limitador.devolver(chave);
+            throw falha;
         }
-        String token = TokenGuest.novo();
-        Contato contato = new Contato(pedido.nome().strip(), Email.de(pedido.email()).valor(),
-                Telefone.de(pedido.whatsapp()).digitos(), TokenGuest.hash(token));
-        UUID id = reservar(horario, null, contato, regiao.orElse(null), null, null).getId();
-        limitador.registrar(chave, janelaGuest);
-        return new ReservaDoVisitante(id, token);
     }
 
     /**
@@ -206,10 +211,9 @@ public class ReservarHorario {
      */
     private Optional<RegiaoDaReserva> resolverRegiao(Cep cep, String ip, String versao) {
         String chaveDoCep = "cep|" + ip;
-        if (limitador.segundosBloqueado(chaveDoCep, limiteCep, janelaCep) > 0) {
+        if (limitador.tentar(chaveDoCep, limiteCep, janelaCep) > 0) {
             return Optional.empty();
         }
-        limitador.registrar(chaveDoCep, janelaCep);
         try {
             return cepApi.buscar(cep)
                     .filter(e -> e.cidade() != null && e.uf() != null)
@@ -299,7 +303,7 @@ public class ReservarHorario {
             } catch (RuntimeException falha) {
                 // O flush do EntityManager devolve a exceção do JPA sem tradução para DataAccessException: o que
                 // decide é o SQLSTATE do PostgreSQL, achado na cadeia de causas.
-                String estado = sqlState(falha);
+                String estado = EstadoSql.de(falha);
                 if (EXCLUSAO_VIOLADA.equals(estado)) {
                     throw new ExcecaoDeNegocio(CodigoErro.HORARIO_INDISPONIVEL);
                 }
@@ -424,7 +428,7 @@ public class ReservarHorario {
      * retry de token não muda o token já sorteado, e horário ocupado é {@code 409}.
      */
     static boolean colisaoDeCodigoCurto(Throwable erro) {
-        if (!"23505".equals(sqlState(erro))) {
+        if (!"23505".equals(EstadoSql.de(erro))) {
             return false;
         }
         for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
@@ -434,14 +438,5 @@ public class ReservarHorario {
             }
         }
         return false;
-    }
-
-    private static @Nullable String sqlState(Throwable erro) {
-        for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
-            if (causa instanceof SQLException sql && sql.getSQLState() != null) {
-                return sql.getSQLState();
-            }
-        }
-        return null;
     }
 }
