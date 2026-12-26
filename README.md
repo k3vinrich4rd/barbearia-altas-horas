@@ -47,7 +47,7 @@
 
 <img align="right" src="docs/assets/eduardo-candido-avatar.png" width="190" alt="Eduardo Candido, barbeiro e professor da Altas Horas, de camisa branca e gravata"/>
 
-O caminho do **Carlos Eduardo Candido** (o Eduardo), meu pai, na barbearia começou em **1994**, com o primeiro mestre. Três anos depois, em **1997**, ele abriu a **Barbearia Altas Horas** no Jardim Bonança, em Osasco, e desde então comanda a cadeira: quase 30 anos atendendo de terça a sábado, das 7h às 20h, do corte social clássico ao degradê navalhado. Em 2017, esse trabalho foi reconhecido duas vezes, com o **Prêmio Barbeiros do Brasil**, que ele fez questão de trazer para Osasco, e o **Prêmio Master Barber · Êxito Profissional**. Instrutor formado pela Ibel Formação, hoje ele também ensina na **Altas Horas Barbearia Academy**, preparando a próxima geração de barbeiros.
+O caminho do **Carlos Eduardo Candido** (o Eduardo), meu pai, na barbearia começou em **1994**, com o primeiro mestre. Três anos depois, em **1997**, ele abriu a **Barbearia Altas Horas** no Jardim Bonança, em Osasco, e desde então comanda a cadeira: quase 30 anos atendendo de terça a sábado, das 7h às 22h, do corte social clássico ao degradê navalhado. Em 2017, esse trabalho foi reconhecido duas vezes, com o **Prêmio Barbeiros do Brasil**, que ele fez questão de trazer para Osasco, e o **Prêmio Master Barber · Êxito Profissional**. Instrutor formado pela Ibel Formação, hoje ele também ensina na **Altas Horas Barbearia Academy**, preparando a próxima geração de barbeiros.
 
 Com o dia dividido entre os clientes e os alunos, a agenda sempre ficou no caderno e no WhatsApp. É aí que aparece um problema clássico da barbearia de bairro: o cliente marca, não aparece, e aquele horário não volta mais. Para quem atende sozinho, cadeira vazia é tempo perdido e dinheiro que deixa de entrar.
 
@@ -121,9 +121,9 @@ timeline
 
 ## O que fazemos
 
-### Um barbeiro, todos os serviços
+### Serviços e quem atende
 
-Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi pensada.
+O Eduardo faz todos os serviços. A agenda também aceita barbeiro convidado, por convite de uso único, com a própria agenda.
 
 ### Quadro de serviços
 
@@ -160,14 +160,14 @@ Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi
 
 <img src="docs/assets/agenda-semana.svg" width="100%" alt="Página da agenda: terça a sábado, das 7h às 20h, com a faixa do almoço das 12h às 13h e exemplos de horários confirmados e aguardando pagamento; todos em hora cheia (7h às 11h e 13h às 19h), com serviços de 60 minutos"/>
 
-<sub>Horários em hora cheia (7h às 11h e 13h às 19h; cada serviço dura 60 min). Os horários marcados na imagem são ilustrativos: mostram como o dia aparece para o Eduardo, com o que está pago e o que ainda aguarda pagamento.</sub>
+<sub>Horários em hora cheia (7h às 11h e 13h às 21h; cada serviço dura 60 min; o expediente vai até 22h). Os horários marcados na imagem são ilustrativos: mostram como o dia aparece para o Eduardo, com o que está pago e o que ainda aguarda pagamento. A figura acima ainda desenha o expediente antigo até 20h.</sub>
 
 <details>
 <summary><b>📖 Abrir a página de um dia</b> (resposta real da API para uma terça livre)</summary>
 
 <br/>
 
-`GET /disponibilidade` do **Corte Degradê** (60 min, como todos os serviços): **14 horários**, só em hora cheia (desde a Fatia 18, D222).
+`GET /disponibilidade` do **Degradê / fade / navalhado** (60 min, como todos os serviços): **14 horários**, só em hora cheia (desde a Fatia 18, D222; o último começo passou a 21:00 na V22).
 
 | Manhã | | | | | Tarde | | | | | | | | |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -216,13 +216,13 @@ No site a galeria mostra só fotos sem pessoas: hoje, o salão visto da porta de
 
 | 1 · Com conta | 2 · Sem cadastro | 3 · Pelo WhatsApp |
 |---|---|---|
-| **Criar conta e agendar**<br/>Pague pelo site e acompanhe seus horários em Meus agendamentos. | **Agendar sem cadastro**<br/>Só nome, e-mail e WhatsApp. Pague pelo site e receba o link da reserva. | **Combinar com o Eduardo**<br/>**Ver horários livres** do Eduardo e pedir o seu na conversa, com a mensagem pronta, ou **Abrir o WhatsApp** direto. O pagamento é combinado direto com ele. |
+| **Criar conta e agendar**<br/>Pague pelo site e acompanhe seus horários em Meus agendamentos. | **Agendar sem cadastro**<br/>Só nome, e-mail e WhatsApp. Pague pelo site e receba o link da reserva. | **Combinar com o Eduardo**<br/>**Ver horários livres** do Eduardo e pedir o seu na conversa, com a mensagem pronta. O pagamento é combinado direto com ele. |
 
 | | Quem | Como marca | O que acontece |
 |:-:|---|---|---|
 | 👤 | **1. Com cadastro** | faz login e escolhe o serviço e o horário | paga 100% antes; o horário aparece em **Meus agendamentos** |
 | 🙋 | **2. Sem cadastro** (visitante) | informa nome, e-mail e WhatsApp | paga 100% antes; recebe o código da reserva e não precisa de senha |
-| 💬 | **3. Pelo WhatsApp do barbeiro** | vê os horários livres em **Ver horários livres** (sem pagar nem reservar) e pede o horário pelo WhatsApp com a mensagem pronta, ou só abre a conversa | o barbeiro registra no painel com a **reserva manual**: nasce confirmada, sem cobrança, e o horário sai da agenda |
+| 💬 | **3. Pelo WhatsApp do barbeiro** | vê os horários livres em **Ver horários livres** (sem pagar nem reservar) e pede o horário pelo WhatsApp com a mensagem pronta | o barbeiro registra no painel com a **reserva manual**: nasce confirmada, sem cobrança, e o horário sai da agenda |
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#0A0A0A','primaryTextColor':'#FFFFFF','primaryBorderColor':'#C0C0C0','lineColor':'#8A8A8A','secondaryColor':'#1F1F1F','tertiaryColor':'#2B2B2B','edgeLabelBackground':'#1F1F1F','fontFamily':'Helvetica, Arial, sans-serif'}}}%%
@@ -246,21 +246,21 @@ flowchart LR
 <sub>As telas do fluxo (horário e dados) são do [design final de 07/12/2026](frontend/design/telas-versao-final/README.md), com dados de exemplo.</sub>
 
 <details>
-<summary><b>💬 O terceiro jeito, por dentro</b> (Ver horários livres, mensagem pronta e Abrir o WhatsApp)</summary>
+<summary><b>💬 O terceiro jeito, por dentro</b> (Ver horários livres e mensagem pronta)</summary>
 
 <br/>
 
-No cartão **3 · Pelo WhatsApp** da home há dois botões lado a lado (empilham no celular):
+No cartão **3 · Pelo WhatsApp** da home há um botão: **Ver horários livres**.
 
 - **Ver horários livres** abre a agenda em **modo WhatsApp** (`/agendar?via=whatsapp`): o título é "Horários livres do Eduardo" e o aviso diz que ali a pessoa **só consulta**; o horário só fica dela quando o Eduardo confirmar, e o pagamento é combinado direto com ele. Não há passos nem nota de pagamento antecipado, e nada é reservado ou cobrado.
-- **Abrir o WhatsApp** abre a conversa com o Eduardo (nova aba), com a mensagem curta: `Olá, Eduardo! Vim pelo site da Altas Horas e quero marcar um horário.`
+- No modo WhatsApp, o topo ainda pode mostrar **Abrir o WhatsApp**, que abre a conversa com o Eduardo (nova aba), com a mensagem curta: `Olá, Eduardo! Vim pelo site da Altas Horas e quero marcar um horário.` Esse botão não fica no cartão 3.
 
 Ao escolher serviço, dia e horário no modo WhatsApp, o botão principal vira **Pedir este horário no WhatsApp**, com o campo opcional **Seu nome**. A mensagem já sai pronta, uma linha por informação (exemplo com o catálogo real):
 
 ```text
 Olá, Eduardo! Meu nome é Lúcia.
 Vi no site da Altas Horas e quero marcar:
-• Serviço: Corte Clássico / Social (R$ 45,00 · 60 min)
+• Serviço: Corte clássico / social (R$ 45,00 · 60 min)
 • Dia: sexta, 27/11, às 07:00
 Esse horário ainda está livre?
 ```
@@ -273,7 +273,7 @@ Sem nome, a primeira linha é só "Olá, Eduardo!". Quem preferir pagar pelo app
 
 | | Como é | Detalhe |
 |:-:|---|---|
-| 🕐 | **Hora cheia** | os horários começam às 7h, 8h, 9h, 10h e 11h, e depois do almoço às 13h, 14h, 15h, 16h, 17h, 18h e 19h; todo serviço dura 60 min, então não há :30 |
+| 🕐 | **Hora cheia** | os horários começam às 7h, 8h, 9h, 10h e 11h, e depois do almoço às 13h, 14h, 15h, 16h, 17h, 18h, 19h, 20h e 21h; todo serviço dura 60 min, então não há :30 |
 | 📅 | **Até 365 dias à frente** | o calendário não deixa escolher depois da data-limite; o Eduardo ajusta de 7 a 730 dias em *Configuração da agenda*, no painel |
 | ⚠️ | **Confira a data** | se o horário escolhido está a mais de 30 dias, o resumo mostra a data por extenso (por exemplo, terça, 15/06/2027, daqui a 6 meses) e pede a caixinha **Confirmo a data** antes de reservar, porque depois de pagar não há cancelamento nem devolução |
 
@@ -947,7 +947,7 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | **15 · Férias, folgas e mais tempo para pagar** | ✅ | folgas no painel, expediente público e 2 min a mais para pagar; a agenda sem limite de data foi substituída pelo limite da Fatia 18 ([spec](docs/sdd/fatia-15-ferias-folgas-e-horizonte.md), aguarda aprovação) |
 | **16 · Fluxo sem repetição** | ✅ | home em ordem de conversa (quem somos, o que fazemos, como marcar, onde estamos), uma finalidade por seção e um botão principal por tela ([spec](docs/sdd/fatia-16-fluxo-sem-repeticao.md)) |
 | **17 · Home sem numeração e WhatsApp com horários livres** | ✅ | seções sem "01 ·" a "04 ·"; **Ver horários livres** e **Abrir o WhatsApp**; pedido do horário com mensagem pronta, sem reservar nem cobrar ([spec](docs/sdd/fatia-17-whatsapp-com-horarios-livres.md)) |
-| **18 · Hora cheia e limite de datas** | ✅ | horários de hora em hora (7h às 11h, 13h às 19h), até 365 dias à frente (ajustável no painel) e aviso "Confira a data" acima de 30 dias ([spec](docs/sdd/fatia-18-hora-cheia-e-limite-de-datas.md)) |
+| **18 · Hora cheia e limite de datas** | ✅ | horários de hora em hora (na época, 7h às 11h e 13h às 19h; a V22 levou o último começo às 21h), até 365 dias à frente (ajustável no painel) e aviso "Confira a data" acima de 30 dias ([spec](docs/sdd/fatia-18-hora-cheia-e-limite-de-datas.md)) |
 | **19 · Acabamento do beta** | ✅ | manifesto do cliente e do painel, ícones, prévia no WhatsApp, SEO local, política legível, regra do pagamento antes do Reservar e preferências de acessibilidade lembradas ([spec](docs/sdd/fatia-19-acabamento-do-beta.md)) |
 | **20 · Correções de UX e front do beta** | 📝 | envio com “Criando conta…” / “Entrando…”, dados da sessão em `/agendar/dados`, barras fixas sem cobrir texto, data em dd/mm/aaaa, lista de serviços na primeira carga, links `wa.me` com mensagem pronta (no modo WhatsApp, também com o nome da pessoa) e aviso de beta da política (D228) ([spec](docs/sdd/fatia-20-correcoes-ux-do-beta.md); D227 e D228; WhatsApp em Meus dados: D226 / #184) |
 | **26 · CPF só no pagamento** | 📝 | o CPF de quem paga vai só ao provedor de pagamento e não fica no banco, no log, nos avisos nem no painel; política 1.4 ([spec](docs/sdd/fatia-26-cpf-no-pix.md)) |

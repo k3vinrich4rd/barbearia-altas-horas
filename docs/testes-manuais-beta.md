@@ -177,7 +177,7 @@ Rótulo **Sua vez**. Título **Marque agora.** *Leva menos de um minuto.* Botõe
 
 1. Clique em **Agendar sem cadastro** (no topo, no cartão ii ou na chamada final).
 2. A página `/agendar` abre com o sobretítulo **Agenda · Eduardo Candido**, o passo **1 · Horário** marcado e o título **Escolha o serviço e o horário**. O texto logo abaixo diz: "Sem cadastro: só nome, e-mail e WhatsApp no próximo passo."
-3. Em **Serviços**, marque **Corte Clássico / Social** (60 min · R$ 45,00). No celular, o serviço escolhido vira um cartão com **Trocar**. No computador, a lista começa com três serviços e **+ Ver todos os serviços** abre o resto. Acima da lista há as abas **Todos · Cabelo · Barba · Tratamentos** (setas, Home e End mudam de aba; o Acabamento / sobrancelha está em Cabelo e em Barba; o que você marcou continua à vista em qualquer aba).
+3. Em **Serviços**, marque **Corte clássico / social** (60 min · R$ 45,00). No celular, o serviço escolhido vira um cartão com **Trocar**. No computador, a lista começa com três serviços e **+ Ver todos os serviços** abre o resto. Acima da lista há as abas **Todos · Cabelo · Barba · Tratamentos** (setas, Home e End mudam de aba; o Acabamento / sobrancelha está em Cabelo e em Barba; o que você marcou continua à vista em qualquer aba).
 4. Opcional, se quiser ver a soma: **+ Adicionar outro serviço**. Dá para somar até **4**. Cada um ocupa horas seguidas. Regra: **só um corte por horário** e **só um serviço de barba principal** (Barba completa, Barboterapia ou Contorno); marcado um, os outros do mesmo grupo ficam desligados com o motivo escrito. O resto soma. Corte clássico + barba completa fica 2 horas e R$ 85. Exemplo de 4 serviços: Descoloração + Corte clássico + Barba completa + Acabamento / sobrancelha = 4 horas e **R$ 205**; o 5º fica desligado. Para este roteiro, siga só com o corte.
 5. Em **Próximo dia livre**, escolha um dia de terça a sábado que ainda tenha vaga. O primeiro dia com horário pode já vir marcado. Há também o botão **Próximo livre:** com o dia e a hora.
 6. Em **Horários de …**, escolha uma hora cheia que esteja livre.
@@ -244,7 +244,7 @@ Endereço `/agendar/confirmacao/…`. Passo **3 · Confirmação**.
 **Confira**
 
 - Título **Pagou, o horário é** *seu.*
-- A linha com o dia, a hora e **Corte Clássico / Social** (no computador, também "com Eduardo Candido" e o intervalo, por exemplo "das 10:00 às 11:00").
+- A linha com o dia, a hora e **Corte clássico / social** (no computador, também "com Eduardo Candido" e o intervalo, por exemplo "das 10:00 às 11:00").
 - A caixa **Código**, com **Copiar**. Esse código não é o exemplo `K7Q-29M` do desenho: o desenho usa um código fictício fixo; aqui o código é o desta reserva.
 - "Guarde o código. O link da reserva foi para o seu e-mail." Como o e-mail da Lúcia é de exemplo, **copie na tela**.
 - **Adicionar à minha agenda** (baixa um arquivo de calendário).
@@ -300,7 +300,7 @@ Faça este passo **antes** de gerar outro Pix, ou numa janela anônima, para nã
 ```text
 Olá, Eduardo! Meu nome é Lúcia Teste.
 Vi no site da Altas Horas e quero marcar:
-• Serviço: Corte Clássico / Social (R$ 45,00 · 60 min)
+• Serviço: Corte clássico / social (R$ 45,00 · 60 min)
 • Dia: sexta, 27/11, às 07:00
 Esse horário ainda está livre?
 ```
