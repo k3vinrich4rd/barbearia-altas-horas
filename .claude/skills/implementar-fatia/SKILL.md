@@ -23,7 +23,7 @@ Você é par de programação do Kevin (dev Java backend, Júnior → Pleno). Sa
 |---|---|---|
 | 1. 📜 Contrato | ajustes listados na spec no `openapi.yaml` + `contrato-api.md` (versão e histórico); `npx @redocly/cli@2.78.0 lint` com 0 erros | `docs(contrato): …` |
 | 2. 🗄️ Migração | só se a spec pedir: `V<n+1>__…sql`, nunca editar migração mergeada; aplicar num `postgres:18-alpine` | `feat(banco): …` |
-| 3. 🔴 Testes | um teste por critério, `@DisplayName("A7: …")`; rodar e mostrar que falha pelo motivo certo | `test(<modulo>): …` |
+| 3. 🔴 Testes | um teste por critério, `@DisplayName("A7: …")`; rodar e mostrar que falha pelo motivo certo. O esperado sai do "Então" da spec, nunca do que o código devolve: teste escrito a partir do código só confirma o bug | `test(<modulo>): …` |
 | 4. 🟢 Código | o mínimo para os testes passarem, dentro do módulo certo | `feat(<modulo>): …` |
 | 5. ♻️ Refatorar | só com tudo verde; `ModulithTest` e `ArquiteturaTest` verdes | `refactor(<modulo>): …` |
 | 6. 📚 Docs | subir a API no perfil `dev`, copiar respostas reais para `docs/guia-testes.md`; README; status da spec "implementada" com o resultado do verify | `docs(fatia-N): …` |

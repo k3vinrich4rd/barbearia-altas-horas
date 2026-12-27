@@ -199,29 +199,6 @@ public class PendenciasDePagamento {
         return situacoes;
     }
 
-    /**
-     * O status da cobrança de cada reserva, em lote (E6): a "viva" (PENDENTE ou PAGA) se houver, senão a mais
-     * recente. Reserva sem cobrança não aparece no mapa.
-     */
-    @Transactional(readOnly = true)
-    public Map<UUID, String> statusPorReserva(Collection<UUID> reservaIds) {
-        if (reservaIds.isEmpty()) {
-            return Map.of();
-        }
-        Map<UUID, String> status = new HashMap<>();
-        jdbc.sql("""
-                SELECT DISTINCT ON (reserva_id) reserva_id, status FROM cobranca
-                WHERE reserva_id IN (:ids)
-                ORDER BY reserva_id, (status IN ('PENDENTE', 'PAGA')) DESC, criado_em DESC
-                """)
-                .param("ids", reservaIds)
-                .query((rs, n) -> {
-                    status.put(rs.getObject("reserva_id", UUID.class), rs.getString("status"));
-                    return rs.getString("status");
-                }).list();
-        return status;
-    }
-
     private boolean existe(String tabela, UUID id) {
         // O nome da tabela vem só dos dois chamadores acima, nunca do pedido.
         return jdbc.sql("SELECT count(*) FROM " + tabela + " WHERE id = :id").param("id", id)

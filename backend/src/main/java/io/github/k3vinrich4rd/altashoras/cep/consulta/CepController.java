@@ -48,11 +48,10 @@ class CepController {
             throw new ExcecaoDeNegocio(CodigoErro.CEP_INVALIDO);
         }
         String chave = "cep|" + request.getRemoteAddr();
-        long bloqueado = limitador.segundosBloqueado(chave, limite, janela);
+        long bloqueado = limitador.tentar(chave, limite, janela);
         if (bloqueado > 0) {
             throw new ExcecaoDeLimite(bloqueado);
         }
-        limitador.registrar(chave, janela);
         try {
             return cepApi.buscar(Cep.de(cep)).orElseThrow(() -> new ExcecaoDeNegocio(CodigoErro.CEP_NAO_ENCONTRADO));
         } catch (CepIndisponivel indisponivel) {

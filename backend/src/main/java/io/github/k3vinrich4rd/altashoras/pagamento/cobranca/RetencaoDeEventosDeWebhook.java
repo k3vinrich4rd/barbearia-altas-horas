@@ -17,7 +17,7 @@ import io.github.k3vinrich4rd.altashoras.privacidade.LimpezaPorRetencao;
  * O pagamento limpando os eventos de webhook antigos (E21, ADR 0009). Só os JÁ PROCESSADOS ({@code processado_em}
  * preenchido) com mais de {@code app.privacidade.retencao-webhook-dias} (padrão 365) desde o recebimento: os que ainda
  * aguardam ou estão em revisão manual ficam, porque alguém ainda precisa deles. A tabela só guarda ids e resultado (sem
- * payload), então isto é limpeza de tamanho de tabela (o Aiven free tem 1 GB), não de dado pessoal. Em lotes de até 500.
+ * payload), então isto é limpeza de tamanho de tabela (o banco grátis tem 1 GB), não de dado pessoal. Em lotes de até 500.
  */
 @Component
 class RetencaoDeEventosDeWebhook implements LimpezaPorRetencao {

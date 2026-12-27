@@ -74,12 +74,11 @@ public class AceitarConvite {
     /** {@code contaLogada} é o {@code sub} do token, quando o pedido veio com um; nunca um parâmetro do corpo. */
     public void aceitar(ConviteAceiteRequest pedido, String ip, @Nullable UUID contaLogada) {
         String chave = "convite|" + ip;
-        long bloqueado = limitador.segundosBloqueado(chave, limite, janela);
+        // Conta todo pedido que chega aqui, certo ou errado: o limite protege o código de quem tenta adivinhar.
+        long bloqueado = limitador.tentar(chave, limite, janela);
         if (bloqueado > 0) {
             throw new ExcecaoDeLimite(bloqueado);
         }
-        // Conta todo pedido que chega aqui, certo ou errado: o limite protege o código de quem tenta adivinhar.
-        limitador.registrar(chave, janela);
 
         String email = Email.de(pedido.email()).valor();
         String hash = CodigoDeConvite.hash(pedido.codigo());

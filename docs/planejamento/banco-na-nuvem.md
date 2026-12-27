@@ -7,6 +7,8 @@
 | 📅 **Pesquisado em** | 17/11/2026, nas páginas oficiais (links no fim). **Limites mudam**: conferir de novo no dia do deploy |
 | 🔗 **Decisão** | D66 em [decisoes.md](decisoes.md) |
 
+> **Desde 21/12/2026 o banco está no Neon**, não no Aiven ([como foi a troca](trocar-banco-para-neon.md)). O que este documento diz do Aiven fica como histórico.
+
 ## 1. O que mudou no Aiven
 
 - O Aiven **aposentou o plano gratuito do MySQL**. Desde 06/11/2026 não dá para criar MySQL grátis, e em **21/12/2026** os MySQL gratuitos que restarem serão **desligados, com os dados e os backups apagados**.

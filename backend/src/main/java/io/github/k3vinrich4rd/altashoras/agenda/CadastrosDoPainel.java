@@ -42,6 +42,7 @@ import io.github.k3vinrich4rd.altashoras.agenda.catalogo.Servico;
 import io.github.k3vinrich4rd.altashoras.agenda.catalogo.ServicoRepository;
 import io.github.k3vinrich4rd.altashoras.agenda.disponibilidade.ConfiguracaoAgenda;
 import io.github.k3vinrich4rd.altashoras.comum.erro.CodigoErro;
+import io.github.k3vinrich4rd.altashoras.comum.erro.EstadoSql;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeNegocio;
 
 /**
@@ -446,20 +447,11 @@ class CadastrosDoPainel {
         try {
             em.flush();
         } catch (RuntimeException falha) {
-            if (UNICO_VIOLADO.equals(sqlState(falha))) {
+            if (UNICO_VIOLADO.equals(EstadoSql.de(falha))) {
                 throw new ExcecaoDeNegocio(seUnicoViolado);
             }
             throw falha;
         }
-    }
-
-    private static @Nullable String sqlState(Throwable erro) {
-        for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
-            if (causa instanceof SQLException sql && sql.getSQLState() != null) {
-                return sql.getSQLState();
-            }
-        }
-        return null;
     }
 
     /** O nome do campo se o valor mudou, senão nulo. */

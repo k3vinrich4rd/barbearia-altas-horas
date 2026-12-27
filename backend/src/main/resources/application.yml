@@ -11,7 +11,7 @@ spring:
     import: optional:file:${ALTAS_HORAS_ENV:../.env}[.properties]
   datasource:
     hikari:
-      # Aiven free: max_connections 20 com 3 a 6 reservadas (D12). Nenhuma chamada HTTP dentro de transação.
+      # Pool pequeno: o banco grátis tem poucas conexões (D12). Nenhuma chamada HTTP dentro de transação.
       maximum-pool-size: 5
   jpa:
     # Quem cria o schema é o Flyway; o Hibernate só confere.

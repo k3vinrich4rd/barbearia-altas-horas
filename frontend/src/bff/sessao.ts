@@ -2,7 +2,7 @@
 // Os tokens só passam por aqui: vão para cookies HttpOnly e nunca para o corpo devolvido ao navegador.
 import { COOKIE_ACESSO, COOKIE_REFRESH, cookiesApagados, cookiesDeSessao, lerCookies, type Tokens } from "./cookies";
 import { resolver, type DepsBff, type DepsResolvidas } from "./config";
-import { ipDoCliente, origemPermitida } from "./origem";
+import { cabecalhosDeOrigem, origemPermitida } from "./origem";
 import { apiIndisponivel, origemNegada, problema } from "./problema";
 import { chamarComSessao } from "./proxy";
 
@@ -42,8 +42,7 @@ async function lerCorpo(request: Request): Promise<{ texto: string; json: Record
 
 /** Cabeçalhos das chamadas próprias do BFF: leva o IP real do cliente (D156) para o limite por IP da API. */
 function cabecalhosDaApi(request: Request, extra: Record<string, string> = {}): Record<string, string> {
-  const ip = ipDoCliente(request);
-  return { accept: "application/json", ...extra, ...(ip ? { "x-forwarded-for": ip } : {}) };
+  return { accept: "application/json", ...extra, ...cabecalhosDeOrigem(request) };
 }
 
 async function chamarLogin(deps: DepsResolvidas, request: Request, texto: string): Promise<Response> {

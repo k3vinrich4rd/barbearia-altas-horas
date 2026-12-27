@@ -9,8 +9,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
@@ -113,5 +119,30 @@ class ReservaGuestIT {
         // Outro IP continua reservando.
         reservarComoVisitante(mvc, ContaDeTeste.ipNovo(), corpoGuest(servico, barbeiro, as(11, 30)))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    @DisplayName("R26: 10 reservas simultâneas do mesmo IP, em horários diferentes → só 3 criadas, as outras 429")
+    void limitePorIpComPedidosSimultaneos() throws Exception {
+        String ip = ContaDeTeste.ipNovo();
+        CountDownLatch largada = new CountDownLatch(1);
+        List<Future<Integer>> respostas = new ArrayList<>();
+        List<Integer> status = new ArrayList<>();
+        try (ExecutorService pool = Executors.newFixedThreadPool(10)) {
+            for (int i = 0; i < 10; i++) {
+                String corpo = corpoGuest(servico, barbeiro, as(7 + i / 2, i % 2 * 30));
+                respostas.add(pool.submit(() -> {
+                    largada.await();
+                    return reservarComoVisitante(mvc, ip, corpo).andReturn().getResponse().getStatus();
+                }));
+            }
+            largada.countDown();
+            for (Future<Integer> resposta : respostas) {
+                status.add(resposta.get());
+            }
+        }
+
+        assertThat(status).containsOnly(201, 429);
+        assertThat(status).filteredOn(s -> s == 201).hasSize(3);
     }
 }

@@ -25,6 +25,35 @@ const config = [
     },
   },
   {
+    // Fronteiras entre as pastas, como o Modulith faz no backend: o build quebra se uma delas for furada.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}", "src/testes/**"],
+    rules: {
+      "import/no-restricted-paths": [
+        "error",
+        {
+          zones: [
+            {
+              target: ["./src/api", "./src/componentes", "./src/conteudo", "./src/telas", "./src/app/!(api)/**/*", "./src/app/*.tsx"],
+              from: "./src/bff",
+              message: "O BFF lê cookies e segredos e só roda no servidor: use src/api/cliente.ts.",
+            },
+            {
+              target: ["./src/api", "./src/conteudo"],
+              from: ["./src/componentes", "./src/telas", "./src/app"],
+              message: "api e conteudo são a base: não conhecem a tela.",
+            },
+            {
+              target: ["./src/bff", "./src/componentes", "./src/telas"],
+              from: "./src/app",
+              message: "Só o Next chama as páginas; o que é comum vai para componentes ou telas.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: [
       "scripts/**",
       "e2e/**",

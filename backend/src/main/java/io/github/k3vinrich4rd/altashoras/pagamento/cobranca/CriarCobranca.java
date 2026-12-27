@@ -3,7 +3,6 @@ package io.github.k3vinrich4rd.altashoras.pagamento.cobranca;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
-import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -27,6 +26,7 @@ import io.github.k3vinrich4rd.altashoras.agenda.Reservas;
 import io.github.k3vinrich4rd.altashoras.agenda.Reservas.DadosParaCobranca;
 import io.github.k3vinrich4rd.altashoras.agenda.Reservas.Dono;
 import io.github.k3vinrich4rd.altashoras.comum.erro.CodigoErro;
+import io.github.k3vinrich4rd.altashoras.comum.erro.EstadoSql;
 import io.github.k3vinrich4rd.altashoras.comum.erro.ExcecaoDeNegocio;
 import io.github.k3vinrich4rd.altashoras.comum.valor.Cpf;
 import io.github.k3vinrich4rd.altashoras.pagamento.gateway.CobrancaNoGateway;
@@ -127,7 +127,7 @@ class CriarCobranca {
                 reservas.registrarAceite(reserva.id(), vigente.getVersao(), agora);
             });
         } catch (RuntimeException falha) {
-            if (!UNICIDADE_VIOLADA.equals(sqlState(falha))) {
+            if (!UNICIDADE_VIOLADA.equals(EstadoSql.de(falha))) {
                 throw falha;
             }
             // Corrida: outra requisição gravou primeiro (a mesma chave ou outra cobrança viva desta reserva).
@@ -215,14 +215,5 @@ class CriarCobranca {
         } catch (GeneralSecurityException impossivel) {
             throw new IllegalStateException(impossivel);
         }
-    }
-
-    private static @Nullable String sqlState(Throwable erro) {
-        for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
-            if (causa instanceof SQLException sql && sql.getSQLState() != null) {
-                return sql.getSQLState();
-            }
-        }
-        return null;
     }
 }

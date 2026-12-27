@@ -117,7 +117,7 @@ Todos rodam **na máquina**, sem conta em provedor. `scripts/testar-imagem.sh` c
 
 ## 6. Riscos e cuidados
 
-- **IP forjado:** com `framework`, a API confia no `X-Forwarded-For` que chegar. Atrás do Render o cabeçalho passa pelo proxy deles, mas um cliente pode mandar um valor próprio na frente da lista e fugir do limite por IP. Mitigação no beta: o limite por conta (login) continua valendo; D-2 propõe conferir no ar e, se for o caso, usar o último IP da cadeia.
+- **IP forjado:** com `framework`, a API confia no `X-Forwarded-For` que chegar. Atrás do Render o cabeçalho passa pelo proxy deles, mas um cliente pode mandar um valor próprio na frente da lista e fugir do limite por IP. **Resolvido na [Fatia 28](fatia-28-ip-confiavel.md)** (D248): o limite por conta também usa o IP, então não protegia deste caso. Texto da época: D-2 propõe conferir no ar e, se for o caso, usar o último IP da cadeia.
 - **Cold start e 1º acesso:** 20 a 60 s no Render free. O front (7A) precisa de uma tela de espera (A25).
 - **Aiven free pode ser desligado sem uso:** o backup semanal e o plano B existem para isso (D66).
 - **Backup tem dado pessoal por 30 dias**, inclusive de contas já excluídas (ADR 0009): a política precisa dizer; a `BACKUP_SENHA` perdida = backup perdido.

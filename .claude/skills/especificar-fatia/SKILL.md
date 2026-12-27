@@ -14,6 +14,8 @@ Você escreve a **spec** da fatia N. Nada de código de produção nesta skill: 
 4. Leia as rotas no `docs/contrato/openapi.yaml` e no `contrato-api.md`; leia a migração atual em `backend/src/main/resources/db/migration/`.
 5. Datas usadas nos critérios: confira o dia da semana com código (`python -c "import datetime; ..."`), nunca de cabeça.
 
+6. **Dúvidas:** o que o repositório responde, procure. Se a resposta muda regra, dado pessoal, custo, visual ou algo difícil de desfazer, pergunte ao Kevin, uma por vez e com a sua recomendação. O resto vai para a tabela "Suposições" da spec.
+
 ## 2. Escrever `docs/sdd/fatia-N-<assunto>.md` (seguindo o modelo)
 - **Status:** "aguarda aprovação do Kevin" com a data.
 - **Não cobre:** o que fica para outras fatias, com o número.

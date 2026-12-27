@@ -16,7 +16,7 @@
 | Parte | O que você testa | Hoje |
 |---|---|:-:|
 | [0. Subir](#0-subir-o-projeto) | banco, API e health | ✅ |
-| [1. Testes automatizados](#1-testes-automatizados) | 581 testes com PostgreSQL real | ✅ |
+| [1. Testes automatizados](#1-testes-automatizados) | 807 testes com PostgreSQL real | ✅ |
 | [2. O banco na mão](#2-o-banco-na-mão-as-regras-que-o-postgresql-garante) | double booking, aceite da política, método de pagamento | ✅ |
 | [3. Erros padronizados](#3-erros-padronizados-rfc-9457) | `problem+json`, `traceId` | ✅ |
 | [4. Cenário do visitante](#4-cenário-do-visitante-sem-conta) | ver serviços e horários, reservar sem conta, pagar (simulado) | ✅ V1 a V9 · ⏳ Fatia 5 |
@@ -68,7 +68,9 @@ Para parar: `Ctrl+C` na API e `docker compose stop`. Para **zerar o banco**: `do
 cd backend && ./mvnw verify
 ```
 
-✅ Resultado real mais recente (Windows + Docker Desktop, 24/11/2026, Fatias 14B, 14C e 14D): **588 testes, 0 falhas, 0 erros, 0 pulados**, cobertura de instruções 95% (JaCoCo), `BUILD SUCCESS` (ver [5e](#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-)).
+✅ Resultado real mais recente (Windows + Docker Desktop, 23/12/2026, correções da auditoria, PR #253): **807 testes, 0 falhas, 0 erros, 0 pulados** em 7 min 27 s.
+
+Resultado anterior (Windows + Docker Desktop, 24/11/2026, Fatias 14B, 14C e 14D): **588 testes, 0 falhas, 0 erros, 0 pulados**, cobertura de instruções 95% (JaCoCo), `BUILD SUCCESS` (ver [5e](#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-)).
 
 Resultado anterior (Linux + Docker, 20/11/2026): **387 testes, 0 falhas, 0 pulados** (322 em classes `*IT` e 65 de unidade; os 385 anteriores, todos mantidos, + 2 do `ContratoExemplosDeErroTest`, que confere se cada exemplo de erro do `openapi.yaml` usa um `code` do `CodigoErro` com o mesmo status e título, e se o enum do contrato é igual ao do Java), `BUILD SUCCESS`.
 
@@ -674,7 +676,7 @@ Imagem OK: todos os critérios de A1 a A15 passaram.
 Backup e restauração OK (A20).
 ```
 
-**Depois do deploy real** (só o Kevin, depois do guia): `GET https://SEU-SERVICO.onrender.com/actuator/health` deve dar `UP`; para conferir o IP real no ar, faça 31 consultas seguidas a `/alcance` e veja o `429` (a 31ª). Se um cabeçalho `X-Forwarded-For` inventado por você escapar do limite, é o risco D-2 da spec.
+**Depois do deploy real** (só o Kevin, depois do guia): `GET https://SEU-SERVICO.onrender.com/actuator/health` deve dar `UP`; para conferir o IP real no ar, faça 31 consultas seguidas a `/alcance` e veja o `429` (a 31ª). Se um cabeçalho `X-Forwarded-For` inventado por você escapar do limite, é o risco D-2 da spec, fechado pela [Fatia 28](sdd/fatia-28-ip-confiavel.md) quando `BFF_SEGREDO` está cadastrado (critérios A1 a A7).
 
 ## 5c. Deploy robusto: cache AOT, health, queda do banco e ping (Fatia 8B) ✅
 

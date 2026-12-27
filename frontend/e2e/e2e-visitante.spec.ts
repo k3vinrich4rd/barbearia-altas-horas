@@ -67,7 +67,7 @@ test("A57: o visitante vai da home à confirmação, consulta pelo código e o h
   expect(com).toBeTruthy();
   const primeiroNome = com.trim().split(" ")[0];
   await expect(page.getByText(`Vai se atrasar? Avise o ${primeiroNome} pelo WhatsApp.`)).toBeVisible();
-  expect(page.getByText(/Prefere combinar pelo WhatsApp/)).toHaveCount(0);
+  await expect(page.getByText(/Prefere combinar pelo WhatsApp/)).toHaveCount(0);
   const avisar = page.getByRole("link", { name: "Avisar pelo WhatsApp (abre o WhatsApp)" });
   await expect(avisar).toBeVisible();
   const hrefAviso = await avisar.getAttribute("href");

@@ -18,6 +18,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.github.k3vinrich4rd.altashoras.comum.erro.CodigoErro;
@@ -80,26 +81,52 @@ public class Sessoes {
         this.hashFalso = codificador.encode(UUID.randomUUID().toString());
     }
 
+    /**
+     * Sem transação: o BCrypt é lento de propósito e seguraria uma das 3 conexões de produção. Só erro de senha gasta o
+     * limite: a vaga é tomada antes (pedidos simultâneos não passam dele) e devolvida no acerto.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public SessaoResposta entrar(String emailBruto, String senha, String ip) {
         String email = Email.de(emailBruto).valor();
         String chaveDoEmail = "login|" + sha256(email) + "|" + ip;
         String chaveDoIp = "login-ip|" + ip;
-        long bloqueado = Math.max(limitador.segundosBloqueado(chaveDoEmail, limiteDeLogin, janelaDeLogin),
-                limitador.segundosBloqueado(chaveDoIp, limiteDeLoginPorIp, janelaDeLogin));
-        if (bloqueado > 0) {
-            throw new ExcecaoDeLimite(bloqueado);
+        tomarVaga(chaveDoEmail, limiteDeLogin);
+        try {
+            tomarVaga(chaveDoIp, limiteDeLoginPorIp);
+        } catch (ExcecaoDeLimite ipBloqueado) {
+            limitador.devolver(chaveDoEmail);
+            throw ipBloqueado;
         }
 
-        Optional<Usuario> achado = usuarios.findByEmail(email).filter(u -> u.isAtivo() && u.getSenhaHash() != null);
-        // Sempre roda um BCrypt, exista a conta ou não: tempo de resposta e mensagem iguais nos dois casos.
-        boolean senhaCerta = codificador.matches(senha, achado.map(Usuario::getSenhaHash).orElse(hashFalso));
-        if (achado.isEmpty() || !senhaCerta) {
-            limitador.registrar(chaveDoEmail, janelaDeLogin);
-            limitador.registrar(chaveDoIp, janelaDeLogin);
+        Optional<Usuario> autenticado;
+        try {
+            autenticado = autenticar(email, senha);
+        } catch (RuntimeException falhaNossa) {
+            // Banco fora do ar não é senha errada: não gasta o limite de ninguém.
+            limitador.devolver(chaveDoEmail);
+            limitador.devolver(chaveDoIp);
+            throw falhaNossa;
+        }
+        if (autenticado.isEmpty()) {
             throw new ExcecaoDeNegocio(CodigoErro.CREDENCIAIS_INVALIDAS);
         }
         limitador.zerar(chaveDoEmail);
-        return emitirPar(achado.get(), UUID.randomUUID());
+        limitador.devolver(chaveDoIp);
+        return emitirPar(autenticado.get(), UUID.randomUUID());
+    }
+
+    private Optional<Usuario> autenticar(String email, String senha) {
+        Optional<Usuario> achado = usuarios.findByEmail(email).filter(u -> u.isAtivo() && u.getSenhaHash() != null);
+        // Sempre roda um BCrypt, exista a conta ou não: tempo de resposta e mensagem iguais nos dois casos.
+        boolean senhaCerta = codificador.matches(senha, achado.map(Usuario::getSenhaHash).orElse(hashFalso));
+        return achado.filter(u -> senhaCerta);
+    }
+
+    private void tomarVaga(String chave, int limite) {
+        long bloqueado = limitador.tentar(chave, limite, janelaDeLogin);
+        if (bloqueado > 0) {
+            throw new ExcecaoDeLimite(bloqueado);
+        }
     }
 
     public SessaoResposta renovar(String refreshBruto) {

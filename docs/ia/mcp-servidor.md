@@ -57,6 +57,10 @@ No stdio a **saída padrão é o protocolo**. O Maven escreve nela (avisos, prog
 - desliga o log do console (`logging.threshold.console=OFF`) e grava em `ferramentas/rag/.cache/mcp.log`;
 - faz o `RagApplication` não imprimir nada (a linha de comando "uso: ..." só vale fora do perfil).
 
+## Se um dia uma ferramenta puder escrever
+
+As ferramentas de hoje **só leem**. Uma que mude dado não pode executar direto: ela cria uma ação pendente, uma pessoa aprova e o backend valida de novo antes de executar ([D247](../planejamento/decisoes.md)).
+
 ## O que foi testado e o que não foi
 
 | Verificação | Resultado |

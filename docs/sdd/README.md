@@ -42,6 +42,15 @@ flowchart LR
 5. **Código** até os testes passarem; **docs** só com saída de execução real.
 6. **PR** para a `develop` com o [checklist](checklist-pr.md). A `main` só recebe release.
 
+## Duas trilhas
+
+| | 📐 Completa | 🩹 Curta |
+|---|---|---|
+| **Quando** | funcionalidade, ou qualquer mudança de regra, contrato, migração ou visual | bug: o código não faz o que já foi aprovado |
+| **Começa por** | spec com OK do Kevin | sintoma, causa e o identificador que diz o certo |
+| **Teste** | um por critério `A#`, antes do código | um que reproduz o bug, vermelho antes da correção |
+| **Registro** | `fatia-N-*.md` | uma linha em [correcoes.md](correcoes.md) |
+
 ## Specs
 
 | Fatia | Spec | Status |
@@ -65,6 +74,7 @@ flowchart LR
 | 14 · Experiência premium (mais 1 minuto no Pix, olhinho na senha, mensagens, Trajetória, fluidez) e agenda nova do painel | [fatia-14-experiencia-premium.md](fatia-14-experiencia-premium.md) | ✅ aprovada em 24/11/2026 (mais 1 minuto só no último minuto; agenda sem antecedência nem horizonte, D197) · **implementada** (14A, 14B, 14C e 14D: A1 a A62 com teste) |
 | 15 · Férias e folgas no painel, expediente público, mais tempo para pagar (2 min até 10 vezes) e agenda sem limite de data | [fatia-15-ferias-folgas-e-horizonte.md](fatia-15-ferias-folgas-e-horizonte.md) | ✅ no ar desde a release #161 (30/11) · ADR 0015 · contrato 1.12.0; o "sem limite de data" foi substituído pela Fatia 18 (D222) |
 | 26 · CPF só na etapa do pagamento (Pix ou cartão), nunca guardado nem mostrado (política 1.4) e conferência das regras das telas | [fatia-26-cpf-no-pix.md](fatia-26-cpf-no-pix.md) | ✅ aceita em 10/12/2026 (decisão do Kevin: CPF só se necessário e recomendado; no cartão fica porque o provedor exige) · A1 a A10 com teste (`conferir-spec.sh 26 --exigir` no CI do backend) |
+| 28 · IP confiável: só o site informa o IP do cliente | [fatia-28-ip-confiavel.md](fatia-28-ip-confiavel.md) | ✅ aprovada em 23/12/2026 · implementada (A1 a A7); vale no ar depois de cadastrar `BFF_SEGREDO` na Vercel e no Render |
 | Estudos aplicados · Mockito no backend e servidor MCP sobre o RAG | [estudos-mcp-e-mockito.md](estudos-mcp-e-mockito.md) | ✅ implementada (30/11/2026): critérios EM-1 a EM-16; sem código de produção do backend; o `conferir-spec.sh` só aceita `fatia-N-*` e critérios `A#`, então a conferência foi por `grep` do `@DisplayName` |
 
 ## A IA no processo
@@ -74,6 +84,7 @@ flowchart LR
 | **Claude Code** (par de programação do backend) | escreve spec, testes e código com o Kevin; roda `./mvnw verify`, Docker e lint de verdade antes de afirmar qualquer número | terminal / app |
 | **Skills do projeto** | receitas repetíveis: `/especificar-fatia`, `/implementar-fatia`, `/verificar-contrato` | [`.claude/skills/`](../../.claude/skills/) |
 | **Agente `revisor-de-fatia`** | revisão independente, só leitura, do código contra a spec | [`.claude/agents/`](../../.claude/agents/revisor-de-fatia.md) |
+| **Avaliação do revisor** | 7 casos com resposta conhecida (bugs reais, erros plantados e código certo) para medir quanto o revisor acha e quanto inventa; ainda sem rodada | [`docs/ia/avaliar-revisor.md`](../ia/avaliar-revisor.md) |
 | **Eval do processo** | `scripts/conferir-spec.sh N --exigir`: todo critério `A#` da spec tem teste com esse número; roda no CI para as fatias implementadas | [`scripts/`](../../scripts/conferir-spec.sh) |
 | **Contexto no repositório** | o [`CLAUDE.md`](../../CLAUDE.md) diz onde está cada coisa; `scripts/buscar-contexto.sh R15` traz a regra, a decisão e os testes ligados a ela | raiz do repositório |
 | **IA no frontend** | o Next.js é gerado com IA a partir do contrato OpenAPI e das specs de tela; o Kevin revisa e os testes cobram | Fatia 7 |

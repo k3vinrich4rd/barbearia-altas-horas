@@ -48,11 +48,10 @@ class AlcancePublicoController {
     @GetMapping("/alcance")
     ResponseEntity<AlcanceDaAgenda.Publico> vitrine(HttpServletRequest request) {
         String chave = "alcance|" + request.getRemoteAddr();
-        long bloqueado = limitador.segundosBloqueado(chave, limite, janela);
+        long bloqueado = limitador.tentar(chave, limite, janela);
         if (bloqueado > 0) {
             throw new ExcecaoDeLimite(bloqueado);
         }
-        limitador.registrar(chave, janela);
         return ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic())
                 .body(cache.get(CHAVE, k -> alcance.publico()));
     }

@@ -1,6 +1,6 @@
 # ✅ Checklist de toda PR (SDD)
 
-Ordem obrigatória: **spec → contrato → teste → código → docs**. Nenhuma linha de produção antes de a spec da fatia estar aprovada pelo Kevin.
+Ordem obrigatória: **spec → contrato → teste → código → docs**. Nenhuma linha de produção antes de a spec da fatia estar aprovada pelo Kevin. Correção de bug sem mudança de regra segue a [trilha curta](correcoes.md): no lugar da spec, a linha do registro e o teste que falhava.
 
 ## Antes do código
 - [ ] Spec da fatia em `docs/sdd/fatia-N-*.md` (modelo: `docs/sdd/modelo-de-spec.md`): regras (R#), rotas do contrato, critérios de aceite em Dado/Quando/Então
@@ -8,6 +8,7 @@ Ordem obrigatória: **spec → contrato → teste → código → docs**. Nenhum
 - [ ] Decisão nova registrada em `docs/planejamento/decisoes.md` (e ADR se mudar arquitetura)
 
 ## Código
+- [ ] Cada teste novo foi visto **falhando pelo motivo certo** antes do código, e o valor esperado veio da spec
 - [ ] Branch a partir da `origin/develop` (`feat/...`, `docs/...`); PR para a `develop`, **nunca** para a `main`
 - [ ] Testes de integração com PostgreSQL real (Testcontainers) verdes
 - [ ] Erros em RFC 9457 com `code` e `traceId`, com teste
