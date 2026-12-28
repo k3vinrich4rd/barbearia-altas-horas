@@ -227,8 +227,8 @@ test("A54: Meus agendamentos a 390 e a 1440 px: Próximo, CONFIRMADO, pago com P
     await expect(cartao).toHaveAttribute("data-destaque", "true");
     await expect(cartao).toContainText("Confirmado");
     await expect(cartao).toContainText(/R\$ \d+ · pago com Pix/);
-    await expect(cartao.getByRole("button", { name: /^Adicionar à agenda: / })).toBeVisible();
-    await expect(cartao.getByRole("link", { name: /^Ver reserva: / })).toHaveAttribute("href", /\/agendar\/confirmacao\//);
+    await expect(cartao.getByRole("button", { name: /^Adicionar à agenda ?: / })).toBeVisible();
+    await expect(cartao.getByRole("link", { name: /^Ver reserva ?: / })).toHaveAttribute("href", /\/agendar\/confirmacao\//);
     const atalhos = page.getByRole("complementary", { name: "Atalhos" });
     await expect(atalhos.getByRole("link", { name: "Agendar de novo" })).toBeVisible();
     if (tamanho.width >= 960)
@@ -236,7 +236,7 @@ test("A54: Meus agendamentos a 390 e a 1440 px: Próximo, CONFIRMADO, pago com P
   }
 
   // issue 226: com a lista em erro, o cartão Atalhos some (o hidden vale mais que o display do rodapé fixo)
-  await page.route("**/api/me/agendamentos**", (rota) => rota.fulfill({ status: 404, json: { status: 404 } }));
+  await page.route("**/api/me/agendamentos**", (rota) => rota.fulfill({ status: 404, json: { status: 404, code: "NAO_ENCONTRADO" } }));
   await page.goto("/meus-agendamentos");
   await expect(page.locator("aside.atalhos")).toBeHidden();
   await expect(page.locator("aside.atalhos")).toHaveAttribute("hidden", "");
