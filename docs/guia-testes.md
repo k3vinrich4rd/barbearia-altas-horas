@@ -19,15 +19,15 @@
 | [1. Testes automatizados](#1-testes-automatizados) | 807 testes com PostgreSQL real | ✅ |
 | [2. O banco na mão](#2-o-banco-na-mão-as-regras-que-o-postgresql-garante) | double booking, aceite da política, método de pagamento | ✅ |
 | [3. Erros padronizados](#3-erros-padronizados-rfc-9457) | `problem+json`, `traceId` | ✅ |
-| [4. Cenário do visitante](#4-cenário-do-visitante-sem-conta) | ver serviços e horários, reservar sem conta, pagar (simulado) | ✅ V1 a V9 · ⏳ Fatia 5 |
-| [5. Cenário do cliente](#5-cenário-do-cliente-com-conta) | cadastro, login, sessão, reservar, listar e pagar (simulado) | ✅ C1 a C12 · ⏳ Fatia 6 |
+| [4. Cenário do visitante](#4-cenário-do-visitante-sem-conta) | ver serviços e horários, reservar sem conta, pagar (simulado) | ✅ V1 a V10 |
+| [5. Cenário do cliente](#5-cenário-do-cliente-com-conta) | cadastro, login, sessão, reservar, listar e pagar (simulado) | ✅ C1 a C13 |
 | [6. Cenário do admin](#6-cenário-do-admin-o-barbeiro) | entrar e trocar a senha inicial, agenda, fechar, cancelar com motivo, devolver, auditoria, serviços, jornada, folga e configuração | ✅ AD1 a AD14 (AD14: pagamento tardio, coberto por teste automatizado) · ⏳ AL1 (alcance por região, Fatia 6C: saída real a preencher no fluxo manual) |
-| [5d. Mais 1 minuto no Pix e agenda sem limites](#5d-mais-1-minuto-no-pix-e-agenda-sem-limites-fatia-14a-) | botão "Acrescentar 1 minuto" no último minuto, uma vez, e agenda sem antecedência nem horizonte | ✅ Fatia 14A |
+| [5d. Mais tempo no Pix](#5d-mais-1-minuto-no-pix-e-agenda-sem-limites-fatia-14a-) | botão "Mais 2 minutos" no último minuto, até 10 vezes (V16); hora cheia, 365 dias e sem antecedência mínima nas fatias seguintes | ✅ Fatia 14A (histórico) · regra atual na Fatia 15 |
 | [5e. Senha, voz da barbearia, agenda nova e fluidez](#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) | olhinho na senha, mensagens novas, Trajetória, calendário do mês e grade do dia no painel, e as 8 melhorias de fluidez | ✅ Fatias 14B, 14C e 14D |
 | [5b. Deploy grátis](#5b-deploy-grátis-a-imagem-docker-e-o-backup-fatia-8-) | imagem Docker no perfil prod, IP real, CORS, hibernação, backup e restauração | ✅ A1 a A22 (ativação: só com o OK do Kevin) |
 | [6D. WhatsApp, reserva manual e prazo de 3 min](#d1--fatia-6d-whatsapp-reserva-manual-e-prazo-de-3-min) | WhatsApp do barbeiro, reserva manual pelo painel e expiração em 3 min | ✅ D1 |
-| [7. As telas](#7-as-telas-frontend) | Next.js com checkout e aceite | ⏳ Fatia 7 |
-| [8. Jornada completa](#8-jornada-completa) | tudo junto, numa base limpa | ⏳ Fatia 7 |
+| [7. As telas](#7-as-telas-frontend) | Next.js com checkout e aceite | ✅ Fatia 7 |
+| [8. Jornada completa](#8-jornada-completa) | tudo junto, numa base limpa | ✅ Fatias 2 a 7 na `develop` (roteiro abaixo) |
 | [9. RAG da documentação](#9-rag-perguntar-à-documentação) | busca semântica com Spring AI + pgvector e a avaliação | ✅ |
 | [Deu erro?](#deu-erro) | problemas comuns | ✅ |
 
@@ -42,7 +42,7 @@ docker compose up -d                                         # PostgreSQL 18 na 
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-Deixe esse terminal aberto (a API fica rodando) e abra **outro** para os testes. O perfil `dev` não precisa de `.env` e cria dados fictícios: o barbeiro **Eduardo Candido**, os 5 serviços reais e a jornada de terça a sábado (07h–12h e 13h–20h).
+Deixe esse terminal aberto (a API fica rodando) e abra **outro** para os testes. O perfil `dev` não precisa de `.env` e cria dados fictícios: o barbeiro **Eduardo Candido**, os **22 serviços** do catálogo (V8, V10, V21 e V22) e a jornada de terça a sábado (07h–12h e 13h–22h).
 
 ```bash
 curl -i http://localhost:8080/actuator/health
@@ -205,6 +205,37 @@ WWW-Authenticate: Bearer
 curl -i http://localhost:8080/servicos
 ```
 
+O catálogo de um banco novo sai das migrações `V8`, `V10`, `V21` e `V22` (o seed `R__seed_dev.sql` só reforça os ids `...0001` a `...0006` e não regrava preço). São **22 serviços**, todos com 60 min, nomes em caixa de frase (V21). `GET /servicos` ordena por nome. O painel pode ter mudado nome ou preço depois; nesse caso vale o banco. A lista abaixo não é um `curl` novo: nomes e preços vêm dessas migrações.
+
+| Serviço | Preço |
+|---|---|
+| Acabamento / sobrancelha | R$ 40,00 |
+| Barba completa / desenhada | R$ 40,00 |
+| Barboterapia (toalha quente) | R$ 60,00 |
+| Cabeça raspada na navalha | R$ 45,00 |
+| Contorno de barba | R$ 30,00 |
+| Corte clássico / social | R$ 45,00 |
+| Corte infantil (até 12 anos) | R$ 40,00 |
+| Corte na máquina | R$ 40,00 |
+| Corte na tesoura | R$ 60,00 |
+| Degradê / fade / navalhado | R$ 55,00 |
+| Descoloração / platinado | R$ 80,00 |
+| Desenho / risco no cabelo | R$ 20,00 |
+| Hidratação capilar | R$ 45,00 |
+| Hidratação de barba | R$ 40,00 |
+| Lavagem e massagem capilar | R$ 30,00 |
+| Luzes / reflexo | R$ 100,00 |
+| Moderno / visagismo | R$ 60,00 |
+| Penteado / finalização | R$ 35,00 |
+| Penteado para evento (noivo, formatura) | R$ 60,00 |
+| Pigmentação de barba | R$ 50,00 |
+| Pigmentação de cabelo | R$ 50,00 |
+| Selagem / relaxamento | R$ 90,00 |
+
+Cada item traz `id`, `nome`, `duracaoMin`, `precoCentavos`, `precoFormatado`, `somaComOutro`, `categorias` e `grupoExclusivo`. Nada de `ativo` ou `version`.
+
+Registro antigo (17/11/2026), com 5 serviços e nomes de antes da V21:
+
 ```http
 HTTP/1.1 200
 Cache-Control: max-age=60, public
@@ -230,11 +261,15 @@ curl http://localhost:8080/politica-pagamento
 
 ### V3 ✅ Ver os horários livres
 
-Corte Moderno / Visagismo (60 min) na terça 01/12/2026. Use uma data **de hoje até 30 dias à frente**; troque se já passou.
+Moderno / visagismo (60 min) numa terça livre. Use uma data **de hoje até 365 dias à frente** (V17; o painel ajusta de 7 a 730); troque se já passou.
 
 ```bash
 curl -i "http://localhost:8080/disponibilidade?servicoId=6f1c2a8e-0000-4000-8000-000000000003&data=2026-12-01"
 ```
+
+Numa terça livre, com a jornada da V22 (07h–12h e 13h–22h) e a grade de hora cheia da V17, a resposta traz **14 horários**: 07:00, 08:00, 09:00, 10:00, 11:00, 13:00, 14:00, 15:00, 16:00, 17:00, 18:00, 19:00, 20:00 e 21:00. Não há :30. O último começo é 21:00 porque o serviço dura 60 min e o expediente vai até 22h. `SeedDevIT` confere os 14 horários do Degradê / fade / navalhado numa terça.
+
+O JSON abaixo é o registro antigo (grade de 30 min e expediente até 20h):
 
 ```http
 HTTP/1.1 200
@@ -246,7 +281,7 @@ Cache-Control: no-store
              "2026-12-01T13:00:00-03:00", "...", "2026-12-01T19:00:00-03:00"]}]}
 ```
 
-**O que prova:** 22 horários; depois das 11:00 vem 13:00 (às 11:30 o serviço de 60 min invadiria o almoço) e o último é 19:00 (às 19:30 passaria das 20h). Como todos os serviços duram 60 min, o Corte Degradê (`...000002`) também tem 22. (durações atualizadas em 18/11; saída a reconferir no próximo fluxo manual).
+**O que prova hoje:** 14 horários em hora cheia; depois das 11:00 vem 13:00 e o último é 21:00. Qualquer serviço de 60 min do catálogo tem a mesma grade numa terça livre.
 
 Agora mexa e veja a regra reagir:
 
@@ -254,19 +289,19 @@ Agora mexa e veja a regra reagir:
 |---|---|
 | a mesma chamada com `data=2026-12-06` (domingo) | `200` com `"horarios":[]` |
 | sem o parâmetro `data` | `400 VALIDACAO_INVALIDA` com `"errors":[{"message":"obrigatório","field":"data"}]` |
-| `data=2027-03-01` | `422 FORA_DO_HORIZONTE` · "A agenda aceita datas de hoje até 30 dias à frente." |
+| data depois de hoje + 365 dias | `200` com `"horarios":[]` e `ultimaDataAgendavel`; a reserva nesse dia dá `422 FORA_DO_HORIZONTE` · "Dá para marcar até DD/MM/AAAA." |
 | `servicoId` com um UUID qualquer | `404 RECURSO_NAO_ENCONTRADO` |
 | ocupe um horário pelo `psql` (parte 2.2) e repita | o horário some; apague a reserva e ele volta |
-| data de **hoje** | só horários a partir de agora + 2 horas |
+| data de **hoje** | só horários cujo início ainda não passou (sem antecedência mínima, D197) |
 
 ### V4 ✅ Reservar sem conta
 
-Escolha um horário livre do V3 (aqui, terça 24/11 às 10h30) e mande nome, e-mail e WhatsApp **fictícios**. Não há CPF nesta etapa.
+Escolha um horário livre do V3 (hora cheia; o registro abaixo é de 17/11/2026, quando ainda havia 10h30) e mande nome, e-mail e WhatsApp **fictícios**. Não há CPF nesta etapa.
 
 ```bash
 curl -s -i -X POST localhost:8080/agendamentos/guest -H "Content-Type: application/json" -d '{
   "servicoId": "6f1c2a8e-0000-4000-8000-000000000002", "barbeiroId": "b0000000-0000-4000-8000-000000000001",
-  "inicio": "2026-11-24T10:30:00-03:00",
+  "inicio": "2026-11-24T10:00:00-03:00",
   "nome": "Visitante Teste", "email": "visitante@exemplo.test", "whatsapp": "(11) 90000-0002" }'
 ```
 
@@ -292,7 +327,7 @@ Saída real (17/11/2026, 11h48; token encurtado aqui):
 
 ### V6 ✅ O horário sumiu da agenda
 
-Repita o V3 para a mesma data. Saída real, entre 9h e 11h30: `['09:00', '09:30', '11:00', '11:30']`. As 10h (reservada pelo cliente do C8) e as 10h30 (do V4) saíram. Se ninguém pagar em 3 minutos, o job de expiração libera os dois de novo.
+Repita o V3 para a mesma data. Com a grade atual (hora cheia), um horário reservado some da lista; no registro antigo, entre 9h e 11h30, a saída era `['09:00', '09:30', '11:00', '11:30']`. Se ninguém pagar em 3 minutos, o horário volta.
 
 ### V7 ✅ Pagar sem aceitar a política
 
@@ -750,7 +785,9 @@ O script só reconhece um critério se a coluna "Teste" da spec citar **uma clas
 
 ## 5d. Mais 1 minuto no Pix e agenda sem limites (Fatia 14A) ✅
 
-**O que muda para quem usa:** (1) no **último minuto** do contador do Pix aparece o botão **"Acrescentar 1 minuto"**; ele soma 60 s ao prazo que está correndo, **uma vez por reserva**, vale para o cliente e para o visitante e não gera Pix novo. (2) A agenda **não tem mais antecedência mínima nem limite de dias à frente** (D197): a única regra é o início ser depois de agora, no fuso de São Paulo.
+**Regra atual (Fatia 15, V16):** no último minuto o botão é **"Mais 2 minutos"** (`prorrogacao.segundos` = 120, `app.agenda.prorrogacao-pagamento` PT2M). Dá para pedir até **10 vezes** (`app.agenda.prorrogacao-maximo` 10). A antecedência mínima continua revogada (D197). O limite de datas voltou na V17: **365 dias** por padrão.
+
+**O que a 14A mudou, no dia 24/11/2026 (histórico):** (1) no **último minuto** do contador do Pix aparecia o botão **"Acrescentar 1 minuto"**; somava 60 s, **uma vez por reserva**. (2) A agenda ficava sem antecedência mínima nem limite de dias à frente (D197).
 
 ### Testes automatizados da 14A
 
@@ -819,7 +856,7 @@ Saída real contra a API no perfil `dev` (PostgreSQL 18 isolado), 24/11/2026. Re
 
 **O que prova:** a resposta de `/admin/configuracao` não tem mais `antecedenciaMinimaMin` nem `horizonteDias`; o `PUT` de um front antigo (com os dois) dá `200` e os dois são ignorados (a disponibilidade de hoje continua mostrando os horários de daqui a minutos); a reserva manual daqui a minutos vale e o horário que já passou é `422 ANTECEDENCIA_INSUFICIENTE`. A `prorrogacao` de uma reserva manual é `null`.
 
-**Para o Kevin conferir à mão (celular):** com a API e o front no ar, reserve um horário, gere o Pix e espere o contador chegar a 1:00: o botão **Acrescentar 1 minuto** aparece, o contador vai de 0:30 para 1:30 e a mensagem "Pronto, mais 1 minuto no contador." recebe o foco. Com o leitor de tela ligado, o tempo novo é anunciado ("Faltam 2 minutos para pagar."). Com "Sem animação" ligado nada se move (o botão não tem animação). **Depois do deploy, apague `NEXT_PUBLIC_HORIZONTE_DIAS` no Vercel** (o código não a lê mais).
+**Para conferir à mão hoje (celular):** com a API e o front no ar, reserve um horário, gere o Pix e espere o contador chegar a 1:00: o botão **Mais 2 minutos** aparece, o contador ganha 120 s e a linha de ajuda diz quantos pedidos restam (até 10). O registro de 24/11/2026 acima é da 14A, com o botão antigo de 1 minuto.
 
 ## 5e. Senha, voz da barbearia, agenda nova e fluidez (Fatia 14B, 14C e 14D) ✅
 
@@ -1313,9 +1350,9 @@ O que a Fatia 15 mudou na tela pública (contrato 1.12.1, ADR 0015). As férias 
 
 | # | Tela | O que fazer | O que deve acontecer | Onde está provado |
 |---|---|---|---|---|
-| MT-1 | Pagamento | reservar como visitante, gerar o Pix e esperar o último minuto | aparece **Acrescentar 2 minutos** (o número vem de `prorrogacao.segundos`) e ainda **não** aparece "Restam N pedidos." | `pagamento-prorrogacao.test.tsx` (A22, MT-1) e `e2e/prorrogacao-pix.spec.ts` (A27) |
+| MT-1 | Pagamento | reservar como visitante, gerar o Pix e esperar o último minuto | aparece **Mais 2 minutos** (o número vem de `prorrogacao.segundos`) e ainda **não** aparece "Restam N pedidos." | `pagamento-prorrogacao.test.tsx` (A22, MT-1) e `e2e/prorrogacao-pix.spec.ts` (A27) |
 | MT-1b | Pagamento | depois do 1º pedido, esperar o último minuto de novo | o botão volta e, discreto, "Restam 9 pedidos." (com 1: "Resta 1 pedido.") | `pagamento-prorrogacao.test.tsx` (MT-1 e MT-1b) |
-| MT-2 | Pagamento | tocar em Acrescentar 2 minutos | o contador ganha 120 s na hora, "Pronto, mais 2 minutos no contador." recebe o foco e o Pix não muda | A23, A24 e A27 |
+| MT-2 | Pagamento | tocar em Mais 2 minutos | o contador ganha 120 s na hora, "Pronto, mais 2 minutos no contador." recebe o foco e o Pix não muda | A23, A24 e A27 |
 | MT-3 | Pagamento | pedir o 10º | funciona; no último minuto seguinte só "Menos de 1 minuto para pagar.", sem botão | MT-3 |
 | MT-4c | Pagamento | a API responde `422 PRORROGACAO_ESGOTADA` | "Você já usou todo o tempo extra. Conclua o pagamento agora ou escolha outro horário." e o botão some | MT-4c |
 | MT-4d | Pagamento | a rede cai no meio do pedido | o front repete uma vez sozinho com a **mesma** `X-Idempotency-Key`; um toque novo manda outra (UUID) | MT-4d e A27 (o cabeçalho chega no BFF) |
@@ -1372,17 +1409,17 @@ Home sem numeração e modo WhatsApp de `/agendar?via=whatsapp` (D221, critério
 | # | O que fazer | O que deve acontecer | Onde está provado |
 |---|---|---|---|
 | WH-1 | abrir a home e o menu | as seções e os itens do menu dizem só "Quem somos", "O que fazemos", "Como marcar" e "Onde estamos", sem "01 ·" a "04 ·" | `home-sem-numeros.test.tsx` (A1, A2) |
-| WH-2 | em "Como marcar", olhar o cartão 3 | dois botões: **Ver horários livres** e **Abrir o WhatsApp** (nova aba, mensagem "Olá, Eduardo! Vim pelo site da Altas Horas e quero marcar um horário."); sem número na API, só o primeiro; cartões 1 e 2 iguais | `como-marcar.test.tsx` (A3 a A5) |
+| WH-2 | em "Como marcar", olhar o cartão 3 | um botão: **Ver horários livres**; o cartão 3 não tem **Abrir o WhatsApp** (esse botão fica no herói, em "Onde estamos" e no modo WhatsApp); cartões 1 e 2 iguais | `como-marcar.test.tsx` · `design-final-25b.test.tsx` · `e2e/home-whatsapp.spec.ts` |
 | WH-3 | tocar em **Ver horários livres** | abre `/agendar?via=whatsapp`: "Horários livres do Eduardo", o aviso "Aqui você só consulta…", o botão Abrir o WhatsApp no topo; sem passos nem nota de pagamento antecipado | `agendar-modo-whatsapp.test.tsx` (A6) |
 | WH-4 | escolher serviço, dia e horário | não vai para `/agendar/dados`; o resumo mostra "Seu nome (opcional)" e **Pedir este horário no WhatsApp** | `agendar-modo-whatsapp.test.tsx` (A7) |
 | WH-5 | digitar um nome e tocar em **Pedir este horário no WhatsApp** | o WhatsApp abre com "Olá, Eduardo! Meu nome é …", o serviço com preço e duração, o dia e a hora e "Esse horário ainda está livre?"; sem nome, só "Olá, Eduardo!"; nenhuma chamada `POST /agendamentos` | `agendar-modo-whatsapp.test.tsx` (A8 a A10) |
 | WH-6 | tocar em **Reservar este horário** | vai para `/agendar/dados` com o mesmo serviço, barbeiro e início | `agendar-modo-whatsapp.test.tsx` (A11) |
 | WH-7 | em `/agendar/dados`, "Continuar sem conta" e preencher o Nome | o link "Pedir este horário pelo WhatsApp" usa a mesma mensagem, com o nome, o preço e a duração | `agendar-whatsapp.test.tsx` (A12) |
-| WH-8 | home a 390 px com axe | 0 violações; os dois botões do cartão 3 com 44 px ou mais; Ver horários livres abre o modo WhatsApp | `e2e/home-whatsapp.spec.ts` (A13, roda no CI) |
+| WH-8 | home a 390 px com axe | 0 violações; o botão **Ver horários livres** do cartão 3 com 44 px ou mais; o cartão 3 não mostra **Abrir o WhatsApp**; Ver horários livres abre o modo WhatsApp | `e2e/home-whatsapp.spec.ts` (A13, roda no CI) |
 
 ## 8. Jornada completa
 
-> ⏳ Roda quando as Fatias 2 a 7 estiverem na `develop`.
+> As Fatias 2 a 7 já estão na `develop`. O roteiro abaixo junta visitante, cliente e o fechamento do atendimento.
 
 1. Subir tudo e conferir o health (parte 0).
 2. Como **visitante**, agendar um Corte Degradê (R$ 55,00), aceitar a política e pagar com **Pix** no sandbox: a tela muda sozinha para "Confirmado".
