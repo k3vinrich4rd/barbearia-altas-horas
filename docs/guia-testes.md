@@ -19,15 +19,14 @@
 | [1. Testes automatizados](#1-testes-automatizados) | 807 testes com PostgreSQL real | ✅ |
 | [2. O banco na mão](#2-o-banco-na-mão-as-regras-que-o-postgresql-garante) | double booking, aceite da política, método de pagamento | ✅ |
 | [3. Erros padronizados](#3-erros-padronizados-rfc-9457) | `problem+json`, `traceId` | ✅ |
-| [4. Cenário do visitante](#4-cenário-do-visitante-sem-conta) | ver serviços e horários, reservar sem conta, pagar (simulado) | ✅ V1 a V9 · ⏳ Fatia 5 |
-| [5. Cenário do cliente](#5-cenário-do-cliente-com-conta) | cadastro, login, sessão, reservar, listar e pagar (simulado) | ✅ C1 a C12 · ⏳ Fatia 6 |
-| [6. Cenário do admin](#6-cenário-do-admin-o-barbeiro) | entrar e trocar a senha inicial, agenda, fechar, cancelar com motivo, devolver, auditoria, serviços, jornada, folga e configuração | ✅ AD1 a AD14 (AD14: pagamento tardio, coberto por teste automatizado) · ⏳ AL1 (alcance por região, Fatia 6C: saída real a preencher no fluxo manual) |
-| [5d. Mais 1 minuto no Pix e agenda sem limites](#5d-mais-1-minuto-no-pix-e-agenda-sem-limites-fatia-14a-) | botão "Acrescentar 1 minuto" no último minuto, uma vez, e agenda sem antecedência nem horizonte | ✅ Fatia 14A |
+| [4. Cenário do visitante](#4-cenário-do-visitante-sem-conta) | ver serviços e horários, reservar sem conta, pagar (simulado) | ✅ V1 a V10 |
+| [5. Cenário do cliente](#5-cenário-do-cliente-com-conta) | cadastro, login, sessão, reservar, listar e pagar (simulado) | ✅ C1 a C13 |
+| 6. Cenário do admin | com a equipe, fora deste repositório | — |
+| [5d. Mais tempo no Pix](#5d-mais-1-minuto-no-pix-e-agenda-sem-limites-fatia-14a-) | botão "Mais 2 minutos" no último minuto, até 10 vezes (V16); hora cheia, 365 dias e sem antecedência mínima nas fatias seguintes | ✅ Fatia 14A (histórico) · regra atual na Fatia 15 |
 | [5e. Senha, voz da barbearia, agenda nova e fluidez](#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-) | olhinho na senha, mensagens novas, Trajetória, calendário do mês e grade do dia no painel, e as 8 melhorias de fluidez | ✅ Fatias 14B, 14C e 14D |
 | [5b. Deploy grátis](#5b-deploy-grátis-a-imagem-docker-e-o-backup-fatia-8-) | imagem Docker no perfil prod, IP real, CORS, hibernação, backup e restauração | ✅ A1 a A22 (ativação: só com o OK do Kevin) |
-| [6D. WhatsApp, reserva manual e prazo de 3 min](#d1--fatia-6d-whatsapp-reserva-manual-e-prazo-de-3-min) | WhatsApp do barbeiro, reserva manual pelo painel e expiração em 3 min | ✅ D1 |
-| [7. As telas](#7-as-telas-frontend) | Next.js com checkout e aceite | ⏳ Fatia 7 |
-| [8. Jornada completa](#8-jornada-completa) | tudo junto, numa base limpa | ⏳ Fatia 7 |
+| [7. As telas](#7-as-telas-frontend) | Next.js com checkout e aceite | ✅ Fatia 7 |
+| [8. Jornada completa](#8-jornada-completa) | tudo junto, numa base limpa | ✅ Fatias 2 a 7 na `develop` (roteiro abaixo) |
 | [9. RAG da documentação](#9-rag-perguntar-à-documentação) | busca semântica com Spring AI + pgvector e a avaliação | ✅ |
 | [Deu erro?](#deu-erro) | problemas comuns | ✅ |
 
@@ -42,7 +41,7 @@ docker compose up -d                                         # PostgreSQL 18 na 
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-Deixe esse terminal aberto (a API fica rodando) e abra **outro** para os testes. O perfil `dev` não precisa de `.env` e cria dados fictícios: o barbeiro **Eduardo Candido**, os 5 serviços reais e a jornada de terça a sábado (07h–12h e 13h–20h).
+Deixe esse terminal aberto (a API fica rodando) e abra **outro** para os testes. O perfil `dev` não precisa de `.env` e cria dados fictícios: o barbeiro **Eduardo Candido**, os **22 serviços** do catálogo (V8, V10, V21 e V22) e a jornada de terça a sábado (07h–12h e 13h–22h).
 
 ```bash
 curl -i http://localhost:8080/actuator/health
@@ -205,6 +204,37 @@ WWW-Authenticate: Bearer
 curl -i http://localhost:8080/servicos
 ```
 
+O catálogo de um banco novo sai das migrações `V8`, `V10`, `V21` e `V22` (o seed `R__seed_dev.sql` só reforça os ids `...0001` a `...0006` e não regrava preço). São **22 serviços**, todos com 60 min, nomes em caixa de frase (V21). `GET /servicos` ordena por nome. O painel pode ter mudado nome ou preço depois; nesse caso vale o banco. A lista abaixo não é um `curl` novo: nomes e preços vêm dessas migrações.
+
+| Serviço | Preço |
+|---|---|
+| Acabamento / sobrancelha | R$ 40,00 |
+| Barba completa / desenhada | R$ 40,00 |
+| Barboterapia (toalha quente) | R$ 60,00 |
+| Cabeça raspada na navalha | R$ 45,00 |
+| Contorno de barba | R$ 30,00 |
+| Corte clássico / social | R$ 45,00 |
+| Corte infantil (até 12 anos) | R$ 40,00 |
+| Corte na máquina | R$ 40,00 |
+| Corte na tesoura | R$ 60,00 |
+| Degradê / fade / navalhado | R$ 55,00 |
+| Descoloração / platinado | R$ 80,00 |
+| Desenho / risco no cabelo | R$ 20,00 |
+| Hidratação capilar | R$ 45,00 |
+| Hidratação de barba | R$ 40,00 |
+| Lavagem e massagem capilar | R$ 30,00 |
+| Luzes / reflexo | R$ 100,00 |
+| Moderno / visagismo | R$ 60,00 |
+| Penteado / finalização | R$ 35,00 |
+| Penteado para evento (noivo, formatura) | R$ 60,00 |
+| Pigmentação de barba | R$ 50,00 |
+| Pigmentação de cabelo | R$ 50,00 |
+| Selagem / relaxamento | R$ 90,00 |
+
+Cada item traz `id`, `nome`, `duracaoMin`, `precoCentavos`, `precoFormatado`, `somaComOutro`, `categorias` e `grupoExclusivo`. Nada de `ativo` ou `version`.
+
+Registro antigo (17/11/2026), com 5 serviços e nomes de antes da V21:
+
 ```http
 HTTP/1.1 200
 Cache-Control: max-age=60, public
@@ -230,11 +260,15 @@ curl http://localhost:8080/politica-pagamento
 
 ### V3 ✅ Ver os horários livres
 
-Corte Moderno / Visagismo (60 min) na terça 01/12/2026. Use uma data **de hoje até 30 dias à frente**; troque se já passou.
+Moderno / visagismo (60 min) numa terça livre. Use uma data **de hoje até 365 dias à frente** (V17; o painel ajusta de 7 a 730); troque se já passou.
 
 ```bash
 curl -i "http://localhost:8080/disponibilidade?servicoId=6f1c2a8e-0000-4000-8000-000000000003&data=2026-12-01"
 ```
+
+Numa terça livre, com a jornada da V22 (07h–12h e 13h–22h) e a grade de hora cheia da V17, a resposta traz **14 horários**: 07:00, 08:00, 09:00, 10:00, 11:00, 13:00, 14:00, 15:00, 16:00, 17:00, 18:00, 19:00, 20:00 e 21:00. Não há :30. O último começo é 21:00 porque o serviço dura 60 min e o expediente vai até 22h. `SeedDevIT` confere os 14 horários do Degradê / fade / navalhado numa terça.
+
+O JSON abaixo é o registro antigo (grade de 30 min e expediente até 20h):
 
 ```http
 HTTP/1.1 200
@@ -246,7 +280,7 @@ Cache-Control: no-store
              "2026-12-01T13:00:00-03:00", "...", "2026-12-01T19:00:00-03:00"]}]}
 ```
 
-**O que prova:** 22 horários; depois das 11:00 vem 13:00 (às 11:30 o serviço de 60 min invadiria o almoço) e o último é 19:00 (às 19:30 passaria das 20h). Como todos os serviços duram 60 min, o Corte Degradê (`...000002`) também tem 22. (durações atualizadas em 18/11; saída a reconferir no próximo fluxo manual).
+**O que prova hoje:** 14 horários em hora cheia; depois das 11:00 vem 13:00 e o último é 21:00. Qualquer serviço de 60 min do catálogo tem a mesma grade numa terça livre.
 
 Agora mexa e veja a regra reagir:
 
@@ -254,19 +288,19 @@ Agora mexa e veja a regra reagir:
 |---|---|
 | a mesma chamada com `data=2026-12-06` (domingo) | `200` com `"horarios":[]` |
 | sem o parâmetro `data` | `400 VALIDACAO_INVALIDA` com `"errors":[{"message":"obrigatório","field":"data"}]` |
-| `data=2027-03-01` | `422 FORA_DO_HORIZONTE` · "A agenda aceita datas de hoje até 30 dias à frente." |
+| data depois de hoje + 365 dias | `200` com `"horarios":[]` e `ultimaDataAgendavel`; a reserva nesse dia dá `422 FORA_DO_HORIZONTE` · "Dá para marcar até DD/MM/AAAA." |
 | `servicoId` com um UUID qualquer | `404 RECURSO_NAO_ENCONTRADO` |
 | ocupe um horário pelo `psql` (parte 2.2) e repita | o horário some; apague a reserva e ele volta |
-| data de **hoje** | só horários a partir de agora + 2 horas |
+| data de **hoje** | só horários cujo início ainda não passou (sem antecedência mínima, D197) |
 
 ### V4 ✅ Reservar sem conta
 
-Escolha um horário livre do V3 (aqui, terça 24/11 às 10h30) e mande nome, e-mail e WhatsApp **fictícios**. Não há CPF nesta etapa.
+Escolha um horário livre do V3 (hora cheia; o registro abaixo é de 17/11/2026, quando ainda havia 10h30) e mande nome, e-mail e WhatsApp **fictícios**. Não há CPF nesta etapa.
 
 ```bash
 curl -s -i -X POST localhost:8080/agendamentos/guest -H "Content-Type: application/json" -d '{
   "servicoId": "6f1c2a8e-0000-4000-8000-000000000002", "barbeiroId": "b0000000-0000-4000-8000-000000000001",
-  "inicio": "2026-11-24T10:30:00-03:00",
+  "inicio": "2026-11-24T10:00:00-03:00",
   "nome": "Visitante Teste", "email": "visitante@exemplo.test", "whatsapp": "(11) 90000-0002" }'
 ```
 
@@ -292,7 +326,7 @@ Saída real (17/11/2026, 11h48; token encurtado aqui):
 
 ### V6 ✅ O horário sumiu da agenda
 
-Repita o V3 para a mesma data. Saída real, entre 9h e 11h30: `['09:00', '09:30', '11:00', '11:30']`. As 10h (reservada pelo cliente do C8) e as 10h30 (do V4) saíram. Se ninguém pagar em 3 minutos, o job de expiração libera os dois de novo.
+Repita o V3 para a mesma data. Com a grade atual (hora cheia), um horário reservado some da lista; no registro antigo, entre 9h e 11h30, a saída era `['09:00', '09:30', '11:00', '11:30']`. Se ninguém pagar em 3 minutos, o horário volta.
 
 ### V7 ✅ Pagar sem aceitar a política
 
@@ -750,7 +784,9 @@ O script só reconhece um critério se a coluna "Teste" da spec citar **uma clas
 
 ## 5d. Mais 1 minuto no Pix e agenda sem limites (Fatia 14A) ✅
 
-**O que muda para quem usa:** (1) no **último minuto** do contador do Pix aparece o botão **"Acrescentar 1 minuto"**; ele soma 60 s ao prazo que está correndo, **uma vez por reserva**, vale para o cliente e para o visitante e não gera Pix novo. (2) A agenda **não tem mais antecedência mínima nem limite de dias à frente** (D197): a única regra é o início ser depois de agora, no fuso de São Paulo.
+**Regra atual (Fatia 15, V16):** no último minuto o botão é **"Mais 2 minutos"** (`prorrogacao.segundos` = 120, `app.agenda.prorrogacao-pagamento` PT2M). Dá para pedir até **10 vezes** (`app.agenda.prorrogacao-maximo` 10). A antecedência mínima continua revogada (D197). O limite de datas voltou na V17: **365 dias** por padrão.
+
+**O que a 14A mudou, no dia 24/11/2026 (histórico):** (1) no **último minuto** do contador do Pix aparecia o botão **"Acrescentar 1 minuto"**; somava 60 s, **uma vez por reserva**. (2) A agenda ficava sem antecedência mínima nem limite de dias à frente (D197).
 
 ### Testes automatizados da 14A
 
@@ -819,7 +855,7 @@ Saída real contra a API no perfil `dev` (PostgreSQL 18 isolado), 24/11/2026. Re
 
 **O que prova:** a resposta de `/admin/configuracao` não tem mais `antecedenciaMinimaMin` nem `horizonteDias`; o `PUT` de um front antigo (com os dois) dá `200` e os dois são ignorados (a disponibilidade de hoje continua mostrando os horários de daqui a minutos); a reserva manual daqui a minutos vale e o horário que já passou é `422 ANTECEDENCIA_INSUFICIENTE`. A `prorrogacao` de uma reserva manual é `null`.
 
-**Para o Kevin conferir à mão (celular):** com a API e o front no ar, reserve um horário, gere o Pix e espere o contador chegar a 1:00: o botão **Acrescentar 1 minuto** aparece, o contador vai de 0:30 para 1:30 e a mensagem "Pronto, mais 1 minuto no contador." recebe o foco. Com o leitor de tela ligado, o tempo novo é anunciado ("Faltam 2 minutos para pagar."). Com "Sem animação" ligado nada se move (o botão não tem animação). **Depois do deploy, apague `NEXT_PUBLIC_HORIZONTE_DIAS` no Vercel** (o código não a lê mais).
+**Para conferir à mão hoje (celular):** com a API e o front no ar, reserve um horário, gere o Pix e espere o contador chegar a 1:00: o botão **Mais 2 minutos** aparece, o contador ganha 120 s e a linha de ajuda diz quantos pedidos restam (até 10). O registro de 24/11/2026 acima é da 14A, com o botão antigo de 1 minuto.
 
 ## 5e. Senha, voz da barbearia, agenda nova e fluidez (Fatia 14B, 14C e 14D) ✅
 
@@ -847,346 +883,7 @@ Rodada real de 24/11/2026: backend `./mvnw verify` **588 testes, 0 falhas** (cob
 
 ## 6. Cenário do admin (o barbeiro)
 
-O admin **não** existe no repositório: ele nasce na subida a partir de duas variáveis que você define, só quando ainda não há nenhum admin.
-
-### AD1 ✅ Criar o primeiro admin
-
-Pare a API e suba de novo com as variáveis (escolha seu e-mail e uma senha de teste de 10 caracteres ou mais):
-
-```bash
-cd backend
-ADMIN_EMAIL="admin.local@exemplo.test" ADMIN_SENHA="troque-esta-senha-123" ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-```
-
-No log aparece `Primeiro admin criado (id ...). A troca de senha é obrigatória no primeiro acesso.` (sem e-mail e sem senha). Subir de novo com **outra** `ADMIN_SENHA` não muda nada: a variável nunca sobrescreve um admin que já existe.
-
-### AD2 ✅ Entrar e encontrar a porta fechada
-
-Login igual ao do cliente (C3), com o e-mail e a senha do admin. Resposta real, resumida:
-
-```text
-['ADMIN', 'BARBEIRO'] deveTrocarSenha= True
-```
-
-Com esse token, `GET /admin/agenda` responde:
-
-```text
-"status":403, "code":"TROCA_DE_SENHA_OBRIGATORIA"
-```
-
-**O que prova:** quem configurou o servidor conhece a senha inicial, então ela não dá acesso ao painel. O admin é também o barbeiro (o usuário é vinculado ao cadastro do Eduardo).
-
-### AD3 ✅ Trocar a senha e entrar de verdade
-
-```bash
-curl -i -X PUT http://localhost:8080/me/senha -H "Authorization: Bearer $ACESSO" -H "Content-Type: application/json" \
-  -d '{"senhaAtual":"troque-esta-senha-123","novaSenha":"uma-senha-so-minha-456"}'
-```
-
-→ `204`. Entre de novo com a senha nova: `deveTrocarSenha` vem `false` e `/admin/agenda` responde `404` (a rota chega na Fatia 5; o importante é que deixou de ser `403`).
-
-### AD4 ✅ Ver a agenda do dia
-
-Com o token do admin (AD3) e três reservas pagas na quarta 02/12 (visitante às 10h, cliente A às 11h, cliente B às 14h, como no V8/C12):
-
-```bash
-curl -s "localhost:8080/admin/agenda?data=2026-12-02" -H "Authorization: Bearer $ADMIN"
-curl -s "localhost:8080/admin/agenda?data=2026-12-02&visao=SEMANA" -H "Authorization: Bearer $ADMIN"
-curl -s -i "localhost:8080/admin/agenda" -H "Authorization: Bearer $ADMIN"
-```
-
-Saída real (17/11/2026, 16h31), resumida:
-
-```text
-200  3 itens: 10:00 CONFIRMADO version 2 cliente {"nome":"Visitante Teste","whatsapp":"11900000002"} cobrancaStatus PAGA
-              11:00 CONFIRMADO ... "Cliente Teste A" ... PAGA · 14:00 CONFIRMADO ... "Cliente Teste B" ... PAGA
-200  visao=SEMANA: 5 itens (as 2 de 01/12 mais as 3 de 02/12)
-400  VALIDACAO_INVALIDA   (sem o parâmetro data)
-```
-
-**O que prova:** o dia vem na ordem do relógio, com o nome e o WhatsApp para o Eduardo avisar o cliente e o status da cobrança; **não** vem e-mail, token nem CPF. A visão `SEMANA` vai de segunda a domingo.
-
-### AD5 ✅ Fechar o atendimento (a regra do relógio)
-
-```bash
-curl -s -i -X PATCH localhost:8080/admin/agendamentos/<id>/status -H "Authorization: Bearer $ADMIN"   -H "Content-Type: application/json" -d '{"status":"CONCLUIDO","version":2}'
-```
-
-Saída real (17/11/2026, 16h31; o relógio do `dev` é o real, e as reservas são de 02/12):
-
-```text
-422  TRANSICAO_INVALIDA  "O atendimento só pode ser fechado a partir do horário de início."
-```
-
-**O que prova:** não dá para marcar `CONCLUIDO` nem `NAO_COMPARECEU` antes de a hora chegar (critério A12; a reserva e o `version` ficam como estavam). Para ver o `200`, rode o mesmo comando em uma reserva cujo horário já passou.
-
-### AD6 ✅ Falta retém o valor
-
-O mesmo `PATCH` com `{"status":"NAO_COMPARECEU","version":2}` na reserva das 10h:
-
-```text
-422  TRANSICAO_INVALIDA  (mesma regra: a reserva ainda é do futuro)
-```
-
-Com a hora já passada, a resposta é `200` e a cobrança **continua `PAGA`** (o valor fica com a barbearia, R19); isso é provado pelo teste `FechamentoAtendimentoIT` (A11).
-
-### AD7 ✅ Cancelar pela barbearia: sem motivo e com motivo
-
-```bash
-curl -s -i -X PATCH localhost:8080/admin/agendamentos/<id>/status -H "Authorization: Bearer $ADMIN"   -H "Content-Type: application/json" -d '{"status":"CANCELADO","version":2}'
-curl -s -i -X PATCH localhost:8080/admin/agendamentos/<id>/status -H "Authorization: Bearer $ADMIN"   -H "Content-Type: application/json" -d '{"status":"CANCELADO","motivo":"Barbeiro com imprevisto de saude","version":2}'
-```
-
-Saída real (17/11/2026, 16h31), na reserva paga da cliente A (11h):
-
-```text
-422  MOTIVO_OBRIGATORIO   (sem motivo)
-422  MOTIVO_OBRIGATORIO   (motivo só com espaços)
-409  CONFLITO_DE_VERSAO   (version desatualizada)
-200  {"status":"CANCELADO","version":3,"motivoCancelamento":"Barbeiro com imprevisto de saude", ...}
-```
-
-**O que prova:** só a barbearia cancela, e sempre com motivo; o cliente vê o motivo em `GET /me/agendamentos`. A resposta do `PATCH` ainda mostra `cobrancaStatus: PAGA`, porque a cobrança é tratada logo depois, por um evento (próximo passo).
-
-### AD8 ✅ Pendência de devolução e devolver
-
-```bash
-curl -s "localhost:8080/admin/pagamentos" -H "Authorization: Bearer $ADMIN"
-curl -s -i -X POST localhost:8080/admin/pagamentos/<cobrancaId>/devolucao -H "Authorization: Bearer $ADMIN"
-curl -s -i -X POST localhost:8080/admin/pagamentos/<cobrancaId>/devolucao -H "Authorization: Bearer $ADMIN"
-curl -s "localhost:8080/admin/pagamentos?status=DEVOLVIDA" -H "Authorization: Bearer $ADMIN"
-```
-
-Saída real (17/11/2026, 16h31):
-
-```text
-200  total=1  {"status":"DEVOLUCAO_PENDENTE","valorCentavos":5500,
-              "reserva":{"inicio":"2026-12-02T11:00:00-03:00","servico":"Corte Degradê / Fade / Navalhado",
-                         "statusReserva":"CANCELADO","motivoCancelamento":"Barbeiro com imprevisto de saude"},
-              "contato":{"nome":"Cliente Teste A","whatsapp":"11900000002"}}
-200  {"status":"DEVOLVIDA","devolvidaEm":"2026-11-17T16:31:08-03:00"}
-422  TRANSICAO_INVALIDA   (devolver de novo)
-200  total=0 pendências · ?status=DEVOLVIDA lista a de R$ 55,00
-400  VALIDACAO_INVALIDA   (?status=XYZ)
-```
-
-**O que prova:** cancelar uma reserva paga cria sozinho a pendência `DEVOLUCAO_PENDENTE`, com o WhatsApp de quem pagou para o Eduardo fazer o Pix de volta por fora. Marcar como devolvida é uma vez só, e a pendência some. Não aparece Pix, cartão, CPF nem e-mail.
-
-### AD9 ✅ Auditoria: quem fez o quê
-
-```bash
-curl -s "localhost:8080/admin/auditoria" -H "Authorization: Bearer $ADMIN"
-curl -s -i "localhost:8080/admin/auditoria?tamanho=51" -H "Authorization: Bearer $ADMIN"
-```
-
-Saída real (17/11/2026, 16h31):
-
-```text
-200  total=2 pagina=0 tamanho=20
-     DEVOLUCAO_REGISTRADA   cobranca     16:31:08  detalhe {"para":"DEVOLVIDA","reservaId":"2dc16414-…"}
-     AGENDAMENTO_CANCELADO  agendamento  16:31:06  detalhe {"de":"CONFIRMADO","para":"CANCELADO"}
-400  VALIDACAO_INVALIDA   (tamanho acima de 50)
-```
-
-**O que prova:** cada ação do painel vira uma linha (as recusadas, `422`/`409`, não deixam rastro), com o `atorId` e o horário, e o `detalhe` guarda só campos técnicos: **o motivo, o nome e o WhatsApp não estão lá**. O mesmo vale para o log: depois de todo o fluxo, `grep` por CPF, e-mail, WhatsApp, token e o texto do motivo no log da API deu **0** ocorrências.
-
-### AD9b ✅ Quem não é admin
-
-```bash
-curl -s -i "localhost:8080/admin/agenda?data=2026-12-02" -H "Authorization: Bearer <accessToken de um cliente>"
-curl -s -i "localhost:8080/admin/agenda?data=2026-12-02"
-```
-
-```text
-403  ACESSO_NEGADO     (cliente comum: agenda, pagamentos, auditoria e PATCH)
-401  NAO_AUTENTICADO   (sem token)
-```
-
-### AD10 ✅ Serviços: criar, repetir o nome, editar e desativar
-
-```bash
-curl -s -i -X POST localhost:8080/admin/servicos -H "Authorization: Bearer $ADMIN" -H "Content-Type: application/json" -d '{"nome":"Hidratação Teste","duracaoMin":30,"precoCentavos":3500}'
-curl -s -i -X POST localhost:8080/admin/servicos -H "Authorization: Bearer $ADMIN" -H "Content-Type: application/json" -d '{"nome":"hidratação teste","duracaoMin":30,"precoCentavos":3500}'
-curl -s -i -X PUT localhost:8080/admin/servicos/<id> -H "Authorization: Bearer $ADMIN" -H "Content-Type: application/json" -d '{"nome":"Hidratação Teste","duracaoMin":30,"precoCentavos":4000,"ativo":false,"version":1}'
-curl -s localhost:8080/servicos
-```
-
-Saída real (17/11/2026, 17h13), resumida:
-
-```text
-200  GET /admin/servicos: 5 serviços (todos ativos), com ativo e version
-201  POST: R$ 35,00, ativo true, version 0, Location /admin/servicos/<id>; aparece em GET /servicos (6)
-409  NOME_JA_EXISTE            (mesmo nome em minúsculas)
-400  CAMPO_DESCONHECIDO        (campo "ativo" no corpo do POST)
-200  PUT preço 4000: R$ 40,00, version 1
-409  CONFLITO_DE_VERSAO        (PUT de novo com version 0)
-200  PUT ativo=false: version 2; GET /servicos volta a 5 e o serviço some; GET /admin/servicos continua listando
-```
-
-**O que prova:** o Eduardo muda o cardápio sem deploy. Não existe DELETE: desativar tira o serviço do público e mantém o histórico. A `version` impede que duas telas abertas se sobrescrevam.
-
-### AD11 ✅ Jornada: ver e recusar sobreposição
-
-```bash
-curl -s localhost:8080/admin/barbeiros -H "Authorization: Bearer $ADMIN"
-curl -s -i -X PUT localhost:8080/admin/barbeiros/b0000000-0000-4000-8000-000000000001/jornada -H "Authorization: Bearer $ADMIN" -H "Content-Type: application/json" -d '[{"diaSemana":2,"horaInicio":"08:00","horaFim":"12:00"},{"diaSemana":2,"horaInicio":"11:00","horaFim":"14:00"}]'
-```
-
-Saída real (17/11/2026, 17h13):
-
-```text
-200  1 barbeiro; jornada de terça a sábado, 07:00-12:00 e 13:00-20:00
-422  JORNADA_SOBREPOSTA   (terça 08-12 e 11-14); a jornada antiga continua igual
-```
-
-**O que prova:** a jornada é dado, não código, e um intervalo sobreposto é recusado antes de gravar. A troca que dá `200` (e muda os horários) está provada em `JornadaAdminIT` (A52), para não deixar a jornada do seed alterada.
-
-### AD12 ✅ Folga: some da disponibilidade, não passa por cima de reserva
-
-```bash
-curl -s -i -X POST localhost:8080/admin/barbeiros/b0000000-0000-4000-8000-000000000001/folgas -H "Authorization: Bearer $ADMIN" -H "Content-Type: application/json" -d '{"inicio":"2026-12-10T14:00:00-03:00","fim":"2026-12-10T16:00:00-03:00","motivo":"Consulta"}'
-curl -s "localhost:8080/disponibilidade?servicoId=6f1c2a8e-0000-4000-8000-000000000002&barbeiroId=b0000000-0000-4000-8000-000000000001&data=2026-12-10"
-curl -s -i -X DELETE localhost:8080/admin/barbeiros/b0000000-0000-4000-8000-000000000001/folgas/<folgaId> -H "Authorization: Bearer $ADMIN"
-```
-
-Saída real (17/11/2026, 17h13), resumida:
-
-```text
-22 horários em 10/12 (07:00 a 19:00) antes da folga (durações atualizadas em 18/11; saída a reconferir no próximo fluxo manual)
-201  folga 14:00-16:00 em 10/12 (Location da folga)
-17 horários: somem 13:30, 14:00, 14:30, 15:00 e 15:30 (o serviço de 60 min não pode terminar dentro da folga); 16:00 continua
-200  GET folgas: 1 folga
-204  DELETE: os 22 horários voltam; DELETE de novo: 404
-201  reserva do cliente em 09/12 às 15:00 (AGUARDANDO_PAGAMENTO)
-422  FOLGA_COM_RESERVAS   (folga 14:00-16:00 em 09/12 por cima dela); nada gravado
-```
-
-**O que prova:** a folga tira os horários na hora, sem reiniciar nada, e o Eduardo não consegue apagar um horário que já tem cliente: antes ele cancela (com motivo) e devolve. Remover a folga devolve os horários.
-
-### AD13 ✅ Configuração: regras que mudam sem deploy (sem antecedência nem horizonte desde a 14A)
-
-```bash
-curl -s localhost:8080/admin/configuracao -H "Authorization: Bearer $ADMIN"
-curl -s -i -X PUT localhost:8080/admin/configuracao -H "Authorization: Bearer $ADMIN" -H "Content-Type: application/json" -d '{"intervaloEntreAtendimentosMin":0,"granularidadeMin":30,"expiracaoPagamentoMin":3,"version":0}'
-```
-
-Saída real em [5d](#5d-mais-1-minuto-no-pix-e-agenda-sem-limites-fatia-14a-) (24/11/2026). Os campos `antecedenciaMinimaMin` e `horizonteDias` foram **revogados** (D197): a resposta não os traz e o `PUT` antigo que ainda os envia dá `200` e os ignora. O que continua valendo e mudando na hora: intervalo entre atendimentos, grade de horários (5 a 60 min) e prazo de pagamento (3 a 60 min), com `version` (`409 CONFLITO_DE_VERSAO`), `fuso` só leitura (`400 CAMPO_DESCONHECIDO`), auditoria só com nomes de campos (`ConfiguracaoAdminIT` A64 a A68, `AuditoriaCadastrosIT`) e `403` para quem não é ADMIN (A70).
-
-### AD14 ✅ Pagamento tardio (modo simulado)
-
-| # | O que fazer | O que deve acontecer | O que prova |
-|---|---|---|---|
-| AD14 | deixar uma reserva expirar, outro cliente pega o horário, e só então confirmar o pagamento da primeira (no beta o gateway é simulado, D59: não há sandbox) | `GET /admin/pagamentos?status=PAGA_APOS_EXPIRACAO` lista a pendência | pagamento tardio sem horário vira pendência |
-
-✅ **Coberto por teste automatizado:** o pagamento tardio é provado pelo A38 (horário livre: a reserva volta a `CONFIRMADO`) e pelo A39 (horário já de outro cliente: a reserva continua `EXPIRADO` e a cobrança vira `PAGA_APOS_EXPIRACAO`), ambos em `PagamentoTardioIT` (Fatia 4), e pelo A24 da Fatia 5 (`CancelamentoPagamentoTardioIT`) para a reserva cancelada.
-
-### AL1 ✅ Alcance por região (Fatia 6C)
-
-> ⚠️ **Histórico (Fatia 6C).** Desde a Fatia 11 (ADR 0014, V12) o CEP **não é mais guardado**: a coluna `reserva_guest.cep` não existe, a região só é gravada com a caixinha de consentimento (`autorizaRegiao` + `versaoTextoRegiao`) e o alcance usa k = 5 com subida de nível. A consulta SQL e a saída abaixo valem só como registro do comportamento antigo; o roteiro atual é o da Fatia 11.
-
-Os critérios A62 a A75 já têm teste automatizado (`AlcanceDaReservaIT`, `AlcancePainelIT`, `AlcancePublicoIT`, `RetencaoJobIT` e `SemDadoPessoalNoLogIT`). Este roteiro mostra o mesmo à mão, no perfil `dev`. Precisa do ADMIN com a senha já trocada (AD3) e do ViaCEP de verdade (internet) para o CEP ser resolvido.
-
-```bash
-# 1. visitante agenda com CEP (A62); sem CEP (A65); com CEP de formato errado (A64)
-curl -s -X POST localhost:8080/agendamentos/guest -H "Content-Type: application/json" \
-  -d '{"servicoId":"<SERVICO>","barbeiroId":"<BARBEIRO>","inicio":"2026-12-02T10:00:00-03:00","nome":"Visitante Teste","email":"visitante@exemplo.test","whatsapp":"(11) 90000-0002","cep":"01001-000"}'
-curl -s -i -X POST localhost:8080/agendamentos/guest -H "Content-Type: application/json" \
-  -d '{"servicoId":"<SERVICO>","barbeiroId":"<BARBEIRO>","inicio":"2026-12-02T10:30:00-03:00","nome":"Visitante Teste","email":"visitante@exemplo.test","whatsapp":"(11) 90000-0002","cep":"123"}'
-
-# 2. a região copiada na reserva e o CEP guardado no contato do visitante
-docker exec -it altas-horas-postgres psql -U altashoras -c \
-  "SELECT r.regiao_bairro, r.regiao_cidade, r.regiao_uf, g.cep FROM reserva r JOIN reserva_guest g ON g.reserva_id = r.id ORDER BY r.criado_em DESC LIMIT 3"
-
-# 3. painel (só CONFIRMADO e CONCLUIDO contam: confirme o pagamento no V9 antes) e vitrine pública
-curl -s "localhost:8080/admin/alcance" -H "Authorization: Bearer $ADMIN"
-curl -s "localhost:8080/admin/alcance?de=2026-11-10&ate=2026-11-01" -H "Authorization: Bearer $ADMIN"   # 400
-curl -s "localhost:8080/alcance"                                                                         # sem token
-```
-
-Saída real (18/11/2026, perfil `dev`, ViaCEP de verdade, dados fictícios, resumida):
-
-```text
-POST /agendamentos/guest (cep 01001-000)   -> 201, resposta sem região nem CEP
-POST /agendamentos/guest (cep 123)         -> 400 CEP_INVALIDO, nada criado
-POST /agendamentos/guest (cep 99999999)    -> 201, sem região e sem CEP guardado
-banco: reserva.regiao_* = Sé / São Paulo / SP e reserva_guest.cep = 01001000 (só a 1ª); a do 99999999 ficou nula
-log:   "cep resolvido: sim, fonte=VIACEP" · "região resolvida: sim" / "região resolvida: não"
-
-GET /admin/alcance (ADMIN, 01/11 a 31/12) -> 200 total 14, semRegiao 6,
-      São Paulo 6 (42,9%) com bairro Sé 6 (42,9%), "Outras cidades" 2 (14,3%, sem bairros)
-      (Campinas/Cambuí tinha só 2 atendimentos: k < 5, por isso agrupou)
-GET /admin/alcance?de=2026-11-10&ate=2026-11-01 -> 400
-GET /admin/alcance (sem token)            -> 401
-GET /admin/alcance (BARBEIRO só dele)     -> 200 total 2, semRegiao 0, "Outras cidades" 2 (100,0%); com ?barbeiroId=<outro> a resposta é a mesma (continua só a dele)
-GET /alcance (sem token) 1ª e 2ª chamada  -> 200 {atualizadoEm, totalCidades:1, totalBairros:1, regioes:[{São Paulo/SP, ["Sé"]}]}, sem números;
-      a 2ª repete o mesmo atualizadoEm (veio do cache); Cache-Control: max-age=300, public
-```
-
-Como foi montado: os 2 primeiros atendimentos (01001-000 e 99999999) foram confirmados pelo pagamento simulado (V8/V9). A rota de visitante limita 3 reservas por IP por hora, então os outros 7 `CONCLUIDO` (5 em Sé/São Paulo e 2 em Cambuí/Campinas) foram inseridos por `INSERT ... SELECT` no banco de dev, copiando uma reserva real. O BARBEIRO sem papel de ADMIN foi criado por SQL (conta com o mesmo hash do admin, papel `BARBEIRO`) e vinculado por `POST /admin/barbeiros`; as 2 reservas de Campinas foram movidas para ele. O período padrão do painel são os últimos 30 dias, por isso os testes usaram `de` e `ate`.
-
-No log inteiro da API (uma subida, 59 linhas): `grep -c` por `01001000`, `01001-000`, `99999999`, `123`, e-mails dos testes, nomes fictícios, WhatsApp, senha, token de visitante, `127.0.0.1` e `::1`: **0** em todos.
-
-**O que deve acontecer:** a reserva com `cep` válido nasce `201` com a região (bairro, cidade e uf) e o CEP no contato do visitante, **sem** devolver nenhum dos dois na resposta; com os provedores fora ou um CEP que não existe, a reserva sai igual, sem região e sem CEP guardado; `cep` com formato errado dá `400 CEP_INVALIDO` e nada é criado. O painel só conta atendimentos `CONFIRMADO` e `CONCLUIDO`: bairro com menos de 5 vira "Outros bairros" e cidade com menos de 5 vira "Outras cidades" (k ≥ 5), então com poucos atendimentos de teste quase tudo aparece agrupado. O período invertido ou com mais de 366 dias dá `400`. A vitrine `GET /alcance` devolve só nomes (sem contagens) e repete a mesma resposta por 1 hora; a 31ª chamada no mesmo minuto do mesmo IP dá `429` com `Retry-After`. No log da API: `grep` por CEP, e-mail, WhatsApp e IP deve dar 0 (o log só diz "região resolvida: sim/não").
-
-### D1 ✅ Fatia 6D: WhatsApp, reserva manual e prazo de 3 min
-
-Fluxo manual de 18/11/2026, no perfil `dev`, contra um banco só desta rodada (`altashoras_6d`, criado dentro do PostgreSQL do compose, porta 5433: `docker exec altas-horas-postgres psql -U altashoras -d postgres -c "CREATE DATABASE altashoras_6d"`). A API subiu em outra porta para não brigar com nada que já estivesse rodando:
-
-```bash
-cd backend
-POSTGRES_BANCO=altashoras_6d SERVER_PORT=8085 ADMIN_EMAIL="admin.local@exemplo.test" ADMIN_SENHA="troque-esta-senha-123" \
-  ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-```
-
-O admin entrou, trocou a senha inicial (AD2 e AD3) e usou a senha nova nos passos abaixo. Todos os nomes e números são fictícios.
-
-**1. O prazo de 3 minutos (V4 e V10).** Visitante reserva a quarta 25/11 às 10h (relógio real da máquina):
-
-```text
-hora antes:  2026-11-18T11:38:37-03:00
-201 status = AGUARDANDO_PAGAMENTO | expiraEm = 2026-11-18T11:41:37-03:00
-10:00 livre agora?  False
-após 2min30: 10:00 livre? False
-após 3min05 (11:41:42): 10:00 livre? True
-status da reserva depois do job: EXPIRADO
-```
-
-**O que prova:** `expiraEm` é exatamente 3 minutos depois da criação; o horário continua ocupado até lá, volta para a disponibilidade logo depois e o job a minuto a minuto deixa a reserva `EXPIRADO`. O pagamento que chega depois disso, com o horário já de outro cliente, vira `PAGA_APOS_EXPIRACAO` e aparece em `GET /admin/pagamentos` (testes `A39` da 4B e `A6` da 6D).
-
-**2. O WhatsApp do barbeiro.** Antes e depois do cadastro pelo admin; a rota pública não precisa de token:
-
-```text
-GET /barbeiros antes: [{"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "whatsapp": null}]
-PUT admin (whatsapp "(11) 91234-5678"): 200 whatsapp = 11912345678 version = 1
-GET /barbeiros (sem token): [{"id": "b0000000-0000-4000-8000-000000000001", "nomeExibicao": "Eduardo Candido", "whatsapp": "11912345678"}]
-link: https://wa.me/11912345678
-PUT com número inválido ("123"): 400 VALIDACAO_INVALIDA [{'message': 'deve ter de 10 a 13 dígitos', 'field': 'whatsapp'}]
-```
-
-**O que prova:** o seed dev fica sem número (desde a D152, o perfil dev já nasce com o WhatsApp comercial público gravado pela V8); o admin cadastra com máscara e o banco guarda só os dígitos; a rota pública devolve o número para o front montar o `wa.me`; formato errado dá `400` no campo certo.
-
-**3. A reserva manual.** Admin trava a quinta 26/11 às 10h (horário livre, `10:00` na disponibilidade):
-
-```text
-POST /admin/agendamentos {servicoId, barbeiroId, inicio, nomeCliente, observacao}
-201 {"status": "CONFIRMADO", "origem": "MANUAL", "inicio": "2026-11-26T10:00:00-03:00", "expiraEm": null, "cobrancaStatus": null,
-     "precoCentavos": 4500, "observacao": "combinado por WhatsApp", "cliente": {"nome": "Zeferino Ficticio", "whatsapp": null}, "version": 0}
-10:00 livre depois? False
-mesmo horário de novo: 409 HORARIO_INDISPONIVEL
-12:00 (almoço): 422 FORA_DO_EXPEDIENTE
-com campo "whatsapp" no corpo: 400 CAMPO_DESCONHECIDO
-agenda do dia: [{"inicio": "2026-11-26T10:00:00-03:00", "status": "CONFIRMADO", "origem": "MANUAL", "cobrancaStatus": null,
-                 "cliente": {"nome": "Zeferino Ficticio", "whatsapp": null}, "observacao": "combinado por WhatsApp"}]
-cancelar (ADMIN, com motivo): 200 CANCELADO cobrancaStatus = None
-pendências de devolução: 0
-10:00 de volta? True
-```
-
-**O que prova:** a reserva nasce confirmada, sem prazo, sem cobrança e sem WhatsApp do cliente; ocupa o horário na disponibilidade; a segunda tentativa dá `409`; o almoço continua valendo; campo fora do contrato é recusado; aparece na agenda com a origem `MANUAL`; cancelar não cria devolução e libera o horário.
-
-**4. Nada pessoal no log.** A API ficou de pé durante todo o roteiro (107 linhas de log). `grep -c` no log inteiro, todos com resultado **0**: o nome do cliente da reserva manual (`Zeferino`), a observação (`combinado por WhatsApp`), o nome, o e-mail e o WhatsApp do visitante, o número do barbeiro (`91234`, `11912345678`), o WhatsApp que mandei no corpo recusado (`11999990000`), qualquer token (`eyJ`) e as duas senhas do admin.
-
-Como conferir o banco: `SELECT origem, status, cliente_id, expira_em, nome_cliente FROM reserva WHERE origem = 'MANUAL';` mostra a linha sem `cliente_id` e sem `expira_em`, e `SELECT count(*) FROM cobranca WHERE reserva_id = '<id>';` dá `0`. Para ver a retenção sem esperar 90 dias, mude o `fim` da reserva para 91 dias atrás e rode a API de novo (o job de retenção roda na subida): `nome_cliente` e `observacao` ficam nulos.
+Os testes com acesso de administrador ficam com a equipe, fora deste repositório. Aqui você testa como visitante e como cliente.
 
 ## 7. As telas (frontend)
 
@@ -1313,9 +1010,9 @@ O que a Fatia 15 mudou na tela pública (contrato 1.12.1, ADR 0015). As férias 
 
 | # | Tela | O que fazer | O que deve acontecer | Onde está provado |
 |---|---|---|---|---|
-| MT-1 | Pagamento | reservar como visitante, gerar o Pix e esperar o último minuto | aparece **Acrescentar 2 minutos** (o número vem de `prorrogacao.segundos`) e ainda **não** aparece "Restam N pedidos." | `pagamento-prorrogacao.test.tsx` (A22, MT-1) e `e2e/prorrogacao-pix.spec.ts` (A27) |
+| MT-1 | Pagamento | reservar como visitante, gerar o Pix e esperar o último minuto | aparece **Mais 2 minutos** (o número vem de `prorrogacao.segundos`) e ainda **não** aparece "Restam N pedidos." | `pagamento-prorrogacao.test.tsx` (A22, MT-1) e `e2e/prorrogacao-pix.spec.ts` (A27) |
 | MT-1b | Pagamento | depois do 1º pedido, esperar o último minuto de novo | o botão volta e, discreto, "Restam 9 pedidos." (com 1: "Resta 1 pedido.") | `pagamento-prorrogacao.test.tsx` (MT-1 e MT-1b) |
-| MT-2 | Pagamento | tocar em Acrescentar 2 minutos | o contador ganha 120 s na hora, "Pronto, mais 2 minutos no contador." recebe o foco e o Pix não muda | A23, A24 e A27 |
+| MT-2 | Pagamento | tocar em Mais 2 minutos | o contador ganha 120 s na hora, "Pronto, mais 2 minutos no contador." recebe o foco e o Pix não muda | A23, A24 e A27 |
 | MT-3 | Pagamento | pedir o 10º | funciona; no último minuto seguinte só "Menos de 1 minuto para pagar.", sem botão | MT-3 |
 | MT-4c | Pagamento | a API responde `422 PRORROGACAO_ESGOTADA` | "Você já usou todo o tempo extra. Conclua o pagamento agora ou escolha outro horário." e o botão some | MT-4c |
 | MT-4d | Pagamento | a rede cai no meio do pedido | o front repete uma vez sozinho com a **mesma** `X-Idempotency-Key`; um toque novo manda outra (UUID) | MT-4d e A27 (o cabeçalho chega no BFF) |
@@ -1372,17 +1069,17 @@ Home sem numeração e modo WhatsApp de `/agendar?via=whatsapp` (D221, critério
 | # | O que fazer | O que deve acontecer | Onde está provado |
 |---|---|---|---|
 | WH-1 | abrir a home e o menu | as seções e os itens do menu dizem só "Quem somos", "O que fazemos", "Como marcar" e "Onde estamos", sem "01 ·" a "04 ·" | `home-sem-numeros.test.tsx` (A1, A2) |
-| WH-2 | em "Como marcar", olhar o cartão 3 | dois botões: **Ver horários livres** e **Abrir o WhatsApp** (nova aba, mensagem "Olá, Eduardo! Vim pelo site da Altas Horas e quero marcar um horário."); sem número na API, só o primeiro; cartões 1 e 2 iguais | `como-marcar.test.tsx` (A3 a A5) |
+| WH-2 | em "Como marcar", olhar o cartão 3 | um botão: **Ver horários livres**; o cartão 3 não tem **Abrir o WhatsApp** (ele fica no topo do modo WhatsApp; no herói o botão é **Combinar pelo WhatsApp** e, em "Onde estamos", **Chamar no WhatsApp**); cartões 1 e 2 iguais | `como-marcar.test.tsx` · `design-final-25b.test.tsx` · `e2e/home-whatsapp.spec.ts` |
 | WH-3 | tocar em **Ver horários livres** | abre `/agendar?via=whatsapp`: "Horários livres do Eduardo", o aviso "Aqui você só consulta…", o botão Abrir o WhatsApp no topo; sem passos nem nota de pagamento antecipado | `agendar-modo-whatsapp.test.tsx` (A6) |
 | WH-4 | escolher serviço, dia e horário | não vai para `/agendar/dados`; o resumo mostra "Seu nome (opcional)" e **Pedir este horário no WhatsApp** | `agendar-modo-whatsapp.test.tsx` (A7) |
 | WH-5 | digitar um nome e tocar em **Pedir este horário no WhatsApp** | o WhatsApp abre com "Olá, Eduardo! Meu nome é …", o serviço com preço e duração, o dia e a hora e "Esse horário ainda está livre?"; sem nome, só "Olá, Eduardo!"; nenhuma chamada `POST /agendamentos` | `agendar-modo-whatsapp.test.tsx` (A8 a A10) |
 | WH-6 | tocar em **Reservar este horário** | vai para `/agendar/dados` com o mesmo serviço, barbeiro e início | `agendar-modo-whatsapp.test.tsx` (A11) |
 | WH-7 | em `/agendar/dados`, "Continuar sem conta" e preencher o Nome | o link "Pedir este horário pelo WhatsApp" usa a mesma mensagem, com o nome, o preço e a duração | `agendar-whatsapp.test.tsx` (A12) |
-| WH-8 | home a 390 px com axe | 0 violações; os dois botões do cartão 3 com 44 px ou mais; Ver horários livres abre o modo WhatsApp | `e2e/home-whatsapp.spec.ts` (A13, roda no CI) |
+| WH-8 | home a 390 px com axe | 0 violações; o botão **Ver horários livres** do cartão 3 com 44 px ou mais; o cartão 3 não mostra **Abrir o WhatsApp**; Ver horários livres abre o modo WhatsApp | `e2e/home-whatsapp.spec.ts` (A13, roda no CI) |
 
 ## 8. Jornada completa
 
-> ⏳ Roda quando as Fatias 2 a 7 estiverem na `develop`.
+> As Fatias 2 a 7 já estão na `develop`. O roteiro abaixo junta visitante, cliente e o fechamento do atendimento.
 
 1. Subir tudo e conferir o health (parte 0).
 2. Como **visitante**, agendar um Corte Degradê (R$ 55,00), aceitar a política e pagar com **Pix** no sandbox: a tela muda sozinha para "Confirmado".

@@ -16,7 +16,6 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-0A0A0A?style=flat-square&logo=postgresql&logoColor=white)](docs/adr/0003-anti-double-booking-no-banco.md)
 [![Next.js](https://img.shields.io/badge/Next.js-16-0A0A0A?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![Testes](https://img.shields.io/badge/testes-1.643_✔-0A0A0A?style=flat-square)](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-)
-[![Contrato](https://img.shields.io/badge/OpenAPI-3.1-0A0A0A?style=flat-square&logo=openapiinitiative&logoColor=white)](docs/contrato/openapi.yaml)
 
 <h1>Seu horário com o Eduardo, garantido.</h1>
 
@@ -26,7 +25,7 @@
 
 <h2><a href="https://barbearia-altas-horas.vercel.app">🌐 barbearia-altas-horas.vercel.app</a></h2>
 
-<sub><a href="https://altas-horas-api.onrender.com/actuator/health">🩺 API</a> · <a href="docs/contrato/openapi.yaml">📑 Contrato</a> · <a href="docs/guia-testes.md">🧪 Testar à mão</a> · <a href="#-por-dentro-a-parte-técnica">🚀 Rodar agora</a> · <a href="#-por-dentro-a-parte-técnica">🤖 Feito com IA</a></sub>
+<sub><a href="https://altas-horas-api.onrender.com/actuator/health">🩺 API</a> · <a href="docs/testes-manuais-beta.md">🧪 Testar como cliente</a> · <a href="#-por-dentro-a-parte-técnica">🚀 Rodar agora</a> · <a href="#-por-dentro-a-parte-técnica">🤖 Feito com IA</a></sub>
 
 </div>
 
@@ -47,7 +46,7 @@
 
 <img align="right" src="docs/assets/eduardo-candido-avatar.png" width="190" alt="Eduardo Candido, barbeiro e professor da Altas Horas, de camisa branca e gravata"/>
 
-O caminho do **Carlos Eduardo Candido** (o Eduardo), meu pai, na barbearia começou em **1994**, com o primeiro mestre. Três anos depois, em **1997**, ele abriu a **Barbearia Altas Horas** no Jardim Bonança, em Osasco, e desde então comanda a cadeira: quase 30 anos atendendo de terça a sábado, das 7h às 20h, do corte social clássico ao degradê navalhado. Em 2017, esse trabalho foi reconhecido duas vezes, com o **Prêmio Barbeiros do Brasil**, que ele fez questão de trazer para Osasco, e o **Prêmio Master Barber · Êxito Profissional**. Instrutor formado pela Ibel Formação, hoje ele também ensina na **Altas Horas Barbearia Academy**, preparando a próxima geração de barbeiros.
+O caminho do **Carlos Eduardo Candido** (o Eduardo), meu pai, na barbearia começou em **1994**, com o primeiro mestre. Três anos depois, em **1997**, ele abriu a **Barbearia Altas Horas** no Jardim Bonança, em Osasco, e desde então comanda a cadeira: quase 30 anos atendendo de terça a sábado, das 7h às 22h, do corte social clássico ao degradê navalhado. Em 2017, esse trabalho foi reconhecido duas vezes, com o **Prêmio Barbeiros do Brasil**, que ele fez questão de trazer para Osasco, e o **Prêmio Master Barber · Êxito Profissional**. Instrutor formado pela Ibel Formação, hoje ele também ensina na **Altas Horas Barbearia Academy**, preparando a próxima geração de barbeiros.
 
 Com o dia dividido entre os clientes e os alunos, a agenda sempre ficou no caderno e no WhatsApp. É aí que aparece um problema clássico da barbearia de bairro: o cliente marca, não aparece, e aquele horário não volta mais. Para quem atende sozinho, cadeira vazia é tempo perdido e dinheiro que deixa de entrar.
 
@@ -121,9 +120,9 @@ timeline
 
 ## O que fazemos
 
-### Um barbeiro, todos os serviços
+### Serviços e quem atende
 
-Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi pensada.
+O Eduardo faz todos os serviços. A agenda também aceita barbeiro convidado, por convite de uso único, com a própria agenda.
 
 ### Quadro de serviços
 
@@ -160,14 +159,14 @@ Um barbeiro só, que faz todos os serviços. É para esse ritmo que a agenda foi
 
 <img src="docs/assets/agenda-semana.svg" width="100%" alt="Página da agenda: terça a sábado, das 7h às 20h, com a faixa do almoço das 12h às 13h e exemplos de horários confirmados e aguardando pagamento; todos em hora cheia (7h às 11h e 13h às 19h), com serviços de 60 minutos"/>
 
-<sub>Horários em hora cheia (7h às 11h e 13h às 19h; cada serviço dura 60 min). Os horários marcados na imagem são ilustrativos: mostram como o dia aparece para o Eduardo, com o que está pago e o que ainda aguarda pagamento.</sub>
+<sub>Horários em hora cheia (7h às 11h e 13h às 21h; cada serviço dura 60 min; o expediente vai até 22h). Os horários marcados na imagem são ilustrativos: mostram como o dia aparece para o Eduardo, com o que está pago e o que ainda aguarda pagamento. A figura acima ainda desenha o expediente antigo até 20h.</sub>
 
 <details>
 <summary><b>📖 Abrir a página de um dia</b> (resposta real da API para uma terça livre)</summary>
 
 <br/>
 
-`GET /disponibilidade` do **Corte Degradê** (60 min, como todos os serviços): **14 horários**, só em hora cheia (desde a Fatia 18, D222).
+`GET /disponibilidade` do **Degradê / fade / navalhado** (60 min, como todos os serviços): **14 horários**, só em hora cheia (desde a Fatia 18, D222; o último começo passou a 21:00 na V22).
 
 | Manhã | | | | | Tarde | | | | | | | | |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -216,13 +215,13 @@ No site a galeria mostra só fotos sem pessoas: hoje, o salão visto da porta de
 
 | 1 · Com conta | 2 · Sem cadastro | 3 · Pelo WhatsApp |
 |---|---|---|
-| **Criar conta e agendar**<br/>Pague pelo site e acompanhe seus horários em Meus agendamentos. | **Agendar sem cadastro**<br/>Só nome, e-mail e WhatsApp. Pague pelo site e receba o link da reserva. | **Combinar com o Eduardo**<br/>**Ver horários livres** do Eduardo e pedir o seu na conversa, com a mensagem pronta, ou **Abrir o WhatsApp** direto. O pagamento é combinado direto com ele. |
+| **Criar conta e agendar**<br/>Pague pelo site e acompanhe seus horários em Meus agendamentos. | **Agendar sem cadastro**<br/>Só nome, e-mail e WhatsApp. Pague pelo site e receba o link da reserva. | **Combinar com o Eduardo**<br/>**Ver horários livres** do Eduardo e pedir o seu na conversa, com a mensagem pronta. O pagamento é combinado direto com ele. |
 
 | | Quem | Como marca | O que acontece |
 |:-:|---|---|---|
 | 👤 | **1. Com cadastro** | faz login e escolhe o serviço e o horário | paga 100% antes; o horário aparece em **Meus agendamentos** |
 | 🙋 | **2. Sem cadastro** (visitante) | informa nome, e-mail e WhatsApp | paga 100% antes; recebe o código da reserva e não precisa de senha |
-| 💬 | **3. Pelo WhatsApp do barbeiro** | vê os horários livres em **Ver horários livres** (sem pagar nem reservar) e pede o horário pelo WhatsApp com a mensagem pronta, ou só abre a conversa | o barbeiro registra no painel com a **reserva manual**: nasce confirmada, sem cobrança, e o horário sai da agenda |
+| 💬 | **3. Pelo WhatsApp do barbeiro** | vê os horários livres em **Ver horários livres** (sem pagar nem reservar) e pede o horário pelo WhatsApp com a mensagem pronta | o barbeiro registra no painel com a **reserva manual**: nasce confirmada, sem cobrança, e o horário sai da agenda |
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#0A0A0A','primaryTextColor':'#FFFFFF','primaryBorderColor':'#C0C0C0','lineColor':'#8A8A8A','secondaryColor':'#1F1F1F','tertiaryColor':'#2B2B2B','edgeLabelBackground':'#1F1F1F','fontFamily':'Helvetica, Arial, sans-serif'}}}%%
@@ -246,21 +245,21 @@ flowchart LR
 <sub>As telas do fluxo (horário e dados) são do [design final de 07/12/2026](frontend/design/telas-versao-final/README.md), com dados de exemplo.</sub>
 
 <details>
-<summary><b>💬 O terceiro jeito, por dentro</b> (Ver horários livres, mensagem pronta e Abrir o WhatsApp)</summary>
+<summary><b>💬 O terceiro jeito, por dentro</b> (Ver horários livres e mensagem pronta)</summary>
 
 <br/>
 
-No cartão **3 · Pelo WhatsApp** da home há dois botões lado a lado (empilham no celular):
+No cartão **3 · Pelo WhatsApp** da home há um botão: **Ver horários livres**.
 
 - **Ver horários livres** abre a agenda em **modo WhatsApp** (`/agendar?via=whatsapp`): o título é "Horários livres do Eduardo" e o aviso diz que ali a pessoa **só consulta**; o horário só fica dela quando o Eduardo confirmar, e o pagamento é combinado direto com ele. Não há passos nem nota de pagamento antecipado, e nada é reservado ou cobrado.
-- **Abrir o WhatsApp** abre a conversa com o Eduardo (nova aba), com a mensagem curta: `Olá, Eduardo! Vim pelo site da Altas Horas e quero marcar um horário.`
+- No modo WhatsApp, o topo ainda pode mostrar **Abrir o WhatsApp**, que abre a conversa com o Eduardo (nova aba), com a mensagem curta: `Olá, Eduardo! Vim pelo site da Altas Horas e quero marcar um horário.` Esse botão não fica no cartão 3.
 
 Ao escolher serviço, dia e horário no modo WhatsApp, o botão principal vira **Pedir este horário no WhatsApp**, com o campo opcional **Seu nome**. A mensagem já sai pronta, uma linha por informação (exemplo com o catálogo real):
 
 ```text
 Olá, Eduardo! Meu nome é Lúcia.
 Vi no site da Altas Horas e quero marcar:
-• Serviço: Corte Clássico / Social (R$ 45,00 · 60 min)
+• Serviço: Corte clássico / social (R$ 45,00 · 60 min)
 • Dia: sexta, 27/11, às 07:00
 Esse horário ainda está livre?
 ```
@@ -273,7 +272,7 @@ Sem nome, a primeira linha é só "Olá, Eduardo!". Quem preferir pagar pelo app
 
 | | Como é | Detalhe |
 |:-:|---|---|
-| 🕐 | **Hora cheia** | os horários começam às 7h, 8h, 9h, 10h e 11h, e depois do almoço às 13h, 14h, 15h, 16h, 17h, 18h e 19h; todo serviço dura 60 min, então não há :30 |
+| 🕐 | **Hora cheia** | os horários começam às 7h, 8h, 9h, 10h e 11h, e depois do almoço às 13h, 14h, 15h, 16h, 17h, 18h, 19h, 20h e 21h; todo serviço dura 60 min, então não há :30 |
 | 📅 | **Até 365 dias à frente** | o calendário não deixa escolher depois da data-limite; o Eduardo ajusta de 7 a 730 dias em *Configuração da agenda*, no painel |
 | ⚠️ | **Confira a data** | se o horário escolhido está a mais de 30 dias, o resumo mostra a data por extenso (por exemplo, terça, 15/06/2027, daqui a 6 meses) e pede a caixinha **Confirmo a data** antes de reservar, porque depois de pagar não há cancelamento nem devolução |
 
@@ -349,29 +348,27 @@ Estas são as **telas finais de 07/12/2026**, a referência oficial do site e do
 
 ## 🎬 O site no ar (beta)
 
-> **Beta atual.** Os prints abaixo são do site publicado hoje, antes do redesenho; ele será trocado para ficar igual às telas finais acima. Em caso de diferença, vale o [design final](frontend/design/telas-versao-final/README.md).
-
-Prints reais de [barbearia-altas-horas.vercel.app](https://barbearia-altas-horas.vercel.app), tirados com Playwright em 20/11/2026. O tema segue o do seu GitHub: escuro por padrão, claro com a marca invertida. **O pagamento, no beta, continua simulado.**
+Prints reais de [barbearia-altas-horas.vercel.app](https://barbearia-altas-horas.vercel.app), tirados com Playwright em 28/12/2026, já com o [design final](frontend/design/telas-versao-final/README.md). O tema segue o do seu GitHub. **O pagamento, no beta, continua simulado.**
 
 <div align="center">
 <a href="https://barbearia-altas-horas.vercel.app">
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/midia/prints/site-home-claro.png"/>
-  <img src="docs/midia/prints/site-home-escuro.png" width="90%" alt="Home do site da Barbearia Altas Horas: logo, chamada para agendar horário e a parede xadrez preta e branca"/>
+  <img src="docs/midia/prints/site-home-escuro.png" width="90%" alt="Home do site da Barbearia Altas Horas: logo, chamada para agendar horário e a porta da barbearia com o selo de 1997"/>
 </picture>
 </a>
 </div>
 
-| A história desde 1997 | Como funciona | No celular | Dúvidas |
+| A história desde 1997 | Como marcar | No celular | Onde estamos |
 |:-:|:-:|:-:|:-:|
-| <img src="docs/midia/prints/site-secao-historia.png" width="260" alt="Seção da história da barbearia com a linha do tempo de 1994 a hoje"/> | <img src="docs/midia/prints/site-secao-como-funciona.png" width="220" alt="Seção Como funciona: escolher, pagar e chegar"/> | <img src="docs/midia/prints/site-home-celular.png" width="120" alt="Home do site em tela de celular"/> | <img src="docs/midia/prints/site-secao-duvidas.png" width="220" alt="Seção de dúvidas com perguntas que abrem e fecham"/> |
+| <img src="docs/midia/prints/site-secao-historia.png" width="260" alt="Seção Quem somos: foto do Eduardo, linha do tempo de 1994 a hoje e os dois prêmios de 2017"/> | <img src="docs/midia/prints/site-secao-como-marcar.png" width="260" alt="Seção Como marcar: com conta, sem cadastro ou pelo WhatsApp"/> | <img src="docs/midia/prints/site-home-celular.png" width="120" alt="Topo do site em tela de celular"/> | <img src="docs/midia/prints/site-secao-onde-estamos.png" width="260" alt="Seção Onde estamos: endereço, horário de funcionamento e botões do mapa e do WhatsApp"/> |
 
 <details>
 <summary><b>🖼 O fluxo de reserva sem cadastro, tela a tela</b> (perfil <code>dev</code> local, dados fictícios)</summary>
 
 <br/>
 
-Estes prints são do front na máquina, contra a API no perfil `dev` (cliente e CPF de teste, pagamento simulado).
+Estes prints são de antes do design final e mostram o fluxo, não o visual atual. São do front na máquina, contra a API no perfil `dev` (cliente e CPF de teste, pagamento simulado).
 
 | 1. Escolher o horário | 2. Seus dados | 3. Pagar em 3 min |
 |:-:|:-:|:-:|
@@ -873,12 +870,6 @@ O health fica em `http://localhost:8080/actuator/health`. Para o primeiro admin,
 cd backend && ./mvnw verify      # 801 testes com PostgreSQL real via Testcontainers (CI da develop, 21/12/2026)
 ```
 
-O contrato da API ([`docs/contrato/openapi.yaml`](docs/contrato/openapi.yaml)) descreve cada rota, com os erros em pt-BR no formato RFC 9457:
-
-```bash
-npx @redocly/cli lint docs/contrato/openapi.yaml   # valida o contrato OpenAPI 3.1
-```
-
 Precisa de **Node 22** e da API no ar. O navegador só fala com o BFF do Next (`/api/**`), que guarda a sessão em cookies `HttpOnly`.
 
 ```bash
@@ -897,10 +888,10 @@ O visual vem **só** dos tokens do [design system](frontend/design/README.md). A
 | Health | `http://localhost:8080/actuator/health` |
 | Serviços, política e horários livres | `/servicos` · `/politica-pagamento` · `/disponibilidade` |
 | Conta e sessão | `/auth/**` · `/me` |
-| Reserva, pagamento (simulado) e painel | `/agendamentos` · `/pagamentos/cobrancas` · `/admin/**` |
+| Reserva e pagamento (simulado) | `/agendamentos` · `/pagamentos/cobrancas` |
 | Front | `http://localhost:3000` |
 
-O passo a passo para testar à mão (visitante, cliente, barbeiro e admin) está em **[`docs/guia-testes.md`](docs/guia-testes.md)**.
+O passo a passo para testar à mão, como visitante ou cliente, está em **[`docs/guia-testes.md`](docs/guia-testes.md)**.
 
 </details>
 
@@ -947,7 +938,7 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 | **15 · Férias, folgas e mais tempo para pagar** | ✅ | folgas no painel, expediente público e 2 min a mais para pagar; a agenda sem limite de data foi substituída pelo limite da Fatia 18 ([spec](docs/sdd/fatia-15-ferias-folgas-e-horizonte.md), aguarda aprovação) |
 | **16 · Fluxo sem repetição** | ✅ | home em ordem de conversa (quem somos, o que fazemos, como marcar, onde estamos), uma finalidade por seção e um botão principal por tela ([spec](docs/sdd/fatia-16-fluxo-sem-repeticao.md)) |
 | **17 · Home sem numeração e WhatsApp com horários livres** | ✅ | seções sem "01 ·" a "04 ·"; **Ver horários livres** e **Abrir o WhatsApp**; pedido do horário com mensagem pronta, sem reservar nem cobrar ([spec](docs/sdd/fatia-17-whatsapp-com-horarios-livres.md)) |
-| **18 · Hora cheia e limite de datas** | ✅ | horários de hora em hora (7h às 11h, 13h às 19h), até 365 dias à frente (ajustável no painel) e aviso "Confira a data" acima de 30 dias ([spec](docs/sdd/fatia-18-hora-cheia-e-limite-de-datas.md)) |
+| **18 · Hora cheia e limite de datas** | ✅ | horários de hora em hora (na época, 7h às 11h e 13h às 19h; a V22 levou o último começo às 21h), até 365 dias à frente (ajustável no painel) e aviso "Confira a data" acima de 30 dias ([spec](docs/sdd/fatia-18-hora-cheia-e-limite-de-datas.md)) |
 | **19 · Acabamento do beta** | ✅ | manifesto do cliente e do painel, ícones, prévia no WhatsApp, SEO local, política legível, regra do pagamento antes do Reservar e preferências de acessibilidade lembradas ([spec](docs/sdd/fatia-19-acabamento-do-beta.md)) |
 | **20 · Correções de UX e front do beta** | 📝 | envio com “Criando conta…” / “Entrando…”, dados da sessão em `/agendar/dados`, barras fixas sem cobrir texto, data em dd/mm/aaaa, lista de serviços na primeira carga, links `wa.me` com mensagem pronta (no modo WhatsApp, também com o nome da pessoa) e aviso de beta da política (D228) ([spec](docs/sdd/fatia-20-correcoes-ux-do-beta.md); D227 e D228; WhatsApp em Meus dados: D226 / #184) |
 | **26 · CPF só no pagamento** | 📝 | o CPF de quem paga vai só ao provedor de pagamento e não fica no banco, no log, nos avisos nem no painel; política 1.4 ([spec](docs/sdd/fatia-26-cpf-no-pix.md)) |
@@ -964,14 +955,12 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 
 | Documento | O que tem |
 |---|---|
-| [Contrato da API](docs/contrato/contrato-api.md) · [OpenAPI](docs/contrato/openapi.yaml) | rotas, exemplos, erros e histórico de versões |
 | [Dossiê de contexto](docs/contexto.md) | regras de negócio numeradas e decisões em aberto |
 | [Modelo de domínio](docs/dominio/modelo-de-dominio.md) | agregados, eventos e máquina de estados |
 | [Arquitetura](docs/arquitetura/README.md) | módulos, dependências e fluxos críticos |
 | [Banco](docs/banco/erd.md) | ERD, constraints e DDL proposto |
 | [ADRs](docs/adr/README.md) | as decisões de arquitetura, uma por arquivo |
-| [Painel admin](docs/admin/painel-admin.md) | matriz de acesso |
-| [Guia de testes](docs/guia-testes.md) | teste você mesmo, à mão: o banco, os erros e os cenários de visitante, cliente e admin |
+| [Guia de testes](docs/guia-testes.md) | teste você mesmo, à mão: o banco, os erros e os cenários de visitante e cliente |
 | [Roteiro do visitante no beta](docs/testes-manuais-beta.md) | passo a passo no site publicado, com a persona Lúcia Teste |
 | [Como foi construído](docs/como-foi-construido.md) | o projeto de ponta a ponta: método, linha do tempo, skills e o papel de cada IA |
 | [SDD](docs/sdd/README.md) | o processo, o modelo de spec e a spec de cada fatia |

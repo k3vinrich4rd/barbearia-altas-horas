@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { comAcordando } from "@/api/acordando";
 import { api, chamar } from "@/api/cliente";
 import { useSessao } from "./Sessao";
 import { ehPaginaDeTarefa } from "./tipoDePagina";
@@ -21,10 +22,11 @@ export function useContatoPublico(ativo: boolean) {
   const [contato, setContato] = useState<{ numero?: string; primeiroNome?: string }>({});
   useEffect(() => {
     if (!ativo) return;
-    let vivo = true;
-    chamar(api().GET("/barbeiros")).then(
+    const controle = new AbortController();
+    // Com a API acordando, tenta de novo: antes a falha da primeira visita deixava a página sem o botão do WhatsApp.
+    comAcordando(() => chamar(api().GET("/barbeiros")), { sinal: controle.signal }).then(
       (lista) => {
-        if (!vivo) return;
+        if (controle.signal.aborted) return;
         const b = lista.find((x) => Boolean(x.whatsapp));
         setContato({
           numero: b?.whatsapp ?? undefined,
@@ -33,9 +35,7 @@ export function useContatoPublico(ativo: boolean) {
       },
       () => undefined,
     );
-    return () => {
-      vivo = false;
-    };
+    return () => controle.abort();
   }, [ativo]);
   return contato;
 }
