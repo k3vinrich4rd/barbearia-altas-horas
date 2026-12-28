@@ -148,9 +148,11 @@ export function Confirmacao({ reservaId }: { reservaId: string }) {
                     ) : (
                       <>
                         <p className="rotulo-secao">Código da reserva</p>
-                        <p className="codigo-reserva-nota">
-                          {codigoLido ? "O código só aparece neste navegador, logo depois da reserva." : ""}
-                        </p>
+                        {codigoLido && (
+                          <p className="codigo-reserva-nota">
+                            O código só aparece neste navegador, logo depois da reserva.
+                          </p>
+                        )}
                       </>
                     )}
                   </div>
@@ -159,7 +161,10 @@ export function Confirmacao({ reservaId }: { reservaId: string }) {
                 {pago && <p className="confirmacao-guarde">Guarde o código. O link da reserva foi para o seu e-mail.</p>}
 
                 <div className="acoes confirmacao-acoes">
-                  <Botao onClick={() => baixarIcs({ ...res, servico: { nome: nomes } })}>Adicionar à minha agenda</Botao>
+                  {/* Só com a reserva paga: sem pagamento o horário ainda pode expirar. O contato fica nos dois casos. */}
+                  {pago && (
+                    <Botao onClick={() => baixarIcs({ ...res, servico: { nome: nomes } })}>Adicionar à minha agenda</Botao>
+                  )}
                   {linkDoEduardo && (
                     <a
                       className="botao botao-secundario"

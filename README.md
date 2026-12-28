@@ -16,7 +16,6 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-0A0A0A?style=flat-square&logo=postgresql&logoColor=white)](docs/adr/0003-anti-double-booking-no-banco.md)
 [![Next.js](https://img.shields.io/badge/Next.js-16-0A0A0A?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![Testes](https://img.shields.io/badge/testes-1.643_✔-0A0A0A?style=flat-square)](docs/guia-testes.md#5e-senha-voz-da-barbearia-agenda-nova-e-fluidez-fatia-14b-14c-e-14d-)
-[![Contrato](https://img.shields.io/badge/OpenAPI-3.1-0A0A0A?style=flat-square&logo=openapiinitiative&logoColor=white)](docs/contrato/openapi.yaml)
 
 <h1>Seu horário com o Eduardo, garantido.</h1>
 
@@ -26,7 +25,7 @@
 
 <h2><a href="https://barbearia-altas-horas.vercel.app">🌐 barbearia-altas-horas.vercel.app</a></h2>
 
-<sub><a href="https://altas-horas-api.onrender.com/actuator/health">🩺 API</a> · <a href="docs/contrato/openapi.yaml">📑 Contrato</a> · <a href="docs/guia-testes.md">🧪 Testar à mão</a> · <a href="#-por-dentro-a-parte-técnica">🚀 Rodar agora</a> · <a href="#-por-dentro-a-parte-técnica">🤖 Feito com IA</a></sub>
+<sub><a href="https://altas-horas-api.onrender.com/actuator/health">🩺 API</a> · <a href="docs/testes-manuais-beta.md">🧪 Testar como cliente</a> · <a href="#-por-dentro-a-parte-técnica">🚀 Rodar agora</a> · <a href="#-por-dentro-a-parte-técnica">🤖 Feito com IA</a></sub>
 
 </div>
 
@@ -349,29 +348,27 @@ Estas são as **telas finais de 07/12/2026**, a referência oficial do site e do
 
 ## 🎬 O site no ar (beta)
 
-> **Beta atual.** Os prints abaixo são do site publicado hoje, antes do redesenho; ele será trocado para ficar igual às telas finais acima. Em caso de diferença, vale o [design final](frontend/design/telas-versao-final/README.md).
-
-Prints reais de [barbearia-altas-horas.vercel.app](https://barbearia-altas-horas.vercel.app), tirados com Playwright em 20/11/2026. O tema segue o do seu GitHub: escuro por padrão, claro com a marca invertida. **O pagamento, no beta, continua simulado.**
+Prints reais de [barbearia-altas-horas.vercel.app](https://barbearia-altas-horas.vercel.app), tirados com Playwright em 28/12/2026, já com o [design final](frontend/design/telas-versao-final/README.md). O tema segue o do seu GitHub. **O pagamento, no beta, continua simulado.**
 
 <div align="center">
 <a href="https://barbearia-altas-horas.vercel.app">
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/midia/prints/site-home-claro.png"/>
-  <img src="docs/midia/prints/site-home-escuro.png" width="90%" alt="Home do site da Barbearia Altas Horas: logo, chamada para agendar horário e a parede xadrez preta e branca"/>
+  <img src="docs/midia/prints/site-home-escuro.png" width="90%" alt="Home do site da Barbearia Altas Horas: logo, chamada para agendar horário e a porta da barbearia com o selo de 1997"/>
 </picture>
 </a>
 </div>
 
-| A história desde 1997 | Como funciona | No celular | Dúvidas |
+| A história desde 1997 | Como marcar | No celular | Onde estamos |
 |:-:|:-:|:-:|:-:|
-| <img src="docs/midia/prints/site-secao-historia.png" width="260" alt="Seção da história da barbearia com a linha do tempo de 1994 a hoje"/> | <img src="docs/midia/prints/site-secao-como-funciona.png" width="220" alt="Seção Como funciona: escolher, pagar e chegar"/> | <img src="docs/midia/prints/site-home-celular.png" width="120" alt="Home do site em tela de celular"/> | <img src="docs/midia/prints/site-secao-duvidas.png" width="220" alt="Seção de dúvidas com perguntas que abrem e fecham"/> |
+| <img src="docs/midia/prints/site-secao-historia.png" width="260" alt="Seção Quem somos: foto do Eduardo, linha do tempo de 1994 a hoje e os dois prêmios de 2017"/> | <img src="docs/midia/prints/site-secao-como-marcar.png" width="260" alt="Seção Como marcar: com conta, sem cadastro ou pelo WhatsApp"/> | <img src="docs/midia/prints/site-home-celular.png" width="120" alt="Topo do site em tela de celular"/> | <img src="docs/midia/prints/site-secao-onde-estamos.png" width="260" alt="Seção Onde estamos: endereço, horário de funcionamento e botões do mapa e do WhatsApp"/> |
 
 <details>
 <summary><b>🖼 O fluxo de reserva sem cadastro, tela a tela</b> (perfil <code>dev</code> local, dados fictícios)</summary>
 
 <br/>
 
-Estes prints são do front na máquina, contra a API no perfil `dev` (cliente e CPF de teste, pagamento simulado).
+Estes prints são de antes do design final e mostram o fluxo, não o visual atual. São do front na máquina, contra a API no perfil `dev` (cliente e CPF de teste, pagamento simulado).
 
 | 1. Escolher o horário | 2. Seus dados | 3. Pagar em 3 min |
 |:-:|:-:|:-:|
@@ -873,12 +870,6 @@ O health fica em `http://localhost:8080/actuator/health`. Para o primeiro admin,
 cd backend && ./mvnw verify      # 801 testes com PostgreSQL real via Testcontainers (CI da develop, 21/12/2026)
 ```
 
-O contrato da API ([`docs/contrato/openapi.yaml`](docs/contrato/openapi.yaml)) descreve cada rota, com os erros em pt-BR no formato RFC 9457:
-
-```bash
-npx @redocly/cli lint docs/contrato/openapi.yaml   # valida o contrato OpenAPI 3.1
-```
-
 Precisa de **Node 22** e da API no ar. O navegador só fala com o BFF do Next (`/api/**`), que guarda a sessão em cookies `HttpOnly`.
 
 ```bash
@@ -897,10 +888,10 @@ O visual vem **só** dos tokens do [design system](frontend/design/README.md). A
 | Health | `http://localhost:8080/actuator/health` |
 | Serviços, política e horários livres | `/servicos` · `/politica-pagamento` · `/disponibilidade` |
 | Conta e sessão | `/auth/**` · `/me` |
-| Reserva, pagamento (simulado) e painel | `/agendamentos` · `/pagamentos/cobrancas` · `/admin/**` |
+| Reserva e pagamento (simulado) | `/agendamentos` · `/pagamentos/cobrancas` |
 | Front | `http://localhost:3000` |
 
-O passo a passo para testar à mão (visitante, cliente, barbeiro e admin) está em **[`docs/guia-testes.md`](docs/guia-testes.md)**.
+O passo a passo para testar à mão, como visitante ou cliente, está em **[`docs/guia-testes.md`](docs/guia-testes.md)**.
 
 </details>
 
@@ -964,14 +955,12 @@ O projeto está em **beta**, com pagamento **simulado**. O que vem a seguir é c
 
 | Documento | O que tem |
 |---|---|
-| [Contrato da API](docs/contrato/contrato-api.md) · [OpenAPI](docs/contrato/openapi.yaml) | rotas, exemplos, erros e histórico de versões |
 | [Dossiê de contexto](docs/contexto.md) | regras de negócio numeradas e decisões em aberto |
 | [Modelo de domínio](docs/dominio/modelo-de-dominio.md) | agregados, eventos e máquina de estados |
 | [Arquitetura](docs/arquitetura/README.md) | módulos, dependências e fluxos críticos |
 | [Banco](docs/banco/erd.md) | ERD, constraints e DDL proposto |
 | [ADRs](docs/adr/README.md) | as decisões de arquitetura, uma por arquivo |
-| [Painel admin](docs/admin/painel-admin.md) | matriz de acesso |
-| [Guia de testes](docs/guia-testes.md) | teste você mesmo, à mão: o banco, os erros e os cenários de visitante, cliente e admin |
+| [Guia de testes](docs/guia-testes.md) | teste você mesmo, à mão: o banco, os erros e os cenários de visitante e cliente |
 | [Roteiro do visitante no beta](docs/testes-manuais-beta.md) | passo a passo no site publicado, com a persona Lúcia Teste |
 | [Como foi construído](docs/como-foi-construido.md) | o projeto de ponta a ponta: método, linha do tempo, skills e o papel de cada IA |
 | [SDD](docs/sdd/README.md) | o processo, o modelo de spec e a spec de cada fatia |
