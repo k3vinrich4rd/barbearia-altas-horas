@@ -141,9 +141,11 @@ export function MeusAgendamentos() {
         )}
         {a.status === "CONFIRMADO" && (
           <>
-            <Botao onClick={() => adicionarAAgenda(a)}>Adicionar à agenda</Botao>
+            <Botao onClick={() => adicionarAAgenda(a)}>
+              Adicionar à agenda<span className="so-leitor">: {quando(a)}</span>
+            </Botao>
             <Link href={`/agendar/confirmacao/${a.id}`} className="botao botao-secundario">
-              Ver reserva
+              Ver reserva<span className="so-leitor">: {quando(a)}</span>
             </Link>
           </>
         )}

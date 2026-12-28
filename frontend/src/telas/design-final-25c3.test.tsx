@@ -162,6 +162,9 @@ describe("Fatia 25C-3: confirmação (C09 e D06)", () => {
     expect(texto(h1)).toBe("Sua reserva");
     expect(screen.queryByLabelText("Código")).toBeNull();
     expect(screen.getByText("Aguardando pagamento")).toBeInTheDocument();
+    // issue 226: sem pagamento o horário ainda pode expirar, então não vai para a agenda; o contato continua
+    expect(screen.queryByRole("button", { name: "Adicionar à minha agenda" })).toBeNull();
+    expect(await screen.findByRole("link", { name: "Falar com o Eduardo (abre o WhatsApp)" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voltar ao início" })).toBeInTheDocument();
   });
 });
@@ -284,8 +287,10 @@ describe("Fatia 25C-3: Meus agendamentos (C11 e D08)", () => {
     expect(texto(cartoes[0])).toContain(`${CORTE.nome} · R$ 45 · pago com cartão`);
     expect(texto(cartoes[1])).toContain("Ter, 22/12 · 10:00");
     expect(texto(cartoes[1])).toContain("pago com Pix");
-    expect(within(cartoes[0]).getByRole("button", { name: "Adicionar à agenda" })).toBeInTheDocument();
-    expect(within(cartoes[0]).getByRole("link", { name: "Ver reserva" })).toHaveAttribute(
+    expect(within(cartoes[0]).getByRole("button", { name: "Adicionar à agenda: Ter, 15/12 · 14:00" })).toBeInTheDocument();
+    // issue 226: o nome lido em voz alta diz de qual reserva é cada botão
+    expect(within(cartoes[1]).getByRole("button", { name: "Adicionar à agenda: Ter, 22/12 · 10:00" })).toBeInTheDocument();
+    expect(within(cartoes[0]).getByRole("link", { name: "Ver reserva: Ter, 15/12 · 14:00" })).toHaveAttribute(
       "href",
       "/agendar/confirmacao/r-primeiro",
     );

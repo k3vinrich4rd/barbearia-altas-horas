@@ -1568,6 +1568,11 @@ html:has(:is(.agendar-principal, .agendar-fallback)[data-pronto="false"])
   gap: var(--space-2);
 }
 
+/* o display acima vence o [hidden] do navegador: sem isto o cartão Atalhos aparecia junto do erro */
+.resumo-fixo[hidden] {
+  display: none;
+}
+
 .resumo-fixo dl {
   gap: var(--space-1) var(--space-4);
 }

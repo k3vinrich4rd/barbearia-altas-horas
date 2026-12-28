@@ -358,14 +358,14 @@ No [guia de testes](guia-testes.md): suba o banco e a API na [seção 0](guia-te
 | Reserva de visitante e consulta pelo token | [V4](guia-testes.md#v4--reservar-sem-conta), [V5](guia-testes.md#v5--acompanhar-a-reserva-pelo-token), [V6](guia-testes.md#v6--o-horário-sumiu-da-agenda) |
 | Pagamento, aceite e idempotência | [V7](guia-testes.md#v7--pagar-sem-aceitar-a-política), [V8](guia-testes.md#v8--gerar-o-pix-e-repetir-sem-cobrar-duas-vezes), [V9](guia-testes.md#v9--confirmar-o-pagamento-simulado) |
 | Expiração de 3 minutos | [V10](guia-testes.md#v10--não-pagar-em-3-minutos) |
-| WhatsApp do barbeiro e reserva manual (6D) | [D1 a D4](guia-testes.md#d1--fatia-6d-whatsapp-reserva-manual-e-prazo-de-3-min) |
+| WhatsApp do barbeiro e reserva manual (6D) | D1 a D4, no guia da equipe |
 | Dois clientes no mesmo horário (banco) | [2.2](guia-testes.md#22--dois-clientes-não-pegam-o-mesmo-horário) |
 | Erros padronizados | [3](guia-testes.md#3-erros-padronizados-rfc-9457) |
 | Cadastro, login, refresh rotativo | [C1 a C7](guia-testes.md#c1--criar-a-conta) |
 | Reservar com conta, meus agendamentos, cartão | [C8 a C12](guia-testes.md#c8--reservar-com-a-conta) |
-| Alcance por região (6C): CEP do visitante, painel e vitrine | [AL1](guia-testes.md#al1--alcance-por-região-fatia-6c) (saída real a preencher no fluxo manual) |
+| Alcance por região (6C): CEP do visitante, painel e vitrine | AL1, no guia da equipe (saída real a preencher no fluxo manual) |
 | CEP com e sem provedores | [B3](guia-testes.md#b3--cep-com-os-provedores-ligados-fatia-6a), [B4](guia-testes.md#b4--cep-com-os-provedores-desligados-fatia-6a) |
 | Dados, consentimento e exclusão da conta (6B) | [C13](guia-testes.md#c13--fatia-6b-dados-consentimento-e-exclusão-da-conta-fluxo-manual-no-perfil-dev) ✅ (saída real em 18/11/2026) · [rotina dos 90 dias](guia-testes.md#rotina-do-visitante-depois-dos-90-dias--retenção) ✅ |
-| Painel: agenda, fechar, cancelar, devolver, auditoria | [AD1 a AD9b](guia-testes.md#ad1--criar-o-primeiro-admin) |
-| Painel: cadastros, folga, configuração, pagamento tardio | [AD10 a AD14](guia-testes.md#ad10--serviços-criar-repetir-o-nome-editar-e-desativar) |
+| Painel: agenda, fechar, cancelar, devolver, auditoria | AD1 a AD9b, no guia da equipe |
+| Painel: cadastros, folga, configuração, pagamento tardio | AD10 a AD14, no guia da equipe |
 | RAG da documentação | [9](guia-testes.md#9-rag-perguntar-à-documentação) |
